@@ -1098,7 +1098,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         slider.valueProperty().addListener((observable, before, now) -> {
             // Rounded to the step, so that the file keeps 0.7 and not 0.7000000000000001
             final double opacity = Math.round(now.doubleValue() * 20) / 20d;
-            if (opacity != config.getHeatMapOpacity()) {
+            if (Math.abs(opacity - config.getHeatMapOpacity()) > 1e-9) {
                 config.setHeatMapOpacity(opacity);
             }
         });
