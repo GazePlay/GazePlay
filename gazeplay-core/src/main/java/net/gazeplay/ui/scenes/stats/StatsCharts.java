@@ -171,6 +171,10 @@ final class StatsCharts {
         return styled(new LineChart<>(xAxis, yAxis));
     }
 
+    /**
+     * @return a chart in the look of the statistics screen: lines without points nor animation, the legend drawn apart,
+     *   left to right whatever the language
+     */
     private static LineChart<Number, Number> styled(final LineChart<Number, Number> chart) {
         chart.getStyleClass().add("gp-stats-chart");
         chart.setCreateSymbols(false);
@@ -200,6 +204,10 @@ final class StatsCharts {
         values.getNode().getStyleClass().add("gp-series-main");
     }
 
+    /**
+     * @return a horizontal line of a value, from one abscissa to another (the average, the average plus or minus the
+     *   standard deviation)
+     */
     private static XYChart.Series<Number, Number> straight(final double from, final double to, final double value) {
         final XYChart.Series<Number, Number> series = new XYChart.Series<>();
         series.getData().add(new XYChart.Data<>(from, value));
@@ -207,6 +215,9 @@ final class StatsCharts {
         return series;
     }
 
+    /**
+     * @return the legend of a chart: the values, the average and the standard deviation, with the colors of their lines
+     */
     private static FlowPane legend(final Translator translator, final String valuesKey, final String averageKey,
                                    final String sdKey) {
         final FlowPane legend = new FlowPane(20, 6, legendItem("gp-series-main", translator.translate(valuesKey)),

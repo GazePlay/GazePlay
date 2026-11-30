@@ -68,10 +68,16 @@ public class MarqueeText extends Region {
         rerunAnimation();
     }
 
+    /**
+     * Creates a text scrolling at the default speed when it has more characters than {@code nbCharDisplayed}.
+     */
     public MarqueeText(final String text, final int nbCharDisplayed) {
         this(text, nbCharDisplayed, DEFAULT_SPEED);
     }
 
+    /**
+     * Creates a text scrolling at the default speed when it is longer than the default number of characters shown.
+     */
     public MarqueeText(final String text) {
         this(text, DEFAULT_NB_CHAR_DISPLAYED, DEFAULT_SPEED);
     }

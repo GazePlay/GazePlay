@@ -129,6 +129,11 @@ public class GameVariantDialog extends Stage {
      */
     private static final double USER_IMAGES_ROW_HEIGHT = 90;
 
+    /**
+     * @param primaryStage the window over which it opens, {@code gameSpec} the game whose variants are proposed, {@code
+     *   root} the page greyed while the window is open, {@code chooseVariantPromptLabelTextKey} the translation key of
+     *   its title
+     */
     public GameVariantDialog(
         final GazePlay gazePlay,
         final GameMenuController gameMenuController,

@@ -90,6 +90,10 @@ public class GazePlay {
      */
     private HomeMenuScreen.State keptMenuState;
 
+    /**
+     * @param translator translates the texts of the interface, {@code gamesLocator} gives the games of the catalog,
+     *   {@code screens} creates the pages of the menus
+     */
     public GazePlay(final Translator translator, final GamesLocator gamesLocator, final Screens screens) {
         this.translator = translator;
         this.gamesLocator = gamesLocator;
@@ -225,10 +229,16 @@ public class GazePlay {
         primaryStage.show();
     }
 
+    /**
+     * @return whether the window is in full screen
+     */
     public boolean isFullScreen() {
         return primaryStage.isFullScreen();
     }
 
+    /**
+     * @return the full screen state of the window, followed by the full screen buttons
+     */
     public ReadOnlyBooleanProperty getFullScreenProperty() {
         return primaryStage.fullScreenProperty();
     }

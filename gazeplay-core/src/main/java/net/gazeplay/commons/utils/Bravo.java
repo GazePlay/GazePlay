@@ -77,6 +77,9 @@ public class Bravo extends Rectangle {
 
     private final SequentialTransition fullTransition;
 
+    /**
+     * A failure while showing the "Bravo" screen (its image or its sound cannot be loaded).
+     */
     static class BravoException extends RuntimeException {
         BravoException(final Throwable cause) {
             super(cause);
@@ -91,6 +94,10 @@ public class Bravo extends Rectangle {
             ActiveConfigurationContext.getInstance().isRewardSoundEnabled());
     }
 
+    /**
+     * @param pictureResourceLocation the picture shown, {@code soundResourceLocation} the sound played, only when
+     *   {@code enableRewardSound}
+     */
     public Bravo(final String pictureResourceLocation, final String soundResourceLocation, final boolean enableRewardSound) {
         this(List.of(pictureResourceLocation), soundResourceLocation, enableRewardSound);
     }

@@ -148,6 +148,10 @@ public final class MenuMessageDialog extends Stage {
         return confirmByClick(dialog);
     }
 
+    /**
+     * @return whether the question was accepted by a click on its button: the Enter key cancels (a gaze or a key
+     *   pressed by chance does not quit)
+     */
     private static boolean confirmByClick(final MenuMessageDialog dialog) {
         dialog.okButton.setDefaultButton(false);
         dialog.okButton.setFocusTraversable(false);

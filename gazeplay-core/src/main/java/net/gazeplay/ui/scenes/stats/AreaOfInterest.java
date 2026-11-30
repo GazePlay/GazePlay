@@ -243,6 +243,10 @@ public class AreaOfInterest extends GraphicalContext<BorderPane> {
         }
     }
 
+    /**
+     * Adds the stays of a recording (gaze or mouse): the area of each group of positions, its start time since the
+     * start of the game and its duration in seconds, its number of positions.
+     */
     private void computeStays(final AreaOfInterestRecording recording, final double startTime) {
         final List<List<CoordinatesTracker>> positions = recording.getAllAOIListTemp();
         for (int i = 0; i < positions.size(); i++) {
@@ -597,6 +601,10 @@ public class AreaOfInterest extends GraphicalContext<BorderPane> {
         return legend;
     }
 
+    /**
+     * @return the opacity of an area on the screenshot: from 0.1 to 0.7, the darkest for the area where the most time
+     *   was spent
+     */
     private double opacity(final Zone zone) {
         final double longest = zones.stream().mapToDouble(Zone::timeSpent).max().orElse(0);
         return longest > 0 ? zone.timeSpent() / longest * 0.6 + 0.10 : 0.10;
@@ -831,6 +839,10 @@ public class AreaOfInterest extends GraphicalContext<BorderPane> {
         replay.start();
     }
 
+    /**
+     * @return the dot of a position in the replay of the positions: larger and orange for a fixation (a stay over 11 ms
+     *   within 20 pixels), blue otherwise
+     */
     private Circle dot(final CoordinatesTracker position) {
         final boolean fixation = position.getIntervalTime() > 11 && position.getDistance() < 20;
         final Circle dot = new Circle(position.getXValue(), position.getYValue(), fixation ? 9 : 6);

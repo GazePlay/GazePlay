@@ -20,6 +20,10 @@ public class VideoRecordingContext {
     private final Pane root;
     private final GameContext gameContext;
 
+    /**
+     * @param originalRoot the root of the game, over which the pointers are drawn; {@code gameCtxt} the screen of the
+     *   game
+     */
     public VideoRecordingContext(final Pane originalRoot, final GameContext gameCtxt) {
 
         root = originalRoot;

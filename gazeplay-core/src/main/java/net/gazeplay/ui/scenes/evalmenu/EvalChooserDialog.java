@@ -42,6 +42,10 @@ public class EvalChooserDialog extends Stage {
     @Getter
     private final Button cancelButton;
 
+    /**
+     * @param evalSpec the game GazePlay Eval, whose variants are the imported evaluations; {@code menuRoot} the page
+     *   greyed while the window is open
+     */
     public EvalChooserDialog(final GazePlay gazePlay, final GameMenuController gameMenuController,
                              final GameSpec evalSpec, final Parent menuRoot) {
         final Stage primaryStage = gazePlay.getPrimaryStage();

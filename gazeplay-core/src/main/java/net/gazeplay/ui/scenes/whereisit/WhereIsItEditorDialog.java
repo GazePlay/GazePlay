@@ -158,6 +158,9 @@ public class WhereIsItEditorDialog extends Stage {
         showScreen(0);
     }
 
+    /**
+     * @return the screen being edited
+     */
     private CustomScreen screen() {
         return game.getScreens().get(chosenScreen);
     }
@@ -257,11 +260,17 @@ public class WhereIsItEditorDialog extends Stage {
         showAll();
     }
 
+    /**
+     * Notes that the game changed (asked before closing without saving) and shows it again.
+     */
     private void changed() {
         changed = true;
         showAll();
     }
 
+    /**
+     * Shows the screen being edited: its size, its sound, its grid, and the list of the screens.
+     */
     private void showAll() {
         for (int i = 0; i < CustomScreen.SIZES.size(); i++) {
             final int[] size = CustomScreen.SIZES.get(i);
@@ -275,6 +284,9 @@ public class WhereIsItEditorDialog extends Stage {
         showScreenButtons();
     }
 
+    /**
+     * Shows the list of the screens, each with what is missing to play it, and the message about the incomplete ones.
+     */
     private void showScreenButtons() {
         screenButtons.getChildren().clear();
         boolean incomplete = false;
@@ -329,6 +341,9 @@ public class WhereIsItEditorDialog extends Stage {
         }
     }
 
+    /**
+     * @return a place of the grid: its picture (a button choosing it) and the button making it the right answer
+     */
     private VBox place(final int place) {
         final Path picture = screen().getPictures().get(place);
         final boolean here = picture != null && Files.isRegularFile(picture);
@@ -406,6 +421,9 @@ public class WhereIsItEditorDialog extends Stage {
         changed();
     }
 
+    /**
+     * Asks for pictures and puts them in the grid: the first one at a place, the others at the empty places after it.
+     */
     private void askPictures(final int place) {
         final FileChooser chooser = new FileChooser();
         chooser.setTitle(translator.translate("AddImages"));

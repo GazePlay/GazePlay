@@ -31,6 +31,10 @@ public class GazePlayLauncher {
         private static final Logger log = LoggerFactory.getLogger(GazePlayLauncher.class);
     }
 
+    /**
+     * @return the logger of this class, created at its first use only: the GazePlay folder, where the log file goes,
+     *   must be known first
+     */
     private static Logger log() {
         return LazyLog.log;
     }
@@ -72,6 +76,10 @@ public class GazePlayLauncher {
             .map(Module::getName).filter(name -> name.startsWith("javafx.")).sorted().toList());
     }
 
+    /**
+     * @return the options of {@link #modulePathOptions()} for a module path and the modules of JavaFX given (tested
+     *   apart)
+     */
     static List<String> modulePathOptions(final String modulePath, final List<String> javaFxModules) {
         if (modulePath == null || modulePath.isBlank() || javaFxModules.isEmpty()) {
             return List.of();
@@ -87,6 +95,9 @@ public class GazePlayLauncher {
         return javaProgram(System.getProperty("java.home"), runsWithoutConsole());
     }
 
+    /**
+     * @return the Java program of a runtime: javaw without terminal, java otherwise
+     */
     static String javaProgram(String javaHome, boolean withoutConsole) {
         return javaHome + File.separator + "bin" + File.separator + (withoutConsole ? "javaw" : "java");
     }
@@ -99,6 +110,9 @@ public class GazePlayLauncher {
         return ProcessHandle.current().info().command().map(GazePlayLauncher::isJavaw).orElse(false);
     }
 
+    /**
+     * @return whether a command is the javaw of Windows
+     */
     static boolean isJavaw(String command) {
         return command.toLowerCase(Locale.ROOT).endsWith("javaw.exe");
     }

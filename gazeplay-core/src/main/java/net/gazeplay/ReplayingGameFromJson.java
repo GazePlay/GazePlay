@@ -184,6 +184,10 @@ public class ReplayingGameFromJson {
 
     private String fileName;
 
+    /**
+     * @param gazePlay the application, {@code gameContextFactory} creates the screen of the replayed game, {@code
+     *   games} the games of the catalog, among which the replayed one is found
+     */
     public ReplayingGameFromJson(GazePlay gazePlay, Supplier<GameContext> gameContextFactory, List<GameSpec> games) {
         this.gameContextFactory = gameContextFactory;
         this.gazePlay = gazePlay;
@@ -455,6 +459,9 @@ public class ReplayingGameFromJson {
         return new ProcessBuilder(commands);
     }
 
+    /**
+     * Leaves the replay: shows the statistics of the replayed game and gives the gaze back to its normal mode.
+     */
     private void exit(Stats statsSaved, GameLifeCycle currentGame) {
         gameContext.exitReplayJsonGame(statsSaved, gazePlay, currentGame);
         gameContext.getGazeDeviceManager().setInReplayMode(false);

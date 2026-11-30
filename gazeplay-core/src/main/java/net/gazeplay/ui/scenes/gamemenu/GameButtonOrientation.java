@@ -11,6 +11,9 @@ import net.gazeplay.commons.random.ReplayablePseudoRandom;
 public enum GameButtonOrientation {
     HORIZONTAL, VERTICAL;
 
+    /**
+     * @return the default orientation of the cards of the games
+     */
     public static GameButtonOrientation getDefault() {
         return HORIZONTAL;
     }

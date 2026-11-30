@@ -23,6 +23,9 @@ public class GazePlayAnimatedLogo {
 
     private static final String IMAGES_PATH = "data/common/images/GazePlayLetters/";
 
+    /**
+     * A letter of the logo, which can turn over in the animations.
+     */
     public static class LetterPane extends StackPane {
 
         @Getter

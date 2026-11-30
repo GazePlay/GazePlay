@@ -104,6 +104,9 @@ public final class MenuStyle {
         return tooltip;
     }
 
+    /**
+     * @return a button showing an icon of a size only, its text as tooltip, running an action
+     */
     private static Button iconButton(final MenuIcon icon, final double size, final String tooltip,
                                      final Runnable action) {
         final Button button = new Button(tooltip, icon.create(size));

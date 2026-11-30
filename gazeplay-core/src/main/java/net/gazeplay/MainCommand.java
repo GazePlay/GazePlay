@@ -20,6 +20,9 @@ public class MainCommand implements Callable<Integer> {
     @CommandLine.ArgGroup(exclusive = false)
     private ReusableOptions options;
 
+    /**
+     * @param compositionRoot builds and links the components of the application
+     */
     public MainCommand(final CompositionRoot compositionRoot) {
         this.compositionRoot = compositionRoot;
     }

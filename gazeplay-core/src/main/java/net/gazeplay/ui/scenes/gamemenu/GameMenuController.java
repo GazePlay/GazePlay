@@ -40,6 +40,9 @@ public class GameMenuController {
     @Getter
     private final Supplier<GameContext> gameContextFactory;
 
+    /**
+     * @param gameContextFactory creates the screen of a game started in this JVM (a shortcut, the JVM of a game)
+     */
     public GameMenuController(final Supplier<GameContext> gameContextFactory) {
         this.gameContextFactory = gameContextFactory;
     }

@@ -12,6 +12,10 @@ public class RandomPanePositionGenerator extends RandomPositionGenerator {
 
     private final GamePanelDimensionProvider gamePanelDimensionProvider;
 
+    /**
+     * @param gamePanelDimensionProvider gives the size of the area of the game, {@code randomGenerator} the random
+     *   generator of the game (for the replay)
+     */
     public RandomPanePositionGenerator(GamePanelDimensionProvider gamePanelDimensionProvider, ReplayablePseudoRandom randomGenerator) {
         super(randomGenerator);
         this.gamePanelDimensionProvider = gamePanelDimensionProvider;

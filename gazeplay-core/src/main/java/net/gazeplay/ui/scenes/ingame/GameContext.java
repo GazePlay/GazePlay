@@ -187,6 +187,10 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
         menuOverlay.getChildren().setAll(menuView.getCard());
     }
 
+    /**
+     * @return the locale of the texts of the menu Esc, with a language of two letters (the settings give three, e.g.
+     *   "fra"); French when unknown
+     */
     private static java.util.Locale menuLocale(final Translator translator) {
         final java.util.Locale locale = translator == null ? null : translator.currentLocale();
         if (locale == null || locale.getLanguage().isEmpty()) {

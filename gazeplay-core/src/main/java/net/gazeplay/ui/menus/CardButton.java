@@ -15,6 +15,9 @@ import javafx.scene.layout.Region;
  */
 public class CardButton extends Button {
 
+    /**
+     * Creates a card of the menus: its content (an icon or an image) above its name.
+     */
     public CardButton(final String name, final Node content) {
         super(name, content);
         setContentDisplay(ContentDisplay.GRAPHIC_ONLY);

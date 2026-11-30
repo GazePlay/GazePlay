@@ -53,6 +53,9 @@ public class ModeSelectionContext extends GraphicalContext<BorderPane> {
     @Getter
     private final Button evaluationsButton;
 
+    /**
+     * Creates the page choosing the mode: games or evaluations.
+     */
     public ModeSelectionContext(final GazePlay gazePlay) {
         super(gazePlay, new BorderPane());
         MenuStyle.applyTo(root);

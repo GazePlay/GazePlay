@@ -41,6 +41,9 @@ public class SplashView extends VBox {
 
     private final BibouleDots animation = new BibouleDots(1);
 
+    /**
+     * Creates the screen: the logo, the animation of the Biboule and "Chargement en cours…", animated once started.
+     */
     public SplashView() {
         super(18);
         setAlignment(Pos.CENTER);

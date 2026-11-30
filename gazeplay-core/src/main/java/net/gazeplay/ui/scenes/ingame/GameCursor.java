@@ -52,6 +52,10 @@ final class GameCursor {
     private double lastMouseX;
     private double lastMouseY;
 
+    /**
+     * @param idleTime the time without mouse move after which the pointer is hidden; {@code mouseLeadMillis} how long
+     *   the mouse keeps the lead over the gaze after a move, null when the pointer does not follow the last input
+     */
     private GameCursor(Scene scene, Duration idleTime, LongSupplier mouseLeadMillis) {
         this.scene = scene;
         this.mouseLeadMillis = mouseLeadMillis;
@@ -73,6 +77,10 @@ final class GameCursor {
         return new GameCursor(scene, Duration.ZERO, mouseLeadMillis);
     }
 
+    /**
+     * @return whether the pointer follows the last input used (mouse and gaze mode), else it is hidden when the mouse
+     *   stops
+     */
     private boolean followsLastInput() {
         return mouseLeadMillis != null;
     }
@@ -154,10 +162,17 @@ final class GameCursor {
         return mouseOutOfTheGame;
     }
 
+    /**
+     * @return whether the mouse moved recently enough to keep the lead over the gaze
+     */
     private boolean mouseHasTheLead() {
         return lastMouseUse != Long.MIN_VALUE && (System.nanoTime() - lastMouseUse) / 1_000_000 < mouseLeadMillis.getAsLong();
     }
 
+    /**
+     * Shows the pointer after a move of the mouse, gives back the entries of the nodes under it when it comes back into
+     * the game, and starts the delay hiding it again.
+     */
     private void mouseUsed(MouseEvent event) {
         lastMouseUse = System.nanoTime();
         lastMouseX = event.getSceneX();
@@ -172,6 +187,9 @@ final class GameCursor {
         }
     }
 
+    /**
+     * Keeps the nodes the mouse is in, from their entry and exit events, to give their entries back later.
+     */
     private void trackWhatIsUnderTheMouse(MouseEvent event) {
         if (replayingCrossings || !(event.getTarget() instanceof Node node)) {
             return;

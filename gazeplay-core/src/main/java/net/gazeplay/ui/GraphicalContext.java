@@ -33,6 +33,9 @@ public abstract class GraphicalContext<T extends Parent> {
     @Getter
     private final MusicControl musicControl;
 
+    /**
+     * @param gazePlay the application, {@code root} the root node of the screen; the screen has its own music controls
+     */
     public GraphicalContext(GazePlay gazePlay, T root) {
         this.gazePlay = gazePlay;
         this.root = root;
@@ -51,6 +54,9 @@ public abstract class GraphicalContext<T extends Parent> {
         log.debug("Finished setup stage with the game scene");
     }
 
+    /**
+     * @return the nodes of the screen, where its content is added
+     */
     public abstract ObservableList<Node> getChildren();
 
     /**

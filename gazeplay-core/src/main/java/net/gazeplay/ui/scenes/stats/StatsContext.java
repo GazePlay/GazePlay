@@ -272,6 +272,10 @@ public class StatsContext extends GraphicalContext<BorderPane> {
         return body;
     }
 
+    /**
+     * @return the advanced mode of the screen: the main figures, the details of the durations, and the views (heatmap,
+     *   durations, positions...) in tabs
+     */
     private VBox advancedBody(final Configuration config) {
         final GridPane tiles = tiles(StatsFigures.main(stats, locale), true);
         tiles.visibleProperty().bind(enlarged.not());
@@ -599,6 +603,9 @@ public class StatsContext extends GraphicalContext<BorderPane> {
         return title;
     }
 
+    /**
+     * @return the "i" button opening the explanation of a view of the screen
+     */
     private Button helpButton(final View view) {
         return helpButton(view.titleKey, view.helpPrefix);
     }

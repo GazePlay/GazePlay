@@ -21,6 +21,9 @@ public class RandomColorGenerator {
         return Color.rgb(randomShort(), randomShort(), randomShort());
     }
 
+    /**
+     * @return a random component of a color, from 0 to 254
+     */
     private int randomShort() {
         return random.nextInt(255);
     }

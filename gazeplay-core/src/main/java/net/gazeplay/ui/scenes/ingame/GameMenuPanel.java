@@ -96,6 +96,9 @@ final class GameMenuPanel {
         return true;
     }
 
+    /**
+     * Opens or closes the menu Esc, with a fade; a closed menu receives no click.
+     */
     private void setOpen(final boolean value) {
         if (value == open) {
             return;

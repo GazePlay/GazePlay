@@ -79,6 +79,9 @@ public class UserProfileContext extends GraphicalContext<BorderPane> {
 
     private final double avatarSize;
 
+    /**
+     * Creates the page choosing the profile, with a card per profile and one adding a profile.
+     */
     public UserProfileContext(final GazePlay gazePlay) {
         super(gazePlay, new BorderPane());
 

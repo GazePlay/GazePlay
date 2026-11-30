@@ -60,6 +60,10 @@ public class GameContextFactory implements Supplier<GameContext> {
 
     private final SoundsManagerFactory soundsManagerFactory;
 
+    /**
+     * @param gazeDeviceManagerFactory creates the manager of the gaze of each game, {@code soundsManagerFactory} the
+     *   manager of its sounds
+     */
     public GameContextFactory(final GazePlay gazePlay, final Translator translator,
                               final GazeDeviceManagerFactory gazeDeviceManagerFactory,
                               final SoundsManagerFactory soundsManagerFactory) {
@@ -200,6 +204,9 @@ public class GameContextFactory implements Supplier<GameContext> {
      */
     static final String GAME_AREA_BACKGROUND = "-fx-background-color: -gp-bg; ";
 
+    /**
+     * @return a color as a web color, e.g. "#2E8B47"
+     */
     private static String toWeb(final Color color) {
         return String.format("#%02X%02X%02X", Math.round(color.getRed() * 255), Math.round(color.getGreen() * 255),
             Math.round(color.getBlue() * 255));

@@ -72,6 +72,10 @@ public final class MenuButtons {
         return themeButton(translator, CssUtil.darkThemeProperty(ActiveConfigurationContext.getInstance()), scene);
     }
 
+    /**
+     * @return the round button switching a theme between light and dark: a sun or a moon, and the name of the other
+     *   theme as tooltip, updated when the theme changes
+     */
     private static Button themeButton(final Translator translator,
                                       final javafx.beans.property.BooleanProperty darkTheme,
                                       final java.util.function.Supplier<javafx.scene.Scene> scene) {

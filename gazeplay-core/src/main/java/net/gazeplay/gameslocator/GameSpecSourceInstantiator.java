@@ -12,6 +12,10 @@ import java.util.stream.Collectors;
  */
 public class GameSpecSourceInstantiator {
 
+    /**
+     * A class of the catalog of the games that cannot be instantiated (no constructor without parameters, or a failure
+     * in it).
+     */
     static class GameSpecInstantiationException extends RuntimeException {
         GameSpecInstantiationException(String message, Throwable cause) {
             super(message, cause);

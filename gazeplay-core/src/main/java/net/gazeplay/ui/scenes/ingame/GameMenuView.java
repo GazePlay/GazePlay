@@ -172,6 +172,9 @@ final class GameMenuView {
         return button;
     }
 
+    /**
+     * @return a card of the menu Esc: its title, then its rows
+     */
     private static VBox settingsCard(final String title, final Node... rows) {
         final Label label = new Label(title);
         label.getStyleClass().add("gp-game-menu-card-title");
@@ -243,6 +246,10 @@ final class GameMenuView {
         return GameMenuControls.soundCard(translator, config, false, true);
     }
 
+    /**
+     * @return the card of the settings of the game: the fixation length, the speed and the size of the elements, the
+     *   fixation of the moving targets, the theme and the buttons of the games
+     */
     private VBox gameCard(final Configuration config, final Scene scene) {
         final FixationLengthControl fixation = FixationLengthControl.getInstance();
         final Slider fixationSlider = fixation.createFixationLengthSlider(config, new Label());
@@ -326,6 +333,9 @@ final class GameMenuView {
         return row;
     }
 
+    /**
+     * @return the card of the ring of the fixations: its thickness and its color
+     */
     private VBox ringCard(final Configuration config) {
         final ProgressBarControl progress = ProgressBarControl.getInstance();
         final Slider thicknessSlider = progress.createRingThicknessSlider(config, new Label());

@@ -108,6 +108,10 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
     @Getter
     private VBox centerPanel;
 
+    /**
+     * @param soundManager plays the sounds of the menu, {@code gameMenuFactory} creates the cards of the games, {@code
+     *   gamesLocator} gives the games of the catalog
+     */
     public HomeMenuScreen(
         GazePlay gazePlay,
         SoundManager soundManager,

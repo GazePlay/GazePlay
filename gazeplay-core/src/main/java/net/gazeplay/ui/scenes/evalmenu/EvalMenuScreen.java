@@ -107,6 +107,10 @@ public class EvalMenuScreen extends GraphicalContext<BorderPane> {
      */
     Predicate<String> webPageOpener = SystemFileManager::openWebPage;
 
+    /**
+     * @param gameMenuController starts GazePlay Eval and GazePlay Eval Test, {@code gamesLocator} finds them in the
+     *   catalog
+     */
     public EvalMenuScreen(final GazePlay gazePlay, final GameMenuController gameMenuController,
                           final GamesLocator gamesLocator) {
         super(gazePlay, new BorderPane());

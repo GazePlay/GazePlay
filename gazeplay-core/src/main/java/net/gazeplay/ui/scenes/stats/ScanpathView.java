@@ -141,6 +141,9 @@ public class ScanpathView extends GraphicalContext<BorderPane> {
 
     private long length;
 
+    /**
+     * @param stats the statistics of the game whose gaze path (scanpath) is shown
+     */
     public ScanpathView(GazePlay gazePlay, Stats stats) {
         super(gazePlay, new BorderPane());
         this.stats = stats;
@@ -181,6 +184,9 @@ public class ScanpathView extends GraphicalContext<BorderPane> {
         return List.of(Shown.GAZE, Shown.MOUSE, Shown.BOTH);
     }
 
+    /**
+     * @return a sequence of fixations of the statistics (gaze or mouse), empty when there is none
+     */
     private List<FixationPoint> sequence(final int index) {
         final List<? extends List<FixationPoint>> sequences = stats.getFixationSequence();
         return sequences == null || sequences.size() <= index ? List.of() : sequences.get(index);
@@ -260,6 +266,10 @@ public class ScanpathView extends GraphicalContext<BorderPane> {
         return card;
     }
 
+    /**
+     * @return whether the button "Show all" is chosen (all the fixations shown, else one at a time); the button is
+     *   created at the first call
+     */
     private javafx.beans.property.BooleanProperty showAllButtonSelected() {
         if (showAllButton == null) {
             showAllButton = new ToggleButton(text(translator, "ScanShowAll"));
@@ -487,6 +497,9 @@ public class ScanpathView extends GraphicalContext<BorderPane> {
         timeline.getChildren().add(thumb);
     }
 
+    /**
+     * Moves the bar of time to the fixation shown, the whole length when all are shown, and writes its time.
+     */
     private void updateTimeline() {
         final double width = timeline.getWidth();
         final long time = current < 0 ? length : fixations.get(current).time();

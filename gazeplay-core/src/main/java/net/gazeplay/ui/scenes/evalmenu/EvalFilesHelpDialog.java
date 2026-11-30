@@ -16,6 +16,9 @@ public class EvalFilesHelpDialog extends HelpDialog {
 
     private static final String TEXT = "data/help/eval-files-";
 
+    /**
+     * @param owner the window of the menu, {@code menuRoot} the page greyed while the help is open
+     */
     public EvalFilesHelpDialog(final Stage owner, final Translator translator, final Parent menuRoot) {
         super(owner, translator, translator.translate("EvalFilesHelp"), read(language(translator.currentLocale())),
             null, null);

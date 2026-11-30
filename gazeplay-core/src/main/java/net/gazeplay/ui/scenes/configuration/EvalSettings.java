@@ -52,6 +52,9 @@ public final class EvalSettings {
         return box;
     }
 
+    /**
+     * Shows the list of the imported evaluations, each with its button deleting it, or a message when there is none.
+     */
     private static void refreshLibrary(VBox box, Translator translator, Stage owner) {
         box.getChildren().clear();
         List<String> names = EvalLibrary.names();
@@ -174,6 +177,9 @@ public final class EvalSettings {
         SystemFileManager.openFolder(folder);
     }
 
+    /**
+     * @return the problems of an evaluation, one per line, at most 30
+     */
     private static String problems(List<EvalProblem> problems, Translator translator) {
         return problems.stream().limit(30).map(problem -> "• " + problem.format(translator))
             .collect(Collectors.joining("\n"));

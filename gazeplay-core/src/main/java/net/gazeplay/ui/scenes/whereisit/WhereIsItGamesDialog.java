@@ -224,6 +224,9 @@ public class WhereIsItGamesDialog extends Stage {
         refresh();
     }
 
+    /**
+     * @return a button moving the slider of the games by a number of games
+     */
     private Button arrow(final MenuIcon icon, final String text, final int move) {
         final Button button = MenuStyle.iconButton(icon, translator.translate(text), () -> slide(move));
         button.getStyleClass().add("gp-profile-action");
@@ -238,6 +241,10 @@ public class WhereIsItGamesDialog extends Stage {
         showFrom(firstVisible + move, true);
     }
 
+    /**
+     * Shows the games from one of them (kept within the list), sliding or not, and enables the arrows that can still
+     * move.
+     */
     private void showFrom(final int first, final boolean animated) {
         firstVisible = Math.max(0, Math.min(first, games.size() - visibleGames));
         previousButton.setDisable(firstVisible == 0);
@@ -295,6 +302,9 @@ public class WhereIsItGamesDialog extends Stage {
             : new CustomWhereIsItVariant(game.getFolder(), lives);
     }
 
+    /**
+     * @return the game chosen, null when there is none
+     */
     private CustomGame chosenGame() {
         return games.stream().filter(game -> game.getFolder().equals(chosenFolder)).findFirst().orElse(null);
     }
@@ -331,6 +341,9 @@ public class WhereIsItGamesDialog extends Stage {
         showChosen();
     }
 
+    /**
+     * Marks the card of the game chosen.
+     */
     private void showChosen() {
         for (int i = 0; i < games.size(); i++) {
             final Button choose = (Button) ((VBox) cards.getChildren().get(i)).getChildren().getFirst();
@@ -397,6 +410,9 @@ public class WhereIsItGamesDialog extends Stage {
         return card;
     }
 
+    /**
+     * @return the thumbnails of the first pictures of the first screen of a game, on one or two lines
+     */
     private Region thumbnails(final CustomGame game) {
         final GridPane grid = new GridPane();
         grid.setHgap(6);
@@ -449,6 +465,9 @@ public class WhereIsItGamesDialog extends Stage {
         editor.toFront();
     }
 
+    /**
+     * Deletes a game after a confirmation, then shows the games again.
+     */
     private void delete(final CustomGame game) {
         if (!MenuMessageDialog.confirmDeletion(this, game.getName(), translator.translate("OwnGameDeleteQuestion"),
             translator.translate("Delete"), translator.translate("Cancel"), translator.translate("Close"))) {

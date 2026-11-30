@@ -70,6 +70,9 @@ public class ThumbnailImage {
         new AbstractMap.SimpleEntry<>("colorblend","data/common/Thumbnails/colorblend.png")
     );
 
+    /**
+     * Creates the provider of the thumbnails of the games.
+     */
     public ThumbnailImage(){
     }
 

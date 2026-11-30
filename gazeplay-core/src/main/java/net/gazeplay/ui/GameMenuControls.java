@@ -261,6 +261,9 @@ public final class GameMenuControls {
         group.selectToggle(group.getToggles().get(kept ? 1 : 0));
     }
 
+    /**
+     * @return a part of a segmented choice of the menu Esc, in a group where one part is chosen
+     */
     private static javafx.scene.control.ToggleButton segment(final String text,
                                                              final javafx.scene.control.ToggleGroup group) {
         final javafx.scene.control.ToggleButton segment = new javafx.scene.control.ToggleButton(text);
