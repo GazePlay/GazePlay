@@ -128,6 +128,9 @@ public class SoundMakingEntity extends Parent {
         this.addEventFilter(GazeEvent.GAZE_EXITED, exitHandler);
     }
 
+    /**
+     * Starts the fixation, with its ring; at its end, the sound is played.
+     */
     private void startFixation() {
         stopFixation();
         fixationProgress.set(0);
@@ -176,6 +179,9 @@ public class SoundMakingEntity extends Parent {
         nameLabel.setOpacity(0);
     }
 
+    /**
+     * Shows the name of the animal for a while, with a fade.
+     */
     private void showName() {
         if (nameShown != null) {
             nameShown.stop();

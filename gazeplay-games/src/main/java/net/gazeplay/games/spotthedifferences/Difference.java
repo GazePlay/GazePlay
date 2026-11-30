@@ -96,6 +96,9 @@ public class Difference {
         }
     }
 
+    /**
+     * The gaze or the mouse entering a difference not found starts its fixation; leaving stops it.
+     */
     private void handle(final Event e) {
         if (found) {
             return;
@@ -119,6 +122,9 @@ public class Difference {
         }
     }
 
+    /**
+     * Stops the fixation and empties its ring.
+     */
     private void stopFixation() {
         if (fixation != null) {
             fixation.stop();
@@ -185,6 +191,9 @@ public class Difference {
         hint.play();
     }
 
+    /**
+     * Stops the hint showing where the difference is.
+     */
     private void stopHint() {
         if (hint != null) {
             hint.stop();

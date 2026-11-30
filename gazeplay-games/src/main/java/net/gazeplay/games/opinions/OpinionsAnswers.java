@@ -52,6 +52,9 @@ public class OpinionsAnswers {
         }
     }
 
+    /**
+     * @return a cell of a CSV file, quoted (quotes doubled) when it holds a semicolon, a quote or a line end
+     */
     private static String cell(final String value) {
         if (value.contains(";") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
             return "\"" + value.replace("\"", "\"\"") + "\"";

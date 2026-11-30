@@ -128,6 +128,9 @@ public class Memory implements GameLifeCycle {
         this(gameContext, stats, variant, new ReplayablePseudoRandom(gameSeed));
     }
 
+    /**
+     * Creates the game with its random generator (a new one, or that of a replay).
+     */
     private Memory(final IGameContext gameContext, final Stats stats, final GroupedGameVariant variant,
                    final ReplayablePseudoRandom random) {
         this.gameContext = gameContext;
@@ -282,6 +285,9 @@ public class Memory implements GameLifeCycle {
         layer.getChildren().addAll(cards);
     }
 
+    /**
+     * Shows at the top the pairs found, out of all of them.
+     */
     private void updatePairsPill() {
         if (pairsPill != null && layer != null) {
             layer.getChildren().remove(pairsPill);
@@ -421,6 +427,9 @@ public class Memory implements GameLifeCycle {
         this.level = level;
     }
 
+    /**
+     * Runs an action after a delay, kept to be stopped with the game.
+     */
     private void later(final Duration delay, final Runnable action) {
         final PauseTransition pause = new PauseTransition(delay);
         pause.setOnFinished(e -> {

@@ -187,6 +187,9 @@ public class MemoryCard extends Group {
         return new Group(card, frame, mark);
     }
 
+    /**
+     * The gaze or the mouse enters the card: when it can be chosen, its fixation starts.
+     */
     private void onEnter(final Event event) {
         if (!game.canChoose(this)) {
             return;
@@ -211,6 +214,9 @@ public class MemoryCard extends Group {
         fixation.playFromStart();
     }
 
+    /**
+     * Stops the fixation; the ring disappears unless the card is selected.
+     */
     private void stopFixation() {
         if (fixation != null) {
             fixation.stop();
@@ -309,6 +315,10 @@ public class MemoryCard extends Group {
         return face.isVisible();
     }
 
+    /**
+     * Frames the card with a full ring of a color: the main color when chosen, green when found with its pair, the
+     * color "danger" when it is not the pair of the other card.
+     */
     private void frame(final String color) {
         fixationProgress.set(1);
         halo.setVisible(false);

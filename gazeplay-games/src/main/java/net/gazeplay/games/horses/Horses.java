@@ -155,6 +155,9 @@ public class Horses implements GameLifeCycle {
         this(gameContext, stats, variant, new ReplayablePseudoRandom(gameSeed));
     }
 
+    /**
+     * Creates the game with its random generator (a new one, or that of a replay).
+     */
     private Horses(final IGameContext gameContext, final Stats stats, final HorsesVariant variant,
                    final ReplayablePseudoRandom randomGenerator) {
         this.gameContext = gameContext;
@@ -188,6 +191,9 @@ public class Horses implements GameLifeCycle {
         startGame();
     }
 
+    /**
+     * Adds a team to the game: its pawns in their stable, with their buttons.
+     */
     private void addTeam(final TEAMS team) {
         chosenTeams.add(team);
         final List<Pawn> pawnList = new ArrayList<>();
@@ -221,10 +227,16 @@ public class Horses implements GameLifeCycle {
         pawns.put(team, pawnList);
     }
 
+    /**
+     * @return the team whose turn it is
+     */
     private TEAMS current() {
         return chosenTeams.get(currentTeam);
     }
 
+    /**
+     * @return whether the team whose turn it is is played by the computer
+     */
     private boolean computerPlays() {
         return computerTeams.contains(current());
     }
@@ -415,6 +427,9 @@ public class Horses implements GameLifeCycle {
         }
     }
 
+    /**
+     * Runs a move of the computer after a short pause, unless the game is over meanwhile.
+     */
     private void later(final Runnable action) {
         final PauseTransition pause = new PauseTransition(COMPUTER_PAUSE);
         pause.setOnFinished(e -> {

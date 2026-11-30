@@ -46,16 +46,25 @@ public class BubblesGameLauncher implements IGameLauncher<Stats, IGameVariant> {
             burstOf(gameVariant), gameSeed).withLevel(BubblesLevel.of(gameVariant));
     }
 
+    /**
+     * @return what the bubbles hold in a variant: colors by default, animals or pictures of the user
+     */
     static BubblesContent contentOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? BubblesContent.of(grouped.getSubGroup())
             : BubblesContent.COLORS;
     }
 
+    /**
+     * @return how a bubble bursts in a variant: at once by default, or by a fixation
+     */
     static BubblesBurst burstOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? BubblesBurst.of(grouped.getGroup())
             : BubblesBurst.AT_ONCE;
     }
 
+    /**
+     * @return where the bubbles go in a variant (up, down, right, left, or they stay)
+     */
     static BubblesGameVariant directionOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return BubblesGameVariant.of(grouped.getValue());

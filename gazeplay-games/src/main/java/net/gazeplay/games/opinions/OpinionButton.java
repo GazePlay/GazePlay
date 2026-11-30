@@ -105,6 +105,10 @@ class OpinionButton extends Group {
         addEventFilter(GazeEvent.ANY, this::handle);
     }
 
+    /**
+     * The gaze or the mouse entering starts the fixation (when the button is enabled and the delay before selection is
+     * over); leaving stops it.
+     */
     private void handle(final Event e) {
         if (e.getEventType() == MouseEvent.MOUSE_ENTERED || e.getEventType() == GazeEvent.GAZE_ENTERED) {
             if (enabled && !gameContext.isSelectionBlocked()) {
@@ -115,6 +119,9 @@ class OpinionButton extends Group {
         }
     }
 
+    /**
+     * Starts the fixation, with its ring; at its end, the answer is chosen.
+     */
     private void startFixation() {
         stopFixation();
         ring.setVisible(true);
@@ -124,6 +131,9 @@ class OpinionButton extends Group {
         fixation.playFromStart();
     }
 
+    /**
+     * Stops the fixation.
+     */
     private void stopFixation() {
         if (fixation != null) {
             fixation.stop();
@@ -153,6 +163,9 @@ class OpinionButton extends Group {
             + "; -fx-stroke-width: " + (chosen ? 10 : 2) + ";");
     }
 
+    /**
+     * Enables or disables the button; disabled, its fixation stops.
+     */
     void setEnabled(final boolean enabled) {
         this.enabled = enabled;
         if (!enabled) {

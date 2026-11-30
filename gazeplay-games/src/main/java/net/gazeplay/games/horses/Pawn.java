@@ -148,6 +148,9 @@ public class Pawn {
         return currentSquare instanceof FinalPathSquare;
     }
 
+    /**
+     * @return whether another pawn is of the same team
+     */
     private boolean isOfTeam(final Pawn other) {
         return other != null && other != this && other.getTeam() == team;
     }

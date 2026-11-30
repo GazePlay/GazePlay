@@ -281,6 +281,9 @@ public class BubblesGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Mixes a list with the random generator of the game (the same order in a replay).
+     */
     private void shuffle(final List<String> list) {
         for (int i = list.size() - 1; i > 0; i--) {
             final int j = random.nextInt(i + 1);
@@ -364,6 +367,9 @@ public class BubblesGame implements GameLifeCycle {
         return (int) tiles.stream().filter(pane -> !pane.open).count();
     }
 
+    /**
+     * Shows at the top the panes removed from the picture, out of all of them.
+     */
     private void showCount() {
         hud.getChildren().clear();
         final Group count = GameStyle.pill((tiles.size() - panesLeft()) + " / " + tiles.size(), height * 0.032);

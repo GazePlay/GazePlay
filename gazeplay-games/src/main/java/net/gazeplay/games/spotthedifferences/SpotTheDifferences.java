@@ -186,6 +186,9 @@ public class SpotTheDifferences implements GameLifeCycle {
         gameContext.getGazeDeviceManager().addStats(stats);
     }
 
+    /**
+     * Adds one of the two pictures at a position, of a size.
+     */
     private void addPicture(final Image image, final double x, final double y, final double side) {
         final ImageView view = new ImageView(image);
         view.setFitWidth(side);
@@ -199,6 +202,9 @@ public class SpotTheDifferences implements GameLifeCycle {
         layer.getChildren().addAll(view, frame);
     }
 
+    /**
+     * Shows at the top the differences found.
+     */
     private void updateScorePill() {
         if (scorePill != null) {
             layer.getChildren().remove(scorePill);
