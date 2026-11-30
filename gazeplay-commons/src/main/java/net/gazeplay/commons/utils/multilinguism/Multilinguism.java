@@ -29,6 +29,15 @@ public class Multilinguism {
     }
 
     /**
+     * @return the translation of a key in a language, null if there is none in this language (no English fallback, no
+     *   warning: used for the optional formal versions of the texts)
+     */
+    public String getTranslationIfPresent(final String key, final String language) {
+        final String translate = i18n.translate(key, language);
+        return translate == null || translate.isBlank() ? null : translate;
+    }
+
+    /**
      * This function is used if no key exist for the language in getTrad(String key, String language) function
      */
     public String getEngTranslation(final String key) {

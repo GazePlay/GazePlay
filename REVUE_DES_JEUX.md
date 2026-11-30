@@ -113,7 +113,7 @@ rien n'est corrigé.
   jeu », icône de l'application, message sous le bouton ; vérifié par le mainteneur avec l'installeur). « Créer des
   raccourcis vers les jeux » : rangé dans la bonne section, texte non coupé, bouton « Créer le
   raccourci », Bureau par défaut (trouvé par Windows : il peut être dans OneDrive).
-- A3. Tutoiement dans la partie Games, vouvoiement dans la partie Eval ; l'écran du choix du mode vouvoie ; les écrans
+- A3. **Fait** (textes communs : version « @vous » choisie selon le mode, `Translator.setFormalAddress`). Tutoiement dans la partie Games, vouvoiement dans la partie Eval ; l'écran du choix du mode vouvoie ; les écrans
   communs (profils, réglages) suivent le mode choisi.
 - A4. Une seule majuscule, en début de libellé, partout dans l'application.
 - A5. « Multimédia » ; « Choisissez un profil utilisateur » (cartes et fenêtres gardent « utilisateur ») ; « Voir

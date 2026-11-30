@@ -22,7 +22,7 @@ EvalImportButton,,,,,,,Import an evaluation (.zip of GazePlay Eval),,Importer un
 EvalDelete,,,,,,,Delete,,Supprimer,,,,,,,,,,,,
 EvalDeleteConfirm,,,,,,,Delete the evaluation "{0}"? Its results are kept.,,Supprimer l'évaluation « {0} » ? Ses résultats sont conservés.,,,,,,,,,,,,
 EvalReplaceConfirm,,,,,,,An evaluation named "{0}" is already imported. Replace it? Its results are kept.,,Une évaluation « {0} » est déjà importée. La remplacer ? Ses résultats sont conservés.,,,,,,,,,,,,
-EvalImportSuccess,,,,,,,The evaluation "{0}" was imported: launch it with "Launch an evaluation" in the menu of the evaluations.,,L'évaluation « {0} » a été importée : lance-la avec « Lancer une évaluation » dans le menu des évaluations.,,,,,,,,,,,,
+EvalImportSuccess,,,,,,,The evaluation "{0}" was imported: launch it with "Launch an evaluation" in the menu of the evaluations.,,L'évaluation « {0} » a été importée : lancez-la avec « Lancer une évaluation » dans le menu des évaluations.,,,,,,,,,,,,
 EvalImportFailed,,,,,,,The evaluation could not be imported.,,L'évaluation n'a pas pu être importée.,,,,,,,,,,,,
 EvalWarnings,,,,,,,Points to check:,,Points à vérifier :,,,,,,,,,,,,
 EvalOptions,,,,,,,Way of taking the evaluations,,Mode de passation des évaluations,,,,,,,,,,,,
@@ -44,7 +44,8 @@ ModeChoose,,,,,,,Choose a mode,,Choisissez un mode,,,,,,,,,,,,
 ModeGames,,,,,,,GazePlay Learning Games,,GazePlay Learning Games,,,,,,,,,,,,
 ModeEvaluations,,,,,,,GazePlay Learning Eval,,GazePlay Learning Eval,,,,,,,,,,,,
 ModeChange,,,,,,,Change mode,,Changer de mode,,,,,,,,,,,,
-ProfileChoose,,,,,,,Choose a profile,,Choisissez un profil,,,,,,,,,,,,
+ProfileChoose,,,,,,,Choose a profile,,Choisis ton profil utilisateur,,,,,,,,,,,,
+ProfileChoose@vous,,,,,,,Choose a profile,,Choisissez un profil utilisateur,,,,,,,,,,,,
 SettingsLanguage,,,,,,,Language,,Langue,,,,,,,,,,,,
 OrientationHorizontal,,,,,,,Image beside the name,,Image à côté du nom,,,,,,,,,,,,
 OrientationVertical,,,,,,,Image above the name,,Image au-dessus du nom,,,,,,,,,,,,
@@ -74,7 +75,7 @@ ReplayAvailable,,,,,,,Can be replayed,,Peut être rejoué,,,,,,,,,,,,
 ReplayUnavailable,,,,,,,Cannot be replayed yet,,Ne peut pas encore être rejoué,,,,,,,,,,,,
 NoGameFound,,,,,,,No game found,,Aucun jeu trouvé,,,,,,,,,,,,
 FavoriteOnly,,,,,,,Show only the favorite games,,Afficher seulement les jeux favoris,,,,,,,,,,,,
-NoFavoriteGame,,,,,,,No favorite game yet: click on the heart of a game to add it,,Pas encore de jeu favori : cliquez sur le cœur d'un jeu pour l'ajouter,,,,,,,,,,,,
+NoFavoriteGame,,,,,,,No favorite game yet: click on the heart of a game to add it,,Pas encore de jeu favori : clique sur le cœur d'un jeu pour l'ajouter,,,,,,,,,,,,
 License,,,,,,,License,,Licence,,,,,,,,,,,,
 EvalLaunch,,,,,,,Launch an evaluation,,Lancer une évaluation,,,,,,,,,,,,
 EvalChoose,,,,,,,Choose the evaluation,,Choisissez l'évaluation,,,,,,,,,,,,
@@ -83,7 +84,8 @@ OkButton,,,,,,,OK,,OK,,,,,,,,,,,,
 EvalReplace,,,,,,,Replace,,Remplacer,,,,,,,,,,,,
 Close,,,,,,,Close,,Fermer,,,,,,,,,,,,
 QuitConfirmTitle,,,,,,,Quit the application,,Quitter l'application,,,,,,,,,,,,
-QuitConfirmMessage,,,,,,,Do you really want to quit GazePlay Learning?,,Voulez-vous vraiment quitter GazePlay Learning ?,,,,,,,,,,,,
+QuitConfirmMessage,,,,,,,Do you really want to quit GazePlay Learning?,,Veux-tu vraiment quitter GazePlay Learning ?,,,,,,,,,,,,
+QuitConfirmMessage@vous,,,,,,,Do you really want to quit GazePlay Learning?,,Voulez-vous vraiment quitter GazePlay Learning ?,,,,,,,,,,,,
 EvalNoEvaluation,,,,,,,No evaluation is imported. Import the .zip exported by the GazePlay Eval website with the button Import an evaluation of the menu of the evaluations.,,Aucune évaluation n'est importée. Importez le .zip exporté par le site GazePlay Eval avec le bouton « Importer une évaluation » du menu des évaluations.,,,,,,,,,,,,
 EvalCannotBePlayed,,,,,,,This evaluation cannot be played:,,Cette évaluation ne peut pas être jouée :,,,,,,,,,,,,
 EvalFinished,,,,,,,End of the evaluation. Thank you!,,Fin de l'évaluation. Merci !,,,,,,,,,,,,
@@ -599,7 +601,7 @@ ColorBlendFirGreen,,,,,,,Fir green,,Vert sapin,,,,,,,,,,,,
 ColorBlendAubergine,,,,,,,Aubergine,,Aubergine,,,,,,,,,,,,
 
 # VARIANT CHOOSE TEXTS
-Choose Game Variant,Zgjidhni një variant të lojës,اختر نوع اللعبة,Выберыце варыянт гульні,选择游戏变体,Wähle eine Spielvariante,Επιλέξτε μια παραλλαγή παιχνιδιού,Choose a Game Variant,Valitse peliversio,Choisissez une variante de jeu,एक गेम प्रकार चुनें,Odaberite varijantu igre,Pilih varian permainan,Scegli una variante di gioco,ゲームのバリエーションを選択してください,Kies een spelvariant,Wybierz wariant gry,Escolha uma variante de jogo,Выберите вариант игры,Elige una variante del juego,Chọn một biến thể trò chơi,Pilih varian permainan
+Choose Game Variant,Zgjidhni një variant të lojës,اختر نوع اللعبة,Выберыце варыянт гульні,选择游戏变体,Wähle eine Spielvariante,Επιλέξτε μια παραλλαγή παιχνιδιού,Choose a Game Variant,Valitse peliversio,Choisis une variante de jeu,एक गेम प्रकार चुनें,Odaberite varijantu igre,Pilih varian permainan,Scegli una variante di gioco,ゲームのバリエーションを選択してください,Kies een spelvariant,Wybierz wariant gry,Escolha uma variante de jogo,Выберите вариант игры,Elige una variante del juego,Chọn một biến thể trò chơi,Pilih varian permainan
 Choose the video,,,,,,,Choose the video,,Choisie la vidéo,,,,,,,,,,,,
 cups,tasa,كؤوس,кубкі,,,,cups,,gobelets,,,,tazze,,Bekers,,,чашки,tazas,,
 players,,,гульцы,玩家,,,players,,joueurs,,,,,,spelers,,,игроки,,,
@@ -907,7 +909,8 @@ Name,Emri,اسم,Імя,名字,Name,Όνομα,Name,nimi,Nom,,Ime,Nama,Nome,,Naa
 enterName,Shruaj një emër,ادخل الاسم,Увядзіце імя,输入用户名,Geben Sie einen Namen,Εισαγάγετε ένα όνομα,Enter a name,lisää nimi,Entrer un nom,,Unesi ime,Masukkan nama,Inserisci un nome,,Geef een naam,Wpisz imię,*Insira o nome,Введите имя,Ingresa un nombre,Nhập tên,Masukkan nama
 AlreadyUsed,Ky përdorues ekziston,اسم المستخدم غير متوفر,Карыстальнік з такім імем ўжо існуе,,Dieser Benutzername existiert bereits,Αυτό το όνομα χρήστη υπάρχει ήδη,This user name exists already,käytössä,Ce nom d'utilisateur existe déjà,,Ime korisnika već postoji,Nama pengguna ini sudah wujud,Questo nome utente è già utilizzato,,Deze gebruikersnaam bestaat reeds,Ta nazwa użytkownika już istnieje,*Este nome de usuário já existe,Пользователь с таким именем уже существует,Este nombre de usario ya existe,Tên người dùng này đã tồn tại,Nama pengguna ini sudah wujud
 Image,Imazh,صورة,Малюнак,图像,Bild,Εικόνα,Image,kuva,Image,,Slika,Gambar,Immagine,,Afbeelding,Obraz,*Imagem,Изображение,Imagen,Hình ảnh,Gambar
-ChooseImage,Zgjidh një imazh,اختر صورة,Выберыце малюнак,选择图像,Wählen Sie ein Bild,Επιλέξτε μια εικόνα,Choose an image,valitse kuva,Choisissez une image,,Izaberi sliku,Pilih imej,Scegli un'immagine,,Kies een afbeelding,Wybierz obraz,*Escolha uma imagem,Выберите изображение,Elige una imagen,Chọn một hình,Pilih imej
+ChooseImage,Zgjidh një imazh,اختر صورة,Выберыце малюнак,选择图像,Wählen Sie ein Bild,Επιλέξτε μια εικόνα,Choose an image,valitse kuva,Choisis une image,,Izaberi sliku,Pilih imej,Scegli un'immagine,,Kies een afbeelding,Wybierz obraz,*Escolha uma imagem,Выберите изображение,Elige una imagen,Chọn một hình,Pilih imej
+ChooseImage@vous,,,,,,,Choose an image,,Choisissez une image,,,,,,,,,,,,
 
 # MAIN MENU CONTEXT
 closeWindowToContinueToGazePlay Learning,Mbyllni këtë dritare për të vazhduar te GazePlay Learning,أغلق هذه النافذة للمتابعة إلى GazePlay Learning,Зачыніце гэта акно каб працягнуць у GazePlay Learning,关闭此窗口以继续 GazePlay Learning,Schließen Sie dieses Fenster um mit GazePlay Learning fortzufahren,Κλείστε αυτό το παράθυρο για να συνεχίσετε στο GazePlay Learning,Close this window to continue to GazePlay Learning,Sulje tämä ikkuna jatkaaksesi GazePlay Learning -sovellukseen,Fermez cette fenêtre pour continuer vers GazePlay Learning,GazePlay Learning जारी रखने के लिए इस विंडो को बंद करें,Zatvorite ovaj prozor za nastavak na GazePlay Learning,Tutup jendela ini untuk melanjutkan ke GazePlay Learning,Chiudi questa finestra per continuare su GazePlay Learning,GazePlay Learning に進むには、このウィンドウを閉じます,Sluit dit venster om door te gaan naar GazePlay Learning,Zamknij to okno aby przejść do GazePlay Learning,Feche esta janela para continuar no GazePlay Learning,Закройте это окно чтобы продолжить просмотр GazePlay Learning чтобы продолжить в GazePlay Learning,Cierra esta ventana para continuar con GazePlay Learning,Đóng cửa sổ này để tiếp tục GazePlay Learning,Tutup tetingkap ini untuk meneruskan ke GazePlay Learning
@@ -1011,7 +1014,8 @@ customFileChooser,,,Выбраць персаналізаваную тэчку,,
 importEvalChooser,,,,,,,Import Eval chooser,,Sélecteur d'eval personnalisés,,,,,,,,,,,,
 addNewEval,,,,,,,Add a new eval,,Ajouter un nouveau eval,,,,,,,,,,,,
 addNewImages,,,Дадаць выявы,,,,Add new images ...,,Ajouter de nouvelles images ...,,,,,,,,,Добавить изображения,Agregar nuevas imágenes ...,,
-Remove,Dëshiron të fshish këtë përdorues?,هل تريد فعلا محو المستخدم؟,Вы сапраўды жадаеце выдаліць дадзенага карыстальніка?,确定删除用户,Wollen Sie diesen Benutzer wirklich löschen?,Θέλετε πραγματικά να διαγράψετε αυτόν τον χρήστη;,Do you really want to delete this user ?,poista,Voulez vous vraiment supprimer cet utilisateur ?,,Želiš li zaista obrisati ovog korisnika?,Adakah anda benar-benar mahu memadam pengguna ini?,Vuoi davvero eliminare questo utente?,,Ben je zeker dat je deze gebruiker wil verwijderen?,Czy na pewno chcesz usunąć tego użytkownika?,*Você realmente deseja excluir este usuário?,Вы действительно хотите удалить данного пользователя?,¿Realmente quieres eliminar a este usuario?,Bạn có muốn xóa người dùng này thật không,Adakah anda benar-benar mahu memadam pengguna ini?
+Remove,Dëshiron të fshish këtë përdorues?,هل تريد فعلا محو المستخدم؟,Вы сапраўды жадаеце выдаліць дадзенага карыстальніка?,确定删除用户,Wollen Sie diesen Benutzer wirklich löschen?,Θέλετε πραγματικά να διαγράψετε αυτόν τον χρήστη;,Do you really want to delete this user ?,poista,Veux-tu vraiment supprimer cet utilisateur ?,,Želiš li zaista obrisati ovog korisnika?,Adakah anda benar-benar mahu memadam pengguna ini?,Vuoi davvero eliminare questo utente?,,Ben je zeker dat je deze gebruiker wil verwijderen?,Czy na pewno chcesz usunąć tego użytkownika?,*Você realmente deseja excluir este usuário?,Вы действительно хотите удалить данного пользователя?,¿Realmente quieres eliminar a este usuario?,Bạn có muốn xóa người dùng này thật không,Adakah anda benar-benar mahu memadam pengguna ini?
+Remove@vous,,,,,,,Do you really want to delete this user ?,,Voulez-vous vraiment supprimer cet utilisateur ?,,,,,,,,,,,,
 YesRemove,Po (fshi),نعم (محو),Так (выдаліць),确定（删除）,Ja (löschen),Ναι (Διαγραφή),Yes (delete),Kyllä poista,Oui (supprimer),,Da (obriši),Ya (padamkan),Si (rimuovi),,Ja (verwijder),Tak (usuń),*Sim (excluir),Да (удалить),Si (eliminar),Có (xóa),Ya (padamkan)
 NoCancel,Jo (anullo),لا (الغاء),Не (адмяніць),取消,Nein (Annullierer),Όχι (ακύρωση),No (cancel),Ei kumota,Non (annuler),,Ne (poništi),Tidak (membatalkan),No (annulla),,Nee (annuleer),Nie (anuluj),*Não (cancelar),Нет (отменить),No (anular),Không (quay Lại),Tidak (membatalkan)
 
@@ -1043,7 +1047,7 @@ imgLoadChooserTitle,Zgjidh imazhin për të ngarkuar,اختار الصورة ل�
 confirmBWText,Dëshiron të çngjyrosësh imazhin?,هل تريد ازالة لون الصورة؟,Хочаце выдаліць колер малюнак?,确认将图片去色？,Willst du das Bild verfärben,Θέλετε να αποχρωματίσετε την εικόνα,Do you want to discolor the image,varmistaa BW teksti,Voulez-vous décoloriser l'image,,Želiš li promijeniti boju slike?,Adakah anda mahu menghancurkan imej,Vuoi scolorire l'immagine,,Wil je deze kleurplaat terug wit maken?,Czy chcesz odbarwić obraz,*Você quer descolorir a imagem,Хотите обесцветить изображение?,¿Quieres decolorar la imagen?,Bạn có muốn bỏ màu của hình không?,Adakah anda mahu menghancurkan imej
 confirmBWTitle,Dëshiron të transformosh në bardhë e zi ?,تحويل الى ابيض و اسود,Пераўтварыць у чорнае і белае?,黑白化图片,In schwarz und weiß verwandeln?,Μετασχηματισμός σε μαύρο και άσπρο;,Transform in black and white ?,varmistaa BW tiedosto,Transformer en noir et blanc ?,,Želiš li pretvoriti sliku u crno-bijelo?,Mengubah dalam warna hitam dan putih?,Trasformare in bianco e nero?,,Omzetten in zwart-wit?,Przekształcić w czerni i bieli?,*Transforme em preto e branco?,Преобразовать в черное и белое?,¿Transformar en blanco y negro?,Chuyển sang chế độ,Mengubah dalam warna hitam dan putih?
 confirmBWHeader,Dëshiron të tranformosh imazhin në bardhë e zi?,تحويل الصورة الى ابيض و اسود,Пераўтварыць карцінку ў чорнае і белае?,确认将图片黑白化？,Verwandle das Bild in Schwarz-Weiß?,Μετατροπή της εικόνας σε ασπρόμαυρη;,Transform the image in black and white ?,varmistaa BW otsikko,Transformer l'image en noir et blanc ?,,Pretvori sliku u crno-bijelo,Mengubah imej dalam hitam dan putih,Trasformare l'immagine in banco e nero?,,Beeld omzetten in zwart wit ?,Zmień obraz na czarno-biały,*Transforme a imagem em preto e branco?,Преобразовать картинку в черное и белое?,¿Transformar la imagen en blanco y negro?,Chuyển hình sang,Mengubah imej dalam hitam dan putih
-ColorDesc,Ngjyros imazhe!,قم بالتلوين باستخدام اي صورة و حفظها,Размалюйце які-небудзь малюнак і захавайце яго.,填填色！,Färben Sie mit einem beliebigen Bild und speichern Sie das Bild.,Χρωμάτισε εικόνες!,Color images !,väri desc,Coloriez des images !,,Oboji bilo koju sliku i sačuvaj,Gambar berwarna!,Colora usando qualsiasi immagine e salvala,,Kleur om het even welke plaat en bewaar.,Zrób trochę kolorowania na dowolnym obrazie,a następnie go zapisz.,Раскрасьте какое-либо изображение и сохраните его.,Coloree usando cualquier imagen y luego guárdela,Tô màu một hình bất kì và lưu lại,Gambar berwarna!
+ColorDesc,Ngjyros imazhe!,قم بالتلوين باستخدام اي صورة و حفظها,Размалюйце які-небудзь малюнак і захавайце яго.,填填色！,Färben Sie mit einem beliebigen Bild und speichern Sie das Bild.,Χρωμάτισε εικόνες!,Color images !,väri desc,Colorie des images !,,Oboji bilo koju sliku i sačuvaj,Gambar berwarna!,Colora usando qualsiasi immagine e salvala,,Kleur om het even welke plaat en bewaar.,Zrób trochę kolorowania na dowolnym obrazie,a następnie go zapisz.,Раскрасьте какое-либо изображение и сохраните его.,Coloree usando cualquier imagen y luego guárdela,Tô màu một hình bất kì và lưu lại,Gambar berwarna!
 PrintImg,,,Раздрукаваць малюнак,,,,Print image,,Imprimer image,,,,,,,,,Распечатать изображение,,,
 Previous,,,,,,,Previous,,Précédent,,,,,,,,,,,,
 Next,,,,,,,Next,,Suivant,,,,,,,,,,,,
@@ -1127,7 +1131,7 @@ Player,Lojtar,لاعب,Гулец,播放器,Spieler,Παίχτης,Player,Pelaaj
 # TRAIN GAME
 
 # ERROR MESSAGES
-WII-error,Verifikim i direktorisë “Ku është?”,تثبت من دليل اللعبة اين هذا؟,"Праверце тэчку для гульні ""Дзе гэта?""",查找《它在哪》游戏目录,Überprüfen Spielverzeichnis « Wo ist es? »,Ελέγξτε «Πού είναι;,Check « Where is it? » Game directory,Tarkista «Missä se on? » Pelihakemisto,Vérifiez le répertoire du jeu « Où est-ce ? ».,,Provjeri,Semak « Di mana? » Arahan permainan,"Controllo cartella di gioco ""Dov'è?""""ontroll ",,Controleer de « Waar is het » Spel bestandslocatie,Sprawdź «Gdzie to jest? » Katalog gier,*Verifique «Onde está?,"Проверьте папку для игры ""Где это?""","Verifica el directorio del juego ""¿Donde está?""""erifica el di ",Kiểm tra Thư mục game,Semak «Di mana? » Arahan permainan
+WII-error,Verifikim i direktorisë “Ku është?”,تثبت من دليل اللعبة اين هذا؟,"Праверце тэчку для гульні ""Дзе гэта?""",查找《它在哪》游戏目录,Überprüfen Spielverzeichnis « Wo ist es? »,Ελέγξτε «Πού είναι;,Check « Where is it? » Game directory,Tarkista «Missä se on? » Pelihakemisto,Vérifie le dossier du jeu « Où est-ce ? ».,,Provjeri,Semak « Di mana? » Arahan permainan,"Controllo cartella di gioco ""Dov'è?""""ontroll ",,Controleer de « Waar is het » Spel bestandslocatie,Sprawdź «Gdzie to jest? » Katalog gier,*Verifique «Onde está?,"Проверьте папку для игры ""Где это?""","Verifica el directorio del juego ""¿Donde está?""""erifica el di ",Kiểm tra Thư mục game,Semak «Di mana? » Arahan permainan
 File %s is not supported,,,Файл %s не падыходзіць па тыпу,不支持文件 %s ,,,File %s is not supported,,Le fichier %s n'est pas compatible,,,,,,Bestand %s wordt niet ondersteund,,,Файл %s не подходит по типу,,,
 No video found,,,,,,,No video found,,Aucune vidéo trouvée,,,,,,,,,,,,
 SorryButReplayInvalid,,,Не можна пераграць гульню '{}',,,,Sorry but the game '{}' is not replayable.\nIt will be available in a next update.,,Désolé mais le jeu '{}' n'est pas rejouable.\nIl sera disponible dans une prochaine mise à jour.,,,,,,,,,Игра '{}' не может быть переигранна,,,

@@ -120,6 +120,8 @@ public class GazePlay {
      * Shows the page choosing the mode (games or evaluations), at startup and from the profile page.
      */
     public void goToModePage() {
+        // The choice of the mode says "vous", as GazePlay Eval (maintainer's decision of 30/11/2026)
+        translator.setFormalAddress(true);
         ModeSelectionContext modeSelectionContext = screens.newModeSelectionContext();
         modeSelectionContext.setUpOnStage(primaryScene);
         primaryStage.show();
@@ -132,6 +134,8 @@ public class GazePlay {
     public void chooseMode(AppMode mode) {
         log.info("Mode = {}", mode);
         this.mode = mode;
+        // The screens shared by the two modes (profiles, quit) say "tu" in the games and "vous" in the evaluations
+        translator.setFormalAddress(mode == AppMode.EVALUATIONS);
         goToUserPage();
     }
 

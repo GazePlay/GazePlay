@@ -42,4 +42,18 @@ public interface Translator {
      */
     Locale currentLocale();
 
+    /**
+     * Suffix of the key of the formal version ("vous" in French) of a text shared by the two modes, e.g.
+     * "ProfileChoose@vous" next to "ProfileChoose" (maintainer's decision of 30/11/2026: the part GazePlay Games says
+     * "tu", the part GazePlay Eval says "vous"; the texts of one mode only are written directly in its form).
+     */
+    String FORMAL_SUFFIX = "@vous";
+
+    /**
+     * Chooses the form of address of the texts shared by the two modes: formal (the choice of the mode, the evaluations)
+     * or familiar (the games, by default). A translator without formal versions ignores it.
+     */
+    default void setFormalAddress(boolean formal) {
+    }
+
 }

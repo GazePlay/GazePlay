@@ -26,9 +26,25 @@ public class DefaultTranslator implements Translator {
         this.multilinguism = multilinguism;
     }
 
+    /**
+     * Whether the texts shared by the two modes are given in their formal version, when they have one.
+     */
+    private volatile boolean formalAddress;
+
     @Override
     public String translate(final String key) {
+        if (formalAddress) {
+            final String formal = multilinguism.getTranslationIfPresent(key + FORMAL_SUFFIX, config.getLanguage());
+            if (formal != null) {
+                return formal;
+            }
+        }
         return multilinguism.getTranslation(key, config.getLanguage());
+    }
+
+    @Override
+    public void setFormalAddress(final boolean formal) {
+        this.formalAddress = formal;
     }
 
     @Override
