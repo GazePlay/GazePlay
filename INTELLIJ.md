@@ -11,7 +11,7 @@ Boot. Les commandes en ligne et la construction des distributions sont décrites
 | Configurations IntelliJ de type **Spring Boot** (IntelliJ Ultimate uniquement) | Configurations de type **Application**, disponibles aussi dans IntelliJ **Community** |
 | Classe principale `net.gazeplay.GazePlayLauncher` | **Inchangée** : `net.gazeplay.GazePlayLauncher` |
 | Zulu 17 | **Zulu 25 obligatoire** depuis le 21/10/2026 : le code est compilé pour Java 25. Avec un JDK plus ancien, le build s'arrête avec le message « GazePlay needs a JDK 25 or newer » |
-| JavaFX 21 à la compilation | JavaFX 21.0.13 à la compilation, fourni par Gradle : votre JDK n'a pas besoin d'inclure JavaFX |
+| JavaFX 21 à la compilation | JavaFX 21.0.13.1 à la compilation, fourni par Gradle : votre JDK n'a pas besoin d'inclure JavaFX |
 
 Les anciennes configurations Spring Boot de votre IntelliJ ne fonctionnent plus : supprimez-les toutes
 (*Run > Edit Configurations…*, catégorie *Spring Boot*). Celles qui lançaient les éditions AFSR ou BERA, ou passaient

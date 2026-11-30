@@ -23,7 +23,7 @@ jobs:
         run: echo "Version selected is -> ${{ github.event.inputs.bump }}"
 
       - name: Free Disk Space (Ubuntu)
-        uses: jlumbroso/free-disk-space@36e9a5af4eddb91fc11aec4c6f6f79b3cc0cb523 # main as of 2026-10-20, pinned
+        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0, pinned
         with:
           tool-cache: false
           android: true

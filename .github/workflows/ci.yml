@@ -18,6 +18,9 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
+          # Dependencies and wrapper kept between runs: Maven Central refused downloads with
+          # "429 Too Many Requests" before the compilation (several red runs in November 2026)
+          cache: 'gradle'
 
       - name: Run SpotBugs
         run: |
@@ -32,7 +35,7 @@ jobs:
           path: '**/build/spotbugs/'
 
   test:
-    # The JavaFX media of the tests (21.0.13) plays audio with the ffmpeg of the system, up to ffmpeg 6 (Ubuntu 24.04 has
+    # The JavaFX media of the tests (21.0.13.1) plays audio with the ffmpeg of the system, up to ffmpeg 6 (Ubuntu 24.04 has
     # 6.1). Pinned like package-linux: ubuntu-latest moves to Ubuntu 26
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -52,6 +55,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: ${{ matrix.java }}
+          cache: 'gradle'
 
       # JavaFX tests (TestFX ApplicationExtension) need a display; JavaFX media needs the ffmpeg libraries of the system
       # (without them the background music fails to load and the launch test reports the error), and an audio output
@@ -99,6 +103,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
+          cache: 'gradle'
 
       - name: Install virtual X server, ffmpeg and PulseAudio
         timeout-minutes: 15
@@ -141,6 +146,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
+          cache: 'gradle'
 
       # The bundled runtime (Zulu 25 with JavaFX 25) plays audio with the ffmpeg of the system, through PulseAudio
       # (below). The script limits each attempt in time and changes of mirror if one hangs
@@ -188,6 +194,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
+          cache: 'gradle'
 
       - name: Build the Windows distribution
         shell: pwsh
@@ -219,6 +226,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
+          cache: 'gradle'
 
       - name: Build the macOS Apple Silicon distribution
         run: |

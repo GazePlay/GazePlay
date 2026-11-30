@@ -9,7 +9,7 @@ Vous pouvez construire le projet à partir du code source en clonant ce dépôt 
 Veuillez vous référer au [Guide de contribution](CONTRIBUER.MD).
 ## Update
 Dernière mise à jour faite le 22/10/2026
-JDK et JRE livrée -> Java 25 (Azul Zulu 25.0.4.1), support jusqu'en 2033
+JDK et JRE livrée -> Java 25 (Azul Zulu 25.0.5.1), support jusqu'en 2033
 JavaFx -> 25 dans le runtime livré, API 21 à la compilation
 Gradle -> 9.8.2
 Configurer le projet dans IntelliJ IDEA : [INTELLIJ.md](INTELLIJ.md)

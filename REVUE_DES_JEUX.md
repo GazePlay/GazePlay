@@ -156,7 +156,7 @@ rien n'est corrigé.
 ### Dépendances : inventaire du 30/11/2026 (point 5 de l'ordre du jour)
 
 Versions comparées aux dernières versions stables publiées (Maven Central, portail des plugins Gradle, services.gradle.org,
-API d'Azul, releases GitHub), le 30/11/2026 vers 17 h. Rien n'est encore mis à jour.
+API d'Azul, releases GitHub), le 30/11/2026 vers 17 h. **Mises à jour faites le 30/11 au soir** (décision du mainteneur : tout sauf POI 6, à essayer à part avec l'export Excel d'Eval) : JRE Zulu 25.0.5.1 (JavaFX 25.0.5, sommes d'Azul vérifiées au téléchargement), Gradle 9.9.3 (somme et jar du wrapper officiels), logback, Gson, Guava, Mockito, JaCoCo, JavaFX 21.0.13.1, plugins lombok, license-report et spotbugs, free-disk-space sur la v2.0.0 ; cache des dépendances Gradle dans la CI (refus « 429 » de Maven Central).
 
 | Élément | Utilisé | Dernière | Nature |
 |---|---|---|---|
