@@ -115,7 +115,7 @@ rien n'est corrigé.
   raccourci », Bureau par défaut (trouvé par Windows : il peut être dans OneDrive).
 - A3. **Fait** (textes communs : version « @vous » choisie selon le mode, `Translator.setFormalAddress`). Tutoiement dans la partie Games, vouvoiement dans la partie Eval ; l'écran du choix du mode vouvoie ; les écrans
   communs (profils, réglages) suivent le mode choisi.
-- A4. Une seule majuscule, en début de libellé, partout dans l'application.
+- A4. **Fait** (26 textes ; « Saut de Biboule », ex-Biboule Jump ; « Gobelets passe-passe » ; colonne anglaise inchangée). Une seule majuscule, en début de libellé, partout dans l'application.
 - A5. « Multimédia » ; « Choisissez un profil utilisateur » (cartes et fenêtres gardent « utilisateur ») ; « Voir
   dossier » ; « La course des grenouilles ! ».
 - A6. Unités de temps des réglages : « (s) » partout.

@@ -96,7 +96,7 @@ Tapez les taupes qui essaient de sortir de la terre en les regardant.
 
 ![JeuTape](gazeplay/src/main/resources/data/common/Thumbnails/mole.png)
 
-## Gobelets Pass Pass
+## Gobelets passe-passe
 
 Trouvez la balle cachée au dessous d'un des gobelets après avoir été mixés.
 
@@ -163,7 +163,7 @@ Le jeu de taquin doit être résolu en regardant la piece de puzzle à bouger.
 
 ![Sliding-Puzzle](gazeplay/src/main/resources/data/common/Thumbnails/slidingpuzzle.png)
 
-## Biboule Jump
+## Saut de Biboule
 
 Sauter de nuage en nuage pour atteindre la plus haute altitude.
 
