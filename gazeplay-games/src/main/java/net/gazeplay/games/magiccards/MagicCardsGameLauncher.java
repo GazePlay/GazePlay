@@ -44,6 +44,9 @@ public class MagicCardsGameLauncher implements IGameLauncher<Stats, IGameVariant
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant, with its hearts
+     */
     static MagicCards create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                              final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {

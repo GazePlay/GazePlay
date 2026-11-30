@@ -42,6 +42,9 @@ public class ScratchCardGameLauncher implements IGameLauncher<Stats, IGameVarian
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant
+     */
     static ScratchCard create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                               final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {

@@ -127,6 +127,9 @@ public class Race extends Parent implements GameLifeCycle {
         this(gameContext, stats, variant, new ReplayablePseudoRandom(gameSeed));
     }
 
+    /**
+     * Creates the game with its random generator (a new one, or that of a replay).
+     */
     private Race(final IGameContext gameContext, final Stats stats, final RaceVariant variant,
                  final ReplayablePseudoRandom random) {
         this.gameContext = gameContext;
@@ -211,18 +214,30 @@ public class Race extends Parent implements GameLifeCycle {
         return background;
     }
 
+    /**
+     * @return the top of a lane of the pond
+     */
     private double laneTop(final int lane) {
         return dimension.getHeight() * (0.56 + lane * 0.105);
     }
 
+    /**
+     * @return the height of a lane
+     */
     private double laneHeight() {
         return dimension.getHeight() * 0.095;
     }
 
+    /**
+     * @return the horizontal position of the start of the frogs
+     */
     private double startX() {
         return dimension.getWidth() * 0.11;
     }
 
+    /**
+     * @return the horizontal position of the finish line
+     */
     private double finishX() {
         return dimension.getWidth() * 0.92;
     }
@@ -301,11 +316,17 @@ public class Race extends Parent implements GameLifeCycle {
         getChildren().add(catcher);
     }
 
+    /**
+     * @return the horizontal position of the mouth of the frog of the bank, where its tongue starts
+     */
     private double mouthX() {
         final double width = catcher.getFitHeight() * catcherImage.getWidth() / catcherImage.getHeight();
         return catcher.getLayoutX() + width * CATCHER_MOUTH_X;
     }
 
+    /**
+     * @return the vertical position of the mouth of the frog of the bank
+     */
     private double mouthY() {
         return catcher.getLayoutY() + catcher.getFitHeight() * CATCHER_MOUTH_Y;
     }
@@ -357,10 +378,16 @@ public class Race extends Parent implements GameLifeCycle {
         fly(bug);
     }
 
+    /**
+     * @return a horizontal position of the sky drawn at random, for a bug
+     */
     private double randomBugX() {
         return dimension.getWidth() * 0.04 + random.nextDouble() * (dimension.getWidth() * 0.92 - bugSize());
     }
 
+    /**
+     * @return a vertical position of the sky drawn at random, for a bug
+     */
     private double randomBugY() {
         return dimension.getHeight() * 0.1 + random.nextDouble() * (dimension.getHeight() * 0.36 - bugSize());
     }
@@ -550,12 +577,18 @@ public class Race extends Parent implements GameLifeCycle {
         play(show);
     }
 
+    /**
+     * Starts a new race, after the end of the previous one.
+     */
     private void restart() {
         dispose();
         gameContext.clear();
         launch();
     }
 
+    /**
+     * Plays an animation, kept to be stopped with the game.
+     */
     private void play(final Animation animation) {
         animations.add(animation);
         animation.play();

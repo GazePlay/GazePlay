@@ -261,6 +261,9 @@ public class Blocs implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * @return the next picture under the blocks: a picture of the user that can be read, else an animal
+     */
     private Image nextImage() {
         if (pictures == BlocsPictures.MY_IMAGES) {
             Image loaded = null;
@@ -285,6 +288,9 @@ public class Blocs implements GameLifeCycle {
         return image;
     }
 
+    /**
+     * Removes the blocks and stops following the gaze on them.
+     */
     private void clearBlocks() {
         for (final Block block : blocks) {
             gameContext.getGazeDeviceManager().removeEventFilter(block.shape);
@@ -297,6 +303,9 @@ public class Blocs implements GameLifeCycle {
         progress = 0;
     }
 
+    /**
+     * Shows at the top the blocks removed, out of all of them.
+     */
     private void showHud() {
         final double size = height * 0.03;
         final int total = level.getSide() * level.getSide();
@@ -350,6 +359,9 @@ public class Blocs implements GameLifeCycle {
         }
     }
 
+    /**
+     * Goes to a phase, its time starting from zero.
+     */
     private void setPhase(final Phase next) {
         phase = next;
         phaseTime = 0;
@@ -370,6 +382,9 @@ public class Blocs implements GameLifeCycle {
         return idle >= HELP;
     }
 
+    /**
+     * Makes the blocks removed fade away, by a time.
+     */
     private void vanish(final double seconds) {
         for (int i = vanishing.size() - 1; i >= 0; i--) {
             final Block block = vanishing.get(i);
@@ -386,6 +401,9 @@ public class Blocs implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the block looked at go on by a time (fixation mode), with its ring.
+     */
     private void fixate(final double seconds) {
         if (mode != BlocsMode.FIXATION || looked == null || Stats.isConfigMenuOpen()) {
             return;
@@ -405,6 +423,9 @@ public class Blocs implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a block: removed at once in the gaze mode, else its fixation starts again from zero.
+     */
     void lookAt(final Block block) {
         if (phase != Phase.PLAY) {
             return;
@@ -421,6 +442,9 @@ public class Blocs implements GameLifeCycle {
         ring.stop();
     }
 
+    /**
+     * The gaze leaves a block: its fixation stops.
+     */
     void lookAway(final Block block) {
         if (looked == block) {
             looked = null;
@@ -503,6 +527,9 @@ public class Blocs implements GameLifeCycle {
         reward.getChildren().setAll(star, pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         setPhase(Phase.OVER);
         loop.stop();

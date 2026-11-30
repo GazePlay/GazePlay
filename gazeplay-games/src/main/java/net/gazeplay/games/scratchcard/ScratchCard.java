@@ -365,6 +365,9 @@ public class ScratchCard implements GameLifeCycle {
         return Math.max(radius * 1.5, height * EDGE_MARGIN);
     }
 
+    /**
+     * @return a rectangle with rounded corners, used as a clip
+     */
     private static Rectangle rounded(final double w, final double h, final double arc) {
         final Rectangle clip = new Rectangle(w, h);
         clip.setArcWidth(arc);
@@ -405,6 +408,9 @@ public class ScratchCard implements GameLifeCycle {
         }
     }
 
+    /**
+     * Draws a star of the pattern of the coating, at a point.
+     */
     private void star(final double cx, final double cy, final double r) {
         final double[] xs = new double[10];
         final double[] ys = new double[10];
@@ -417,6 +423,9 @@ public class ScratchCard implements GameLifeCycle {
         scraper.fillPolygon(xs, ys, 10);
     }
 
+    /**
+     * @return the picture of the next card: an animal, or a picture of the user that can be read
+     */
     private Image nextImage() {
         if (pictures == ScratchCardPictures.ANIMALS) {
             return animals.pickRandomImage();
@@ -437,6 +446,9 @@ public class ScratchCard implements GameLifeCycle {
         return loaded;
     }
 
+    /**
+     * Shows at the top the cards uncovered (out of the cards of the game, when it has an end).
+     */
     private void showScore() {
         final String text = gameContext.getTranslator().translate("ScratchCards") + " " + uncovered
             + (end.getCards() > 0 ? " / " + end.getCards() : "");
@@ -641,6 +653,9 @@ public class ScratchCard implements GameLifeCycle {
         reward.getChildren().setAll(star, pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -648,6 +663,9 @@ public class ScratchCard implements GameLifeCycle {
         gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
     }
 
+    /**
+     * Removes the card and stops following the gaze on it.
+     */
     private void removeCard() {
         if (zone != null) {
             gameContext.getGazeDeviceManager().removeEventFilter(zone);

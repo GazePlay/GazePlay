@@ -335,6 +335,9 @@ public class BottleGame implements GameLifeCycle {
         };
     }
 
+    /**
+     * Shows at the top the bottles broken (out of those to break), the series, and the hearts when the game has them.
+     */
     private void showHud() {
         final double fontSize = height * 0.03;
         final Group bottlesPill = GameStyle.pill(gameContext.getTranslator().translate("BottleCount") + " " + broken
@@ -491,6 +494,9 @@ public class BottleGame implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Removes the bottles and stops following the gaze on them.
+     */
     private void clearBottles() {
         for (final Bottle bottle : bottles) {
             gameContext.getGazeDeviceManager().removeEventFilter(bottle.glass);
@@ -553,11 +559,17 @@ public class BottleGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Goes to a phase, its time starting from zero.
+     */
     private void setPhase(final Phase next) {
         phase = next;
         phaseTime = 0;
     }
 
+    /**
+     * Makes the fixation on the bottle looked at go on by a time, with its ring; a bottle no longer standing is left.
+     */
     private void fixate(final double seconds) {
         if (looked == null || Stats.isConfigMenuOpen()) {
             return;
@@ -589,6 +601,9 @@ public class BottleGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a bottle: its fixation starts again from zero.
+     */
     void lookAt(final Bottle bottle) {
         if (looked == bottle) {
             return;
@@ -598,6 +613,9 @@ public class BottleGame implements GameLifeCycle {
         ring.stop();
     }
 
+    /**
+     * The gaze leaves a bottle: its fixation stops.
+     */
     void lookAway(final Bottle bottle) {
         if (looked == bottle) {
             looked = null;
@@ -638,6 +656,9 @@ public class BottleGame implements GameLifeCycle {
         gameContext.getSoundManager().add(SOUNDS + "throw.wav");
     }
 
+    /**
+     * Makes the balls fly to their bottles, by a time; a ball arriving breaks its bottle.
+     */
     private void moveBalls(final double seconds) {
         final Iterator<Ball> it = balls.iterator();
         while (it.hasNext()) {
@@ -694,6 +715,9 @@ public class BottleGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the shards fall and spin, by a time, and removes the old ones.
+     */
     private void moveShards(final double seconds) {
         final Iterator<Shard> it = shards.iterator();
         while (it.hasNext()) {
@@ -737,6 +761,9 @@ public class BottleGame implements GameLifeCycle {
         reward.getChildren().setAll(star, pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         setPhase(Phase.OVER);
         loop.stop();

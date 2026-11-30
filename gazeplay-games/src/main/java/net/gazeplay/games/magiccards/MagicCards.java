@@ -321,6 +321,9 @@ public class MagicCards implements GameLifeCycle {
         showBand(winners.size() > 1 ? "MagicWatchMany" : "MagicWatch");
     }
 
+    /**
+     * @return the next picture of a card: an animal, or a picture of the user that can be read
+     */
     private Image nextImage() {
         if (pictures == MagicCardsPictures.ANIMALS) {
             return animals.pickRandomImage();
@@ -494,6 +497,9 @@ public class MagicCards implements GameLifeCycle {
         gameContext.getSoundManager().add(SLIDE_SOUND);
     }
 
+    /**
+     * Makes the fixation on the card looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null) {
             return;
@@ -519,6 +525,9 @@ public class MagicCards implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a card that can be chosen: its fixation starts again from zero.
+     */
     void lookAt(final Card card) {
         if (looked == card || !canChoose(card)) {
             return;
@@ -532,6 +541,9 @@ public class MagicCards implements GameLifeCycle {
         card.showRing(!gameContext.isSelectionBlocked());
     }
 
+    /**
+     * The gaze leaves a card: its fixation stops.
+     */
     void lookAway(final Card card) {
         if (looked == card) {
             card.showRing(false);
@@ -540,6 +552,9 @@ public class MagicCards implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether a card can be chosen: face down, while playing, the menu Esc closed
+     */
     private boolean canChoose(final Card card) {
         return phase == Phase.PLAY && !card.isTurned() && !Stats.isConfigMenuOpen();
     }
@@ -653,6 +668,9 @@ public class MagicCards implements GameLifeCycle {
         reward.getChildren().setAll(star, pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -660,6 +678,9 @@ public class MagicCards implements GameLifeCycle {
         gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
     }
 
+    /**
+     * Removes the cards and stops following the gaze on them.
+     */
     private void removeCards() {
         for (final Card card : cards) {
             gameContext.getGazeDeviceManager().removeEventFilter(card.node);
