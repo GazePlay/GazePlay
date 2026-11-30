@@ -48,6 +48,12 @@ par écran, avec le mainteneur :
    (Gradle reste en 9.x, l'API JavaFX en 21 tant qu'il n'y a pas de Monocle plus récent).
 6. **Commentaires du code** (demande du mainteneur du 30/11) : vérifier que les fonctions ont un commentaire
    (Javadoc des classes et méthodes publiques au moins) ; faire l'état des lieux par module, puis compléter.
+   **Fait le 30/11/2026** (règle validée : toutes les classes et méthodes publiques, une ligne suffit pour un
+   accesseur ; les méthodes privées seulement quand leur nom ne dit pas ce qu'elles font ; en anglais, comme le code) :
+   commits de `140734f87` (gaze, commons) à `01a2c5ac1` (results), un par module et un par groupe de jeux pour
+   `gazeplay-games` (230 déclarations publiques, 650 méthodes privées ou de paquet). Rien que des lignes ajoutées ;
+   compilation et Javadoc sans erreur à chaque commit. Chaque texte qui décrit un comportement a été relu dans le
+   code ; les accesseurs et méthodes d'un mot évident (`getRing`, `clamp`…) restent sans commentaire.
 7. **Arborescence du projet** (demande du mainteneur du 30/11) : revoir que chaque fichier est au bon endroit
    (racine du dépôt, documents `.md`, scripts `gradle/`, ressources, paquets Java des modules) ; proposer les
    déplacements avant de les faire.
