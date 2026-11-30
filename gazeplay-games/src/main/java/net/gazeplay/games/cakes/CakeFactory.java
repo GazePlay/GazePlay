@@ -374,6 +374,10 @@ public class CakeFactory implements GameLifeCycle {
         showScore();
     }
 
+    /**
+     * Shows at the top right the cakes made (out of the cakes of the game, when it has an end), and the hearts when the
+     * game has them.
+     */
     private void showScore() {
         final String text = gameContext.getTranslator().translate("CakesDone") + " " + cakes
             + (end.getCakes() > 0 ? " / " + end.getCakes() : "");
@@ -563,14 +567,23 @@ public class CakeFactory implements GameLifeCycle {
         gameContext.onGameStarted();
     }
 
+    /**
+     * @return the radius of the round choice buttons
+     */
     private double buttonRadius() {
         return Math.min(height * 0.075, width * 0.04);
     }
 
+    /**
+     * @return the layer of the cake being made, the top one
+     */
     private Layer currentLayer() {
         return layers.get(layers.size() - 1);
     }
 
+    /**
+     * @return an icon of a button, in the main color, centered on (0, 0)
+     */
     private Node icon(final String name) {
         final double size = buttonRadius();
         final SVGPath shape = GameStyle.icon(name, size);
@@ -596,6 +609,9 @@ public class CakeFactory implements GameLifeCycle {
         return mode == CakesMode.COPY && removed.contains(removedKey(part, value));
     }
 
+    /**
+     * Removes the choice buttons and their fixation.
+     */
     private void clearButtons() {
         for (final Choice choice : choices) {
             gameContext.getGazeDeviceManager().removeEventFilter(choice.disc);
@@ -752,6 +768,9 @@ public class CakeFactory implements GameLifeCycle {
         return ry * Math.sqrt(Math.max(0, 1 - Math.pow(x / (w / 2), 2)));
     }
 
+    /**
+     * @return a heart of a color, a decoration of the cakes
+     */
     private static Node heart(final double cx, final double cy, final double size, final Color color) {
         final SVGPath heart = new SVGPath();
         heart.setContent("M 0 -0.3 C -0.15 -0.75 -0.95 -0.6 -0.9 -0.05 C -0.85 0.35 -0.3 0.6 0 0.9 "
@@ -766,6 +785,9 @@ public class CakeFactory implements GameLifeCycle {
         return heart;
     }
 
+    /**
+     * @return a sweet of a kind put on a layer (a pearl, ...), its size from the width of the cake
+     */
     private static Node sweet(final int kind, final double x, final double y, final double w, final Random rnd) {
         return switch (kind) {
             case 0 -> {
@@ -892,6 +914,9 @@ public class CakeFactory implements GameLifeCycle {
         return group;
     }
 
+    /**
+     * Draws the cake being made, on its plate.
+     */
     private void drawCake() {
         final Group cake = cakePicture(layers, decoration, baseWidth, Set.of());
         cake.setLayoutX(cakeX);
@@ -927,6 +952,9 @@ public class CakeFactory implements GameLifeCycle {
         drawModel(Set.of());
     }
 
+    /**
+     * Draws the model on its card at the right, its layers of the given numbers highlighted (the wrong ones of a cake).
+     */
     private void drawModel(final Set<Integer> highlight) {
         final double cardWidth = width * 0.3;
         final double w = Math.min(cardWidth * 0.62, baseWidth * 0.7);
@@ -936,6 +964,9 @@ public class CakeFactory implements GameLifeCycle {
         modelGroup.getChildren().setAll(cake);
     }
 
+    /**
+     * @return whether the model is shown: always, or for a while at the start and when asked again in the hidden levels
+     */
     private boolean isModelShown() {
         return !level.isHidden() || modelTime < MODEL_SHOWN || modelAgain > 0 || blinkLeft > 0;
     }
@@ -1025,6 +1056,9 @@ public class CakeFactory implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the button looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null || Stats.isConfigMenuOpen()) {
             return;
@@ -1050,6 +1084,9 @@ public class CakeFactory implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a button: its fixation starts again from zero.
+     */
     void lookAt(final Choice choice) {
         if (looked == choice) {
             return;
@@ -1059,6 +1096,9 @@ public class CakeFactory implements GameLifeCycle {
         ring.stop();
     }
 
+    /**
+     * The gaze leaves a button: its fixation stops.
+     */
     void lookAway(final Choice choice) {
         if (looked == choice) {
             looked = null;
@@ -1169,6 +1209,9 @@ public class CakeFactory implements GameLifeCycle {
         }
     }
 
+    /**
+     * Adds a layer falling on the cake, whose sponge is chosen next.
+     */
     private void addLayer() {
         layers.add(new Layer());
         drawCake();
@@ -1180,6 +1223,9 @@ public class CakeFactory implements GameLifeCycle {
         top.setTranslateY(-height * 0.25);
     }
 
+    /**
+     * The cake is finished: compared with the model in the copy mode (a mistake when it differs), else rewarded.
+     */
     private void cakeDone() {
         clearButtons();
         if (mode == CakesMode.COPY) {
@@ -1293,6 +1339,9 @@ public class CakeFactory implements GameLifeCycle {
         reward.getChildren().setAll(star, pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();

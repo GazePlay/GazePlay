@@ -53,16 +53,25 @@ public class SurviveAgainstRobotsLauncher implements IGameLauncher<Stats, IGameV
         return game;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static SurviveLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? SurviveLevel.of(grouped.getGroup())
             : SurviveLevel.NORMAL;
     }
 
+    /**
+     * @return the shot of a variant, automatic by default
+     */
     static SurviveShot shotOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? SurviveShot.of(grouped.getSubGroup())
             : SurviveShot.AUTOMATIC;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static SurviveEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? SurviveEnd.of(grouped.getValue())
             : SurviveEnd.ENDLESS;

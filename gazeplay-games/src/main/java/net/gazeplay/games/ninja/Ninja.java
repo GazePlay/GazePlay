@@ -287,6 +287,9 @@ public class Ninja implements GameLifeCycle {
         return GAME_IMAGES.computeIfAbsent(name, key -> new Image("data/ninja/images/" + key + ".png"));
     }
 
+    /**
+     * Follows whether the gaze and the mouse are on the target, from their events.
+     */
     private void onPointer(final Event event) {
         final var type = event.getEventType();
         if (type == GazeEvent.GAZE_ENTERED || type == GazeEvent.GAZE_MOVED) {
@@ -300,6 +303,9 @@ public class Ninja implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether the gaze or the mouse is on the target
+     */
     private boolean pointerOnTarget() {
         return onGaze || onMouse;
     }
@@ -325,10 +331,16 @@ public class Ninja implements GameLifeCycle {
         placeTarget();
     }
 
+    /**
+     * @return a random number between two others (their middle when they are in the wrong order)
+     */
     private double randomBetween(final double min, final double max) {
         return max <= min ? (min + max) / 2 : min + (max - min) * random.nextDouble();
     }
 
+    /**
+     * Sets where the target goes.
+     */
     private void setWayTo(final double x, final double y) {
         toX = x;
         toY = y;
@@ -348,6 +360,9 @@ public class Ninja implements GameLifeCycle {
         toY = forward ? y1 : y0;
     }
 
+    /**
+     * @return the image of the next target: a fruit, or a picture of the user that can be read
+     */
     private Image nextImage() {
         if (target == NinjaTarget.FRUITS) {
             return fruitImages[nextIndex(FRUITS.length)];
@@ -392,11 +407,17 @@ public class Ninja implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return the largest square in the middle of an image, shown in the round target
+     */
     private static Rectangle2D centerSquare(final Image image) {
         final double side = Math.min(image.getWidth(), image.getHeight());
         return new Rectangle2D((image.getWidth() - side) / 2, (image.getHeight() - side) / 2, side, side);
     }
 
+    /**
+     * Puts the target, and its ring, at its position.
+     */
     private void placeTarget() {
         fruit.setLayoutX(fruitX);
         fruit.setLayoutY(fruitY);
@@ -591,6 +612,9 @@ public class Ninja implements GameLifeCycle {
         half(angle, x, y, r, 1, Math.cos(across), Math.sin(across));
     }
 
+    /**
+     * Shows a half of the cut target, on one side of the cut (-1 or 1), flying away from the other.
+     */
     private void half(final double angle, final double x, final double y, final double r, final int side,
                       final double acrossX, final double acrossY) {
         final ImageView part = new ImageView(image);
@@ -626,6 +650,9 @@ public class Ninja implements GameLifeCycle {
         play(animation);
     }
 
+    /**
+     * Plays an animation, kept until its end to be stopped with the game.
+     */
     private void play(final Transition transition) {
         running.add(transition);
         final var finished = transition.getOnFinished();
@@ -638,6 +665,9 @@ public class Ninja implements GameLifeCycle {
         transition.play();
     }
 
+    /**
+     * Shows at the top right the targets cut (out of the targets of the game, when it has an end).
+     */
     private void showHud() {
         hud.getChildren().clear();
         final String score = gameContext.getTranslator().translate("NinjaScore") + " " + cuts
@@ -649,6 +679,9 @@ public class Ninja implements GameLifeCycle {
         hud.getChildren().add(pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void win() {
         phase = Phase.OVER;
         loop.stop();

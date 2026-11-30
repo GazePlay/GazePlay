@@ -43,6 +43,9 @@ public class LadderGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant: its mode, its level, its end, its pictures and its hearts
+     */
     static Ladder create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                          final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {

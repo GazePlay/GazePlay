@@ -43,6 +43,9 @@ public class CakesGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant: its mode, its level, its end and its hearts
+     */
     static CakeFactory create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                               final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {

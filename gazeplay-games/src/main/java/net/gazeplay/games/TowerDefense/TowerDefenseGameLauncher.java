@@ -44,16 +44,25 @@ public class TowerDefenseGameLauncher implements IGameLauncher<Stats, IGameVaria
         return new TowerDefenseStats(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
     }
 
+    /**
+     * @return how the waves of a variant are sent, on demand by default
+     */
     static TowerDefenseWaves wavesOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? TowerDefenseWaves.of(grouped.getGroup())
             : TowerDefenseWaves.ON_DEMAND;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static TowerDefenseLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? TowerDefenseLevel.of(grouped.getSubGroup())
             : TowerDefenseLevel.NORMAL;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static TowerDefenseEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? TowerDefenseEnd.of(grouped.getValue())
             : TowerDefenseEnd.ENDLESS;

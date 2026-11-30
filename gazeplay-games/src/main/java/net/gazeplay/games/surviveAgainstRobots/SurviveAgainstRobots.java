@@ -301,6 +301,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         }
     }
 
+    /**
+     * The Biboule goes towards the gaze or the mouse.
+     */
     private void aim(final Event event) {
         if (event instanceof GazeEvent gaze && (gaze.getEventType() == GazeEvent.GAZE_MOVED
             || gaze.getEventType() == GazeEvent.GAZE_ENTERED)) {
@@ -319,14 +322,23 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         aiming = true;
     }
 
+    /**
+     * @return the radius of the Biboule for the collisions
+     */
     private double playerRadius() {
         return playerSize * 0.42;
     }
 
+    /**
+     * @return the size of a robot
+     */
     private double robotSize() {
         return height * 0.11;
     }
 
+    /**
+     * @return the factor of the speed of the robots: lower while the bonus slowing them lasts, else 1
+     */
     private double slow() {
         return effects.containsKey(BonusKind.SLOW) ? SLOW_FACTOR : 1;
     }
@@ -386,6 +398,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         }
     }
 
+    /**
+     * Moves the Biboule towards where it is aimed, by a time, without leaving the game area.
+     */
     private void movePlayer(final double dt) {
         if (!aiming) {
             return;
@@ -413,6 +428,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         return Math.max(min, Math.min(max, value));
     }
 
+    /**
+     * Puts the Biboule and its shield at its position; it blinks while it cannot be hurt after a life lost.
+     */
     private void placePlayer() {
         playerView.setLayoutX(playerX - playerSize * 1.25 / 2);
         playerView.setLayoutY(playerY - playerSize / 2);
@@ -430,6 +448,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         return Math.min(level.getRobots(), 1 + destroyed / MORE_ROBOTS_EACH);
     }
 
+    /**
+     * Adds a robot after a delay while there are fewer than wanted, far from the Biboule and from where it goes.
+     */
     private void spawnRobots(final double dt) {
         if (robots.size() >= wantedRobots()) {
             return;
@@ -471,6 +492,10 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         return robot;
     }
 
+    /**
+     * Shoots at a regular pace (faster with the fire bonus): at the nearest robot in the automatic mode, else the way
+     * the Biboule goes.
+     */
     private void shoot(final double dt) {
         shotWait -= dt;
         if (shotWait > 0) {
@@ -519,6 +544,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         return nearest;
     }
 
+    /**
+     * A robot touching the Biboule hurts it; a bonus touched is taken.
+     */
     private void touchRobots() {
         for (final Robot robot : robots) {
             if (robot.appearing <= 0
@@ -581,6 +609,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return a bonus of a kind added at a position
+     */
     Bonus addBonus(final BonusKind kind, final double x, final double y) {
         final Bonus bonus = new Bonus(kind, x, y);
         bonuses.add(bonus);
@@ -606,6 +637,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Shows an image for a moment at a position, growing (an explosion...).
+     */
     private void flash(final Image image, final double x, final double y, final double size) {
         final ImageView view = new ImageView(image);
         view.setFitWidth(size * 1.25);
@@ -624,6 +658,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         fade.play();
     }
 
+    /**
+     * @return whether the top bar must be drawn again: seconds left or bonuses changed
+     */
     private boolean hudChanged() {
         if (end.getSeconds() > 0 && (int) Math.ceil(timeLeft) != shownSeconds) {
             return true;
@@ -692,11 +729,17 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         }
     }
 
+    /**
+     * Stops the game loop.
+     */
     private void stopPlaying() {
         phase = Phase.OVER;
         loop.stop();
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen, once.
+     */
     private void win() {
         if (phase != Phase.PLAY) {
             return;

@@ -261,14 +261,23 @@ public class Ladder implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return the horizontal position on screen of an upright of the ladder
+     */
     private double x(final int column) {
         return left + column * columnWidth;
     }
 
+    /**
+     * @return the vertical position on screen of a row of the ladder
+     */
     private double y(final double row) {
         return top + row * rowHeight;
     }
 
+    /**
+     * @return the radius of the start buttons above the uprights
+     */
     private double startRadius() {
         return Math.min(height * 0.06, columnWidth * 0.3);
     }
@@ -307,6 +316,9 @@ public class Ladder implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Draws the uprights and the rungs of the ladder.
+     */
     private void drawLadder() {
         ladderLayer.getChildren().clear();
         final double stroke = Math.max(5, height * 0.012);
@@ -328,6 +340,9 @@ public class Ladder implements GameLifeCycle {
         }
     }
 
+    /**
+     * Draws the pictures under the uprights, each on a card.
+     */
     private void drawPictures() {
         picturesLayer.getChildren().clear();
         pictureNodes.clear();
@@ -423,12 +438,19 @@ public class Ladder implements GameLifeCycle {
         }
     }
 
+    /**
+     * Creates a start button above each upright.
+     */
     private void buildStarts() {
         for (int column = 0; column < level.getLines(); column++) {
             starts.add(new Start(column));
         }
     }
 
+    /**
+     * Shows the hint on the right start after {@value #HINT_AFTER} mistakes on the same ladder (aim mode), else hides
+     * it.
+     */
     private void updateHint() {
         final int right = mode == LadderMode.AIM && mistakesOnLadder >= HINT_AFTER ? startFor(target) : -1;
         for (final Start start : starts) {
@@ -436,6 +458,9 @@ public class Ladder implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows at the top the count of the games, after the hearts when the game has them.
+     */
     private void showHud() {
         final double size = height * 0.03;
         final Group count = GameStyle.pill(gameContext.getTranslator().translate("LadderGames") + " " + games
@@ -503,6 +528,9 @@ public class Ladder implements GameLifeCycle {
         return -1;
     }
 
+    /**
+     * Removes the way drawn and the Biboule, and puts the pictures back in place.
+     */
     private void clearWay() {
         wayLayer.getChildren().clear();
         biboule.setVisible(false);
@@ -571,11 +599,17 @@ public class Ladder implements GameLifeCycle {
         }
     }
 
+    /**
+     * Goes to a phase, its time starting from zero.
+     */
     private void setPhase(final Phase next) {
         phase = next;
         phaseTime = 0;
     }
 
+    /**
+     * Makes the picture reached jump (right one) or shake (wrong one), by a time.
+     */
     private void animatePicture(final double seconds) {
         if (arrival < 0) {
             return;
@@ -591,6 +625,9 @@ public class Ladder implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the start looked at go on by a time, with its ring.
+     */
     private void fixate(final double seconds) {
         if (looked == null || looked.isTried() || Stats.isConfigMenuOpen()) {
             return;
@@ -610,10 +647,16 @@ public class Ladder implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return the vertical position of the start buttons, above the ladder
+     */
     private double startY() {
         return top - height * 0.09;
     }
 
+    /**
+     * The gaze enters a start: its fixation starts again from zero.
+     */
     void lookAt(final Start start) {
         if (looked == start) {
             return;
@@ -623,6 +666,9 @@ public class Ladder implements GameLifeCycle {
         ring.stop();
     }
 
+    /**
+     * The gaze leaves a start: its fixation stops.
+     */
     void lookAway(final Start start) {
         if (looked == start) {
             looked = null;
@@ -651,10 +697,16 @@ public class Ladder implements GameLifeCycle {
         setPhase(Phase.RUN);
     }
 
+    /**
+     * @return the distance on screen between two points of the way, given in uprights and rows
+     */
     private double length(final double[] a, final double[] b) {
         return Math.hypot((b[0] - a[0]) * columnWidth, (b[1] - a[1]) * rowHeight);
     }
 
+    /**
+     * Puts the middle of the Biboule at a position on screen.
+     */
     private void placeBiboule(final double px, final double py) {
         biboule.setX(px - biboule.getBoundsInLocal().getWidth() / 2);
         biboule.setY(py - biboule.getBoundsInLocal().getHeight() / 2);
@@ -787,6 +839,9 @@ public class Ladder implements GameLifeCycle {
         message.getChildren().add(pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         setPhase(Phase.OVER);
         loop.stop();
@@ -900,6 +955,9 @@ public class Ladder implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return a color for a style sheet, e.g. "rgb(46, 139, 71)"
+     */
     private static String toCss(final Color color) {
         return String.format("rgb(%d, %d, %d)", (int) (color.getRed() * 255), (int) (color.getGreen() * 255),
             (int) (color.getBlue() * 255));

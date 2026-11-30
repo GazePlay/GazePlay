@@ -420,6 +420,9 @@ public class TowerDefense implements GameLifeCycle {
         tickWaves();
     }
 
+    /**
+     * Makes the snow of the blizzard fall by a tick, while it lasts.
+     */
     private void tickBlizzard() {
         if (blizzardTicks > 0) {
             blizzardTicks--;
@@ -458,6 +461,9 @@ public class TowerDefense implements GameLifeCycle {
         enemies.forEach(enemy -> enemy.setFrozen(true));
     }
 
+    /**
+     * Wins after the last wave, and sends the next wave after a delay in the automatic mode.
+     */
     private void tickWaves() {
         final boolean waveOver = enemiesSent >= enemiesToSend && enemies.isEmpty();
         if (waveOver && end.getWaves() > 0 && waveCount.get() >= end.getWaves()) {
@@ -478,10 +484,16 @@ public class TowerDefense implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether the last wave of a game with an end was sent
+     */
     private boolean lastWaveSent() {
         return end.getWaves() > 0 && waveCount.get() >= end.getWaves();
     }
 
+    /**
+     * Shows the seconds before the next wave, while it waits.
+     */
     private void showNextWave() {
         if (nextWaveLabel == null) {
             return;
@@ -532,6 +544,9 @@ public class TowerDefense implements GameLifeCycle {
         gameContext.getGazeDeviceManager().addEventFilter(node);
     }
 
+    /**
+     * @return the size of the texts, from the size of a tile
+     */
     private double fontSize() {
         return Math.max(14, tileWidth.get() / 2.4);
     }
@@ -574,6 +589,9 @@ public class TowerDefense implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return a new tower of a type on a tile
+     */
     private Tower newTower(final int col, final int row, final int type) {
         return switch (type) {
             case DOUBLE_TOWER -> new DoubleTower(col, row, projectiles, enemies);
@@ -730,16 +748,25 @@ public class TowerDefense implements GameLifeCycle {
         return label;
     }
 
+    /**
+     * Shows the lives of the castle.
+     */
     private void showLife() {
         // As big as the icons of the money and the waves (a tile); the map is the background: dark enough for white
         lifeView.getChildren().setAll(GameStyle.lives(life.get(), level.getLives(), tileHeight.get(),
             gameContext.getRoot().getWidth() * 0.35, true));
     }
 
+    /**
+     * Shows the money.
+     */
     private void showMoney() {
         moneyLabel.setText(String.valueOf((int) Math.round(money.get())));
     }
 
+    /**
+     * Shows the waves sent (out of the waves of the game, when it has an end).
+     */
     private void showWaves() {
         waveCountLabel.setText(waveCount.get() + (end.getWaves() > 0 ? " / " + end.getWaves() : ""));
     }
@@ -800,6 +827,9 @@ public class TowerDefense implements GameLifeCycle {
         }
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen, once.
+     */
     private void win() {
         if (phase != Phase.PLAY) {
             return;
@@ -935,12 +965,18 @@ public class TowerDefense implements GameLifeCycle {
         }
     }
 
+    /**
+     * Closes the shop if it is this one.
+     */
     private void closeShop(final Group group) {
         if (shop == group) {
             closeShop();
         }
     }
 
+    /**
+     * Closes the shop of a tower place, and its fixation.
+     */
     private void closeShop() {
         if (shop != null) {
             ringOwner = null;

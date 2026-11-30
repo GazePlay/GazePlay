@@ -43,35 +43,56 @@ public class NinjaGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return game(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant: its way, its speed, its cut, its end and its targets
+     */
     private static Ninja game(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                               final double gameSeed) {
         return new Ninja(gameContext, stats, trajectoryOf(gameVariant), speedOf(gameVariant), cutOf(gameVariant),
             endOf(gameVariant), targetOf(gameVariant), gameSeed);
     }
 
+    /**
+     * @return the way of the targets of a variant, random by default
+     */
     static NinjaTrajectory trajectoryOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? NinjaTrajectory.of(grouped.getValue())
             : NinjaTrajectory.RANDOM;
     }
 
+    /**
+     * @return the speed of a variant, normal by default
+     */
     static NinjaSpeed speedOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? NinjaSpeed.of(grouped.getSubGroup())
             : NinjaSpeed.NORMAL;
     }
 
+    /**
+     * @return the targets of a variant, fruits by default
+     */
     static NinjaTarget targetOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? NinjaTarget.of(grouped.getGroup())
             : NinjaTarget.FRUITS;
     }
 
+    /**
+     * @return the cut of a variant (first extra value)
+     */
     static NinjaCut cutOf(final IGameVariant gameVariant) {
         return NinjaCut.of(extra(gameVariant, 0));
     }
 
+    /**
+     * @return the end of a variant (second extra value)
+     */
     static NinjaEnd endOf(final IGameVariant gameVariant) {
         return NinjaEnd.of(extra(gameVariant, 1));
     }
 
+    /**
+     * @return an extra value of a variant, null when there is none
+     */
     private static String extra(final IGameVariant gameVariant, final int index) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             final List<String> extras = grouped.getExtras();
