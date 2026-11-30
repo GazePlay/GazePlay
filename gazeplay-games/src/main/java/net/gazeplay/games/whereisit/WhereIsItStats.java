@@ -17,16 +17,25 @@ import java.util.LinkedList;
  */
 public class WhereIsItStats extends HiddenItemsGamesStats {
 
+    /**
+     * Statistics of a game being played, saved in the folder of the game of this name.
+     */
     public WhereIsItStats(Scene scene, String gameName) {
         super(scene);
         this.gameName = gameName;
     }
 
+    /**
+     * Statistics of a replayed game of this name, read from its replayData.json.
+     */
     public WhereIsItStats(Scene scene, String gameName, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         this.gameName = gameName;
     }
 
+    /**
+     * Sets the name of the game, which names its folder of statistics.
+     */
     protected void setName(String gameName) {
         this.gameName = gameName;
     }

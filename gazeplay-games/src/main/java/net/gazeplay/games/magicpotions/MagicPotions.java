@@ -91,6 +91,10 @@ public class MagicPotions implements GameLifeCycle {
     private static final Color[] POTION_COLORS = {Color.rgb(229, 57, 53), Color.rgb(253, 216, 53),
         Color.rgb(30, 136, 229)};
 
+    /**
+     * The phases of a round of the game (MEMORIZE, PLAY, FLY, WRONG, REMIND, FUSION, DRINK, SERVED, SHOW, OVER): the
+     * current one decides what a gaze, a click or the end of an animation does.
+     */
     enum Phase { MEMORIZE, PLAY, FLY, WRONG, REMIND, FUSION, DRINK, SERVED, SHOW, OVER }
 
     private final IGameContext gameContext;

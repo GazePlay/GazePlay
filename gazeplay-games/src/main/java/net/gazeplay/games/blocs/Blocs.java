@@ -68,6 +68,10 @@ public class Blocs implements GameLifeCycle {
         Color.rgb(130, 200, 150), Color.rgb(190, 150, 220), Color.rgb(245, 200, 90)};
     private static final String SOUNDS = "data/blocs/sounds/";
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, REWARD, OVER): the current one decides what a gaze, a click or the
+     * end of an animation does.
+     */
     enum Phase { WAIT, PLAY, REWARD, OVER }
 
     private final IGameContext gameContext;

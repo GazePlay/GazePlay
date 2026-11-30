@@ -82,8 +82,15 @@ public class Moles implements GameLifeCycle {
         {0.20, 0.48, 1.04}, {0.50, 0.48, 1.04}, {0.80, 0.48, 1.04},
         {0.20, 0.84, 1.15}, {0.50, 0.84, 1.15}, {0.80, 0.84, 1.15}};
 
+    /**
+     * The phases of a round of the game (PLAY, OVER): the current one decides what a gaze, a click or the end of an
+     * animation does.
+     */
     enum Phase { PLAY, OVER }
 
+    /**
+     * The states of a mole: in its hole, coming out, out (it can be hit), going back.
+     */
     enum State { HIDDEN, RISING, UP, FALLING }
 
     private static final Map<String, Image> GAME_IMAGES = new HashMap<>();

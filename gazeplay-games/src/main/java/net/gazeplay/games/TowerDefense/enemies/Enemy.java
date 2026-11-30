@@ -27,6 +27,10 @@ public abstract class Enemy {
     @Getter
     private final Image enemyImage;
 
+    /**
+     * Creates an enemy at a position of the map (in tiles), with its health, the money it gives when destroyed, its
+     * speed per frame and its image.
+     */
     public Enemy(Map map, double x, double y, double maxHealth, double reward, double speedX,Image enemyImage){
         this.map = map;
         this.x = x;
@@ -106,10 +110,16 @@ public abstract class Enemy {
         }
     }
 
+    /**
+     * @return the horizontal position, in tiles
+     */
     public double getX() {
         return x;
     }
 
+    /**
+     * @return the vertical position, in tiles
+     */
     public double getY() {
         return y;
     }
@@ -142,14 +152,23 @@ public abstract class Enemy {
         currentHealth -= value;
     }
 
+    /**
+     * @return the health left
+     */
     public double getHealth(){
         return currentHealth;
     }
 
+    /**
+     * @return the money given when the enemy is destroyed
+     */
     public double getReward() {
         return reward;
     }
 
+    /**
+     * @return whether the enemy reached the end of the road (the castle)
+     */
     public boolean reachedEnd() {
         return reachedEnd;
     }
@@ -179,18 +198,30 @@ public abstract class Enemy {
         return rotation;
     }
 
+    /**
+     * @return the horizontal speed, in tiles per frame
+     */
     public double getSpeedX() {
         return speedX;
     }
 
+    /**
+     * @return the vertical speed, in tiles per frame
+     */
     public double getSpeedY() {
         return speedY;
     }
 
+    /**
+     * @return whether the enemy is slowed down by the blizzard
+     */
     public boolean isFrozen() {
         return isFrozen;
     }
 
+    /**
+     * Sets whether the enemy is slowed down by the blizzard.
+     */
     public void setFrozen(boolean frozen) {
         isFrozen = frozen;
     }

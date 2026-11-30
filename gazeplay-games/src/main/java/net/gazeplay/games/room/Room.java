@@ -64,6 +64,10 @@ public class Room implements GameLifeCycle {
     static final double REWARD = 1.8;
     static final double HINT = 15;
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, TURN, REWARD, OVER): the current one decides what a gaze, a click
+     * or the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, TURN, REWARD, OVER }
 
     private final IGameContext gameContext;

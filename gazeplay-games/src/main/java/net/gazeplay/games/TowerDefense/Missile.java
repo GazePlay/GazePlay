@@ -13,6 +13,9 @@ public class Missile extends Projectile {
     private boolean isActive;
     private final double rotation;
 
+    /**
+     * Creates a missile flying from a position (in tiles), at a speed per frame, turned by an angle, with its damage.
+     */
     public Missile(double x, double y, double speedX, double speedY, double rotation, double damage) {
         super(x, y, speedX, speedY, 1, damage);
         tick = 0;
@@ -33,18 +36,30 @@ public class Missile extends Projectile {
         }
     }
 
+    /**
+     * @return the frame of the explosion shown, once the missile has hit
+     */
     public int getFrameIndex(){
         return frameIndex;
     }
 
+    /**
+     * @return whether the missile is still flying (else it explodes)
+     */
     public boolean isActive() {
         return isActive;
     }
 
+    /**
+     * Sets whether the missile is still flying; false starts its explosion.
+     */
     public void setActive(boolean active) {
         isActive = active;
     }
 
+    /**
+     * @return the angle of the missile, in degrees
+     */
     public double getRotation() {
         return rotation;
     }

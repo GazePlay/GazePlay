@@ -69,8 +69,15 @@ public class Follow implements GameLifeCycle {
         Color.rgb(150, 82, 204)};
     private static final double EPSILON = 0.01;
 
+    /**
+     * The phases of a round of the game (APPEAR, PLAY, JOY, OVER): the current one decides what a gaze, a click or the
+     * end of an animation does.
+     */
     enum Phase { APPEAR, PLAY, JOY, OVER }
 
+    /**
+     * What can be picked up: a coin (points), a key, and the chest the keys open.
+     */
     enum Kind { COIN, KEY, CHEST }
 
     private final IGameContext gameContext;

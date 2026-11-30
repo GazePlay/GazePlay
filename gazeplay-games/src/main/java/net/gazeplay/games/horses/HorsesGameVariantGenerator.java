@@ -8,6 +8,9 @@ import net.gazeplay.commons.gamevariants.generators.EnumGameVariantGenerator;
  */
 public class HorsesGameVariantGenerator extends EnumGameVariantGenerator<HorsesVariant> {
 
+    /**
+     * Creates the generator of the variants of the game.
+     */
     public HorsesGameVariantGenerator() {
         super(HorsesVariant.values(), HorsesVariant::getLabel);
     }

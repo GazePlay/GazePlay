@@ -90,6 +90,10 @@ public class BubblesGame implements GameLifeCycle {
      */
     static final double STILL_TIME = 15;
 
+    /**
+     * The phases of a round of the game (PLAY, FOUND, OVER): the current one decides what a gaze, a click or the end of
+     * an animation does.
+     */
     enum Phase { PLAY, FOUND, OVER }
 
     private final IGameContext gameContext;

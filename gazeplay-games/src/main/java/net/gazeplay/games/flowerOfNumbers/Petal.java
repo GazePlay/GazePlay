@@ -33,10 +33,16 @@ public enum Petal {
         this.angle = angle;
     }
 
+    /**
+     * @return the number this petal stands for
+     */
     public int getNumberOfObjects() {
         return numberOfObjects;
     }
 
+    /**
+     * @return the number of objects the petal holds when full
+     */
     public int getCapacity() {
         return capacity;
     }

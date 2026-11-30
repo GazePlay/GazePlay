@@ -88,6 +88,10 @@ public class Ladder implements GameLifeCycle {
         Color.rgb(230, 175, 60), Color.rgb(165, 120, 210)};
     private static final String BIBOULE = "data/shooter/biboule/images/Blue.png";
 
+    /**
+     * The phases of a round of the game (WAIT, CHOOSE, RUN, RESULT, REWARD, LOST, OVER): the current one decides what a
+     * gaze, a click or the end of an animation does.
+     */
     enum Phase { WAIT, CHOOSE, RUN, RESULT, REWARD, LOST, OVER }
 
     private final IGameContext gameContext;

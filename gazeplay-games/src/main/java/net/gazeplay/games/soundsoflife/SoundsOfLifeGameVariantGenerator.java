@@ -7,6 +7,9 @@ import net.gazeplay.commons.gamevariants.generators.EnumGameVariantGenerator;
  */
 public class SoundsOfLifeGameVariantGenerator extends EnumGameVariantGenerator<SoundsOfLifeGameVariant> {
 
+    /**
+     * Creates the generator of the variants of the game.
+     */
     public SoundsOfLifeGameVariantGenerator() {
         super(SoundsOfLifeGameVariant.values(), SoundsOfLifeGameVariant::getLabel);
     }

@@ -87,6 +87,10 @@ public class ScratchCard implements GameLifeCycle {
     private static final String SOUNDS = "data/scratchcard/sounds/";
     private static final double SCRATCH_SOUND = 0.2;
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, REVEAL, OVER): the current one decides what a gaze, a click or the
+     * end of an animation does.
+     */
     enum Phase { WAIT, PLAY, REVEAL, OVER }
 
     private final IGameContext gameContext;

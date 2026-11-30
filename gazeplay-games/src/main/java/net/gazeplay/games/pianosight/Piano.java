@@ -110,6 +110,10 @@ public class Piano implements GameLifeCycle {
     static final double SWING = 9;
     static final double BOUNCE = 0.25;
 
+    /**
+     * The phases of a round of the game (WAIT, CHOOSE, PLAY, REWARD, OVER): the current one decides what a gaze, a
+     * click or the end of an animation does.
+     */
     enum Phase { WAIT, CHOOSE, PLAY, REWARD, OVER }
 
     private final IGameContext gameContext;

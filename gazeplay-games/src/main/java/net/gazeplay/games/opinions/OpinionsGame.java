@@ -66,6 +66,9 @@ public class OpinionsGame implements GameLifeCycle {
     @Getter
     private int index;
 
+    /**
+     * Creates the game with a new random seed.
+     */
     public OpinionsGame(final IGameContext gameContext, final OpinionsGameStats stats) {
         this(gameContext, stats, -1);
     }

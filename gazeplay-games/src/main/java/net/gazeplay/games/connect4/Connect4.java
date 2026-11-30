@@ -59,6 +59,10 @@ public class Connect4 implements GameLifeCycle {
     private static final Color BOARD = Color.rgb(70, 118, 208);
     private static final Color BOARD_DARK = Color.rgb(40, 78, 160);
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, THINK, FALL, SHOW, OVER): the current one decides what a gaze, a
+     * click or the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, THINK, FALL, SHOW, OVER }
 
     private final IGameContext gameContext;

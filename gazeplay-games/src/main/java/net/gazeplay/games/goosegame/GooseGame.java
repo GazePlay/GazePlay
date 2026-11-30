@@ -116,6 +116,10 @@ public class GooseGame implements GameLifeCycle {
     private static final Color BUTTON = Color.rgb(242, 166, 90);
     private static final Color PIP = Color.rgb(38, 34, 47);
 
+    /**
+     * The phases of a round of the game (CHOOSE, WAIT, READY, ROLLING, MOVING, PAUSE, SHOW, OVER): the current one
+     * decides what a gaze, a click or the end of an animation does.
+     */
     enum Phase { CHOOSE, WAIT, READY, ROLLING, MOVING, PAUSE, SHOW, OVER }
 
     /**

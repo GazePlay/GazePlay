@@ -29,6 +29,9 @@ public enum MagicCardsCount {
      */
     private final int swaps;
 
+    /**
+     * @return the number of cards of the grid
+     */
     public int getCards() {
         return rows * columns;
     }

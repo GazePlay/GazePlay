@@ -55,6 +55,9 @@ public class SprintMap {
         this.dish = dish;
     }
 
+    /**
+     * @return whether a box of the map holds a hedge (false outside the map)
+     */
     public boolean isHedge(final int column, final int row) {
         return inside(column, row) && hedges[column][row];
     }
@@ -65,6 +68,9 @@ public class SprintMap {
         }
     }
 
+    /**
+     * @return whether a box is in the map
+     */
     public static boolean inside(final int column, final int row) {
         return column >= 0 && column < COLUMNS && row >= 0 && row < ROWS;
     }

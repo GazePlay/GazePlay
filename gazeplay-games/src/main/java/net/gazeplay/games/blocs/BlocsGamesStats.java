@@ -16,11 +16,17 @@ import java.util.LinkedList;
  */
 public class BlocsGamesStats extends HiddenItemsGamesStats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public BlocsGamesStats(Scene scene) {
         super(scene);
         gameName = "blocs";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public BlocsGamesStats(Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         gameName = "blocs";

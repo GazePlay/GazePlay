@@ -61,6 +61,10 @@ public class DotToDot implements GameLifeCycle {
     private static final String[] POPS = {"data/bubble/sounds/pop1.wav", "data/bubble/sounds/pop2.wav",
         "data/bubble/sounds/pop3.wav"};
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, SHOW, LOST, OVER): the current one decides what a gaze, a click or
+     * the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, SHOW, LOST, OVER }
 
     /**

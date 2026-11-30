@@ -19,6 +19,9 @@ public class CanonTower extends Tower {
      */
     public static final double BALL_SIZE = 0.32;
 
+    /**
+     * Creates a canon tower on a tile, shooting large slow projectiles at the enemies.
+     */
     public CanonTower(int col, int row, ArrayList<Projectile> projectiles, ArrayList<Enemy> enemies) {
         super(col, row, projectiles, enemies);
         fireTickLimit = 90;

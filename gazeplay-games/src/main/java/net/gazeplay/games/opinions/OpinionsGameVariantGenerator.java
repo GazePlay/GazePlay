@@ -8,6 +8,9 @@ import net.gazeplay.commons.gamevariants.generators.EnumGameVariantGenerator;
  */
 public class OpinionsGameVariantGenerator extends EnumGameVariantGenerator<OpinionsGameVariant> {
 
+    /**
+     * Creates the generator of the variants of the game.
+     */
     public OpinionsGameVariantGenerator() {
         super(new OpinionsGameVariant[]{OpinionsGameVariant.MY_IMAGES}, OpinionsGameVariant::getLabel);
     }

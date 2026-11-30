@@ -19,11 +19,17 @@ import java.util.LinkedList;
  */
 @Slf4j
 public class MathGamesStats extends SelectionGamesStats {
+    /**
+     * Statistics of a game being played.
+     */
     public MathGamesStats(Scene gameContextScene) {
         super(gameContextScene);
         this.gameName = "Math 101";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public MathGamesStats(Scene gameContextScene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(gameContextScene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         this.gameName = "Math 101";

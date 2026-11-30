@@ -82,6 +82,10 @@ public class EggGame implements GameLifeCycle {
     static final double NEST_X = 0.5;
     static final double NEST_Y = 700.0 / 900;
 
+    /**
+     * The phases of a round of the game (READY, HATCHED, OVER): the current one decides what a gaze, a click or the end
+     * of an animation does.
+     */
     enum Phase { READY, HATCHED, OVER }
 
     private final IGameContext gameContext;

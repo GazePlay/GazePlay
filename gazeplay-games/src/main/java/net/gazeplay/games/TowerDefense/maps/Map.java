@@ -23,6 +23,10 @@ public abstract class Map {
     private int startCol;
     private int startRow;
 
+    /**
+     * Creates the map from the tiles of {@code getMap()}: the tiles where a tower can be built, and the start of the
+     * road.
+     */
     public Map(){
         turretsTiles = new ArrayList<>();
         initLevel();
@@ -58,6 +62,9 @@ public abstract class Map {
      */
     public abstract void setStructure();
 
+    /**
+     * @return the tiles where a tower can be built
+     */
     public ArrayList<Point2D> getTurretsTiles() {
         return turretsTiles;
     }
@@ -88,18 +95,30 @@ public abstract class Map {
         return getTile(col, row);
     }
 
+    /**
+     * @return the column where the enemies enter the road
+     */
     public int getStartCol() {
         return startCol;
     }
 
+    /**
+     * @return the row where the enemies enter the road
+     */
     public int getStartRow() {
         return startRow;
     }
 
+    /**
+     * @return the number of columns of tiles
+     */
     public int getNbCols() {
         return nbCols;
     }
 
+    /**
+     * @return the number of rows of tiles
+     */
     public int getNbRows() {
         return nbRows;
     }

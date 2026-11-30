@@ -21,16 +21,25 @@ public class Square {
     protected Pawn stationnedPawn;
     protected final Horses game;
 
+    /**
+     * Creates an empty square at a position of the board.
+     */
     public Square(final Position pawnPosition, final Horses game) {
         this.pawnPosition = pawnPosition;
         this.game = game;
         stationnedPawn = null;
     }
 
+    /**
+     * @return the square after this one for a pawn (the special squares choose according to its team)
+     */
     protected Square getNextSquare(final Pawn pawn) {
         return nextSquare;
     }
 
+    /**
+     * @return the square before this one for a pawn (a pawn goes back when it has more moves than squares left)
+     */
     protected Square getPreviousSquare(final Pawn pawn) {
         return previousSquare;
     }

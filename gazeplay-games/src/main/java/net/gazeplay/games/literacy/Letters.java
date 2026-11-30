@@ -118,6 +118,10 @@ public class Letters implements GameLifeCycle {
     private static final Color WRONG = Color.rgb(214, 64, 64);
     private static final String SMALL_FONT = "data/fonts/Andika-Regular.ttf";
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, PICTURE, LOST, OVER): the current one decides what a gaze, a click
+     * or the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, PICTURE, LOST, OVER }
 
     private final IGameContext gameContext;

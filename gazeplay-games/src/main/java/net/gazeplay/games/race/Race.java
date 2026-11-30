@@ -112,11 +112,17 @@ public class Race extends Parent implements GameLifeCycle {
     private ImageView catcher;
     private Group scorePill;
 
+    /**
+     * Creates the game with a new random seed.
+     */
     public Race(final IGameContext gameContext, final Stats stats, final RaceVariant variant) {
         this(gameContext, stats, variant, new ReplayablePseudoRandom());
         this.stats.setGameSeed(random.getSeed());
     }
 
+    /**
+     * Creates the game with the random seed of a recorded one (replay).
+     */
     public Race(final IGameContext gameContext, final Stats stats, final RaceVariant variant, final double gameSeed) {
         this(gameContext, stats, variant, new ReplayablePseudoRandom(gameSeed));
     }

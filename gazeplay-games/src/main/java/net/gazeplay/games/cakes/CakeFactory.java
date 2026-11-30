@@ -123,6 +123,10 @@ public class CakeFactory implements GameLifeCycle {
         }
     }
 
+    /**
+     * The phases of a round of the game (WAIT, CHOOSE, ARRIVE, REWARD, CHECK, LOST, OVER): the current one decides what
+     * a gaze, a click or the end of an animation does.
+     */
     enum Phase { WAIT, CHOOSE, ARRIVE, REWARD, CHECK, LOST, OVER }
 
     /**

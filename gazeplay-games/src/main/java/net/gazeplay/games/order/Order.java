@@ -61,6 +61,10 @@ public class Order implements GameLifeCycle {
     private static final Color RIGHT = Color.web(GameStyle.SUCCESS_COLOR);
     private static final Color WRONG = Color.rgb(214, 64, 64);
 
+    /**
+     * The phases of a round of the game (WAIT, APPEAR, PLAY, REVEAL, WON, SHOW, OVER): the current one decides what a
+     * gaze, a click or the end of an animation does.
+     */
     enum Phase { WAIT, APPEAR, PLAY, REVEAL, WON, SHOW, OVER }
 
     private final IGameContext gameContext;

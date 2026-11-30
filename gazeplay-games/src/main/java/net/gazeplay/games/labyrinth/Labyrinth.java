@@ -60,6 +60,10 @@ public class Labyrinth implements GameLifeCycle {
         "frog", "giraffe", "herisson", "hippo", "lapin", "lion", "meduse", "penguin", "poulpe", "snake", "turtle"};
     private static final Map<String, Image> GAME_IMAGES = new HashMap<>();
 
+    /**
+     * The phases of a round of the game (DIGGING, PLAY, JOY, OVER): the current one decides what a gaze, a click or the
+     * end of an animation does.
+     */
     enum Phase { DIGGING, PLAY, JOY, OVER }
 
     private final IGameContext gameContext;

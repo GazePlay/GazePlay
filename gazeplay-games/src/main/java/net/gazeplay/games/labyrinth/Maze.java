@@ -48,6 +48,9 @@ public final class Maze {
     @Getter
     private final List<int[]> openings = new ArrayList<>();
 
+    /**
+     * Draws a maze of boxes with the random generator of the game (the same maze in a replay).
+     */
     public Maze(final int lines, final int columns, final ReplayablePseudoRandom random) {
         this.lines = lines;
         this.columns = columns;
@@ -131,6 +134,9 @@ public final class Maze {
         }
     }
 
+    /**
+     * @return whether a box is in the maze
+     */
     public boolean inside(final int line, final int column) {
         return line >= 0 && line < lines && column >= 0 && column < columns;
     }

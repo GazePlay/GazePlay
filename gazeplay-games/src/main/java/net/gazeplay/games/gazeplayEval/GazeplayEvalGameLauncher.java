@@ -25,10 +25,16 @@ public class GazeplayEvalGameLauncher implements IGameLauncher<Stats, GazeplayEv
      */
     private final boolean test;
 
+    /**
+     * Creates the launcher of GazePlay Eval.
+     */
     public GazeplayEvalGameLauncher() {
         this(false);
     }
 
+    /**
+     * @param test true for GazePlay Eval Test: no participant form, nothing recorded
+     */
     public GazeplayEvalGameLauncher(final boolean test) {
         this.test = test;
     }

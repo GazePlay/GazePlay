@@ -16,11 +16,17 @@ import java.util.LinkedList;
  */
 public class SpotTheDifferencesStats extends ShootGamesStats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public SpotTheDifferencesStats(Scene scene) {
         super(scene);
         this.gameName = "spotthedifferences";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public SpotTheDifferencesStats(Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         this.gameName = "spotthedifferences";

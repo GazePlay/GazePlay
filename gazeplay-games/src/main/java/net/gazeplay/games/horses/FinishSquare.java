@@ -8,6 +8,9 @@ import net.gazeplay.components.Position;
  */
 public class FinishSquare extends Square {
 
+    /**
+     * Creates the last square of a final path, at a position of the board.
+     */
     public FinishSquare(Position pawnPosition, Horses game) {
         super(pawnPosition, game);
     }

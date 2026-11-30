@@ -71,6 +71,10 @@ public class RushHour implements GameLifeCycle {
     private static final Map<String, Image> IMAGES = new HashMap<>();
     private static Map<String, List<String[]>> parkings;
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, LEAVE, JOY, OVER): the current one decides what a gaze, a click or
+     * the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, LEAVE, JOY, OVER }
 
     private final IGameContext gameContext;

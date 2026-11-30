@@ -20,10 +20,16 @@ public class SimonStats extends ShooterGamesStats {
 
     static final String NAME = "simon";
 
+    /**
+     * Statistics of a game being played.
+     */
     public SimonStats(Scene scene) {
         super(scene, NAME);
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public SimonStats(Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached,
                       ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle,
                       RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {

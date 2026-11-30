@@ -17,6 +17,9 @@ public enum HandSign {
         this.key = key;
     }
 
+    /**
+     * @return the translation key of the name of the sign
+     */
     public String getKey() {
         return key;
     }

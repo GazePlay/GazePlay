@@ -30,6 +30,9 @@ public enum LettersLevel {
      */
     private final int others;
 
+    /**
+     * @return the number of cards of the grid
+     */
     public int getCards() {
         return lines * columns;
     }

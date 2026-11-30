@@ -18,11 +18,17 @@ import java.util.LinkedList;
 @Slf4j
 public class CupsAndBallsStats extends HiddenItemsGamesStats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public CupsAndBallsStats(Scene scene) {
         super(scene);
         this.gameName = "cups";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public CupsAndBallsStats(Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         this.gameName = "cups";

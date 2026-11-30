@@ -116,6 +116,10 @@ public class GazeRace implements GameLifeCycle {
     static final String STAR_SOUND = "data/follow/sounds/coin.wav";
     static final String SUPER_SOUND = "data/simonGame/sounds/success.wav";
 
+    /**
+     * The phases of a round of the game (PLAY, OVER): the current one decides what a gaze, a click or the end of an
+     * animation does.
+     */
     enum Phase { PLAY, OVER }
 
     private final IGameContext gameContext;
@@ -900,6 +904,9 @@ public class GazeRace implements GameLifeCycle {
         }
     }
 
+    /**
+     * What moves on the road: the car of the player, the other cars, the barriers and the stars to catch.
+     */
     enum Kind { PLAYER, CAR, BARRIER, STAR }
 
     /**

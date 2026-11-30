@@ -61,6 +61,10 @@ public class SlidingPuzzle implements GameLifeCycle {
     static final String DATA = "data/sliding-puzzle/";
     static final String[] PICTURES = {"sea.png", "balloons.png", "biboules.png", "joconde.jpg"};
 
+    /**
+     * The phases of a round of the game (SHOW, PLAY, JOY, OVER): the current one decides what a gaze, a click or the
+     * end of an animation does.
+     */
     enum Phase { SHOW, PLAY, JOY, OVER }
 
     private final IGameContext gameContext;

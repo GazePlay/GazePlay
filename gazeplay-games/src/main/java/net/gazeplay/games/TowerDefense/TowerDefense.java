@@ -83,6 +83,10 @@ public class TowerDefense implements GameLifeCycle {
     static final int BLIZZARD_SECONDS = 5;
     static final int BLIZZARD_COOLDOWN = 30;
 
+    /**
+     * The phases of a round of the game (PLAY, OVER): the current one decides what a gaze, a click or the end of an
+     * animation does.
+     */
     enum Phase { PLAY, OVER }
 
     // GAZEPLAY

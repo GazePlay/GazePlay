@@ -115,14 +115,23 @@ public final class EvalSessionRecorder {
             this.start = start;
         }
 
+        /**
+         * @return whether the screen is a grid of images (not a transition nor an instruction)
+         */
         public boolean isGrid() {
             return rows > 0;
         }
 
+        /**
+         * @return the number of correct answers selected on the screen
+         */
         public long correctCount() {
             return selections.stream().filter(Selection::correct).count();
         }
 
+        /**
+         * @return the number of wrong answers selected on the screen
+         */
         public long wrongCount() {
             return selections.size() - correctCount();
         }
@@ -154,6 +163,10 @@ public final class EvalSessionRecorder {
     private final List<Sample> samples = new ArrayList<>();
     private ScreenRecord current;
 
+    /**
+     * Starts recording a session of an evaluation; its times are counted from now on the clock given
+     * (System.currentTimeMillis in the game, a fake clock in the tests).
+     */
     public EvalSessionRecorder(String evaluationName, LongSupplier clock) {
         this.evaluationName = evaluationName;
         this.clock = clock;
@@ -175,6 +188,10 @@ public final class EvalSessionRecorder {
         return absoluteTime > 0 ? absoluteTime - startTime : elapsed();
     }
 
+    /**
+     * Starts the record of a screen (its number, its attempt when the screen is played again, its type), with its
+     * event.
+     */
     public void beginScreen(int screen, int attempt, String type) {
         current = new ScreenRecord(screen, attempt, type, elapsed());
         screens.add(current);
@@ -209,6 +226,9 @@ public final class EvalSessionRecorder {
         event("selection", source, position + ":" + label, x, y, correct ? "bonne réponse" : "mauvaise réponse");
     }
 
+    /**
+     * Ends the record of the current screen, with why it ended; nothing when it is already ended.
+     */
     public void endScreen(EndReason reason) {
         if (current == null || current.end >= 0) {
             return;
@@ -236,6 +256,9 @@ public final class EvalSessionRecorder {
         events.add(new Event(time, screen, attempt, type, name, source, target, x, y, detail));
     }
 
+    /**
+     * Records a position of the gaze or of the mouse, with the target under it, on the current screen.
+     */
     public void sample(long time, String source, double x, double y, String target) {
         int screen = current == null ? 0 : current.screen;
         int attempt = current == null ? 0 : current.attempt;
@@ -259,18 +282,30 @@ public final class EvalSessionRecorder {
         event("fin_session", SYSTEM, "", null, null, completed ? "terminée" : "interrompue");
     }
 
+    /**
+     * @return the record of the screen being played, null before the first one
+     */
     public ScreenRecord getCurrentScreen() {
         return current;
     }
 
+    /**
+     * @return the records of the screens, in their order
+     */
     public List<ScreenRecord> getScreens() {
         return Collections.unmodifiableList(screens);
     }
 
+    /**
+     * @return the events of the session (entries, exits, selections, starts and ends of the screens), in their order
+     */
     public List<Event> getEvents() {
         return Collections.unmodifiableList(events);
     }
 
+    /**
+     * @return the positions of the gaze and of the mouse recorded, in their order
+     */
     public List<Sample> getSamples() {
         return Collections.unmodifiableList(samples);
     }

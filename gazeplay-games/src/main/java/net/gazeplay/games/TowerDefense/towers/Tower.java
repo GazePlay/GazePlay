@@ -29,6 +29,9 @@ public abstract class Tower {
     protected final ArrayList<Projectile> projectiles;
     private final ArrayList<Enemy> enemies;
 
+    /**
+     * Creates a tower on a tile; its projectiles are added to the list of the game, aimed at its enemies.
+     */
     public Tower(int col, int row, ArrayList<Projectile> projectiles, ArrayList<Enemy> enemies){
         this.col = col;
         this.row = row;
@@ -100,6 +103,9 @@ public abstract class Tower {
         return null;
     }
 
+    /**
+     * @return the angle of the tower towards its target, in degrees
+     */
     public double getRotation() {
         return rotation;
     }
@@ -132,10 +138,16 @@ public abstract class Tower {
         projectiles.add(new Projectile(x, y, speedX, speedY, size, damage));
     }
 
+    /**
+     * @return the column of its tile
+     */
     public int getCol() {
         return col;
     }
 
+    /**
+     * @return the row of its tile
+     */
     public int getRow() {
         return row;
     }
@@ -147,6 +159,12 @@ public abstract class Tower {
         return new Point2D(col + 0.5, row + 0.5);
     }
 
+    /**
+     * @return the sound of a shot
+     */
     public abstract String getSoundsFire();
+    /**
+     * @return the sound of the construction of the tower
+     */
     public abstract String getSoundsConstruction();
 }

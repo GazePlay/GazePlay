@@ -78,6 +78,10 @@ public class Ninja implements GameLifeCycle {
      */
     static final double ADAPTIVE_SLOW = 3;
 
+    /**
+     * The phases of a round of the game (PLAY, OVER): the current one decides what a gaze, a click or the end of an
+     * animation does.
+     */
     enum Phase { PLAY, OVER }
 
     private static final Map<String, Image> GAME_IMAGES = new HashMap<>();

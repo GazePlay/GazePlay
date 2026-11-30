@@ -75,6 +75,10 @@ public class ColorBlend implements GameLifeCycle {
     private static final Color EMPTY = Color.rgb(236, 232, 226);
     private static final String SOUNDS = "data/colorblend/sounds/";
 
+    /**
+     * The phases of a round of the game (WAIT, CHOOSE, POUR, RESULT, REWARD, LOST, OVER): the current one decides what
+     * a gaze, a click or the end of an animation does.
+     */
     enum Phase { WAIT, CHOOSE, POUR, RESULT, REWARD, LOST, OVER }
 
     /**

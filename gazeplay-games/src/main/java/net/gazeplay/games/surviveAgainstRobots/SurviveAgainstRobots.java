@@ -89,6 +89,10 @@ public class SurviveAgainstRobots implements GameLifeCycle {
     static final String[] COLORS = {"Blue", "Green", "Yellow", "Orange", "Red"};
     static final String SHOOTER_COLOR = "Red";
 
+    /**
+     * The phases of a round of the game (PLAY, OVER): the current one decides what a gaze, a click or the end of an
+     * animation does.
+     */
     enum Phase { PLAY, OVER }
 
     /**

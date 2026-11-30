@@ -15,11 +15,17 @@ import java.util.LinkedList;
  */
 public class ColorBlendStats extends Stats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public ColorBlendStats(Scene scene) {
         super(scene);
         gameName = "ColorBlend";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public ColorBlendStats(Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         gameName = "ColorBlend";

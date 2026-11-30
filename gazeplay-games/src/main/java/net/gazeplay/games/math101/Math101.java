@@ -73,6 +73,10 @@ public class Math101 implements GameLifeCycle {
     private static final Color WRONG = Color.rgb(214, 64, 64);
     private static final Color GREYED = Color.rgb(150, 156, 170);
 
+    /**
+     * The phases of a round of the game (PLAY, FOUND, REVEAL, SHOW, OVER): the current one decides what a gaze, a click
+     * or the end of an animation does.
+     */
     enum Phase { PLAY, FOUND, REVEAL, SHOW, OVER }
 
     private final IGameContext gameContext;

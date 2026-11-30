@@ -16,12 +16,18 @@ import java.util.LinkedList;
  */
 public class EggGameStats extends ShootGamesStats {
 
+    /**
+     * Statistics of a game being played, saved in the folder of the game of this name.
+     */
     public EggGameStats(Scene scene, String gameType) {
 
         super(scene);
         this.gameName = gameType;
     }
 
+    /**
+     * Statistics of a replayed game of this name, read from its replayData.json.
+     */
     public EggGameStats(Scene scene, String gameType, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
 
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);

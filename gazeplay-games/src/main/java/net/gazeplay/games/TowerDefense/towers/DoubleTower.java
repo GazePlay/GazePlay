@@ -16,6 +16,9 @@ public class DoubleTower extends Tower {
     public static final String SOUNDS_FIRE = "data/towerDefense/sounds/shot.wav";
     private static final String SOUNDS_BUILD = "data/towerDefense/sounds/builddouble.wav";
 
+    /**
+     * Creates a tower on a tile shooting two projectiles at a time at the enemies.
+     */
     public DoubleTower(int col, int row, ArrayList<Projectile> projectiles, ArrayList<Enemy> enemies) {
         super(col, row, projectiles, enemies);
         fireTickLimit = 20;

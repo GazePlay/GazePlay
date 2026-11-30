@@ -62,6 +62,10 @@ public class CasseBrique implements GameLifeCycle {
         Color.rgb(175, 140, 225), Color.rgb(115, 165, 240), Color.rgb(110, 205, 225), Color.rgb(135, 205, 125),
         Color.rgb(250, 210, 95), Color.rgb(250, 165, 95), Color.rgb(240, 115, 125)};
 
+    /**
+     * The phases of a round of the game (PLAY, OVER): the current one decides what a gaze, a click or the end of an
+     * animation does.
+     */
     enum Phase { PLAY, OVER }
 
     private final IGameContext gameContext;

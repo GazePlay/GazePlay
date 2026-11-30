@@ -21,6 +21,9 @@ public enum MathTopic {
     MULT_DIV("MathMultDiv", Family.MULTIPLY, MathOperation.MULTIPLY, MathOperation.DIVID),
     ALL("MathAll", Family.ALL, MathOperation.values());
 
+    /**
+     * The family of the operations of a topic: additions and subtractions, multiplications and divisions, or all.
+     */
     private enum Family { ADD, MULTIPLY, ALL }
 
     /**

@@ -15,6 +15,9 @@ public class Projectile {
     private double speedY;
     private double damage;
 
+    /**
+     * Creates a projectile at a position (in tiles), moving at a speed per frame, of a size, with its damage.
+     */
     public Projectile(double x, double y, double speedX, double speedY, double size, double damage){
         this.x = x;
         this.y = y;
@@ -32,18 +35,30 @@ public class Projectile {
         y += speedY;
     }
 
+    /**
+     * @return the horizontal position, in tiles
+     */
     public double getX() {
         return x;
     }
 
+    /**
+     * @return the vertical position, in tiles
+     */
     public double getY() {
         return y;
     }
 
+    /**
+     * @return the size of the projectile, in tiles
+     */
     public double getSize() {
         return size;
     }
 
+    /**
+     * @return the health the projectile takes from the enemy it hits
+     */
     public double getDamage() {
         return damage;
     }

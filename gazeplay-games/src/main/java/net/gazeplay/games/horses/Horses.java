@@ -139,11 +139,17 @@ public class Horses implements GameLifeCycle {
 
     private final ReplayablePseudoRandom randomGenerator;
 
+    /**
+     * Creates the game for a new party, with a new random seed.
+     */
     public Horses(final IGameContext gameContext, final Stats stats, final HorsesVariant variant) {
         this(gameContext, stats, variant, new ReplayablePseudoRandom());
         this.stats.setGameSeed(randomGenerator.getSeed());
     }
 
+    /**
+     * Creates the game with the random seed of a recorded party (replay).
+     */
     public Horses(final IGameContext gameContext, final Stats stats, final HorsesVariant variant,
                   final double gameSeed) {
         this(gameContext, stats, variant, new ReplayablePseudoRandom(gameSeed));

@@ -207,11 +207,17 @@ public class WhereIsIt implements GameLifeCycle {
      */
     private FadeTransition trainingFade;
 
+    /**
+     * Creates a game without end, with hearts, and a new random seed.
+     */
     public WhereIsIt(final WhereIsItGameType gameType, final int nbLines, final int nbColumns,
                      final IGameContext gameContext, final Stats stats) {
         this(gameType, nbLines, nbColumns, gameContext, stats, WhereIsItEnd.ENDLESS);
     }
 
+    /**
+     * Creates a game with an end, with hearts, and a new random seed.
+     */
     public WhereIsIt(final WhereIsItGameType gameType, final int nbLines, final int nbColumns,
                      final IGameContext gameContext, final Stats stats, final WhereIsItEnd end) {
         this(gameType, nbLines, nbColumns, gameContext, stats, end, true);
@@ -235,6 +241,9 @@ public class WhereIsIt implements GameLifeCycle {
         this.stats.setGameSeed(randomGenerator.getSeed());
     }
 
+    /**
+     * Creates a game with the random seed of a recorded one (replay).
+     */
     public WhereIsIt(final WhereIsItGameType gameType, final int nbLines, final int nbColumns,
                      final IGameContext gameContext, final Stats stats, final WhereIsItEnd end,
                      final boolean withLives, double gameSeed) {

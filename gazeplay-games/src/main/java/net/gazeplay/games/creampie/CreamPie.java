@@ -62,6 +62,10 @@ public class CreamPie implements GameLifeCycle {
     private static final String IMAGES = "data/creampie/images/";
     private static final String SOUNDS = "data/creampie/sounds/";
 
+    /**
+     * The phases of a round of the game (WAIT, APPEAR, AIM, THROW, SPLAT, FADE, OVER): the current one decides what a
+     * gaze, a click or the end of an animation does.
+     */
     enum Phase { WAIT, APPEAR, AIM, THROW, SPLAT, FADE, OVER }
 
     private final IGameContext gameContext;

@@ -61,6 +61,10 @@ public class CupsAndBalls implements GameLifeCycle {
     private static final Color CUP = Color.rgb(214, 66, 66);
     private static final Color CUP_DARK = Color.rgb(150, 40, 40);
 
+    /**
+     * The phases of a round of the game (WAIT, SHOW_BALL, EXCHANGE, PLAY, REVEAL, SHOW, OVER): the current one decides
+     * what a gaze, a click or the end of an animation does.
+     */
     enum Phase { WAIT, SHOW_BALL, EXCHANGE, PLAY, REVEAL, SHOW, OVER }
 
     private final IGameContext gameContext;

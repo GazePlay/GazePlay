@@ -101,6 +101,10 @@ public class SprintFinish implements GameLifeCycle {
      */
     static final String[] BUTTON_COLORS = {"#3A7BD5", "#9B59D0"};
 
+    /**
+     * The phases of a round of the game (COUNTDOWN, PLAY, WON, CAUGHT, OVER): the current one decides what a gaze, a
+     * click or the end of an animation does.
+     */
     enum Phase { COUNTDOWN, PLAY, WON, CAUGHT, OVER }
 
     private final IGameContext gameContext;

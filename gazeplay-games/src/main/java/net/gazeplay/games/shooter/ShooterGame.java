@@ -63,6 +63,10 @@ public class ShooterGame implements GameLifeCycle {
 
     static final String[] COLORS = {"Blue", "Green", "Yellow", "Orange", "Red"};
 
+    /**
+     * The phases of a round of the game (PLAY, OVER): the current one decides what a gaze, a click or the end of an
+     * animation does.
+     */
     enum Phase { PLAY, OVER }
 
     private final IGameContext gameContext;

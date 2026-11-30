@@ -48,6 +48,10 @@ public class GameCanvas extends Canvas {
     private final Image arrow2Image;
     private final Image explosionImage;
 
+    /**
+     * Creates the canvas of the game, drawing the map, the enemies, the towers and the projectiles given, with tiles of
+     * the given size.
+     */
     public GameCanvas(DoubleProperty tileWidth, DoubleProperty tileHeight, Map map, ArrayList<Enemy> enemies, ArrayList<Tower> towers, ArrayList<Projectile> projectiles) {
         gc = getGraphicsContext2D();
         this.map = map;

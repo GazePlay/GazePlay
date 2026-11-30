@@ -67,6 +67,10 @@ public class SpaceGame implements GameLifeCycle {
     static final String[] COLORS = {"Blue", "Green", "Yellow", "Orange", "Red"};
     static final String FOLDER = "data/space/images/";
 
+    /**
+     * The phases of a round of the game (PLAY, BOSS, OVER): the current one decides what a gaze, a click or the end of
+     * an animation does.
+     */
     enum Phase { PLAY, BOSS, OVER }
 
     private final IGameContext gameContext;

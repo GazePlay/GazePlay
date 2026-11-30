@@ -39,10 +39,16 @@ public class SoundsOfLife implements GameLifeCycle {
      */
     private SoundMakingEntity heard;
 
+    /**
+     * Creates the game with a new random seed.
+     */
     public SoundsOfLife(IGameContext gameContext, Stats stats, SoundsOfLifeGameVariant gameVariant) {
         this(gameContext, stats, gameVariant, -1);
     }
 
+    /**
+     * Creates the game with the random seed of a recorded one (replay).
+     */
     public SoundsOfLife(IGameContext gameContext, Stats stats, SoundsOfLifeGameVariant gameVariant, double gameSeed) {
         this.gameContext = gameContext;
         this.stats = stats;

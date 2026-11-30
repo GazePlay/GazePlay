@@ -35,10 +35,16 @@ public class GameSizingComputer {
      */
     private final boolean livesRow;
 
+    /**
+     * Computes the sizes of a grid of pictures, without room for the hearts.
+     */
     public GameSizingComputer(final int nbLines, final int nbColumns) {
         this(nbLines, nbColumns, false);
     }
 
+    /**
+     * Computes the sizes of a grid of pictures, with room at the top for the hearts when {@code livesRow}.
+     */
     public GameSizingComputer(final int nbLines, final int nbColumns, final boolean livesRow) {
         this.nbLines = nbLines;
         this.nbColumns = nbColumns;

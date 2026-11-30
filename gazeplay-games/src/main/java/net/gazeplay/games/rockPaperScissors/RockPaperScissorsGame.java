@@ -68,6 +68,10 @@ public class RockPaperScissorsGame implements GameLifeCycle {
     private static final String SOUNDS = "data/rockPaperScissors/sounds/";
     private static final Color BACKGROUND = Color.rgb(232, 236, 244);
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, COUNT, REVEAL, SHOW, OVER): the current one decides what a gaze, a
+     * click or the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, COUNT, REVEAL, SHOW, OVER }
 
     private final IGameContext gameContext;

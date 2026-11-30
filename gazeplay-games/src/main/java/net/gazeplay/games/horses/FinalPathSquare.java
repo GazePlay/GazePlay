@@ -11,6 +11,9 @@ public class FinalPathSquare extends Square {
 
     private final int requiredNumber;
 
+    /**
+     * @param requiredNumber the number of the die needed to move on to this square
+     */
     public FinalPathSquare(Position pawnPosition, Horses game, int requiredNumber) {
         super(pawnPosition, game);
         this.requiredNumber = requiredNumber;

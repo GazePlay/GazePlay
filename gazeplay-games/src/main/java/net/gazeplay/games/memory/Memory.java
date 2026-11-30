@@ -112,11 +112,17 @@ public class Memory implements GameLifeCycle {
 
     private int tries;
 
+    /**
+     * Creates the game with a new random seed.
+     */
     public Memory(final IGameContext gameContext, final Stats stats, final GroupedGameVariant variant) {
         this(gameContext, stats, variant, new ReplayablePseudoRandom());
         this.stats.setGameSeed(random.getSeed());
     }
 
+    /**
+     * Creates the game with the random seed of a recorded one (replay).
+     */
     public Memory(final IGameContext gameContext, final Stats stats, final GroupedGameVariant variant,
                   final double gameSeed) {
         this(gameContext, stats, variant, new ReplayablePseudoRandom(gameSeed));

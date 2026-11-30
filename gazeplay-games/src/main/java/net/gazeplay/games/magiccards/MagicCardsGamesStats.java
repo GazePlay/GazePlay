@@ -16,12 +16,18 @@ import java.util.LinkedList;
  */
 public class MagicCardsGamesStats extends HiddenItemsGamesStats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public MagicCardsGamesStats(Scene scene) {
 
         super(scene);
         gameName = "MagicCards";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public MagicCardsGamesStats(Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
 
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);

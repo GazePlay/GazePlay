@@ -19,6 +19,9 @@ public class WhereIsItGameVariantGenerator implements IGameVariantGenerator {
      */
     private final String theme;
 
+    /**
+     * @param theme the hidden theme of the variants: the name of the game
+     */
     public WhereIsItGameVariantGenerator(final String theme) {
         this.theme = theme;
     }

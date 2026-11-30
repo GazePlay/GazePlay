@@ -110,6 +110,10 @@ public class Scribble implements GameLifeCycle {
         IntStream.rangeClosed(0, 6).mapToObj(i -> new Stop(i / 6.0, Color.hsb(i * 50, 0.72, 0.95))).toList());
     private static final DateTimeFormatter FILE_NAME = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, OVER): the current one decides what a gaze, a click or the end of
+     * an animation does.
+     */
     enum Phase { WAIT, PLAY, OVER }
 
     private final IGameContext gameContext;
@@ -311,6 +315,9 @@ public class Scribble implements GameLifeCycle {
      */
     private void buildTools(final double x0, final double top, final double cell) {
         final double radius = cell * 0.4;
+        /**
+         * A button of the tool bar to create: what it does, its color (pencils) or its width (widths).
+         */
         record Spec(Tool.Kind kind, Color color, int widthIndex) {
         }
         final List<Spec> grid = new ArrayList<>();
@@ -974,6 +981,10 @@ public class Scribble implements GameLifeCycle {
      * A round button of the tool bar.
      */
     final class Tool {
+        /**
+         * What a button of the tool bar does: a color, the rainbow pencil, the eraser, a width, a new sheet, keeping
+         * the drawing, and the answers to the question of the new sheet.
+         */
         enum Kind { COLOR, RAINBOW, ERASER, WIDTH, NEW_SHEET, SAVE, CONFIRM, CANCEL }
 
         @Getter

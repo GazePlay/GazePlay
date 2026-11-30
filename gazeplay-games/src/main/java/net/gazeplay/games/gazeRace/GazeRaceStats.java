@@ -15,12 +15,18 @@ import java.util.LinkedList;
  */
 public class GazeRaceStats extends SelectionGamesStats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public GazeRaceStats(Scene gameContextScene) {
         super(gameContextScene);
         this.gameName = "GazeRace";
         setAccidentalShotPreventionPeriod(0);
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public GazeRaceStats(Scene gameContextScene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(gameContextScene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         this.gameName = "GazeRace";

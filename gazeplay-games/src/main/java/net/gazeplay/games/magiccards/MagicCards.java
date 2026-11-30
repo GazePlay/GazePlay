@@ -73,6 +73,10 @@ public class MagicCards implements GameLifeCycle {
     private static final String WRONG_SOUND = "data/dice/sounds/wrong.wav";
     private static final String WIN_SOUND = "data/goosegame/sounds/win.wav";
 
+    /**
+     * The phases of a round of the game (WAIT, SHOW, SHUFFLE, PLAY, REVEAL, LOST, OVER): the current one decides what a
+     * gaze, a click or the end of an animation does.
+     */
     enum Phase { WAIT, SHOW, SHUFFLE, PLAY, REVEAL, LOST, OVER }
 
     /**

@@ -67,6 +67,10 @@ public class TicTacToe implements GameLifeCycle {
     static final String RED_BIBOULE = "data/shooter/biboule/images/Red.png";
     static final String BLUE_BIBOULE = "data/shooter/biboule/images/Blue.png";
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, THINK, DRAW, SHOW, OVER): the current one decides what a gaze, a
+     * click or the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, THINK, DRAW, SHOW, OVER }
 
     private final IGameContext gameContext;

@@ -61,6 +61,10 @@ public class BottleGame implements GameLifeCycle {
 
     private static final String SOUNDS = "data/bottle/sounds/";
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, REWARD, LOST, OVER): the current one decides what a gaze, a click
+     * or the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, REWARD, LOST, OVER }
 
     /**
@@ -74,6 +78,9 @@ public class BottleGame implements GameLifeCycle {
      */
     static final double LOST_SHOWN = 2;
 
+    /**
+     * The states of a bottle: standing, aimed at (a ball flies to it), broken.
+     */
     enum State { STANDING, TARGETED, BROKEN }
 
     private final IGameContext gameContext;
@@ -767,6 +774,9 @@ public class BottleGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * A ball thrown at a bottle, and its age (seconds since it was thrown).
+     */
     private static final class Ball {
         private final Circle node;
         private final Bottle bottle;
@@ -778,6 +788,9 @@ public class BottleGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * A shard of a broken bottle: its speed, its spin and its age, for its fall.
+     */
     private static final class Shard {
         private final Polygon node;
         private final double vx;

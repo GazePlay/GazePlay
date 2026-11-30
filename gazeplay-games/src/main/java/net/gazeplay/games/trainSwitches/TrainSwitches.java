@@ -110,6 +110,10 @@ public class TrainSwitches implements GameLifeCycle {
     private static final Color RAIL = Color.rgb(112, 114, 126);
     private static final Color WAY = Color.rgb(92, 64, 44);
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, CHANGE, LOST, OVER): the current one decides what a gaze, a click
+     * or the end of an animation does.
+     */
     enum Phase { WAIT, PLAY, CHANGE, LOST, OVER }
 
     /**

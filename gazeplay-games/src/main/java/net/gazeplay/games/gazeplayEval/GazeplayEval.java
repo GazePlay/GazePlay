@@ -139,8 +139,15 @@ public class GazeplayEval implements GameLifeCycle {
     /** Pause after the last selection of a grid without sound, so that the selection is seen. */
     private static final double VALIDATION_PAUSE_MILLIS = 500;
 
+    /**
+     * The phases of a round of the game (MESSAGE, FORM, SCREEN, OPTIONS, END): the current one decides what a gaze, a
+     * click or the end of an animation does.
+     */
     private enum Phase { MESSAGE, FORM, SCREEN, OPTIONS, END }
 
+    /**
+     * The choices offered when the evaluation is left before its end: start it again, or go on.
+     */
     private enum Choice { RESTART, CONTINUE }
 
     private final IGameContext gameContext;
@@ -235,10 +242,16 @@ public class GazeplayEval implements GameLifeCycle {
     private record GridCell(Cell cell, String position, List<Node> visuals) {
     }
 
+    /**
+     * Creates the session of an evaluation, with a new random seed.
+     */
     public GazeplayEval(final IGameContext gameContext, final GazeplayEvalGameVariant gameVariant, final Stats stats) {
         this(gameContext, gameVariant, stats, new ReplayablePseudoRandom(), false);
     }
 
+    /**
+     * Creates the session of an evaluation with the random seed of a recorded one (replay).
+     */
     public GazeplayEval(final IGameContext gameContext, final GazeplayEvalGameVariant gameVariant, final Stats stats,
                         final double gameSeed) {
         this(gameContext, gameVariant, stats, new ReplayablePseudoRandom(gameSeed), false);

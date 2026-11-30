@@ -5,6 +5,9 @@ import net.gazeplay.GameSpec;
 import net.gazeplay.GameSpecSource;
 import net.gazeplay.GameSummary;
 
+/**
+ * Declares GazePlay Eval in the catalog: one variant per imported evaluation.
+ */
 public class GazeplayEvalGameSpecSource implements GameSpecSource {
 
     @Override

@@ -15,6 +15,9 @@ public class Flower {
     private final List<int[]> flower;
     private int pistil;
 
+    /**
+     * Creates a flower whose petals are empty, and its pistil.
+     */
     public Flower() {
         flower = new ArrayList<>(Petal.values().length);
         for (Petal petal : Petal.values()) {

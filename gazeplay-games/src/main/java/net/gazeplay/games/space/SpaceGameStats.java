@@ -17,11 +17,17 @@ import java.util.LinkedList;
  */
 public class SpaceGameStats extends Stats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public SpaceGameStats(Scene gameContextScene) {
         super(gameContextScene);
         this.gameName = "space-game";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public SpaceGameStats(Scene gameContextScene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(gameContextScene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         this.gameName = "space-game";

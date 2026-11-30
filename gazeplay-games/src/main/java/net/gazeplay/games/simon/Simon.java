@@ -70,6 +70,10 @@ public class Simon implements GameLifeCycle {
         Color.rgb(52, 116, 224)};
     private static final double[] ANGLES = {90, 0, 180, 270};
 
+    /**
+     * The phases of a round of the game (WAIT, BEFORE, LISTEN, INPUT, ADD, MISTAKE, SHOW, OVER): the current one
+     * decides what a gaze, a click or the end of an animation does.
+     */
     enum Phase { WAIT, BEFORE, LISTEN, INPUT, ADD, MISTAKE, SHOW, OVER }
 
     private final IGameContext gameContext;

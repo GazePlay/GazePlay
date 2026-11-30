@@ -16,6 +16,9 @@ public class FinalPathStart extends Square {
     @Setter
     private Square pathStart;
 
+    /**
+     * @param team the team leaving the track here, {@code pathStart} the first square of its final path
+     */
     public FinalPathStart(final Position pawnPosition, final Horses game, final Horses.TEAMS team, final Square pathStart) {
         super(pawnPosition, game);
         this.team = team;

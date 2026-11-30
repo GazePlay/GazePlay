@@ -23,11 +23,17 @@ public class OpinionsGameStats extends Stats {
 
     private final OpinionsAnswers answers = new OpinionsAnswers();
 
+    /**
+     * Statistics of a game being played.
+     */
     public OpinionsGameStats(Scene gameContextScene) {
         super(gameContextScene);
         this.gameName = "Opinions-game";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public OpinionsGameStats(Scene gameContextScene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(gameContextScene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         this.gameName = "Opinions-game";

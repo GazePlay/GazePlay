@@ -96,6 +96,10 @@ public class Divisor implements GameLifeCycle {
     private static final Color[] CONFETTI = {Color.rgb(255, 202, 58), Color.rgb(255, 120, 150),
         Color.rgb(110, 200, 255), Color.rgb(150, 230, 120), Color.WHITE};
 
+    /**
+     * The phases of a round of the game (WAIT, PLAY, OVER): the current one decides what a gaze, a click or the end of
+     * an animation does.
+     */
     enum Phase { WAIT, PLAY, OVER }
 
     private static final Map<String, Image> GAME_IMAGES = new HashMap<>();

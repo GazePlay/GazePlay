@@ -4,6 +4,9 @@ package net.gazeplay.games.TowerDefense.maps;
  * First map of the Tower Defense game.
  */
 public class MapOne extends Map {
+    /**
+     * Creates the map of the game.
+     */
     public MapOne() {
         super();
     }

@@ -16,12 +16,18 @@ import java.util.LinkedList;
  */
 public class TrainSwitchesStats extends ShootGamesStats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public TrainSwitchesStats(Scene scene) {
         super(scene);
         this.gameName = "TrainSwitches";
         setAccidentalShotPreventionPeriod(0);
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public TrainSwitchesStats(Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached,
                               ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle,
                               RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {

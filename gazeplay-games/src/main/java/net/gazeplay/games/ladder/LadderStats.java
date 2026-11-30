@@ -15,11 +15,17 @@ import java.util.LinkedList;
  */
 public class LadderStats extends Stats {
 
+    /**
+     * Statistics of a game being played.
+     */
     public LadderStats(Scene scene) {
         super(scene);
         this.gameName = "Ladder";
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public LadderStats(Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         this.gameName = "Ladder";

@@ -49,6 +49,10 @@ public class Pawn {
     private int nbMovementsLeft;
     private int movementOrientation;
 
+    /**
+     * Creates a pawn of a team in its stable: its image, its button chosen by a fixation, its ring and the square where
+     * it enters the track.
+     */
     public Pawn(final Horses.TEAMS team, final ImageView pawnDisplay, final ProgressButton button, final Circle ring,
                 final Position initialPosition, final Square startSquare, final IGameContext gameContext) {
         this.team = team;
