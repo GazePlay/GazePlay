@@ -30,7 +30,7 @@ EvalOptions_Classique,,,,,,,Classic,,Classique,,,,,,,,,,,,
 EvalOptions_Autonomie_Soutien_Oral,,,,,,,Autonomy with oral support,,Autonomie soutien oral,,,,,,,,,,,,
 EvalOptions_Autonomie_Soutien_Visuel,,,,,,,Autonomy with visual support,,Autonomie soutien visuel,,,,,,,,,,,,
 EvalOptions_Autonomie_Total,,,,,,,Total autonomy,,Autonomie totale,,,,,,,,,,,,
-EvalDelayBeforeSelection,,,,,,,Delay before a selection is possible on a screen (s),,Délai avant de pouvoir sélectionner sur un écran (s),,,,,,,,,,,,
+EvalDelayBeforeSelection,,,,,,,Delay before a selection is possible on a screen (seconds),,Délai avant de pouvoir sélectionner sur un écran (secondes),,,,,,,,,,,,
 EvalSoundBlocksSelection,,,,,,,The sound of a selected cell blocks the other selections,,Le son d'une case choisie bloque les autres sélections,,,,,,,,,,,,
 EvalResults,,,,,,,Results of the evaluations,,Résultats des évaluations,,,,,,,,,,,,
 EvalHelp,,,,,,,Help: how an evaluation works,,Aide : comment se passe une évaluation,,,,,,,,,,,,
@@ -949,8 +949,8 @@ ResultDir,,,,,,,Result folder,,Dossier des résultats,,,,,,,,,,,,
 SeeFolder,,,,,,,See folder,,Voir dossier,,,,,,,,,,,,
 
 # GAME SETTINGS
-GameStartDelay,,,,,,,Delay before a selection is possible when new choices appear (s),,Délai avant de pouvoir sélectionner de nouveaux choix (s),,,,,,,,,,,,
-QuestionLength,Kohëzgjatja e pyetjeve,مدة ظهور الاسئلة,Працягласць прайгравання пытання,问题长度,Dauer der Veröffentlichung von Fragen,Μήκος εμφάνισης ερωτήματος,Question Display Length,kysymys,Durée d’affichage des questions,,Dužina prikazivanja pitanja,Panjang Paparan Soalan,Durata esposizione della domanda,,Hoe lang de vraag tonen?,Długość wyświetlania pytania,*Pergunta Display Length,Длительность воспроизведения вопроса,Duración de visualización de las preguntas,Thời gian hiển thị câu hỏi,Panjang Paparan Soalan
+GameStartDelay,,,,,,,Delay before a selection is possible when new choices appear (seconds),,Délai avant de pouvoir sélectionner de nouveaux choix (secondes),,,,,,,,,,,,
+QuestionLength,Kohëzgjatja e pyetjeve,مدة ظهور الاسئلة,Працягласць прайгравання пытання,问题长度,Dauer der Veröffentlichung von Fragen,Μήκος εμφάνισης ερωτήματος,Question Display Length (seconds),kysymys,Durée d’affichage des questions (secondes),,Dužina prikazivanja pitanja,Panjang Paparan Soalan,Durata esposizione della domanda,,Hoe lang de vraag tonen?,Długość wyświetlania pytania,*Pergunta Display Length,Длительность воспроизведения вопроса,Duración de visualización de las preguntas,Thời gian hiển thị câu hỏi,Panjang Paparan Soalan
 ReaskQuestionOnFail,,,Задаць пытанне зноў калі няправільны адказ,,,,Ask the question again in case it's answered incorrectly,,Reposer la question en cas de mauvaise réponse,,,,,,,,,Задать вопрос снова если неправильный ответ,,,
 EnableRewardSound,Aktivizo audion për shpërblimet,تفعيل الصوت (احسنت),Ўключыць гук ўзнагароджання,打开奖励音效,Aktiviere den Sound Bravo,Ενεργοποίηση ήχου ανταμοιβής,Enable Reward sound,sallia palkkioääni,Activer le son « bravo »,,Aktiviraj zvuk za,Dayakan bunyi Ganjaran,Attiva suono ricompensa,,Activeer beloningsgeluid,Włącz dźwięk nagrody,Activar o som a « Bravo »,Включить звук вознаграждения,Activar el sonido Bravo,Bật tiếng,Dayakan bunyi Ganjaran
 Time,,,Час (у секундах),时间 (秒),,,Time (seconds),,Temps (secondes),,,,,,,,,Время (в секундах),,,

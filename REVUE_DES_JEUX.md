@@ -118,7 +118,8 @@ rien n'est corrigé.
 - A4. **Fait** (26 textes ; « Saut de Biboule », ex-Biboule Jump ; « Gobelets passe-passe » ; colonne anglaise inchangée). Une seule majuscule, en début de libellé, partout dans l'application.
 - A5. **Fait** (plus les descriptions d'Apprends les maths : espace avant « ! »). « Multimédia » ; « Choisissez un profil utilisateur » (cartes et fenêtres gardent « utilisateur ») ; « Voir
   dossier » ; « La course des grenouilles ! ».
-- A6. Unités de temps des réglages : « (s) » partout.
+- A6. **Fait**. Unités de temps des réglages : « (secondes) » partout (« (s) » d'abord, puis « (secondes) », plus parlant : décision du
+  mainteneur du 30/11).
 - A7. Couleurs de la carte de chaleur : listes non coupées.
 - A8. Points des cartes du menu : vert si le jeu se rejoue, rouge sinon, avec une info-bulle ; le bouton Rejouer du menu
   ouvre d'abord une fenêtre qui explique le mode Rejouer, puis le choix du fichier.
