@@ -2,7 +2,8 @@
 Il donne les chiffres des durées de la partie, pour suivre les progrès d'une partie à l'autre ou pour une analyse.
 
 # Les chiffres
-- Temps effectif de jeu : la somme des durées des manches, c'est-à-dire le temps passé à chercher chaque objectif.
+- Durée de la partie (en haut de l'écran) : toute la partie, sans le temps passé dans le menu du jeu (touche Échap).
+- Temps passé à chercher : la somme des durées des manches, c'est-à-dire le temps passé à chercher chaque objectif, sans les récompenses ni les passages d'une manche à l'autre.
 - Temps moyen et temps médian : la durée d'une manche en moyenne, et celle qui partage les manches en deux moitiés (moins sensible à une manche très longue).
 - Écart-type : l'écart moyen des durées autour de la moyenne. Plus il est grand, plus les durées sont irrégulières. C'est un écart-type de population (divisé par n, le nombre de manches).
 - Manche la plus rapide et manche la plus longue : leur durée, et leur numéro dans la partie (dans les jeux de tir, les durées sont triées et le numéro n'est pas donné).

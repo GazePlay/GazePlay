@@ -123,7 +123,7 @@ rien n'est corrigé.
 - A7. **Fait** (couleur seule sans son nom, « + » et « − » plus gros, passage à la ligne sur petit écran). Couleurs de la carte de chaleur : listes non coupées.
 - A8. **Fait** (fenêtre `data/help/replay-*.txt`, choix du fichier dans le dossier des parties du profil). Points des cartes du menu : vert si le jeu se rejoue, rouge sinon, avec une info-bulle ; le bouton Rejouer du menu
   ouvre d'abord une fenêtre qui explique le mode Rejouer, puis le choix du fichier.
-- A9. Écran des statistiques : « Durée de la partie » (ancien « Temps de jeu actif ») et « Temps passé à chercher »
+- A9. **Fait** (anglais : « Game duration », « Time spent searching »). Écran des statistiques : « Durée de la partie » (ancien « Temps de jeu actif ») et « Temps passé à chercher »
   (ancien « Temps effectif de jeu »), aide comprise.
 - A10. Lecteur de musique : le vrai titre de la musique.
 - A11. Écran de chargement au lancement (demande du mainteneur du 30/11/2026 : l'application met du temps à

@@ -2,7 +2,8 @@
 It gives the figures of the durations of the game, to follow the progress from one game to the next or for an analysis.
 
 # The figures
-- Actual play time: the sum of the durations of the rounds, that is the time spent looking for each goal.
+- Game duration (at the top of the screen): the whole game, without the time spent in the menu of the game (Esc key).
+- Time spent searching: the sum of the durations of the rounds, that is the time spent looking for each goal, without the rewards and the transitions between the rounds.
 - Average and median time: the duration of a round on average, and the one that splits the rounds into two halves (less sensitive to a very long round).
 - Standard deviation: the average gap of the durations around the average. The larger it is, the more irregular the durations. It is a standard deviation of the population (divided by n, the number of rounds).
 - Fastest and slowest round: their duration, and their number in the game (in the shooting games, the durations are sorted and the number is not given).
