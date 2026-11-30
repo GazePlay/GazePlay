@@ -219,4 +219,26 @@ class BackgroundMusicManagerTest {
         assertFalse(BackgroundMusicManager.cacheFileOf("https://a.org/b.mp3").getName().contains("/"));
     }
 
+    /**
+     * The title of a music without metadata (review of 30/11/2026): the real title of the music given with GazePlay,
+     * else the name of the file, its underscores as spaces.
+     */
+    @Test
+    void shouldGiveTheTitleOfAMusicWithoutMetadata() {
+        assertEquals("Copycat – syncopika",
+            BackgroundMusicManager.getMusicTitle("file:/C:/GazePlay/music/songidea(copycat)_0.mp3"));
+        assertEquals("ma chanson préférée",
+            BackgroundMusicManager.getMusicTitle("file:/C:/Musique/ma_chanson_pr%C3%A9f%C3%A9r%C3%A9e.mp3"));
+    }
+
+    /**
+     * The title read in the file, with its artist when there is one.
+     */
+    @Test
+    void shouldGiveTheTitleAndTheArtistOfTheMetadata() {
+        assertEquals("Title", BackgroundMusicManager.getMusicTitle(mockMediaPlayer));
+        metadata.put("artist", "Artist");
+        assertEquals("Title – Artist", BackgroundMusicManager.getMusicTitle(mockMediaPlayer));
+    }
+
 }

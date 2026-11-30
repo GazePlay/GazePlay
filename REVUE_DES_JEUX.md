@@ -125,7 +125,7 @@ rien n'est corrigé.
   ouvre d'abord une fenêtre qui explique le mode Rejouer, puis le choix du fichier.
 - A9. **Fait** (anglais : « Game duration », « Time spent searching »). Écran des statistiques : « Durée de la partie » (ancien « Temps de jeu actif ») et « Temps passé à chercher »
   (ancien « Temps effectif de jeu »), aide comprise.
-- A10. Lecteur de musique : le vrai titre de la musique.
+- A10. **Fait** (« Copycat – syncopika » pour la musique livrée, « titre – artiste » mis à jour quand le fichier est lu). Lecteur de musique : le vrai titre de la musique.
 - A11. Écran de chargement au lancement (demande du mainteneur du 30/11/2026 : l'application met du temps à
   s'afficher, on croit que rien ne s'est passé) : écran de démarrage de Java (`-splash:`, affiché avant notre code,
   GIF animé possible, fermé à l'affichage du menu), à ajouter à tous les lancements (installeur, `.bat`, raccourcis

@@ -2,6 +2,7 @@ package net.gazeplay.commons.utils.games;
 
 import javafx.application.Platform;
 import javafx.beans.property.*;
+import javafx.collections.MapChangeListener;
 import javafx.collections.ObservableMap;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaException;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -500,6 +502,18 @@ public class BackgroundMusicManager {
         try {
             final Media media = new Media(source);
             final MediaPlayer player = makeMediaPlayer(media);
+            // The title and the artist are read from the file after the music is shown: the controls show them when
+            // they arrive (they kept the name of the file: review of 30/11/2026)
+            media.getMetadata().addListener((MapChangeListener<String, Object>) change -> {
+                if (TITLE_KEY.equals(change.getKey()) || ARTIST_KEY.equals(change.getKey())) {
+                    Platform.runLater(() -> {
+                        if (player == getCurrentMusic()) {
+                            isMusicChanging.setValue(true);
+                            isMusicChanging.setValue(false);
+                        }
+                    });
+                }
+            });
             player.setOnError(() -> log.error("error on audio media loading : " + player.getError()));
             player.volumeProperty().bindBidirectional(ActiveConfigurationContext.getInstance().getMusicVolumeProperty());
             player.setOnEndOfMedia(this::next);
@@ -528,8 +542,20 @@ public class BackgroundMusicManager {
         return null;
     }
 
+    static final String TITLE_KEY = "title";
+
+    static final String ARTIST_KEY = "artist";
+
     /**
-     * @return the title of a music: from its metadata, else the name of its file; "None" without music
+     * The musics given with GazePlay, without title in their file: their title and their author (see the licence).
+     */
+    private static final Map<String, String> KNOWN_TITLES = Map.of(
+        "songidea(copycat)_0", "Copycat – syncopika"
+    );
+
+    /**
+     * @return the title of a music, "title – artist", from its metadata (once read), else the title of a music given
+     *   with GazePlay, else the name of its file; "None" without music
      */
     public static String getMusicTitle(final MediaPlayer music) {
         if (music == null) {
@@ -538,28 +564,36 @@ public class BackgroundMusicManager {
 
         ObservableMap<String, Object> metaData = music.getMedia().getMetadata();
         String title = null;
+        String artist = null;
         try {
-            title = (String) metaData.get("title");
-        } catch (Throwable e) {
+            title = text(metaData.get(TITLE_KEY));
+            artist = text(metaData.get(ARTIST_KEY));
+        } catch (RuntimeException e) {
             log.warn("Failed to get title from metadata", e);
         }
 
         if (title == null) {
-            title = getMusicTitle(music.getMedia().getSource());
+            return getMusicTitle(music.getMedia().getSource());
         }
-        return title;
+        return artist == null ? title : title + " – " + artist;
+    }
+
+    private static String text(final Object value) {
+        return value instanceof String s && !s.isBlank() ? s.strip() : null;
     }
 
     /**
-     * @return the name of a music file, without its folder and extension
+     * @return the title of a music given with GazePlay, else the name of its file without its folder and extension,
+     *   its underscores becoming spaces
      */
     public static String getMusicTitle(final String musicPath) {
-
-        String title;
         String decodedUri = URLDecoder.decode(musicPath, StandardCharsets.UTF_8);
-        title = FilenameUtils.getBaseName(decodedUri);
-
-        return title;
+        String name = FilenameUtils.getBaseName(decodedUri);
+        String known = KNOWN_TITLES.get(name);
+        if (known != null) {
+            return known;
+        }
+        return name.replace('_', ' ').strip();
     }
 
     /**
