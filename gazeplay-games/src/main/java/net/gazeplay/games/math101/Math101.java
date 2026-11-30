@@ -334,6 +334,9 @@ public class Math101 implements GameLifeCycle {
         formula.getChildren().setAll(left, answer);
     }
 
+    /**
+     * @return a text written on the board, in a color
+     */
     private static Text chalk(final String content, final double size, final Color color) {
         final Text text = new Text(content);
         text.setFont(GameStyle.titleFont(size));
@@ -360,6 +363,9 @@ public class Math101 implements GameLifeCycle {
         gazeNodes.add(node);
     }
 
+    /**
+     * Stops following the gaze on a node.
+     */
     private void forget(final Node node) {
         gameContext.getGazeDeviceManager().removeEventFilter(node);
         gazeNodes.remove(node);
@@ -411,6 +417,9 @@ public class Math101 implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the card looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null || looked.done) {
             return;
@@ -434,11 +443,17 @@ public class Math101 implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a card.
+     */
     private void showRing(final Card card) {
         ring.setSize(cardWidth * 0.92);
         ring.show(card.x + cardWidth / 2, card.y + cardHeight / 2);
     }
 
+    /**
+     * The gaze enters a card: its fixation starts again from zero.
+     */
     void lookAt(final Card card) {
         if (looked == card) {
             return;
@@ -452,6 +467,9 @@ public class Math101 implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a card: its fixation stops.
+     */
     void lookAway(final Card card) {
         if (looked == card) {
             looked = null;
@@ -461,6 +479,9 @@ public class Math101 implements GameLifeCycle {
         }
     }
 
+    /**
+     * Lights the card looked at, while playing.
+     */
     private void paintCards() {
         cards.forEach(card -> card.paint(card == looked && phase == Phase.PLAY && !card.done));
     }
@@ -504,6 +525,9 @@ public class Math101 implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Ends the area of interest of the operation, when it is over (right answer, or a wrong one ending it).
+     */
     private void endRound() {
         final TargetAOI last = targetAOIList.get(targetAOIList.size() - 1);
         if (last.getTimeEnded() == 0) {
@@ -511,6 +535,9 @@ public class Math101 implements GameLifeCycle {
         }
     }
 
+    /**
+     * Says how the game ends, on the board under the operation, before the statistics.
+     */
     private void endGame(final String key) {
         final Group pill = GameStyle.pill(gameContext.getTranslator().translate(key), height * 0.05);
         // On the board, under the operation and its answer: the cards stay seen
@@ -522,6 +549,9 @@ public class Math101 implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation after a "Bravo".
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -533,6 +563,9 @@ public class Math101 implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows at the top the hearts (when chosen) and the operations solved.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double margin = height * 0.025;

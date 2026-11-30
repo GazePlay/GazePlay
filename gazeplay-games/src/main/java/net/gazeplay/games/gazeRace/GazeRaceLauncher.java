@@ -55,6 +55,9 @@ public class GazeRaceLauncher implements IGameLauncher<GazeRaceStats, IGameVaria
         return game;
     }
 
+    /**
+     * @return the road of a variant
+     */
     static GazeRaceVariant roadOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return GazeRaceVariant.of(grouped.getGroup());
@@ -65,11 +68,17 @@ public class GazeRaceLauncher implements IGameLauncher<GazeRaceStats, IGameVaria
         return GazeRaceVariant.HORIZONTAL;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static GazeRaceLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? GazeRaceLevel.of(grouped.getSubGroup())
             : GazeRaceLevel.NORMAL;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static GazeRaceEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? GazeRaceEnd.of(grouped.getValue())
             : GazeRaceEnd.ENDLESS;

@@ -74,6 +74,9 @@ final class MathDeck {
         return next;
     }
 
+    /**
+     * @return whether an operation was not asked yet in the game
+     */
     private boolean isNew(final MathQuestion one) {
         return !asked.contains(one.key());
     }

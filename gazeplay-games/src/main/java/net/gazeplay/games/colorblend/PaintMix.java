@@ -139,6 +139,9 @@ final class PaintMix {
         return Arrays.equals(counts(pots), counts(recipe));
     }
 
+    /**
+     * @return how many pots of each paint were poured
+     */
     private static int[] counts(final List<Pot> pots) {
         final int[] count = new int[Pot.values().length];
         for (final Pot pot : pots) {
@@ -147,6 +150,10 @@ final class PaintMix {
         return count;
     }
 
+    /**
+     * @return the color (red, green, blue from 0 to 1) of amounts of red, yellow and blue paint from 0 to 1, mixed as
+     *   paints: between the colors of the corners of the RYB cube
+     */
     private static double[] ryb(final double r, final double y, final double b) {
         final double[] out = new double[3];
         for (final double[][] corner : CORNERS) {
@@ -159,6 +166,9 @@ final class PaintMix {
         return out;
     }
 
+    /**
+     * @return a value kept between 0 and 1
+     */
     private static double clamp(final double value) {
         return Math.max(0, Math.min(1, value));
     }

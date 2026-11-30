@@ -42,22 +42,34 @@ public class DivisorGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return game(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant: its theme, how a target is touched, its level and its hearts
+     */
     private static Divisor game(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                                 final double gameSeed) {
         return new Divisor(gameContext, stats, themeOf(gameVariant), touchOf(gameVariant), levelOf(gameVariant),
             gameSeed);
     }
 
+    /**
+     * @return the theme of a variant, the rabbits by default
+     */
     static DivisorTheme themeOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? DivisorTheme.of(grouped.getGroup())
             : DivisorTheme.RABBITS;
     }
 
+    /**
+     * @return how a target is touched in a variant: at once by default, or by a fixation
+     */
     static DivisorTouch touchOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? DivisorTouch.of(grouped.getSubGroup())
             : DivisorTouch.AT_ONCE;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static DivisorLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? DivisorLevel.of(grouped.getValue())
             : DivisorLevel.NORMAL;

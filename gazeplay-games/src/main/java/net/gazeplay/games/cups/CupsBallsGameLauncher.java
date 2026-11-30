@@ -60,6 +60,9 @@ public class CupsBallsGameLauncher implements IGameLauncher<Stats, IGameVariant>
         return game;
     }
 
+    /**
+     * @return the level of a variant (an old variant gives the level of its number of cups)
+     */
     static CupsLevel levelOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return CupsLevel.of(grouped.getSubGroup());
@@ -70,6 +73,9 @@ public class CupsBallsGameLauncher implements IGameLauncher<Stats, IGameVariant>
         return CupsLevel.NORMAL;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static CupsEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? CupsEnd.of(grouped.getValue()) : CupsEnd.ENDLESS;
     }

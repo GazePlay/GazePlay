@@ -344,6 +344,9 @@ public class ColorBlend implements GameLifeCycle {
         return group;
     }
 
+    /**
+     * @return the radius of the round paint pots
+     */
     private double buttonRadius() {
         return Math.min(height * 0.075, width * 0.045);
     }
@@ -368,6 +371,9 @@ public class ColorBlend implements GameLifeCycle {
         updateMarks();
     }
 
+    /**
+     * Removes the paint pots and their fixation.
+     */
     private void clearButtons() {
         for (final Choice choice : choices) {
             gameContext.getGazeDeviceManager().removeEventFilter(choice.disc);
@@ -411,6 +417,9 @@ public class ColorBlend implements GameLifeCycle {
         return withLives;
     }
 
+    /**
+     * Shows at the top the pots poured (out of those of the color asked).
+     */
     private void showHud() {
         final double size = height * 0.032;
         final String pots = gameContext.getTranslator().translate("ColorBlendPots") + " " + mix.size()
@@ -524,6 +533,9 @@ public class ColorBlend implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Empties the big pot: no paint in it, white again.
+     */
     private void emptyPot() {
         mix.clear();
         shownColor = EMPTY;
@@ -587,6 +599,9 @@ public class ColorBlend implements GameLifeCycle {
         }
     }
 
+    /**
+     * Goes to a phase, its time starting from zero.
+     */
     private void setPhase(final Phase next) {
         phase = next;
         phaseTime = 0;
@@ -648,6 +663,9 @@ public class ColorBlend implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the pot looked at go on by a time, with its ring.
+     */
     private void fixate(final double seconds) {
         if (looked == null || Stats.isConfigMenuOpen()) {
             return;
@@ -667,6 +685,9 @@ public class ColorBlend implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a pot: its fixation starts again from zero.
+     */
     void lookAt(final Choice choice) {
         if (looked == choice) {
             return;
@@ -676,6 +697,9 @@ public class ColorBlend implements GameLifeCycle {
         ring.stop();
     }
 
+    /**
+     * The gaze leaves a pot: its fixation stops.
+     */
     void lookAway(final Choice choice) {
         if (looked == choice) {
             looked = null;
@@ -716,6 +740,9 @@ public class ColorBlend implements GameLifeCycle {
         setPhase(Phase.LOST);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         setPhase(Phase.OVER);
         loop.stop();

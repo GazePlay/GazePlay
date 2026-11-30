@@ -261,6 +261,9 @@ public class DotToDot implements GameLifeCycle {
         gameContext.onGameStarted();
     }
 
+    /**
+     * Removes the dots, the lines and the filling of the drawing.
+     */
     private void clearFigure() {
         dots.forEach(dot -> forget(dot.zone));
         dots.clear();
@@ -276,6 +279,9 @@ public class DotToDot implements GameLifeCycle {
         ring.stop();
     }
 
+    /**
+     * Shows at the top the drawings done, and the hearts when the game has them.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double margin = height * 0.025;
@@ -347,6 +353,9 @@ public class DotToDot implements GameLifeCycle {
         gazeNodes.add(dot.zone);
     }
 
+    /**
+     * Stops following the gaze on a node.
+     */
     private void forget(final Node node) {
         gameContext.getGazeDeviceManager().removeEventFilter(node);
         gazeNodes.remove(node);
@@ -410,6 +419,9 @@ public class DotToDot implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the lines being drawn grow towards their end, by a time.
+     */
     private void growLines(final double seconds) {
         for (int i = 0; i < growing.size(); i++) {
             final Line line = growing.get(i);
@@ -420,10 +432,16 @@ public class DotToDot implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether a dot can be selected: not joined yet, while playing
+     */
     private boolean isEnabled(final Dot dot) {
         return phase == Phase.PLAY && !dot.joined;
     }
 
+    /**
+     * Makes the fixation on the dot looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null || !isEnabled(looked)) {
             return;
@@ -449,11 +467,17 @@ public class DotToDot implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a dot.
+     */
     private void showRing(final Dot dot) {
         ring.setSize(dotRadius * 3.2);
         ring.show(dot.point.getX(), dot.point.getY());
     }
 
+    /**
+     * The gaze enters a dot: its fixation starts again from zero.
+     */
     void lookAt(final Dot dot) {
         if (looked == dot) {
             return;
@@ -466,6 +490,9 @@ public class DotToDot implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a dot: its fixation stops.
+     */
     void lookAway(final Dot dot) {
         if (looked == dot) {
             looked = null;
@@ -506,6 +533,9 @@ public class DotToDot implements GameLifeCycle {
         }
     }
 
+    /**
+     * Starts drawing a line between two dots, which grows from the first one.
+     */
     private void addLine(final Point2D from, final Point2D to) {
         final Line line = new Line(from.getX(), from.getY(), from.getX(), from.getY());
         line.setStyle("-fx-stroke: -gp-accent;");
@@ -552,6 +582,9 @@ public class DotToDot implements GameLifeCycle {
         elapsed = 0;
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();

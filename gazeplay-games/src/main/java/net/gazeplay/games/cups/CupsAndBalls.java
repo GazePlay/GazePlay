@@ -266,6 +266,9 @@ public class CupsAndBalls implements GameLifeCycle {
         targetAOIList.add(new TargetAOI(ballCup.x, tableY - cupHeight / 2, (int) ((cupWidth + cupHeight) / 3), now));
     }
 
+    /**
+     * Ends the area of interest of the round, once.
+     */
     private void endAoi() {
         if (!targetAOIList.isEmpty() && targetAOIList.get(targetAOIList.size() - 1).getTimeEnded() == 0) {
             targetAOIList.get(targetAOIList.size() - 1).setTimeEnded(System.currentTimeMillis());
@@ -386,6 +389,9 @@ public class CupsAndBalls implements GameLifeCycle {
         gameContext.getSoundManager().add(SOUNDS + "slide.wav");
     }
 
+    /**
+     * @return the cup at a place of the table
+     */
     private Cup cupAt(final int slot) {
         for (final Cup cup : cups) {
             if (cup.slot == slot) {
@@ -395,6 +401,9 @@ public class CupsAndBalls implements GameLifeCycle {
         throw new IllegalStateException("No cup at " + slot);
     }
 
+    /**
+     * Puts the cups at their positions, and the ball under its cup.
+     */
     private void placeAll() {
         cups.forEach(Cup::place);
         // The ball under its cup, seen when it is lifted
@@ -403,6 +412,9 @@ public class CupsAndBalls implements GameLifeCycle {
         ball.setVisible(ballCup.lift > 0.05);
     }
 
+    /**
+     * Makes the fixation on the cup looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null) {
             return;
@@ -426,6 +438,9 @@ public class CupsAndBalls implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a cup: its fixation starts again from zero.
+     */
     void lookAt(final Cup cup) {
         if (looked == cup) {
             return;
@@ -438,6 +453,9 @@ public class CupsAndBalls implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a cup: its fixation stops.
+     */
     void lookAway(final Cup cup) {
         if (looked == cup) {
             looked = null;
@@ -446,6 +464,9 @@ public class CupsAndBalls implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a cup, when the cups can be chosen.
+     */
     private void showRing(final Cup cup) {
         if (phase != Phase.PLAY || gameContext.isSelectionBlocked()) {
             return;
@@ -482,6 +503,9 @@ public class CupsAndBalls implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * After a round: "Lost" when no heart is left, the end when the balls of the end are found, else the next round.
+     */
     private void afterRound() {
         if (lives <= 0) {
             bravo = false;
@@ -501,6 +525,9 @@ public class CupsAndBalls implements GameLifeCycle {
         newRound();
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation after a "Bravo".
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -516,6 +543,9 @@ public class CupsAndBalls implements GameLifeCycle {
         return bravo;
     }
 
+    /**
+     * Shows at the top the hearts (when chosen) and the balls found.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;

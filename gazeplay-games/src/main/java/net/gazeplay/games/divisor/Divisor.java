@@ -326,6 +326,9 @@ public class Divisor implements GameLifeCycle {
         return Math.toRadians(degrees);
     }
 
+    /**
+     * @return a random number between two others (their middle when they are in the wrong order)
+     */
     private double randomBetween(final double min, final double max) {
         return max <= min ? (min + max) / 2 : min + (max - min) * random.nextDouble();
     }
@@ -344,6 +347,9 @@ public class Divisor implements GameLifeCycle {
         return target;
     }
 
+    /**
+     * @return the image of the next target, from the theme: a rabbit, an animal...
+     */
     private Image nextImage() {
         switch (theme) {
             case RABBITS -> {
@@ -452,6 +458,9 @@ public class Divisor implements GameLifeCycle {
         }
     }
 
+    /**
+     * Stops the fixation on the target looked at.
+     */
     private void stopFixation() {
         looked = null;
         fixationSeconds = 0;
@@ -533,6 +542,9 @@ public class Divisor implements GameLifeCycle {
         }
     }
 
+    /**
+     * Plays an animation, kept until its end to be stopped with the game.
+     */
     private void play(final Transition transition) {
         running.add(transition);
         final var finished = transition.getOnFinished();
@@ -545,6 +557,10 @@ public class Divisor implements GameLifeCycle {
         transition.play();
     }
 
+    /**
+     * Shows at the top right the targets burst (out of the targets of the level), and the hearts when the game has
+     * them.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double margin = height * 0.025;

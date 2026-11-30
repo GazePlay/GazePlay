@@ -369,6 +369,9 @@ public class GazeRace implements GameLifeCycle {
         return overtaking ? (edge + across / 2 - middle) / 2 : (across / 2 + middle + across - edge) / 2;
     }
 
+    /**
+     * Puts the dashes of the road where its scrolling has brought them.
+     */
     private void placeDashes() {
         final double back = dashShift % (length * DASH_SPACING);
         for (final Rectangle dash : dashes) {
@@ -396,6 +399,9 @@ public class GazeRace implements GameLifeCycle {
         }
     }
 
+    /**
+     * The car of the player goes towards the gaze or the mouse.
+     */
     private void aim(final Event event) {
         if (event instanceof GazeEvent gaze && (gaze.getEventType() == GazeEvent.GAZE_MOVED
             || gaze.getEventType() == GazeEvent.GAZE_ENTERED)) {
@@ -487,6 +493,9 @@ public class GazeRace implements GameLifeCycle {
         }
     }
 
+    /**
+     * Moves the car of the player towards where it is aimed, by a time, without leaving the road.
+     */
     private void movePlayer(final double seconds) {
         final double most = PLAYER_SPEED * Math.min(width, height) * seconds;
         final double edge = across * EDGE;
@@ -505,6 +514,9 @@ public class GazeRace implements GameLifeCycle {
         player.place();
     }
 
+    /**
+     * @return a value kept between two others
+     */
     private static double clamp(final double value, final double low, final double high) {
         return Math.max(low, Math.min(high, value));
     }
@@ -706,6 +718,9 @@ public class GazeRace implements GameLifeCycle {
         rewards.add(new Reward(node, dx, dy));
     }
 
+    /**
+     * Moves the rewards shown (a star caught) by a time, and removes the old ones.
+     */
     private void updateRewards(final double seconds) {
         final Iterator<Reward> iterator = rewards.iterator();
         while (iterator.hasNext()) {
@@ -763,6 +778,9 @@ public class GazeRace implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows a crash at a place of the road, for a while.
+     */
     private void showCrash(final double along, final double where) {
         final ImageView view = new ImageView(gameImage(DATA + "crash.png"));
         final double size = carLength * 1.1;
@@ -776,6 +794,9 @@ public class GazeRace implements GameLifeCycle {
         crashViews.add(view);
     }
 
+    /**
+     * Removes the crashes shown long enough.
+     */
     private void updateCrashes(final double seconds) {
         for (int i = crashes.size() - 1; i >= 0; i--) {
             crashes.get(i)[0] -= seconds;
@@ -796,6 +817,9 @@ public class GazeRace implements GameLifeCycle {
         return road == GazeRaceVariant.HORIZONTAL ? new double[]{along, where} : new double[]{where, height - along};
     }
 
+    /**
+     * Shows at the top the lives and the score.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;
@@ -822,6 +846,9 @@ public class GazeRace implements GameLifeCycle {
         }
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen, once.
+     */
     private void win() {
         if (phase != Phase.PLAY) {
             return;
@@ -832,6 +859,9 @@ public class GazeRace implements GameLifeCycle {
         gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
     }
 
+    /**
+     * No life left: "Lost", then the statistics screen.
+     */
     private void lose() {
         phase = Phase.OVER;
         loop.stop();

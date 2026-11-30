@@ -47,6 +47,9 @@ public final class MathGameLauncher implements IGameLauncher<Stats, IGameVariant
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant, with its hearts
+     */
     private static Math101 create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                                   final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
