@@ -107,7 +107,7 @@ class SpotTheDifferencesTest {
      * The double check of the differences (20/11/2026, tester's feedback: two identical microphones counted as a
      * difference, shells of another color not counted): between the two pictures of a level, no pixel changes outside
      * the circles of the differences, and each circle changes visibly (at least 5 % of its pixels, as checked by
-     * gradle/images/make_spotdifferences_images.py).
+     * outils/ressources/make_spotdifferences_images.py).
      */
     @Test
     void shouldChangeThePicturesInTheCirclesOfTheDifferencesOnly() throws Exception {

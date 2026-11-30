@@ -12,7 +12,7 @@ import java.util.function.DoubleSupplier;
 /**
  * The animation of the loading screens (point A11 of the review of 30/11/2026): the Biboule of the "Bravo" screen
  * jumping from one dot to the next, each dot lighting up when it lands on it, 2.4 s per cycle. The same keyframes as the
- * loading screen of Java ({@code gradle/images/make_splash.py}): eased moves, eased-out lights. Shown on the loading
+ * loading screen of Java ({@code outils/ressources/make_splash.py}): eased moves, eased-out lights. Shown on the loading
  * screen of a game ({@link LoadingContext}) and on the one of the start ({@code StartupSplash}), at their own scale.
  */
 public class BibouleDots extends Pane {

@@ -41,7 +41,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Captures of the menus (mode selection, profiles, menu of the games, menu of the evaluations, settings), without any
- * window (Monocle), to compare their look before and after a change (REFONTE_GRAPHIQUE.md). Run by the
+ * window (Monocle), to compare their look before and after a change (docs/suivi/REFONTE_GRAPHIQUE.md). Run by the
  * {@code menuScreenshots} Gradle task, one JVM per theme and width; not a test.
  * <p>
  * Arguments: the output folder, then {@code light} or {@code dark}. The size of the screen is the one of Monocle

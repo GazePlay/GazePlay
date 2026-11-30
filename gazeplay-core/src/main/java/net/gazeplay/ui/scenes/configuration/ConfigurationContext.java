@@ -62,7 +62,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 /**
- * The settings page (look of the menus, REFONTE_GRAPHIQUE.md 4.5): a top bar with the return to the menu and the
+ * The settings page (look of the menus, docs/suivi/REFONTE_GRAPHIQUE.md 4.5): a top bar with the return to the menu and the
  * title; the sections on the left (language, games, eye tracker, appearance, folders, evaluations, statistics: those
  * of the mode of the session); the settings of the chosen section on the right, in cards (see {@link SettingsPage}).
  * Each control is bound to its property of {@link Configuration}, so that a change is saved at once. Arabic is laid
@@ -468,7 +468,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return the choice of the main color of the menus (CSS_FILE setting, REFONTE_GRAPHIQUE.md 3.3), each color with
+     * @return the choice of the main color of the menus (CSS_FILE setting, docs/suivi/REFONTE_GRAPHIQUE.md 3.3), each color with
      * its swatch, applied at once. A value no longer offered (the system theme, a removed theme, a stylesheet file)
      * shows the default color, and stays saved until another color is chosen
      */

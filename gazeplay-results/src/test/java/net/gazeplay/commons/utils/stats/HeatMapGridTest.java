@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * HeatMapGrid was extracted from Stats; before the switch, a test fed 2000 pseudo-random samples (seed 42, some out of
- * the scene) to both and found identical counts (see MODERNIZATION.md, step 8).
+ * the scene) to both and found identical counts (see docs/suivi/MODERNIZATION.md, step 8).
  */
 class HeatMapGridTest {
 

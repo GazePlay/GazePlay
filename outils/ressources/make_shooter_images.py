@@ -3,7 +3,7 @@ made for GazePlay Learning in November 2026 to replace pictures whose author was
 decision: redrawn). Same license as GazePlay Learning (GPL-3.0-or-later).
 - biboule/images/Blue.png to Red.png (500 x 400): the Biboule, mascot of the laboratory, modernized on 3/11/2026
   (maintainer's choice: soft shading, thin outline, rosy cheeks, with the mouth and the wings of the original drawing;
-  the original pictures are kept in gradle/images/biboule-originale).
+  the original pictures are kept in outils/ressources/biboule-originale).
 - Background.png (1600 x 900): the classroom, the street.
 - robot/images/Blue.png to Red.png (500 x 400): a robot of each color, the target changing color on its way.
 - Flash.png (500 x 400): the target hit.

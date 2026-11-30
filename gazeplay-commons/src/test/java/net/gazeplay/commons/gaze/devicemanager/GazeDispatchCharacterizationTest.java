@@ -154,7 +154,7 @@ class GazeDispatchCharacterizationTest {
      * A handler may clear the manager while the nodes are dispatched (e.g. a game ending on a GAZE_ENTERED). The events
      * are queued with Platform.runLater during the loop and handled after it: every node hit by the sample still
      * receives its event, nothing is fired afterwards, and no ConcurrentModificationException is thrown. A synchronous
-     * dispatch (the GazeSource refactoring, see MODERNIZATION.md) must keep this, e.g. by iterating over a copy.
+     * dispatch (the GazeSource refactoring, see docs/suivi/MODERNIZATION.md) must keep this, e.g. by iterating over a copy.
      */
     @Test
     void shouldLetAHandlerClearTheManagerDuringTheDispatch() throws InterruptedException {

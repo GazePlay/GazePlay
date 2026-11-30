@@ -2,7 +2,7 @@ import java.security.DigestInputStream
 import java.security.MessageDigest
 
 // Java runtimes bundled with the distributions: Azul Zulu 25 (LTS, supported until 2033) with JavaFX. The code is
-// compiled for Java 25 against JavaFX libs.versions.javafx (21.x, the oldest API it supports, see BUILD.MD): the no-JRE
+// compiled for Java 25 against JavaFX libs.versions.javafx (21.x, the oldest API it supports, see docs/developpeur/BUILD.md): the no-JRE
 // distribution runs with Java 25 and JavaFX 21 or newer. Check lib/javafx.properties of a runtime for its JavaFX.
 // 64 bits only (Windows x64, Linux x64, Linux aarch64, macOS x64 and aarch64): the 32 bits builds were dropped in October 2026.
 ext.jreSource = 'https://cdn.azul.com/zulu/bin'

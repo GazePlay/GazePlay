@@ -57,7 +57,7 @@ import java.util.TreeSet;
  * <p>
  * Everything is drawn on a board of {@link #BOARD_WIDTH} x {@link #BOARD_HEIGHT}, scaled to the game area and centered,
  * so that nothing overlaps from 800 x 600 to large screens. The pictures are drawn by
- * gradle/images/make_flowerofnumbers_images.py, the sounds by make_flowerofnumbers_sounds.py.
+ * outils/ressources/make_flowerofnumbers_images.py, the sounds by make_flowerofnumbers_sounds.py.
  */
 @Slf4j
 public class FlowerOfNumbersGame implements GameLifeCycle {

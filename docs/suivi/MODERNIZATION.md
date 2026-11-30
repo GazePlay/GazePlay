@@ -371,7 +371,7 @@ Les arguments supplémentaires sont transmis (`"$@"`, comme `%*` sous Windows). 
   - Le plugin JavaFX n'est pas appliqué à ce module : une classe `javafx.*` n'y compile pas (classpath de compilation sans OpenJFX, vérifié).
   - Les paquets sont conservés (`net.gazeplay.commons.utils…`) : aucun import n'a changé dans les 136 fichiers qui utilisent `FixationPoint`, et la visibilité « paquet » fonctionne sur le classpath.
   - `commons`, `games-commons`, `core` et `games` en dépendent ; le jar est livré dans les distributions (vérifié dans `noJREDistZip`).
-  - Le module est ajouté aux commandes de test de la CI et de `BUILD.MD`.
+  - Le module est ajouté aux commandes de test de la CI et de `docs/developpeur/BUILD.md`.
   - Vérification : **375 tests, 0 échec** (results 5, commons 166, games-commons 18, core 112, games 74) ; `smokeTest` et SpotBugs verts.
 - **Bug corrigé : sauvegarde des résultats impossible quand la séquence de fixations est désactivée.**
   - Avec le réglage « désactiver la séquence de fixations », `saveStats` levait `IllegalStateException: Not a JSON Array: null`, constat obtenu par un test reproduisant ce cas. `replayData.json` était créé **vide**, puisqu'il était ouvert avant l'erreur, et `heatmap.csv` comme les images `metrics*.png` n'étaient pas écrits.
@@ -393,8 +393,8 @@ Les arguments supplémentaires sont transmis (`"$@"`, comme `%*` sous Windows). 
   - API : `EncodingAttributes` et `VideoAttributes` sont passés dans `ws.schild.jave.encode`, et `setFormat` devient `setOutputFormat`.
   - Vérifié par `VideoConverterTest`, qui fait un vrai enregistrement puis une vraie conversion, avec le binaire win64. **Non vérifié** sur ARM ni macOS.
 - **Documentation développeur** :
-  - `BUILD.MD` est réécrit avec les commandes réellement valides : tests isolés et sans fenêtre, `-Pgui`, `smokeTest`, JaCoCo, SpotBugs et PMD, `./gradlew run`, distributions avec JRE vérifiées, mise à jour d'un runtime, release. L'ancienne version mentionnait une option `-PSpotBugs` inexistante.
-  - Nouveau `ARCHITECTURE.md` : modules, démarrage et racine de composition, catalogue des jeux, diffusion du regard, fichiers de résultats, configuration.
+  - `docs/developpeur/BUILD.md` est réécrit avec les commandes réellement valides : tests isolés et sans fenêtre, `-Pgui`, `smokeTest`, JaCoCo, SpotBugs et PMD, `./gradlew run`, distributions avec JRE vérifiées, mise à jour d'un runtime, release. L'ancienne version mentionnait une option `-PSpotBugs` inexistante.
+  - Nouveau `docs/developpeur/ARCHITECTURE.md` : modules, démarrage et racine de composition, catalogue des jeux, diffusion du regard, fichiers de résultats, configuration.
 - **`./gradlew run` réparé** : il échouait sur `--add-modules requires modules to be specified`, car le plugin JavaFX était appliqué au projet racine sans liste de modules. Vérifié avec `./gradlew run --args="--help"`. Cet essai a utilisé le vrai `user.home` et a seulement ajouté des lignes à `~/GazePlay/gazeplay.log`.
 - **CI : nouveau job `package-linux`**.
   - Il construit la vraie distribution Linux avec `linuxDistTar` (JRE et pilotes Tobii téléchargés, sommes SHA-256 vérifiées), l'extrait, puis lance `bin/gazeplay-linux.sh --default-user` sous `xvfb`, depuis un autre répertoire, sans terminal, avec un `HOME` neuf en mode souris.
@@ -554,7 +554,7 @@ Décisions données le 20/10/2026 :
   - Seul blocage dans le build : le manifeste des jars (`Class-Path`) lisait `configurations` depuis une closure exécutée à l'écriture du jar. Corrigé dans les 4 modules (`commons`, `games-commons`, `core`, `games`) en capturant la collection de fichiers avant `jar {}` ; **manifestes vérifiés identiques** au caractère près.
   - `compileJava`, `jar` et les tâches de test fonctionnent avec `--configuration-cache` : stockage puis réutilisation vérifiés.
   - Reste incompatible : `generateLicenseReport` (plugin `com.github.jk1.dependency-license-report` 3.1.4, déjà à sa dernière version), utilisé par le packaging.
-  - **Décision** : le cache n'est pas activé par défaut dans `gradle.properties`, que le plugin `release` réécrit et dont dépend le packaging. On peut l'activer à la demande pour le développement (`./gradlew --configuration-cache ...`), comme indiqué dans `BUILD.MD`.
+  - **Décision** : le cache n'est pas activé par défaut dans `gradle.properties`, que le plugin `release` réécrit et dont dépend le packaging. On peut l'activer à la demande pour le développement (`./gradlew --configuration-cache ...`), comme indiqué dans `docs/developpeur/BUILD.md`.
 - **Préparation de `GazeSource` : `clear()` pendant la diffusion, caractérisé.**
   - **Fait** : `AbstractGazeDeviceManager` envoie les événements par `Platform.runLater` pendant le parcours ; les gestionnaires s'exécutent donc après le parcours, une fois le verrou relâché. Un gestionnaire qui appelle `clear()` sur `GAZE_ENTERED` ne provoque pas d'exception : tous les nœuds touchés par l'échantillon reçoivent leur événement, puis plus rien n'est envoyé.
   - Figé par `GazeDispatchCharacterizationTest.shouldLetAHandlerClearTheManagerDuringTheDispatch` (stable sur 3 exécutions).
@@ -574,7 +574,7 @@ Décisions données le 20/10/2026 :
   - **paquets inchangés**, comme pour `gazeplay-results` : aucun import ne change dans les jeux. Les modules `commons`, `games-commons`, `core`, `games` et `side-projects` déclarent `gazeplay-gaze` ;
   - **dépendance morte retirée** : `TobiiStreamEngineForJava` dans `gazeplay-games`, vestige de l'appel direct de `PetHouse`, déjà corrigé ; plus aucun `import tobii` dans les jeux ;
   - l'exclusion SpotBugs de `PositionPollerRunnable` (sentinelle R9) migre avec la classe ;
-  - la CI (`ci.yml`) et `BUILD.MD` lancent `:gazeplay-gaze:test` ;
+  - la CI (`ci.yml`) et `docs/developpeur/BUILD.md` lancent `:gazeplay-gaze:test` ;
   - **vérifié** : le classpath d'exécution de la distribution contient `gazeplay-gaze`, Tobii et EyeTribe ; la suite complète donne 397 tests, 0 échec (gaze 3), avec `smokeTest` (vraie JVM enfant) et SpotBugs, y compris sur `gazeplay-gaze`.
 - **Mesure** : dans la distribution Windows, la JRE pèse 258 Mo, `gazeplay-games` 265 Mo, `gazeplay-core` 78 Mo (dont 40 Mo pour `back.gif`), le ffmpeg win64 26 Mo et les jars JavaFX inutilisés 10 Mo. Les exclure ne ferait gagner qu'environ 1,5 % : ce n'est pas prioritaire.
 
@@ -585,8 +585,8 @@ Décisions données le 20/10/2026 :
 **Décision du mainteneur** (21/10/2026) : retirer les modes de lancement AFSR et « emmanuel », et garder les autres.
 
 - **emmanuel** : aucune trace dans le code ni le build (le module `gazeplay-emmanuel` avait déjà disparu). Il restait :
-  - la mention dans `INTELLIJ.md`, retirée ;
-  - des fichiers **locaux** d'IntelliJ (`.idea/`, ignorés par git) : la configuration Spring Boot `EmmanuelLauncher` (option `--emmanuel`, rejetée par picocli avec `Unknown option`) et le dossier `.idea/modules/gazeplay-emmanuel`. Ils ne sont pas modifiés ici, car ce sont des réglages locaux de l'IDE, que l'utilisateur supprime dans IntelliJ (voir `INTELLIJ.md`).
+  - la mention dans `docs/developpeur/INTELLIJ.md`, retirée ;
+  - des fichiers **locaux** d'IntelliJ (`.idea/`, ignorés par git) : la configuration Spring Boot `EmmanuelLauncher` (option `--emmanuel`, rejetée par picocli avec `Unknown option`) et le dossier `.idea/modules/gazeplay-emmanuel`. Ils ne sont pas modifiés ici, car ce sont des réglages locaux de l'IDE, que l'utilisateur supprime dans IntelliJ (voir `docs/developpeur/INTELLIJ.md`).
 - **AFSR retiré** :
   - l'option `--afsrgazeplay` (`VariantSelectionOptions`) et l'écriture de l'édition `afsrGazeplay` (`GazePlayArgs.editionToSave`) ;
   - les écrans AFSR : accueil (`HomeMenuScreen.afsrGazeplayHomeMenuScreen`), chargement (`LoadingContext.afsrGazePlayLoadindContext`), profils (`UserProfileContext.afsrGazeplayUserProfileContext`), ainsi que le logo `Logo-AFSR.png` ;
@@ -688,10 +688,10 @@ Branche poussée sur `origin/addClaudeCode` à la demande du mainteneur. Seul `c
   - actions tierces **épinglées par SHA**, comme `free-disk-space`, car elles disposent d'un jeton d'écriture : `ncipollo/release-action` v1.21.0, `peter-evans/create-issue-from-file` v6.0.0 ;
   - `release.yml` : l'étape `setup-node` (Node.js 16, en fin de vie depuis 2023) est retirée, car rien n'utilisait Node.js.
 - **Machines de CI** : `package-linux` est épinglé sur `ubuntu-24.04`, où la sortie audio virtuelle a été validée. `ubuntu-latest` passe à Ubuntu 26 à partir du 19/10/2026. Les tests restent sur `ubuntu-22.04` (ffmpeg 4.4 pour JavaFX 17).
-- **Guides d'installation pour les développeurs** (`INSTALLATION-EN.MD`, `INSTALLATION-FR.MD`) : ils imposaient IntelliJ **Ultimate**, à cause de Spring, et s'appuyaient sur la configuration de lancement créée automatiquement par Spring. Désormais :
+- **Guides d'installation pour les développeurs** (`docs/utilisateur/INSTALLATION-EN.md`, `docs/utilisateur/INSTALLATION-FR.md`) : ils imposaient IntelliJ **Ultimate**, à cause de Spring, et s'appuyaient sur la configuration de lancement créée automatiquement par Spring. Désormais :
   - IntelliJ Community suffit ;
   - Gradle est utilisé pour le build et les tests ;
-  - le lancement passe par la configuration partagée **GazePlay** (`.run/`), avec un lien vers `INTELLIJ.md` ;
+  - le lancement passe par la configuration partagée **GazePlay** (`.run/`), avec un lien vers `docs/developpeur/INTELLIJ.md` ;
   - la mention « azul-11 » est corrigée en « azul-17 ».
 - **Pages d'installation du site** (`docs/_pages/installation.md`, version française) : note sur ffmpeg, nécessaire au son sous Linux. **Non fait, à signaler** : ces pages pointent encore vers l'installeur 1.7.2.
 - **Vérifié** : la CI s'exécutera au prochain push.
@@ -795,7 +795,7 @@ Suite complète **395 tests, 0 échec** (8 tests de moins : ceux des classes sup
   - JDK 21 dans tous les jobs (`ci.yml`, `cd.yml`, `release.yml`) ;
   - matrice de tests **21 et 25**, pour anticiper la LTS suivante ;
   - le job de tests revient sur **Ubuntu 24.04**, car JavaFX 21.0.13 gère ffmpeg 6 (`libavplugin-ffmpeg-60`, vérifié dans le jar). Il est épinglé comme `package-linux`.
-- **Documentation** : `BUILD.MD`, `INTELLIJ.md`, `INSTALLATION-EN.MD` et `INSTALLATION-FR.MD` (azul-21), notes de version, `gradle/jre.gradle`.
+- **Documentation** : `docs/developpeur/BUILD.md`, `docs/developpeur/INTELLIJ.md`, `docs/utilisateur/INSTALLATION-EN.md` et `docs/utilisateur/INSTALLATION-FR.md` (azul-21), notes de version, `gradle/jre.gradle`.
 - **Impact pour les utilisateurs** : la distribution sans JRE exige désormais **Java 21 et JavaFX 21 ou plus récents**. Les distributions avec runtime ne changent pas (Java 21 embarqué).
 - **Impact pour les développeurs** : IntelliJ doit utiliser un JDK 21, à la fois comme SDK du projet et comme Gradle JVM (`azul-21.0.7` est déjà installé sur le poste du mainteneur).
 - **Vérifié en local** (JDK Zulu 21.0.7) : compilation sans erreur ; suite complète **395 tests, 0 échec** ; `smokeTest` 2/2 ; SpotBugs vert.
@@ -898,7 +898,7 @@ Le laboratoire utilise désormais l'**Eye Tracker 5** (et plus le 4C). Essai sou
 
 ## 2u. Étape 19 — JDK 25 côté développeur et avertissements de Java 25 au lancement (22/10/2026)
 
-**JDK 25 de développement.** Zulu 25.0.4.1, installé dans `~/.jdks/azul-25.0.4` après vérification de sa somme SHA-256. Le mainteneur a réglé Gradle JVM, le SDK et le niveau de langage 25. Compilation complète et suite au vert. `INTELLIJ.md` décrit maintenant l'installation du JDK (depuis IntelliJ, ou manuellement avec la somme de contrôle), la différence entre Gradle JVM et SDK, le piège de `JAVA_HOME` en ligne de commande, et les vérifications à faire. `README`, `README(FR)`, `CONTRIBUTING` et `CONTRIBUER` annonçaient Java 17, Java 11 et Gradle 8 : ils sont corrigés.
+**JDK 25 de développement.** Zulu 25.0.4.1, installé dans `~/.jdks/azul-25.0.4` après vérification de sa somme SHA-256. Le mainteneur a réglé Gradle JVM, le SDK et le niveau de langage 25. Compilation complète et suite au vert. `docs/developpeur/INTELLIJ.md` décrit maintenant l'installation du JDK (depuis IntelliJ, ou manuellement avec la somme de contrôle), la différence entre Gradle JVM et SDK, le piège de `JAVA_HOME` en ligne de commande, et les vérifications à faire. `README`, `README(FR)`, `CONTRIBUTING` et `CONTRIBUER` annonçaient Java 17, Java 11 et Gradle 8 : ils sont corrigés.
 
 **Avertissements au lancement depuis IntelliJ (signalés par le mainteneur), et leurs causes :**
 
@@ -907,7 +907,7 @@ Le laboratoire utilise désormais l'**Eye Tracker 5** (et plus le 4C). Essai sou
 | `A restricted method in java.lang.System has been called` (`NativeLibLoader`) | Java 25 signale le chargement de bibliothèques natives (JavaFX, Tobii) sans autorisation, et le refusera dans une version future | Option `--enable-native-access`, voir ci-dessous |
 | `sun.misc.Unsafe::objectFieldOffset … AbstractFuture` (`lib/EyeTribeJavaFx.jar`) | **Fait** : ce jar est le « fat jar » de la démo EyeTribe. Il embarque **Guava 19.0 (2015) non relocalisé**, ControlsFX et des annotations. Ce Guava masquait sur le classpath le Guava 33.7.2 de GazePlay (55 imports) : un risque d'erreurs `NoSuchMethodError`, pas seulement un avertissement | Seul le SDK client (`com/theeyetribe/clientsdk`, 3 imports dans GazePlay, sans Guava, avec Gson) est extrait au build (`gazeplay-gaze/build.gradle`, tâche `eyeTribeClientSdkJar`). Le jar d'origine n'est pas modifié |
 | `sun.misc.Unsafe::allocateMemory … com.sun.marlin.OffHeapArray` | Apparu une fois Guava 19 retiré, car Java ne signale que le premier appel. Il vient du moteur de rendu de **JavaFX 21**, utilisé depuis les sources ; les distributions livrent JavaFX 25, qui ne s'en sert plus | `--sun-misc-unsafe-memory-access=allow` |
-| `Unsupported JavaFX configuration: classes were loaded from 'unnamed module'` | JavaFX est chargé depuis le classpath : cela n'arrive qu'en développement | Aucune : sans conséquence, documenté dans `INTELLIJ.md` |
+| `Unsupported JavaFX configuration: classes were loaded from 'unnamed module'` | JavaFX est chargé depuis le classpath : cela n'arrive qu'en développement | Aucune : sans conséquence, documenté dans `docs/developpeur/INTELLIJ.md` |
 
 **Constat associé, corrigé** : la JVM de chaque jeu (`GameMenuController.createBuilder`) ne recevait **aucune** des options des scripts, y compris `--add-exports=javafx.base/com.sun.javafx.collections`. Cette option ne servait qu'à `PropertiesStringSetProperty` (jeux favoris, catégories masquées), qui utilisait la classe interne `ObservableSetWrapper`. Elle utilise maintenant l'API publique équivalente, `FXCollections.observableSet`. L'option `--add-exports` est donc retirée partout.
 
@@ -1023,7 +1023,7 @@ Les deux venaient de la feuille `modena` de JavaFX.
 - `build.gradle` : les distributions Windows, Linux, ARM, macOS et macOS Apple Silicon excluent `**/javafx-*-<version de compilation>-*.jar` (`compileTimeJavaFxJars`). Le motif porte la version, pour garder le `lib/jre/lib/javafx-swt.jar` du runtime.
 - **La distribution sans JRE garde ses jars JavaFX**, puisqu'elle peut tourner sur un Java sans JavaFX.
 - Les scripts de lancement ne changent pas : ils mettent `lib/*` sur le classpath, sans nommer les jars. Les `Class-Path` des manifestes citent encore ces jars ; la JVM ignore les entrées absentes. L'installeur Windows part de la distribution filtrée.
-- `BUILD.MD` et les notes de version (`GazePlay-1.12.0.md`) le mentionnent.
+- `docs/developpeur/BUILD.md` et les notes de version (`docs/versions/GazePlay-1.12.0.md`) le mentionnent.
 
 **Vérifié** (Windows 11, JDK 25) :
 - contenu de `windowsDistZip` : plus aucun `lib/javafx-*.jar`, runtime intact (`lib/jre/lib/modules`, `javafx-swt.jar`, `javafx.properties`) ; `noJREDistZip` contient toujours les 5 jars ;
@@ -1053,7 +1053,7 @@ Liste complète, obtenue avec `--warning-mode all` en exécutant réellement les
 - **Relancer la préparation d'un runtime macOS échouait** (`No Java runtime ... found`) : le script déplace le runtime extrait puis supprime le dossier d'origine, et Gradle, jugeant l'extraction à jour, ne la refaisait pas. L'étape reconnaît désormais un runtime déjà en place (`gradle/jre/macos.gradle`).
 
 ### PMD retiré (décision du mainteneur : « on enlève PMD, vu que l'on a déjà SpotBugs »)
-- Retirés : le plugin, `gradle/pmd.gradle` (avec la tâche `checkPMDReport`), `pmd-ruleset.xml`, la version du catalogue, la tâche par défaut `checkPMDReport` et les 3 `@SuppressWarnings("PMD...")` du code. `BUILD.MD` est mis à jour.
+- Retirés : le plugin, `gradle/pmd.gradle` (avec la tâche `checkPMDReport`), `pmd-ruleset.xml`, la version du catalogue, la tâche par défaut `checkPMDReport` et les 3 `@SuppressWarnings("PMD...")` du code. `docs/developpeur/BUILD.md` est mis à jour.
 - Effet : `./gradlew build` n'exécute plus PMD, qui échouait déjà à la référence sur d'anciennes violations. SpotBugs reste dans la CI et dans `build`.
 
 ### Alertes Dependabot (point 2 de la liste de reprise du 22/10/2026)
@@ -1315,7 +1315,7 @@ Décisions du mainteneur : renommer le **nom visible** seulement ; l'installeur 
 - Scripts de lancement : `gazeplay-learning-windows.bat` (avec le titre de la console), `gazeplay-learning-linux.sh`, `gazeplay-learning-macos.sh`, `gazeplay-learning-arm.sh`. Les raccourcis créés depuis les réglages visent le nouveau script Windows.
 - Installeur Windows : `AppId=GazePlayLearning`, dossier `C:\Program Files\GazePlay Learning`, menu Démarrer, bureau, désinstallation et message de mise à jour au nouveau nom. Un GazePlay déjà installé (`AppId=GazePlay`) n'est ni détecté ni désinstallé.
 - CI (`ci.yml`, script de lancement Windows) et publication (`release.yml` : noms des fichiers publiés).
-- Texte traduit `closeWindowToContinueToGazePlay` (toutes les langues ; finnois accordé), titres de `README.md` et `README(FR).md`, notes de version (`GazePlay-1.12.0.md`, nouvelle section).
+- Texte traduit `closeWindowToContinueToGazePlay` (toutes les langues ; finnois accordé), titres de `README.md` et `README-FR.md`, notes de version (`docs/versions/GazePlay-1.12.0.md`, nouvelle section).
 
 ### Inchangé exprès
 Paquets Java `net.gazeplay`, modules et jars Gradle, `GazePlay.properties`, `gazeplay.log`, propriété `gazeplay.folder`, dépôt GitHub, site `gazeplay.net`.
@@ -1351,7 +1351,7 @@ Paquets Java `net.gazeplay`, modules et jars Gradle, `GazePlay.properties`, `gaz
 
 ### Logo
 - Les lettres GAZE PLAY sont dessinées à la main : une police ne permet pas d'écrire LEARNING dans le même style. Décision : garder les lettres et la mascotte, et écrire « Learning » dessous, avec la police **Fredoka** (Google Fonts, **SIL Open Font License 1.1**, vérifiée), en gras, aux couleurs des lettres, avec contour blanc et ombre.
-- Seules des **images** sont livrées (`logos/gazeplay-learning-top-logo.png` pour le menu, `GazePlayLetters/learning.png` sous les lettres animées des écrans des profils et de chargement) : la police elle-même n'est pas dans le projet. Le générateur et la licence de la police sont dans `gradle/logo/` (`make_logo.py`, `Fredoka-OFL.txt`).
+- Seules des **images** sont livrées (`logos/gazeplay-learning-top-logo.png` pour le menu, `GazePlayLetters/learning.png` sous les lettres animées des écrans des profils et de chargement) : la police elle-même n'est pas dans le projet. Le générateur et la licence de la police sont dans `outils/logo/` (`make_logo.py`, `Fredoka-OFL.txt`).
 - **Défaut corrigé en chemin** : l'image d'espacement entre GAZE et PLAY gardait sa hauteur d'origine (262 px), ce qui rendait la rangée des lettres animées bien plus haute que les lettres. Elle prend maintenant la hauteur des lettres, à largeur inchangée ; une marge haute remplace l'espace qu'elle laissait.
 - Bandeau du menu : « GazePlay Learning <version> » (oublié à l'étape 31).
 
@@ -1382,7 +1382,7 @@ Paquets Java `net.gazeplay`, modules et jars Gradle, `GazePlay.properties`, `gaz
 
 ### Ménage
 - **Traductions en double** : `Farm` et `Savanna` fusionnés (la ligne qui s'appliquait n'avait pas 15 des langues de l'autre : elles sont maintenant traduites) ; `Score` : la ligne appliquée, déjà la plus complète, est gardée ; `SprintFinish` et `SprintFinishMouse` : la première ligne, qui ne s'appliquait pas et avait l'anglais et le français inversés, est retirée. Plus aucune clé en double.
-- **Fichiers morts retirés** : `logos/gazeplayClassicLogo.png` (inutilisé ; les tests ont leurs propres copies), `updates-popup/offline-page-*.html` (référencés nulle part). L'ancien logo `gazeplay-top-logo.png`, source du nouveau, est déplacé dans `gradle/logo/` : il n'est plus livré. Le générateur reproduit à l'identique les images livrées (vérifié octet par octet).
+- **Fichiers morts retirés** : `logos/gazeplayClassicLogo.png` (inutilisé ; les tests ont leurs propres copies), `updates-popup/offline-page-*.html` (référencés nulle part). L'ancien logo `gazeplay-top-logo.png`, source du nouveau, est déplacé dans `outils/logo/` : il n'est plus livré. Le générateur reproduit à l'identique les images livrées (vérifié octet par octet).
 - **Dossier `files/evals`** : il n'est plus créé à chaque lancement (évaluations de l'édition BERA, retirée). Un dossier existant n'est pas touché.
 
 ### Vérifié (Windows 11, JDK 25)
@@ -1505,7 +1505,7 @@ Constat du mainteneur (après son test réussi de l'installeur) : dans un jeu, q
 
 ### Correction (dans l'écran de jeu commun : tous les jeux sont couverts, aucun jeu n'est modifié)
 - **Regard** : le gestionnaire du regard se met en pause (`GazeDeviceManager.setPaused`). À l'ouverture, les nœuds sous le regard reçoivent aussitôt `GAZE_EXITED` (une fixation en cours ne se termine pas pendant le réglage) ; ensuite plus aucun événement n'est envoyé, ni au jeu ni aux statistiques, jusqu'à la fermeture du menu.
-- **Souris et clavier** : à l'entrée de la scène (`GameContextFactory.blocksGameInput`, répartiteur d'événements de la scène), les événements de la souris hors du menu et ceux du clavier sont arrêtés tant que le menu est ouvert. Le menu lui-même (réglages, bouton de retour au menu) reste utilisable, ainsi que la touche « quitter » (QUIT_KEY ; touche retirée le 30/10/2026, voir `REVUE_DES_JEUX.md` : depuis, tout le clavier est arrêté). Seul l'écran de jeu est concerné, pas l'écran des statistiques affiché ensuite sur la même scène.
+- **Souris et clavier** : à l'entrée de la scène (`GameContextFactory.blocksGameInput`, répartiteur d'événements de la scène), les événements de la souris hors du menu et ceux du clavier sont arrêtés tant que le menu est ouvert. Le menu lui-même (réglages, bouton de retour au menu) reste utilisable, ainsi que la touche « quitter » (QUIT_KEY ; touche retirée le 30/10/2026, voir `docs/suivi/REVUE_DES_JEUX.md` : depuis, tout le clavier est arrêté). Seul l'écran de jeu est concerné, pas l'écran des statistiques affiché ensuite sur la même scène.
 - **Statistiques** : aucun point de regard ni de souris n'est enregistré pendant que le menu est ouvert.
 - L'écouteur de fermeture du menu n'est plus ajouté qu'une fois.
 - **Non changé** : le jeu n'est pas mis en pause (ses animations et le minuteur de la limite de temps continuent) : la demande portait sur les interactions et l'enregistrement.
@@ -1564,7 +1564,7 @@ Vérification, demandée avant le push du 17/11/2026, de ce que les jeux compten
 
 ## 2aq. Menu Échap refait et temps du menu hors des durées : format de résultats v6 (17/11/2026, décisions du mainteneur)
 
-Décisions du mainteneur du 17/11/2026 : le temps passé menu ouvert n'est plus compté dans les durées (option A de 2an), passage au format v6 ; menu Échap refait d'après la maquette A (`REVUE_DES_JEUX.md`, « menu Échap des parties ») ; couleur de fond et plein écran retirés du menu ; coins de l'ancien engrenage libérés.
+Décisions du mainteneur du 17/11/2026 : le temps passé menu ouvert n'est plus compté dans les durées (option A de 2an), passage au format v6 ; menu Échap refait d'après la maquette A (`docs/suivi/REVUE_DES_JEUX.md`, « menu Échap des parties ») ; couleur de fond et plein écran retirés du menu ; coins de l'ancien engrenage libérés.
 
 - **Fait (durées)** : `MenuTime` (module `commons`) suit les ouvertures du menu (`Stats.setConfigMenuOpen`). Les manches sont chronométrées sur une horloge qui s'arrête menu ouvert (`MenuTime.gameClock()` dans `Stats` : `notifyNewRoundReady`, `notifyNextRound`, `incrementNumberOfGoalsToReach`, `incrementNumberOfGoalsReached`, `addRoundDuration`, début de partie). `LifeCycle` garde le temps passé dans le menu entre son début et sa fin (`menuDuration`) et le retire de `computeTotalElapsedDuration` (écran des statistiques, « Total Time » des `info-game.csv`).
 - **Format v6** (`ReplayDataFormat.CURRENT_VERSION = 6`) : `lifeCycle` reçoit `menuDuration` (ms). `startTime` et `stopTime` restent les heures de l'horloge : durée de la partie = `stopTime` - `startTime` - `menuDuration`. `roundsDurationReport` (`totalAdditiveDuration`, `durationBetweenGoals`) ne compte plus le temps du menu. Les `time` des points et les `timeGaze` des fixations ne changent pas (heures de l'horloge) : rien n'étant enregistré menu ouvert, ils gardent un trou. **Impact sur les données existantes** : les fichiers des versions 1 à 5 ne sont pas réécrits ; leurs durées comprennent le temps du menu, qui ne peut pas être retrouvé (aucune trace de l'ouverture du menu dans ces fichiers). Lus par le rejeu sans `menuDuration` : leur durée est la durée entière, comme avant. GazePlay Eval (son propre format, version 1) ne change pas : il mettait déjà ses écrans en pause menu ouvert et enregistre `menu_ouvert` et `menu_ferme`.
@@ -1583,7 +1583,7 @@ Décision du mainteneur du 20/11/2026 : la version refaite n'est utilisée qu'en
 
 ## 2as. Réglages de la partie et délais avant sélection dans `replayData.json` (23/11/2026, décision du mainteneur)
 
-Avec le point 22 des retours de la testeuse (délai des réglages à chaque apparition de nouveaux choix, `REVUE_DES_JEUX.md`), le mainteneur a demandé que les résultats disent la durée de ce délai, puisque le regard et la souris sont enregistrés pendant qu'il court. Constat : `replayData.json` n'enregistrait aucun réglage.
+Avec le point 22 des retours de la testeuse (délai des réglages à chaque apparition de nouveaux choix, `docs/suivi/REVUE_DES_JEUX.md`), le mainteneur a demandé que les résultats disent la durée de ce délai, puisque le regard et la souris sont enregistrés pendant qu'il court. Constat : `replayData.json` n'enregistrait aucun réglage.
 
 - **Ajouté à la v6, sans changer de numéro** (décision du mainteneur : la v6 n'est pas encore publiée, et seuls v1 et v6 existent, 2ar) :
   - `settings` : les réglages au début de la partie, `fixationLength` et `selectionDelay` en ms, `inputMode` (`mouse_control`, `tobii`, `tobii_and_mouse`), `movingFixationKept`, `animationSpeedRatio` (`GameSettings`, module `gazeplay-results`). Un réglage changé pendant la partie dans le menu Échap n'y est pas suivi ;
@@ -1607,11 +1607,11 @@ Avec le point 22 des retours de la testeuse (délai des réglages à chaque appa
 ### Suite (décision du mainteneur du 26/10/2026)
 1. **Fusion de `GazePlayLearning`** (Eval ; anomalie R12) : **faite le 27/10/2026, non commitée**, suivie dans [GazePlayEval.md](GazePlayEval.md) (section 12). Reste l'essai réel avec le Tobii Eye Tracker 5.
 2. **Refonte graphique du menu principal.**
-3. **Sortie de GazePlay 2.0** : pas de 1.12.0 ; les notes `GazePlay-1.12.0.md` seront reprises pour la 2.0 ; `CLAUDE.md` à mettre à jour à ce moment.
+3. **Sortie de GazePlay 2.0** : pas de 1.12.0 ; les notes `docs/versions/GazePlay-1.12.0.md` seront reprises pour la 2.0 ; `CLAUDE.md` à mettre à jour à ce moment.
 
 ### Décisions encore ouvertes (documentées, à trancher par le mainteneur)
 - Temps passé dans le menu de l'engrenage compté dans les durées : options A, B et C (2an).
-- Eval : données personnelles et RGPD (anonymisation), règle d'arrêt (abandonnée de fait : le site ne la connaît pas). Le format des exports est maintenant celui de `GazePlayEval.md` 12.4 (version 1).
+- Eval : données personnelles et RGPD (anonymisation), règle d'arrêt (abandonnée de fait : le site ne la connaît pas). Le format des exports est maintenant celui de `docs/suivi/GazePlayEval.md` 12.4 (version 1).
 - Eye Tracker 5 sous Linux et macOS : impossible avec le seul code de GazePlay (pilotes Tobii absents) ; trois pistes documentées en 2am, « Pistes pour faire fonctionner l'Eye Tracker 5 sous Linux et macOS ».
 
 ### Décisions du mainteneur en vigueur

@@ -5,7 +5,7 @@
     -fx-base: #ffdab9;
     -fx-background: #fffaf0;
 
-    /* Colors of the menus (menus.css, light), see REFONTE_GRAPHIQUE.md 3.2. Only used under .gp-menu */
+    /* Colors of the menus (menus.css, light), see docs/suivi/REFONTE_GRAPHIQUE.md 3.2. Only used under .gp-menu */
     -gp-bg: #FFF8EF;
     -gp-surface: #FFFFFF;
     -gp-surface-hover: #FFF0DE;

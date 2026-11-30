@@ -290,7 +290,7 @@ def main():
                 break
         print(climbs, hardest, {name: len(found[name]) for name in found}, flush=True)
     with open(sys.argv[1], 'w', encoding='utf-8', newline='\n') as file:
-        file.write('# Parkings of "Embouteillage", made by gradle/images/make_trafficjam_levels.py: '
+        file.write('# Parkings of "Embouteillage", made by outils/ressources/make_trafficjam_levels.py: '
                    '<level> <fewest moves> <36 boxes, line by line from the top>\n')
         for name, _, _ in LEVELS:
             for grid, moves in sorted(found[name].items(), key=lambda item: (item[1], item[0])):

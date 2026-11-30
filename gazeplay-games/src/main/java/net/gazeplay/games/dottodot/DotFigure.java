@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A figure of "Point par point" (data/dottodot/figures.json, made by gradle/images/make_dottodot_figures.py): its name
+ * A figure of "Point par point" (data/dottodot/figures.json, made by outils/ressources/make_dottodot_figures.py): its name
  * (a key of translation, "a fish"), its level (EASY, NORMAL or HARD), the width of its box on its height, its fill
  * color, and its dots in order, from 0 to 1 in its box.
  */

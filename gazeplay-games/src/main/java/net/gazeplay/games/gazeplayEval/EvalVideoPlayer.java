@@ -28,7 +28,7 @@ import java.util.function.Consumer;
 
 /**
  * Plays a video of an evaluation with FFmpeg (JavaCV), image and sound, into an {@link ImageView}. JavaFX Media was left
- * on 5/11/2026 for the videos (GazePlayEval.md section 21): under Windows 11 it fails at random with ERROR_MEDIA_INVALID
+ * on 5/11/2026 for the videos (docs/suivi/GazePlayEval.md section 21): under Windows 11 it fails at random with ERROR_MEDIA_INVALID
  * and could not decode any AAC sound, while the same files were always decoded by FFmpeg.
  * <p>
  * A thread reads the file in its order. The sound goes to a line, which plays it by itself; each image waits for its time

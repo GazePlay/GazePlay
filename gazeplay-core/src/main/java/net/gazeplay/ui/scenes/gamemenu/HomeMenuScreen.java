@@ -46,7 +46,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
- * The menu of the games (look of the menus, menus.css, REFONTE_GRAPHIQUE.md 4.3):
+ * The menu of the games (look of the menus, menus.css, docs/suivi/REFONTE_GRAPHIQUE.md 4.3):
  * <ul>
  *     <li>a top bar: the logo, the search bar, then the profile (a click goes back to the profiles), replay, settings,
  *     full screen and quit;</li>

@@ -48,7 +48,7 @@ for game, lines in credits.items():
     header = [f"Photos of the game (data/{GAMES[game]}/images), from Wikimedia Commons, under licences compatible with",
               "the GPL version 3 of GazePlay Learning (CC0, public domain, CC BY, CC BY-SA 4.0). They were resized to",
               f"{MAX_SIZE} pixels at most and saved as JPEG (October 2026); they replace photos whose source was unknown",
-              "or whose licence was not free. See REVUE_DES_JEUX.md.",
+              "or whose licence was not free. See docs/suivi/REVUE_DES_JEUX.md.",
               "",
               "File | Title on Wikimedia Commons | Author | Licence | Page", ""]
     extra = []

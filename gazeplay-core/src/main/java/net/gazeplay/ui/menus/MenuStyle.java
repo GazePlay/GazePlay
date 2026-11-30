@@ -8,7 +8,7 @@ import javafx.scene.control.Tooltip;
 import javafx.util.Duration;
 
 /**
- * The shared look of the menus (REFONTE_GRAPHIQUE.md): their styles are in data/stylesheets/menus.css, under the
+ * The shared look of the menus (docs/suivi/REFONTE_GRAPHIQUE.md): their styles are in data/stylesheets/menus.css, under the
  * style class {@code gp-menu} put on the root of each menu screen and dialog. The games never carry this class: the
  * styles of the menus do not change them.
  */

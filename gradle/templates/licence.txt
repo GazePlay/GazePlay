@@ -99,24 +99,24 @@ Ressources d'autres auteurs, livrées avec GazePlay Learning sous leur propre li
   (data/common/images/explosion.gif) :
   All emojis designed by OpenMoji (https://openmoji.org/) - the open-source emoji and icon project.
   License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
-  Images redimensionnées, mises sur fond blanc, explosion animée (gradle/images/make_default_images.py).
+  Images redimensionnées, mises sur fond blanc, explosion animée (outils/ressources/make_default_images.py).
 - Coloriages du jeu « Coloriage » (data/colors/images/<niveau>/draw-*.png) : contours noirs d'OpenMoji
-  (https://openmoji.org/), CC BY-SA 4.0 ; agrandis, traits épaissis (gradle/images/make_coloring_images.py).
+  (https://openmoji.org/), CC BY-SA 4.0 ; agrandis, traits épaissis (outils/ressources/make_coloring_images.py).
   Ils remplacent depuis octobre 2026 des dessins de source inconnue et un dessin Hello Kitty (non libre).
 - Icônes de la musique (data/common/images : previous, skip, pause, play-button, speaker, mute) : Icons made
   by Smashicons and Google from www.flaticon.com,
   licensed by Creative Commons BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 - Objets du jeu « La pièce » (data/room/objects) : OpenMoji (https://openmoji.org/), licence CC BY-SA 4.0 ;
-  recadrés (gradle/images/make_room_images.py) ; les murs, les meubles et les flèches sont dessinés par le jeu.
+  recadrés (outils/ressources/make_room_images.py) ; les murs, les meubles et les flèches sont dessinés par le jeu.
 - Images de « Recettes magiques », ancien Magic Potions (fioles, chaudron, bulle, décor) : dessinées pour
-  GazePlay Learning (gradle/images/make_potions_images.py), sous la licence du projet. Ingrédients
+  GazePlay Learning (outils/ressources/make_potions_images.py), sous la licence du projet. Ingrédients
   (data/potions/images/ingredients) : OpenMoji (https://openmoji.org/), licence CC BY-SA 4.0 ; recadrés
-  (gradle/images/make_magicrecipes_images.py).
+  (outils/ressources/make_magicrecipes_images.py).
   Ces images remplacent depuis octobre 2026 des images de Freepik, dont la licence n'était pas libre.
 - Images des chansons du Piano (data/piano/images : lune, étoile, soleil, gâteau) : OpenMoji
-  (https://openmoji.org/), licence CC BY-SA 4.0 ; recadrées (gradle/images/make_piano_images.py).
+  (https://openmoji.org/), licence CC BY-SA 4.0 ; recadrées (outils/ressources/make_piano_images.py).
 - Images de La course des grenouilles (grenouilles et décor de la mare) : dessinées pour GazePlay Learning
-  (gradle/images/make_race_images.py), sous la licence du projet. Elles remplacent depuis octobre 2026 une
+  (outils/ressources/make_race_images.py), sous la licence du projet. Elles remplacent depuis octobre 2026 une
   grenouille animée et un décor de source inconnue. Le coassement d'une mouche attrapée (data/race/sounds/frog.mp3)
   est celui des « Sons de la vie » : « Single Frog Croak.oga », MichaeltheFox8621, Wikimedia Commons, licence
   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), réduit à son premier coassement (1 s) ; il remplace depuis
@@ -125,13 +125,13 @@ Ressources d'autres auteurs, livrées avec GazePlay Learning sous leur propre li
   (https://opengameart.org/content/copycat), licence Creative Commons BY 3.0
   (https://creativecommons.org/licenses/by/3.0/).
 - Biboule de l'écran « Bravo » (data/common/images/bravo-1.png et bravo-2.png) : la Biboule, mascotte du
-  laboratoire, redessinée pour GazePlay Learning (gradle/images/make_bravo_images.py), sous la licence du projet.
+  laboratoire, redessinée pour GazePlay Learning (outils/ressources/make_bravo_images.py), sous la licence du projet.
 - Applaudissements de l'écran « Bravo » (data/common/sounds/applause.mp3) : La Sonothèque (https://lasonotheque.org),
   licence CC0 1.0, les mêmes que dans « Quel est ce son ? » ; ils remplacent depuis novembre 2026 des applaudissements
   de source inconnue. Voir data/common/CREDITS.txt.
 - Voix des jeux (questions d'« Où est… », de « Trouve l'intrus » et d'« Identifier les lettres », en français et en
   anglais, voix de femme et d'homme) : voix de synthèse faites avec Piper (https://github.com/OHF-Voice/piper1-gpl),
-  GPL-3.0-or-later (gradle/images/make_voices.py ; seuls les sons sont livrés, ni Piper ni ses modèles). Voix :
+  GPL-3.0-or-later (outils/ressources/make_voices.py ; seuls les sons sont livrés, ni Piper ni ses modèles). Voix :
   fr_FR-siwis-medium (français, femme), d'après la « SIWIS French Speech Synthesis Database » (University of
   Edinburgh) et « Hi-Fi TTS » (NVIDIA), licence Creative Commons BY 4.0
   (https://creativecommons.org/licenses/by/4.0/) ; fr_FR-tom-medium (français, homme), de Tom Darboux, licence
@@ -139,118 +139,118 @@ Ressources d'autres auteurs, livrées avec GazePlay Learning sous leur propre li
   enregistrements LibriVox du domaine public. Elles remplacent depuis novembre 2026 des voix de source inconnue ou
   faites par des services dont les conditions n'étaient pas vérifiées. Voir data/CREDITS-VOICES.txt.
 - Images des petits chevaux (plateaux et boutons du dé) : dessinées pour GazePlay Learning
-  (gradle/images/make_horses_images.py), sous la licence du projet. Elles remplacent depuis octobre 2026 des
+  (outils/ressources/make_horses_images.py), sous la licence du projet. Elles remplacent depuis octobre 2026 des
   images de source inconnue.
 - Images et sons des « Cris des animaux », anciens « Sons de la vie » (data/soundsoflife) : décors et mouette
   dessinés pour GazePlay Learning
-  (gradle/images/make_soundsoflife_images.py), sous la licence du projet ; animaux d'OpenMoji
+  (outils/ressources/make_soundsoflife_images.py), sous la licence du projet ; animaux d'OpenMoji
   (https://openmoji.org/), licence CC BY-SA 4.0 ; 15 sons de Wikimedia Commons, sous CC0, domaine public,
   CC BY ou CC BY-SA 4.0, et 6 sons repris de « Où est le son ? ». L'auteur, la licence et la page de chaque
   fichier sont dans data/soundsoflife/CREDITS.txt. Ils remplacent depuis octobre 2026 des images et des sons
   de source inconnue.
 - Images et son de « Trouve les différences » (data/spotthedifferences) : décors dessinés pour GazePlay
-  Learning (gradle/images/make_spotdifferences_images.py), sous la licence du projet ; objets d'OpenMoji
+  Learning (outils/ressources/make_spotdifferences_images.py), sous la licence du projet ; objets d'OpenMoji
   (https://openmoji.org/), licence CC BY-SA 4.0 ; son fait pour le projet
-  (gradle/images/make_spotdifferences_sound.py). Ils remplacent depuis octobre 2026 des scènes et un son de
+  (outils/ressources/make_spotdifferences_sound.py). Ils remplacent depuis octobre 2026 des scènes et un son de
   source inconnue.
 - Images de « Pet » (data/pet/images) : pièces, nourriture et bouche triste dessinées pour GazePlay Learning
-  (gradle/images/make_pet_images.py), sous la licence du projet ; main, cuillère, bol, douche et ballon
+  (outils/ressources/make_pet_images.py), sous la licence du projet ; main, cuillère, bol, douche et ballon
   d'OpenMoji (https://openmoji.org/), licence CC BY-SA 4.0. Elles remplacent depuis octobre 2026 des photos et
   des images de source inconnue. Depuis novembre 2026 : pomme, banane et gâteau d'OpenMoji (CC BY-SA 4.0), balles
-  de jonglage et cerceau dessinés pour le projet (gradle/images/make_pet_choices_images.py) ; sons faits pour le
-  projet (gradle/images/make_pet_sounds.py), sous la licence du projet.
+  de jonglage et cerceau dessinés pour le projet (outils/ressources/make_pet_choices_images.py) ; sons faits pour le
+  projet (outils/ressources/make_pet_sounds.py), sous la licence du projet.
 - Images et sons de « La Fleur des nombres » (data/flowerOfNumbers) : mains, dés, pièces et billets dessinés pour
-  GazePlay Learning (gradle/images/make_flowerofnumbers_images.py, make_flowerofnumbers_sounds.py), sous la
+  GazePlay Learning (outils/ressources/make_flowerofnumbers_images.py, make_flowerofnumbers_sounds.py), sous la
   licence du projet ; les pièces et billets sont des dessins génériques (valeur et signe de l'euro seulement). Ils
   remplacent depuis novembre 2026 des images de source inconnue et des reproductions des pièces et billets en euros.
 - Images et sons de « Sprint jusqu'à l'arrivée » (data/sprintFinish) : chat, chien et poisson d'OpenMoji
   (https://openmoji.org/), licence CC BY-SA 4.0 ; prairie, gamelle et sons faits pour GazePlay Learning
-  (gradle/images/make_sprintfinish_images.py, make_sprintfinish_sounds.py), sous la licence du projet. Ils
+  (outils/ressources/make_sprintfinish_images.py, make_sprintfinish_sounds.py), sous la licence du projet. Ils
   remplacent depuis novembre 2026 des images de source inconnue.
 - Images et sons de « Bulles » (data/bubble) : paysages sous la mer et sons faits pour GazePlay Learning
-  (gradle/images/make_bubbles_images.py, make_bubbles_sounds.py), sous la licence du projet ; animaux marins
+  (outils/ressources/make_bubbles_images.py, make_bubbles_sounds.py), sous la licence du projet ; animaux marins
   d'OpenMoji (https://openmoji.org/), licence CC BY-SA 4.0. Ils remplacent depuis novembre 2026 des images de
   source inconnue et deux sons dont la licence n'était pas connue.
 - Images et sons du « Jeu de l'œuf » (data/egg) : prairie, nid et sons faits pour GazePlay Learning
-  (gradle/images/make_egg_images.py, make_egg_sounds.py), sous la licence du projet ; animaux d'OpenMoji
+  (outils/ressources/make_egg_images.py, make_egg_sounds.py), sous la licence du projet ; animaux d'OpenMoji
   (https://openmoji.org/), licence CC BY-SA 4.0. Ils remplacent depuis novembre 2026 des photos et des sons dont
   la licence n'était pas connue.
 - Images du jeu « Défendre le château » (data/towerDefense/images) : terrain, château, tours, monstres, missile,
-  explosion et icônes, et sons, faits pour GazePlay Learning (gradle/images/make_towerdefense_images.py,
+  explosion et icônes, et sons, faits pour GazePlay Learning (outils/ressources/make_towerdefense_images.py,
   make_towerdefense_sounds.py), sous la licence du
   projet.
 - Images du jeu « Space Game » (data/space/images) : fond de nuit, fusée, soucoupes et boss faits pour GazePlay
-  Learning (gradle/images/make_space_images.py), sous la licence du projet.
+  Learning (outils/ressources/make_space_images.py), sous la licence du projet.
 - Images du jeu « Survivre contre des robots » (data/surviveAgainstRobots) : ciel, jardin, cour de l'école et
-  bonus faits pour GazePlay Learning (gradle/images/make_survive_images.py), sous la licence du projet ; la Biboule
+  bonus faits pour GazePlay Learning (outils/ressources/make_survive_images.py), sous la licence du projet ; la Biboule
   et les robots sont ceux du jeu « Invasion ».
 - Images et sons de « Biboule Jump » (data/biboulejump) : ciel, nuages, tremplin et sons faits pour GazePlay Learning
-  (gradle/images/make_biboulejump_images.py, make_biboulejump_sounds.py), sous la licence du projet ; les Biboules du jeu
+  (outils/ressources/make_biboulejump_images.py, make_biboulejump_sounds.py), sous la licence du projet ; les Biboules du jeu
   sont celles du jeu « Invasion ».
 - Images du « Labyrinthe » (data/labyrinth) : souris, fromage et maison faits pour GazePlay Learning
-  (gradle/images/make_labyrinth_images.py), sous la licence du projet ; animaux d'OpenMoji (CC BY-SA 4.0).
+  (outils/ressources/make_labyrinth_images.py), sous la licence du projet ; animaux d'OpenMoji (CC BY-SA 4.0).
 - Images de « Course du regard » (data/gazeRace) : voitures, barrière de travaux et choc faits pour GazePlay Learning
-  (gradle/images/make_gazerace_images.py), sous la licence du projet.
+  (outils/ressources/make_gazerace_images.py), sous la licence du projet.
 - Images du « Jeu de taquin » (data/sliding-puzzle) : mer, montgolfières et pré des Biboules faits pour GazePlay
-  Learning (gradle/images/make_puzzle_images.py), sous la licence du projet ; la Joconde de Léonard de Vinci, domaine
+  Learning (outils/ressources/make_puzzle_images.py), sous la licence du projet ; la Joconde de Léonard de Vinci, domaine
   public (Wikimedia Commons, « Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg »).
 - Images et parkings d'« Embouteillage » (data/rushHour) : camions, bus et parkings faits pour GazePlay Learning
-  (gradle/images/make_trafficjam_images.py, make_trafficjam_levels.py), sous la licence du projet ; les voitures sont
+  (outils/ressources/make_trafficjam_images.py, make_trafficjam_levels.py), sous la licence du projet ; les voitures sont
   celles de « Course du regard ».
 - Circuits et sons d'« Aiguillages » (data/trainSwitches) : circuits et sons faits pour GazePlay Learning
-  (circuits.txt, gradle/images/make_trainswitches_sounds.py), sous la licence du projet ; trains, gares, rails et
+  (circuits.txt, outils/ressources/make_trainswitches_sounds.py), sous la licence du projet ; trains, gares, rails et
   tunnel sont dessinés par le jeu.
 - Sons de « Quatre en ligne » (data/connect4) : faits pour GazePlay Learning
-  (gradle/images/make_connect4_sounds.py), sous la licence du projet ; grille et jetons dessinés par le jeu.
+  (outils/ressources/make_connect4_sounds.py), sous la licence du projet ; grille et jetons dessinés par le jeu.
 - Sons du « Morpion » (data/noughtsandcrosses) : faits pour GazePlay Learning
-  (gradle/images/make_tictactoe_sounds.py), sous la licence du projet ; grille, croix et ronds dessinés par le jeu.
+  (outils/ressources/make_tictactoe_sounds.py), sous la licence du projet ; grille, croix et ronds dessinés par le jeu.
 - Sons de « Répète après moi » (data/simonGame) : notes et sons faits pour GazePlay Learning
-  (gradle/images/make_simon_sounds.py), sous la licence du projet ; appareil dessiné par le jeu.
-- Sons d'« Ordre » (data/order) : faits pour GazePlay Learning (gradle/images/make_order_sounds.py), sous la
+  (outils/ressources/make_simon_sounds.py), sous la licence du projet ; appareil dessiné par le jeu.
+- Sons d'« Ordre » (data/order) : faits pour GazePlay Learning (outils/ressources/make_order_sounds.py), sous la
   licence du projet ; cibles dessinées par le jeu.
 - Images et sons de « Pierre papier ciseaux » (data/rockPaperScissors) : mains d'OpenMoji
-  (https://openmoji.org/), licence CC BY-SA 4.0 (gradle/images/make_rockpaperscissors_images.py) ; sons faits pour
-  GazePlay Learning (gradle/images/make_rockpaperscissors_sounds.py), sous la licence du projet.
-- Sons de « Gobelets Pass Pass » (data/cups) : faits pour GazePlay Learning (gradle/images/make_cups_sounds.py),
+  (https://openmoji.org/), licence CC BY-SA 4.0 (outils/ressources/make_rockpaperscissors_images.py) ; sons faits pour
+  GazePlay Learning (outils/ressources/make_rockpaperscissors_sounds.py), sous la licence du projet.
+- Sons de « Gobelets Pass Pass » (data/cups) : faits pour GazePlay Learning (outils/ressources/make_cups_sounds.py),
   sous la licence du projet ; gobelets, balle et table dessinés par le jeu.
-- Sons de « Recettes magiques » (data/potions) : faits pour GazePlay Learning (gradle/images/make_potions_sounds.py),
+- Sons de « Recettes magiques » (data/potions) : faits pour GazePlay Learning (outils/ressources/make_potions_sounds.py),
   sous la licence du projet.
 - Sons d'« Apprends les Maths » (data/math101) : faits pour GazePlay Learning
-  (gradle/images/make_math101_sounds.py), sous la licence du projet ; tableau et cartes dessinés par le jeu, la
+  (outils/ressources/make_math101_sounds.py), sous la licence du projet ; tableau et cartes dessinés par le jeu, la
   Biboule est celle du jeu « Invasion ».
 - Dé des jeux « Dés », « Petits chevaux » et « Jeu de l'oie » (data/common/images/dice.png,
   data/common/sounds/diceRollSound.wav) et sons de « Dés » (data/dice) : faits pour GazePlay Learning
-  (gradle/images/make_dice_images.py, make_dice_sounds.py), sous la licence du projet.
+  (outils/ressources/make_dice_images.py, make_dice_sounds.py), sous la licence du projet.
 - Plateau et sons du « Jeu de l'oie » (data/goosegame) : faits pour GazePlay Learning
-  (gradle/images/make_goose_images.py, make_goose_sounds.py), sous la licence du projet ; les Biboules sont celles du
+  (outils/ressources/make_goose_images.py, make_goose_sounds.py), sous la licence du projet ; les Biboules sont celles du
   jeu « Invasion ».
 - Sons des « Cartes à gratter » (data/scratchcard) : faits pour GazePlay Learning
-  (gradle/images/make_scratchcard_sounds.py), sous la licence du projet ; la pièce et la couche argentée sont dessinées par le jeu.
+  (outils/ressources/make_scratchcard_sounds.py), sous la licence du projet ; la pièce et la couche argentée sont dessinées par le jeu.
 - Son des « Cartes magiques » (data/magiccards/sounds/flip.wav) : fait pour GazePlay Learning
-  (gradle/images/make_magiccards_sounds.py), sous la licence du projet ; les cartes sont dessinées par le jeu.
+  (outils/ressources/make_magiccards_sounds.py), sous la licence du projet ; les cartes sont dessinées par le jeu.
 - Tarte, main et sons des « Tartes à la crème » (data/creampie) : faits pour GazePlay Learning
-  (gradle/images/make_creampie_images.py), sous la licence du projet ; la crème est dessinée par le jeu.
+  (outils/ressources/make_creampie_images.py), sous la licence du projet ; la crème est dessinée par le jeu.
 - Sons de « La Fabrique à gâteaux » (data/cake/sounds) : faits pour GazePlay Learning
-  (gradle/images/make_cakes_sounds.py), sous la licence du projet ; les gâteaux sont dessinés par le jeu.
+  (outils/ressources/make_cakes_sounds.py), sous la licence du projet ; les gâteaux sont dessinés par le jeu.
 - Son de « Mélanger les couleurs » (data/colorblend/sounds/drop.wav) : celui de « La Fabrique à gâteaux »
-  (gradle/images/make_cakes_sounds.py), sous la licence du projet ; les pots de peinture sont dessinés par le jeu.
+  (outils/ressources/make_cakes_sounds.py), sous la licence du projet ; les pots de peinture sont dessinés par le jeu.
 - Chansons du « Piano » : airs du domaine public (Au clair de la lune, Ah ! vous dirai-je maman, l’Ode à la joie de
   Beethoven, Joyeux anniversaire), écrits note par note pour GazePlay Learning ; le clavier est dessiné par le jeu.
-- Sons de « Bouteille » (data/bottle/sounds) : faits pour GazePlay Learning (gradle/images/make_bottle_sounds.py),
+- Sons de « Bouteille » (data/bottle/sounds) : faits pour GazePlay Learning (outils/ressources/make_bottle_sounds.py),
   sous la licence du projet ; le stand et les bouteilles sont dessinés par le jeu.
-- Son de « Blocs » (data/blocs/sounds/pop.wav) : fait pour GazePlay Learning (gradle/images/make_blocs_sounds.py),
+- Son de « Blocs » (data/blocs/sounds/pop.wav) : fait pour GazePlay Learning (outils/ressources/make_blocs_sounds.py),
   sous la licence du projet ; les blocs sont dessinés par le jeu.
 - Dessins du jeu « Point par point » (data/dottodot/figures.json) : faits pour GazePlay Learning
-  (gradle/images/make_dottodot_figures.py), sous la licence du projet.
+  (outils/ressources/make_dottodot_figures.py), sous la licence du projet.
 - Images du jeu « Diviseur » (data/divisor) : lapins et prairie, dessins du projet (2018), sous la licence du
   projet ; les sons sont ceux du jeu « Bulles ».
 - Images et sons du « Jeu de la taupe » (data/whackmole) : pré, trou, taupe et sons faits pour GazePlay Learning
-  (gradle/images/make_moles_images.py, make_moles_sounds.py), sous la licence du projet ; les Biboules sont celles du
+  (outils/ressources/make_moles_images.py, make_moles_sounds.py), sous la licence du projet ; les Biboules sont celles du
   jeu « Invasion ».
 - Images et sons du jeu « Ninja ! » (data/ninja) : verger, fruits et sons faits pour GazePlay Learning
-  (gradle/images/make_ninja_images.py, make_ninja_sounds.py), sous la licence du projet.
+  (outils/ressources/make_ninja_images.py, make_ninja_sounds.py), sous la licence du projet.
 - Images et sons du jeu « Invasion » (data/shooter) : salle de classe, rue et sons faits pour GazePlay Learning
-  (gradle/images/make_shooter_images.py, make_shooter_sounds.py), sous la licence du projet, avec les robots,
+  (outils/ressources/make_shooter_images.py, make_shooter_sounds.py), sous la licence du projet, avec les robots,
   la cage, la soucoupe, la baguette et le canon ; les Biboules, mascotte du laboratoire, y sont redessinées
   (version modernisée, novembre 2026). Musique « Talking Cute (Chiptune) » de Pro
   Sensory (Alex McCulloch), OpenGameArt, CC0.

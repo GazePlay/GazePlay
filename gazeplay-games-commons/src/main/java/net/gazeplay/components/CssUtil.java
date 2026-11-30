@@ -22,7 +22,7 @@ import java.util.Optional;
 public class CssUtil {
 
     /**
-     * The look of the menus (REFONTE_GRAPHIQUE.md).
+     * The look of the menus (docs/suivi/REFONTE_GRAPHIQUE.md).
      */
     static final String MENUS_STYLESHEET = "data/stylesheets/menus.css";
 

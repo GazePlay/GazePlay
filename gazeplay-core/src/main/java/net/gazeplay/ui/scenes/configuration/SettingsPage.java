@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Layout of the settings page (REFONTE_GRAPHIQUE.md 4.5): the sections on the left, each with its icon; on the right,
+ * Layout of the settings page (docs/suivi/REFONTE_GRAPHIQUE.md 4.5): the sections on the left, each with its icon; on the right,
  * the settings of the chosen section, in cards, one row per setting (its name on the left, its control on the right).
  * The content of the sections is declared by {@link ConfigurationContext}; this class only lays it out.
  */

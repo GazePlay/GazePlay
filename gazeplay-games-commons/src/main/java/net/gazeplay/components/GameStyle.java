@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The look of the menus (REFONTE_GRAPHIQUE.md) for the games reviewed in REVUE_DES_JEUX.md: the title font (Fredoka,
+ * The look of the menus (docs/suivi/REFONTE_GRAPHIQUE.md) for the games reviewed in docs/suivi/REVUE_DES_JEUX.md: the title font (Fredoka,
  * shipped in data/fonts), rounded labels and the vector icons of data/icons. The colors are the tokens of base-light.css
  * and base-dark.css (-gp-surface, -gp-text, -gp-accent...), defined on the root of every scene, games included.
  */

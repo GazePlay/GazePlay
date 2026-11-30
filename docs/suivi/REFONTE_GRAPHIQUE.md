@@ -24,7 +24,7 @@ et sera complété au fur et à mesure.
 | Police (question 3) | **Adaptée aux enfants en priorité** (3.4). |
 | Profils (question 4) | **On laisse comme aujourd'hui** : mêmes fenêtres de création, de modification et de suppression. Seule l'apparence est mise au style commun (4.2). |
 
-Rappel : les menus restent à la souris et au clavier (regard dans les menus retiré, `GazePlayEval.md` 14.3).
+Rappel : les menus restent à la souris et au clavier (regard dans les menus retiré, `docs/suivi/GazePlayEval.md` 14.3).
 
 ## 2. État actuel (faits relevés dans le code)
 
@@ -482,7 +482,7 @@ du mainteneur).
   Dans le menu des jeux, **réglages en premier** (à gauche des autres boutons), comme dans le menu des évaluations.
 - Fonctionnement et accesseurs inchangés (`EvalMenuScreensTest` passe sans modification ; l'accesseur du compteur,
   inutilisé par les tests, est retiré).
-- **GazePlay Eval Test** (demande du mainteneur, détail dans `GazePlayEval.md` 16) : troisième carte « Tester une
+- **GazePlay Eval Test** (demande du mainteneur, détail dans `docs/suivi/GazePlayEval.md` 16) : troisième carte « Tester une
   évaluation (rien n'est enregistré) » (icône Material « visibility », un œil), à côté d'« Importer » et
   « Résultats » ; les trois cartes passent l'une sous l'autre sur un écran étroit.
 - **Profils** (retour du mainteneur) : plus d'infobulle sur les cartes des profils (le nom est écrit dessus).

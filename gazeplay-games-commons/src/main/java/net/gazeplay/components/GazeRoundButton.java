@@ -19,7 +19,7 @@ import net.gazeplay.IGameContext;
 import net.gazeplay.commons.gaze.devicemanager.GazeEvent;
 
 /**
- * Round button of the games in the look of the menus (REFONTE_GRAPHIQUE.md): an icon of data/icons on a disc of the
+ * Round button of the games in the look of the menus (docs/suivi/REFONTE_GRAPHIQUE.md): an icon of data/icons on a disc of the
  * surface color. A fixation on it (the fixation length of the settings) runs its action, a ring of the main color going
  * round it meanwhile; a click runs it at once. After a fixation, it must be left and looked at again to run once more.
  * Its top left corner is at (0, 0): place it with {@code setLayoutX}, {@code setLayoutY}.

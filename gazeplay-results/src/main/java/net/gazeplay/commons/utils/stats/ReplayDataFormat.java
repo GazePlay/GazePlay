@@ -11,7 +11,7 @@ import java.util.List;
  * published versions of GazePlay up to 1.11 (no "formatVersion"), and version 6, written by GazePlay Learning 2.0
  * ("formatVersion": 6). The numbers 2 to 5 were steps of the development, written only by beta versions whose files
  * are not kept; version 6 includes all their changes. The files are never rewritten: a reader must look at
- * "formatVersion" to interpret them. Differences of version 6 (see MODERNIZATION.md, steps 2i, 2v, 2aj, 2ap, 2aq):
+ * "formatVersion" to interpret them. Differences of version 6 (see docs/suivi/MODERNIZATION.md, steps 2i, 2v, 2aj, 2ap, 2aq):
  * <ul>
  * <li>"coordinatesAndTimeStamp" only holds the samples of the round (version 1: also the previous rounds, R5), and
  * the mouse samples are the movements only (version 1: also the button events, R1);</li>

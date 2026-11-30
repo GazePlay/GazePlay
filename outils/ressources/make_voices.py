@@ -1,6 +1,6 @@
 """
 Makes the voices saying the questions of the games, in French and English (maintainer's decision of 18/11/2026: the
-voices of before were of unknown source, or made by services whose terms were not checked; see INVENTAIRE_SONS.md).
+voices of before were of unknown source, or made by services whose terms were not checked; see docs/suivi/INVENTAIRE_SONS.md).
 Each sound file of the voices is made again, with the text the game shows, by Piper (https://github.com/OHF-Voice/
 piper1-gpl, GPL-3.0-or-later), a speech synthesizer working offline, with four voices chosen by the maintainer, after
 their licenses were read in their model cards (https://huggingface.co/rhasspy/piper-voices):
@@ -21,7 +21,7 @@ Setup (once, nothing of it is shipped): from the root of the repository,
     build/piper/venv/Scripts/python -m piper.download_voices --data-dir build/piper/voices fr_FR-siwis-medium
         fr_FR-tom-medium en_US-kristin-medium en_US-norman-medium
 Then, from the root of the repository:
-    build/piper/venv/Scripts/python gradle/images/make_voices.py <ffmpeg> [--only <part of a path>]
+    build/piper/venv/Scripts/python outils/ressources/make_voices.py <ffmpeg> [--only <part of a path>]
 <ffmpeg>: an ffmpeg program, e.g. the one of the FFmpeg of JavaCV (org/bytedeco/ffmpeg/<platform>/ffmpeg.exe in the
 jar of the platform, in the Gradle cache).
 """

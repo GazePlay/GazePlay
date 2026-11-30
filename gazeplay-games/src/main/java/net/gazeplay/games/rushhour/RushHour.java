@@ -43,7 +43,7 @@ import java.util.Map;
  * it; the free boxes of its line light up, and a fixation on one of them slides the vehicle there. A button puts the
  * parking back as it was. When the red car reaches the opening, it drives out, the parking counts, and a new one comes;
  * the game ends after 1, 3 or 5 parkings ("Bravo"), or never. The parkings, of 3 levels, are made by
- * gradle/images/make_trafficjam_levels.py, which computes the fewest moves of each.
+ * outils/ressources/make_trafficjam_levels.py, which computes the fewest moves of each.
  * <p>
  * One loop, in real seconds: the fixations are counted by the game (length of the settings, read at each step), nothing
  * can be chosen before the delay of the settings, and nothing moves while the menu of the game is open. (Before the

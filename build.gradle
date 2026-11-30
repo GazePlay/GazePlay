@@ -137,7 +137,7 @@ subprojects {
         usesService(javaFxTestsLimiter)
         // 3 GB again since 16/11/2026: the mocks are freed after each test class (ClearMocksAfterEachClassListener of
         // the fixtures of gazeplay-commons); gazeplay-games then needs 594 MB at most after a full collection, it went
-        // over 4 GB without it (see "Mémoire des tests" in REVUE_DES_JEUX.md)
+        // over 4 GB without it (see "Mémoire des tests" in docs/suivi/REVUE_DES_JEUX.md)
         maxHeapSize = "3g"
         // Same JVM options as GazePlay (see GazePlayLauncher.jvmOptions)
         jvmArgs '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow'
@@ -228,7 +228,7 @@ distributions {
         distributionBaseName = distributionName
         contents {
             // The loading screen shown by Java while GazePlay starts (option -splash of the launch scripts, of the
-            // shortcuts of the installer and of the shortcuts of the games), made by gradle/images/make_splash.py
+            // shortcuts of the installer and of the shortcuts of the games), made by outils/ressources/make_splash.py
             from("gazeplay-dist/src/main/splash/splash.png") {
                 into 'lib'
             }

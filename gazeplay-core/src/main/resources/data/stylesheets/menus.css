@@ -1,5 +1,5 @@
 /*
- * Look of the menus of GazePlay Learning (REFONTE_GRAPHIQUE.md): mode selection, profiles, menus, settings.
+ * Look of the menus of GazePlay Learning (docs/suivi/REFONTE_GRAPHIQUE.md): mode selection, profiles, menus, settings.
  * Everything is under .gp-menu, put on the root of the menu screens and dialogs (MenuStyle.applyTo): the games never
  * carry this class, so these rules do not change them. The colors (-gp-*) are defined in base-light.css and
  * base-dark.css. Fonts: Andika (texts) and Fredoka (titles), loaded by MenuFonts.

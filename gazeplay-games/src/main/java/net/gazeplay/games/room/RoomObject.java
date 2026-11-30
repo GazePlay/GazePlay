@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * The objects of the rooms of "La pièce" (13/11/2026), OpenMoji pictures (CC BY-SA 4.0, data/room/objects, made by
- * gradle/images/make_room_images.py), 8 per room, 2 per wall in the order of the walls: where each one stands (see
+ * outils/ressources/make_room_images.py), 8 per room, 2 per wall in the order of the walls: where each one stands (see
  * {@link Kind}) and its height as a part of the height of the game.
  */
 @Getter

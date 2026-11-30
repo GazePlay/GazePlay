@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * What the statistics screen shows of a game (refonte of 16/11/2026, REVUE_DES_JEUX.md): its figures, simple and
+ * What the statistics screen shows of a game (refonte of 16/11/2026, docs/suivi/REVUE_DES_JEUX.md): its figures, simple and
  * detailed, and its views, chosen from the data of the game (no longer from the name of the game). Nothing here is
  * written in the files of the results.
  */

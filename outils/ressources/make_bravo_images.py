@@ -6,7 +6,7 @@ here twice as large, smooth, with a true transparency: bravo-1.png winks with it
 open; the screen shows them in turn, 2 seconds each, as the frames of the GIF. The Biboule is the mascot of the
 laboratory; same license as GazePlay Learning (GPL-3.0-or-later).
 
-python make_bravo_images.py gradle/images/biboule-originale/autres/bravo.gif gazeplay-core/src/main/resources/data/common/images
+python make_bravo_images.py outils/ressources/biboule-originale/autres/bravo.gif gazeplay-core/src/main/resources/data/common/images
 (bravo.gif, no longer shipped, is kept with the other original drawings of the Biboule.)
 Pillow and numpy are required. The outlines of the wings and of the body are those of bravo.gif, enlarged and
 smoothed; the body keeps the shades of the original (its puffs, fluffy and soft), averaged without the grain of the 256

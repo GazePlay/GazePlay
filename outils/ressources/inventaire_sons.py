@@ -1,16 +1,16 @@
 """
 Inventory of the sounds shipped by GazePlay Learning (maintainer's request of 18/11/2026, on the model of the
-inventory of the images, INVENTAIRE_IMAGES.md). For each sound of a src/main folder followed by git:
+inventory of the images, docs/suivi/INVENTAIRE_IMAGES.md). For each sound of a src/main folder followed by git:
 
 1. its origin: the first commit of the file, following its moves (one pass on the history, renames detected);
 2. what the file says of itself: ID3 tags (title, artist, comment, copyright, encoder), the encoder written in the
    MP3 frames (LAME, Lavf of FFmpeg), the INFO chunk of a WAV;
-3. its source when the project knows it: a gradle/images/make_*.py script that makes it, a line of a CREDITS.txt
+3. its source when the project knows it: a outils/ressources/make_*.py script that makes it, a line of a CREDITS.txt
    shipped with a game, a known file (the music of the shooting game), the voices made by make_voices.py (voix.csv).
 
-Writes gradle/images/inventaire-sons.csv. Run from the root of the repository:
-    python gradle/images/inventaire_sons.py            (writes the CSV)
-    python gradle/images/inventaire_sons.py --survey   (prints the metadata found, by folder)
+Writes outils/ressources/inventaire-sons.csv. Run from the root of the repository:
+    python outils/ressources/inventaire_sons.py            (writes the CSV)
+    python outils/ressources/inventaire_sons.py --survey   (prints the metadata found, by folder)
 """
 import collections
 import csv
@@ -56,7 +56,7 @@ SCRIPT_FOLDERS = {
     'make_trainswitches_sounds.py': ['trainSwitches'],
 }
 
-# Sounds whose source is written elsewhere than in a CREDITS.txt (gradle/images/README.txt)
+# Sounds whose source is written elsewhere than in a CREDITS.txt (outils/ressources/README.txt)
 KNOWN = {
     'colorblend/sounds/drop.wav': ('libre, source connue',
                                    'copie du « plop » de make_cakes_sounds.py (GPL-3.0-or-later)'),
@@ -66,7 +66,7 @@ KNOWN = {
                                             '« copycat », syncopika, OpenGameArt '
                                             '(https://opengameart.org/content/copycat), CC BY 3.0'),
     'spotthedifferences/ding.wav': ('libre, source connue',
-                                    'fait par gradle/images/make_spotdifferences_sound.py (GPL-3.0-or-later)'),
+                                    'fait par outils/ressources/make_spotdifferences_sound.py (GPL-3.0-or-later)'),
     # Copies of sounds of Where Is The Sound (data/soundsoflife/CREDITS.txt)
     'soundsoflife/farm/sheep.mp3': ('libre, source connue',
                                     'domaine public : Sheep bleating.ogg, earthcalling, Wikimedia Commons'),
@@ -277,7 +277,7 @@ def made_voices():
         for row in csv.DictReader(file):
             found[row['fichier']] = ('libre, source connue',
                                      'voix de synthèse Piper (GPL-3.0-or-later), voix %s : %s ; '
-                                     'faite par gradle/images/make_voices.py'
+                                     'faite par outils/ressources/make_voices.py'
                                      % (row['voix'], VOICE_MODELS[row['voix']]))
     return found
 
@@ -285,7 +285,7 @@ def made_voices():
 def classify(relative, scripts, credited, message='', tags='', date='', author=''):
     for pattern, script in scripts:
         if pattern.match(relative):
-            return 'libre, source connue', 'fait par gradle/images/%s (GPL-3.0-or-later)' % script
+            return 'libre, source connue', 'fait par outils/ressources/%s (GPL-3.0-or-later)' % script
     for known, answer in KNOWN.items():
         if relative == known or (known.endswith('/') and relative.startswith(known)):
             return answer

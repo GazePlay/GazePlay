@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The main color of the user interface (CSS_FILE setting, "Main color" in the settings, REFONTE_GRAPHIQUE.md 3.3).
+ * The main color of the user interface (CSS_FILE setting, "Main color" in the settings, docs/suivi/REFONTE_GRAPHIQUE.md 3.3).
  * <p>
  * Each value gives the accent color of the menus (-gp-accent of menus.css, one shade for the light theme and one for
  * the dark theme) and keeps its former stylesheet of data/stylesheets, which still styles the buttons, lists and

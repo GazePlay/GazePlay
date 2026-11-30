@@ -85,7 +85,7 @@ Tous les composants requis seront installés à partir d'Internet, alors assurez
 
 GazePlay est compilé pour Java 25 et demande un JDK 25 ou plus récent. On recommande [Azul Zulu 25](https://www.azul.com/downloads/?version=java-25-lts&package=jdk),
 le runtime livré avec GazePlay. JavaFX est fourni par Gradle : un JDK sans JavaFX suffit. Avec une version de Java
-antérieure à 25, Gradle arrête le build avec un message explicite. Voir [BUILD.MD](BUILD.MD), et [INTELLIJ.md](INTELLIJ.md)
+antérieure à 25, Gradle arrête le build avec un message explicite. Voir [BUILD.md](docs/developpeur/BUILD.md), et [INTELLIJ.md](docs/developpeur/INTELLIJ.md)
 pour configurer IntelliJ IDEA pas à pas.
 
 ## Tests

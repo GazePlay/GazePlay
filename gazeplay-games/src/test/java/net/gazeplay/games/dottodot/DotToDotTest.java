@@ -97,7 +97,7 @@ class DotToDotTest {
 
     /**
      * The dots of an easy figure are far enough apart to look at one only (20/11/2026, tester's feedback: the trunk of
-     * the tree): at least 0.185 of the height of the box, x times the aspect (gradle/images/make_dottodot_figures.py,
+     * the tree): at least 0.185 of the height of the box, x times the aspect (outils/ressources/make_dottodot_figures.py,
      * MIN_EASY_GAP), so that the dots have their largest size and their zones never overlap.
      */
     @Test

@@ -10,7 +10,7 @@ the same screen drawn by JavaFX (SplashView, BibouleDots) takes its place at the
 very moment: the Biboule then jumps from dot to dot, as on the mockup. Same license as GazePlay Learning
 (GPL-3.0-or-later); the Fredoka font is under the OFL 1.1.
 
-python gradle/images/make_splash.py gazeplay-dist/src/main/splash/splash.png
+python outils/ressources/make_splash.py gazeplay-dist/src/main/splash/splash.png
 Pillow is required. The text is in French only: Java shows the image before the settings, hence the language, are read.
 The frame() function draws any moment of the animation (2.4 s per cycle), as the CSS of the mockup.
 """

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The squares of the board of "Jeu de l'oie" (data/goosegame/gooseboard.png, drawn by gradle/images/make_goose_images.py
+ * The squares of the board of "Jeu de l'oie" (data/goosegame/gooseboard.png, drawn by outils/ressources/make_goose_images.py
  * on the centers of positions.json): 0 is the start, 63 the end. What each square does, and the way of a pawn.
  * <p>
  * Softened rules (tester's feedback of 23/11/2026, point 65, maintainer's choices of 27/11/2026, with any players): no

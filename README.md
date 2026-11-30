@@ -4,20 +4,20 @@ All information about GazePlay can be found at [gazeplay.net](http://gazeplay.ne
 game in the [releases](https://github.com/GazePlay/GazePlay/releases) tab.
 
 ## Included Games
-See [here](Games-eng.md) for a list of games included in the software.
+See [here](docs/utilisateur/GAMES-EN.md) for a list of games included in the software.
 
 ## Build from Source
-You can build the project from source code by cloning this repository and following the [BUILD](BUILD.MD) instructions.
+You can build the project from source code by cloning this repository and following the [BUILD](docs/developpeur/BUILD.md) instructions.
 
 ## Contribute
-Please refer to the [Contribution Guidelines](CONTRIBUTING.MD).
+Please refer to the [Contribution Guidelines](CONTRIBUTING.md).
 
 ## Update
 Last updated on 10/22/2026<br>
 JDK and bundled JRE -> Java 25 (Azul Zulu 25.0.4.1), supported until 2033<br>
 JavaFx -> 25 in the bundled runtime, 21 API at compile time<br>
 Gradle -> 9.8.2<br>
-Setting up the project in IntelliJ IDEA (in French): [INTELLIJ.md](INTELLIJ.md)
+Setting up the project in IntelliJ IDEA (in French): [INTELLIJ.md](docs/developpeur/INTELLIJ.md)
 
 ## Maintenance
 Check the workflow "project-check-reminder.yml", it is a workflow which allows us to recall all February 1 and August 1 of each year by creating an outcome to check the state of our dependencies, Gradle, JDK and Javafx.<br>

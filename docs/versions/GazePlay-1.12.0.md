@@ -1,7 +1,7 @@
 # GazePlay 1.12.0 (draft)
 
 Draft release notes of the modernization (branch `addClaudeCode`, October 2026). The version number is a proposal:
-it is chosen by the maintainers at release time. Details, verifications and remaining work: [MODERNIZATION.md](MODERNIZATION.md).
+it is chosen by the maintainers at release time. Details, verifications and remaining work: [MODERNIZATION.md](../suivi/MODERNIZATION.md).
 
 ## Important changes
 
@@ -80,7 +80,7 @@ already recorded are not modified**, and the replay of the games still reads the
 
 **For researchers**: analysis scripts must look at `formatVersion` before using `fixationSequence` and must not
 merge the rounds of a version 1 file twice. The historical files can be corrected offline from
-`coordinatesAndTimeStamp` (see MODERNIZATION.md, "Format de résultats v2").
+`coordinatesAndTimeStamp` (see docs/suivi/MODERNIZATION.md, "Format de résultats v2").
 
 ## Bug fixes
 - *Where is the shape?* no longer fails to start (broken translation file).

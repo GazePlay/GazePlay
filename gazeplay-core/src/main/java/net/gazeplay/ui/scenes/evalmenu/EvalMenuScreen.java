@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The menu of the "Evaluations" mode (look of the menus, menus.css, REFONTE_GRAPHIQUE.md 4.4): the same top bar as
+ * The menu of the "Evaluations" mode (look of the menus, menus.css, docs/suivi/REFONTE_GRAPHIQUE.md 4.4): the same top bar as
  * the menu of the games (settings, full screen, theme, logout, quit); in the middle a large card launching an
  * evaluation (a window then shows the imported evaluations, {@link EvalChooserDialog}, or says that there is none),
  * then three cards: the test of an evaluation (GazePlay Eval Test: no form, nothing recorded, to check the

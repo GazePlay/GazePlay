@@ -2,7 +2,7 @@
 
 Préparée le 28/10/2026, pour la revue qui commence le 29/10/2026 (décision du mainteneur) : passer sur chaque jeu, un
 par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu sont déjà notés les points sur ses images
-(licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `gradle/images/inventaire-images.csv`). Les colonnes
+(licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `outils/ressources/inventaire-images.csv`). Les colonnes
 « Graphisme » et « Gameplay » se remplissent pendant la revue.
 
 ## REPRISE DU LUNDI 30/11/2026 (fin de la séance du vendredi 27/11/2026)
@@ -11,7 +11,7 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 seulement, build complet et all-games en CI. **Toujours répondre en français**, bilans compris.
 
 **Fait le 27/11/2026** (chaque point validé par le mainteneur, commité et poussé jusqu'à `6572c7c7e`, **CI verte**, run
-46015979848 ; détail par point dans `RETOURS_TESTEUSE.md`) :
+46015979848 ; détail par point dans `docs/suivi/RETOURS_TESTEUSE.md`) :
 - **Piano** : 40 (pastilles des touches noires), 38 (début de la chanson ou chanson entière), 39 (la personne choisit
   la chanson, ou au hasard), 41 (l'image de la chanson se balance pendant la récompense).
 - **50** (Bulles) : images décodées une seule fois ; même outil partagé pour les images de l'utilisateur dans tous les
@@ -27,7 +27,7 @@ seulement, build complet et all-games en CI. **Toujours répondre en français**
   `resultats.csv`).
 - **88** (écran « Bravo ») : la Biboule d'origine redessinée, lisse, deux fois plus grande (`bravo-1.png`, `bravo-2.png`,
   qui alternent toutes les 2 s ; `make_bravo_images.py`), corps avec le relief de l'original, nervures attachées ; le GIF
-  est gardé, non livré, dans `gradle/images/biboule-originale/autres`. **Essai écarté** : cette forme pour les Biboules
+  est gardé, non livré, dans `outils/ressources/biboule-originale/autres`. **Essai écarté** : cette forme pour les Biboules
   des jeux (en couleurs, ailes redressées) ; le mainteneur préfère les Biboules d'avant dans les jeux.
 - Correction de traduction (CI rouge) : pas de virgule dans « Joueur {0} : choisis ta Biboule ».
 - CI : deux échecs du job JDK 25 pour un refus de Maven Central (« 429 Too Many Requests ») avant la compilation, verts
@@ -57,6 +57,13 @@ par écran, avec le mainteneur :
 7. **Arborescence du projet** (demande du mainteneur du 30/11) : revoir que chaque fichier est au bon endroit
    (racine du dépôt, documents `.md`, scripts `gradle/`, ressources, paquets Java des modules) ; proposer les
    déplacements avant de les faire.
+   **Fait le 30/11/2026** (proposition validée par le mainteneur : `docs/` retiré, noms en français, `.pyc` retiré) :
+   arborescence décrite dans `CLAUDE.md` ; déplacements par `git mv` (historique gardé), puis références corrigées
+   (liens Markdown recalculés depuis le nouvel emplacement de chaque document, chemins depuis la racine ailleurs :
+   licence, CREDITS, inventaires, commentaires). Liens vérifiés : 19 restent cassés, déjà avant, dans les deux listes
+   des jeux (`docs/utilisateur/JEUX-FR.md`, `GAMES-EN.md`) qui montrent des jeux retirés ou devenus des variantes ; ces
+   listes sont à refaire. `GazePlay-1.12.0.md`, la FAQ de 2020 et la liste anglaise gardés en attendant l'avis du
+   mainteneur. Compilation de tous les modules et de leurs tests sans erreur.
 8. Noter chaque problème trouvé, puis les corriger un par un (même méthode).
 9. En attente (inchangé) : 34, 13, 20, 27, 28 ; 35 et 67 après la réunion. Notes de version 2.0, numéro et publication
    au feu vert du mainteneur seulement.
@@ -195,7 +202,7 @@ JavaFX 27.0.1.1 existe, mais l'API reste en 21 tant qu'il n'y a pas de Monocle p
 seulement, build complet et all-games en CI. **Toujours répondre en français**, bilans compris.
 
 **Fait le 26/11/2026** (chaque point validé par le mainteneur, commité et poussé jusqu'à `4862d1cb4`, **CI verte**, run
-45834814443 ; détail par point dans `RETOURS_TESTEUSE.md`, section « Faits le 26/11/2026 ») :
+45834814443 ; détail par point dans `docs/suivi/RETOURS_TESTEUSE.md`, section « Faits le 26/11/2026 ») :
 - **Changements moyens tous faits**, sauf 35 et 67 : 45 à 48 (Gribouille : corbeille avec confirmation, gomme et brosse
   sous le regard, points de la couleur choisie, trait par fixation), 36 (Où est… : exemple à droite de la consigne),
   43 (Gobelets), 49 et 51 (Bulles : 3 niveaux, flèche), 52 (Biboule Jump), 53 (Diviseur : prairie), 55 (Course des
@@ -210,7 +217,7 @@ seulement, build complet et all-games en CI. **Toujours répondre en français**
   du message « Dessin gardé » du Coloriage, qui survivait au jeu (corrigé avec celle d'« Où est… », `4862d1cb4`) :
   **toute minuterie d'un jeu s'arrête dans `dispose`**.
 - **Piano (38 à 41) : maquette validée par le mainteneur** (page Design « Piano — maquettes (points 38 à 41) »,
-  https://claude.ai/artifact/Na7MEc8gm41QuxMrVVPHzC), décisions dans `RETOURS_TESTEUSE.md`. Rien n'est codé.
+  https://claude.ai/artifact/Na7MEc8gm41QuxMrVVPHzC), décisions dans `docs/suivi/RETOURS_TESTEUSE.md`. Rien n'est codé.
 - Installeur Windows construit à la demande depuis `4862d1cb4` (non publié).
 
 **Ordre du jour du vendredi 27/11/2026** :
@@ -237,7 +244,7 @@ seulement, build complet et all-games en CI. **Toujours répondre en français**
 **Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit et suite ; tests locaux ciblés
 seulement, build complet et all-games en CI.
 
-**Fait le 25/11/2026** (chaque point validé par le mainteneur, commité ; détail par point dans `RETOURS_TESTEUSE.md`) :
+**Fait le 25/11/2026** (chaque point validé par le mainteneur, commité ; détail par point dans `docs/suivi/RETOURS_TESTEUSE.md`) :
 - **Recettes magiques (82)** terminé : anneau de fixation au bord des cartes, vignette, inventaire des images
   (`465a7174c`, CI verte). Installeur Windows construit à la demande depuis ce commit (sans le groupe 2).
 - **Groupe 2 terminé**, poussé jusqu'à `cf7f61e88`, CI verte (run 45640092343) :
@@ -318,7 +325,7 @@ seulement, build complet et all-games en CI.
 
 **Aussi fait le 24/11/2026 (après-midi), tout commité et poussé** :
 - Correctif SpotBugs du choix clair/sombre des réglages (`7e856cf4e`, CI verte).
-- **Tâches de fin** : tour des retours de la testeuse (`RETOURS_TESTEUSE.md`, écarts corrigés, `inventaire-sons.csv`
+- **Tâches de fin** : tour des retours de la testeuse (`docs/suivi/RETOURS_TESTEUSE.md`, écarts corrigés, `inventaire-sons.csv`
   régénéré) ; Magic Potions : délai seulement au début de chaque nouvelle potion, la première comprise (`85f1b7ec1`) ;
   dossier temporaire nettoyé (21 dossiers de sessions passées, environ 445 Mo ; FFmpeg sera à réextraire du jar JavaCV
   pour retravailler des sons).
@@ -329,7 +336,7 @@ seulement, build complet et all-games en CI.
   (les catégories restent des filtres) ; Ninja, Point par point et La tarte à la crème ne sont plus en tête.
 
 **Aussi fait le 24/11/2026 (soir)** : nouveaux retours de la testeuse (Google Doc, sections du 23 et du 24/11, partie
-GazePlay Learning) relevés dans `RETOURS_TESTEUSE.md` (points 33 à 83), puis, validés par le mainteneur :
+GazePlay Learning) relevés dans `docs/suivi/RETOURS_TESTEUSE.md` (points 33 à 83), puis, validés par le mainteneur :
 - **Commités, NON poussés** (`b2c9bf76c` à `1ad767ed0`, 5 commits) :
   - 33. Anneaux à bouts droits (`FixationRing`, `ProgressButton`) : l'anneau ne paraît plein que lorsqu'il l'est ;
   - 58. Dés : le dé 3D dans sa propre sous-scène (`DiceView`), il ne passe plus devant le menu Échap ;
@@ -345,7 +352,7 @@ GazePlay Learning) relevés dans `RETOURS_TESTEUSE.md` (points 33 à 83), puis, 
   montre 2 de plus ; un bon ingrédient vole dans le chaudron et est coché dans la bulle (carte vide sur l'étagère) ;
   un mauvais tremble, reste grisé, erreur et cœur perdu (pas d'explosion) ; recette complète : explosion (fusion),
   la Biboule boit la potion et saute de joie. Cœurs avec ou sans ; 3, 5, 10 recettes ou sans fin. Pas de voix.
-  12 ingrédients OpenMoji (`gradle/images/make_magicrecipes_images.py`, `data/potions/images/ingredients`), bulle
+  12 ingrédients OpenMoji (`outils/ressources/make_magicrecipes_images.py`, `data/potions/images/ingredients`), bulle
   redessinée sans flacon (`make_potions_images.py`), `PotionMix` et `PotionsLevel` supprimés, catégorie Sélection
   seulement, aides, traductions (nom en anglais et en français seulement), licence. 11 tests, SpotBugs vert.
 - 34 (catégories par compétence et difficulté) : mis de côté (« à débattre »).
@@ -356,16 +363,16 @@ GazePlay Learning) relevés dans `RETOURS_TESTEUSE.md` (points 33 à 83), puis, 
    `fillRing`, `RingThickness`, couleur `-gp-ring`) à la place de l'anneau rond (`FixationRing`). Essai du mainteneur,
    puis **commit du jeu** (tout le point 82), avec la vignette du menu refaite (`potions.jpg` montre l'ancien jeu) et
    les 12 ingrédients et la nouvelle bulle dans l'inventaire des images (`inventaire-images.csv`,
-   `INVENTAIRE_IMAGES.md`).
+   `docs/suivi/INVENTAIRE_IMAGES.md`).
 2. **Pousser** (sur accord) les commits du 24/11 au soir et Recettes magiques ; vérifier la CI (tests JDK 25 et 26,
    all-games, paquets dont macOS ; le push du 24/11 après-midi, `35f4aaee3`, à vérifier aussi).
-3. **Groupe 2, corrections courtes** (`RETOURS_TESTEUSE.md`) : 73 (Coloriage, couleurs du « + »), 44 (Gribouille,
+3. **Groupe 2, corrections courtes** (`docs/suivi/RETOURS_TESTEUSE.md`) : 73 (Coloriage, couleurs du « + »), 44 (Gribouille,
    quitter la gomme arc-en-ciel), 42 (Identifier les lettres, taille des images), 37 (losange), 56 (Survivre : robots
    loin du Biboule), 57 (Tir : nom « Invasion »), 62 et 82 (tirage sans répétition : Apprends les Maths, Mélanger les
    couleurs), 70 (Morpion : niveaux inversés), 72 (Coloriage : même palette).
    **Groupe 2 TERMINÉ le 25/11** : 73, 44, 42, 37, 56, 57, 62 et 82, 70, 72, tous validés et commités.
    **Nouvelles demandes du mainteneur (25/11)** : 84 (« ovale »), 85 (Recettes magiques : recette cachée), 86 (Où est-ce ? :
-   fenêtre pour faire le dossier), 87 (Eval : croix de fixation dans les résultats), voir `RETOURS_TESTEUSE.md`.
+   fenêtre pour faire le dossier), 87 (Eval : croix de fixation dans les résultats), voir `docs/suivi/RETOURS_TESTEUSE.md`.
    **Faits le 25/11** : 84, 85, 86 (commités). **87 : à faire en dernier** (décision du mainteneur).
 4. Ensuite, à décider point par point (classement proposé, à confirmer) :
    - changements moyens : 35, 36, 43, 45 à 48, 49, 51, 52, 53, 55, 59 à 61, 63, 67, 68, 71, 74 à 77, 83 ;
@@ -431,7 +438,7 @@ redonner à chaque message le titre du point en cours. Tests locaux ciblés seul
 - Voix : 944 voix refaites avec Piper (siwis, tom, kristin, norman), textes corrigés, tutoiement (« Trouve l'intrus »,
   « Trouve les différences »), crédits (`data/CREDITS-VOICES.txt`, licence affichée), 1 080 sons tous libres
   (`f54312c83`) ; synthèse embarquée écartée, issue #1742.
-- Formats de résultats réduits à v1 et v6 (documentation seulement, `685be448f`, `MODERNIZATION.md` 2ar).
+- Formats de résultats réduits à v1 et v6 (documentation seulement, `685be448f`, `docs/suivi/MODERNIZATION.md` 2ar).
 - Retours de la testeuse : section ci-dessous, puis, chacun validé par le mainteneur :
   1. un dossier par partie pour les résultats (`534e83dbe`) ;
   2. option « Si le regard quitte la cible en mouvement » (`c0145f025`) ;
@@ -480,7 +487,7 @@ installé dans le Python du système (pas dans `build/piper/venv`).
 
 ## RETOURS DE LA TESTEUSE (20/11/2026) : DÉCISIONS DU MAINTENEUR (TOUS FAITS SAUF CEUX EN ATTENTE, 24/11)
 
-**Récapitulatif à jour, point par point (décision, fait, refusé, en attente et pourquoi) : `RETOURS_TESTEUSE.md`.**
+**Récapitulatif à jour, point par point (décision, fait, refusé, en attente et pourquoi) : `docs/suivi/RETOURS_TESTEUSE.md`.**
 Tour de vérification fait le 24/11/2026 : commits, code, crédits, inventaires et aides ; corrigés à cette occasion :
 7 aides anglaises qui gardaient l'ancien nom du réglage du délai, la phrase du délai ajoutée aux aides de Coloriage et
 de la famille Où est…, le compteur des aides de la famille Où est… (numéro de l'écran en cours, point 14),
@@ -583,7 +590,7 @@ Chaque point a été vérifié dans le code, puis validé un par un par le maint
     sons d'instruments et signaler ceux à écouter.
 19. **FAIT le 23/11/2026, candidat 14 choisi et validé par le mainteneur** (*Accordion Flli Alessandrini.jpg*, Pd4u, CC0 :
     accordéon à touches piano rouge sur fond blanc ; écartés : Alfred Arnold du musée de Berlin, Weltmeister sur une
-    moquette ; crédits, inventaire, note dans `gradle/images/commons/README.txt` ; la vérification « typique et
+    moquette ; crédits, inventaire, note dans `outils/ressources/commons/README.txt` ; la vérification « typique et
     reconnaissable » de toutes les photos est faite avec le point 26 ; les deux autres photos d'accordéon montrent des
     personnes reconnaissables, point 26). **Accordéon de musée** (`accordion_1.jpg`) remplacé par un accordéon courant ; pendant la revue des photos,
     vérifier que chaque objet ou animal est typique et reconnaissable.
@@ -636,7 +643,7 @@ Chaque point a été vérifié dans le code, puis validé un par un par le maint
     « Départ » revient après un train (le train suivant partait seul ; pas au premier, qui suit l'attente du début) et
     quand « Reprendre » apparaît à une pause, trains toujours arrêtés à ces moments ; aiguillages oubliés après un
     changement, nouveau circuit déjà précédé du délai ; `TrainSwitchesTest`, aide. **Liste du point 22 terminée.**
-    Étape des résultats codée le 23/11 : `settings` et `selectionDelays` dans `replayData.json`, v6 (`MODERNIZATION.md`
+    Étape des résultats codée le 23/11 : `settings` et `selectionDelays` dans `replayData.json`, v6 (`docs/suivi/MODERNIZATION.md`
     2as). Texte d'origine : **Sélection involontaire à la souris** : après un choix, un bouton n'est choisissable **qu'après avoir été quitté
     puis retrouvé**, plus un blocage de 0,5 s à l'apparition des nouveaux choix ; La Fabrique à gâteaux et **tous les
     jeux** où de nouveaux boutons apparaissent sous le pointeur (liste à montrer au mainteneur au moment de coder).
@@ -666,7 +673,7 @@ Chaque point a été vérifié dans le code, puis validé un par un par le maint
     une flûte de Pan (flûte traversière à la place), cerf blanc et cerf aux organes visibles, chienne qui allaite (chien
     seul), poisson rouge mort, vautours sur une carcasse, chat avec un lézard, plaque d'immatriculation ; et **25
     photos ajoutées** (les autres candidats retenus : les mêmes photos reviennent moins souvent, 3 à 6 par dossier).
-    Wikimedia Commons, crédits dans les `CREDITS.txt`, `inventaire-images.csv`, `gradle/images/commons/README.txt`.
+    Wikimedia Commons, crédits dans les `CREDITS.txt`, `inventaire-images.csv`, `outils/ressources/commons/README.txt`.
     Gardés (choix du mainteneur) : éléphant `elephant_3`, pieuvres signées, dauphin en spectacle, pigeons avec passants
     flous. Les guitares sont des guitares folk (pas de guitare classique seule de qualité sur Commons).
 27. **GazePlay Eval**, aide « Comprendre les fichiers de résultats » : nouvelle mise en page (titre par fichier, à quoi
@@ -745,10 +752,10 @@ applaudissements de La Sonothèque, coassement des Sons de la vie réduit à 1 s
   `ConfigurationTest.shouldGiveTheVoiceOfTheGames`, `ConfigurationContextTest` (sous la langue, absent en mode
   Évaluations), `WhereIsItTest.shouldSayTheQuestionsWithTheVoiceOfTheSettings` ; configuration 47, core 335, jeux
   concernés 111 tests, 0 échec. Fonctionne déjà avec les anciennes voix.
-- **Script `gradle/images/make_voices.py`** : écrit et commité, **jamais lancé**. Il refait en place chaque fichier de voix
+- **Script `outils/ressources/make_voices.py`** : écrit et commité, **jamais lancé**. Il refait en place chaque fichier de voix
   existant (944 : Où est… et Trouve l'intrus 736, Identifier les lettres 208) avec le texte affiché par le jeu (fichier
   de traduction du jeu, clé = nom du fichier ; Identifier les lettres : « Trouve la lettre / Find the letter » + la
-  lettre, et la lettre seule), et écrit `gradle/images/voix.csv` (fichier, voix, texte). Option `--only <morceau de
+  lettre, et la lettre seule), et écrit `outils/ressources/voix.csv` (fichier, voix, texte). Option `--only <morceau de
   chemin>` pour ne refaire qu'une partie (échantillon). Installation et commandes dans l'en-tête du script.
 
 **Voix choisies par le mainteneur (18/11), toutes avec Piper 1.8.0** (`piper-tts`, GPL-3.0-or-later, outil hors
@@ -777,9 +784,9 @@ inconvénients des deux façons) ; échantillon fait (`build/piper/echantillon-v
 génération (anglais plus naturel : « Where is black? », « Where is number one? », « Where is the letter A? »,
 peacock, roe deer, seashell, flamingo, trapezoid, clover, diamond ; français : Bangladesh, Éthiopie ; tutoiement :
 « Trouve l'intrus », aussi pour le nom du jeu, et « Trouve les différences ») ; `nonagon.w.eg.mp3` renommé en `.eng`
-(le jeu ne le trouvait pas, le script s'y arrêtait) ; **944 voix générées** (8,8 Mo, `gradle/images/voix.csv`) ;
+(le jeu ne le trouvait pas, le script s'y arrêtait) ; **944 voix générées** (8,8 Mo, `outils/ressources/voix.csv`) ;
 crédits faits (`data/CREDITS-VOICES.txt` de gazeplay-games, paragraphe « Voix des jeux » de `licence.txt`,
-`inventaire_sons.py` lit `voix.csv` : **1 080 sons livrés, tous libres**, `INVENTAIRE_SONS.md` mis à jour) ; tests
+`inventaire_sons.py` lit `voix.csv` : **1 080 sons livrés, tous libres**, `docs/suivi/INVENTAIRE_SONS.md` mis à jour) ; tests
 ciblés verts (Où est…, Identifier les lettres, Trouve les différences, traductions, aide et variantes : 206 tests).
 Suite : vérifier la CI, puis le point 5 (notes de version 2.0).
 
@@ -790,11 +797,11 @@ Suite : vérifier la CI, puis le point 5 (notes de version 2.0).
 2. Après accord : tout générer (944 fichiers), écouter des exemples en jeu (Femme puis Homme dans les réglages).
 3. Crédits : `gradle/templates/licence.txt` (paragraphe « Voix des jeux » : Piper, les 4 voix et leurs licences, le
    crédit de SIWIS CC BY 4.0) et un `CREDITS.txt` des voix ; `inventaire_sons.py` doit lire `voix.csv` pour classer
-   ces fichiers ; refaire l'inventaire (`INVENTAIRE_SONS.md` : plus aucune voix de source inconnue attendu).
+   ces fichiers ; refaire l'inventaire (`docs/suivi/INVENTAIRE_SONS.md` : plus aucune voix de source inconnue attendu).
 4. Tests ciblés (Où est…, Identifier les lettres), `allGamesTest` de ces jeux, commit, push et CI.
 5. **En attente du feu vert du mainteneur** (décision du 20/11 : seulement quand tout est validé et qu'il n'y a plus
    rien à ajouter ni à modifier) : les notes de version 2.0 (images à remettre, format de résultats v6, seul
-   format de la 2.0 depuis le 20/11, présenté comme un seul passage de v1 à v6 (`MODERNIZATION.md` 2ar),
+   format de la 2.0 depuis le 20/11, présenté comme un seul passage de v1 à v6 (`docs/suivi/MODERNIZATION.md` 2ar),
    français et anglais seulement, voix choisies dans les réglages).
 
 ## REPRISE DU MERCREDI 18/11/2026 (fin de la séance du mardi 17/11/2026, soir)
@@ -811,7 +818,7 @@ Suite : vérifier la CI, puis le point 5 (notes de version 2.0).
     Quitter l'évaluation (les sons et vidéos des évaluations suivent maintenant le volume des sons) ; coins de
     l'ancien engrenage libérés (Où est…, Bulles) ;
   - **format de résultats v6** : temps passé menu ouvert hors des durées (`MenuTime`, `menuDuration` dans
-    `lifeCycle`, `MODERNIZATION.md` 2aq) ;
+    `lifeCycle`, `docs/suivi/MODERNIZATION.md` 2aq) ;
   - retour « les options n'ont pas d'incidence » : couleur de l'anneau branchée sur tous les anneaux (`-gp-ring`,
     premier choix « couleur principale », `ACCENT`, par défaut) ; taille de l'anneau sur l'anneau commun
     (`FixationRing`, `ProgressButton`), grisée ailleurs ; taille des éléments grisée sauf dans Ninja ; chaque jeu
@@ -892,8 +899,8 @@ Suite : vérifier la CI, puis le point 5 (notes de version 2.0).
    tâches en file (5 s au plus). En local : `gazeplay-commons` 197, `gazeplay-core` 331, `gazeplay-games` 747 tests,
    0 échec, aucune `DisabledMockException` dans les sorties. Mémoire non remesurée (pas de sonde).
    Installeur Windows reconstruit le 18/11 à la demande du mainteneur (`build/distributions/`, 326 Mo).
-   ~~Inventaire des sons~~ : **fait le 18/11, NON commité** : `INVENTAIRE_SONS.md`, `gradle/images/inventaire-sons.csv`
-   et son script `gradle/images/inventaire_sons.py` ; 1 449 sons livrés : 133 libres, 278 voix de synthèse aux
+   ~~Inventaire des sons~~ : **fait le 18/11, NON commité** : `docs/suivi/INVENTAIRE_SONS.md`, `outils/ressources/inventaire-sons.csv`
+   et son script `outils/ressources/inventaire_sons.py` ; 1 449 sons livrés : 133 libres, 278 voix de synthèse aux
    conditions à vérifier (Amazon Polly, ttsmp3.com), 1 non libre probable (grenouille de Course des grenouilles),
    1 037 de source inconnue (1 032 voix, 5 sons communs, dont les applaudissements de Bravo) ; 3 sons lus par aucun
    code ; questions au mainteneur en section 6. Commité (`778593553`).
@@ -967,7 +974,7 @@ un commit par jeu, tout poussé jusqu'à `1abb5a720` ; **CI verte sur les 7 jobs
 - **Erreurs comptées** dans les jeux à cœurs qui n'en comptaient pas (Magic Potions, Gobelets, Ordre, Biboule Jump,
   Casse-brique, Course du regard, Bataille de l'espace, Survivre, Fleur des nombres).
 - **Vérification des statistiques** (demande du mainteneur avant le push) : **R14 corrigé, format de résultats v5**
-  (`MODERNIZATION.md` 2ap) : erreurs comptées à partir de 0 (N erreurs valaient N - 1 depuis 2023), affichées pour tout
+  (`docs/suivi/MODERNIZATION.md` 2ap) : erreurs comptées à partir de 0 (N erreurs valaient N - 1 depuis 2023), affichées pour tout
   jeu qui les compte (simple et avancé ; avant, 4 jeux seulement), comptées dans Où est…, Répète après moi et Pierre
   papier ciseaux (apprendre la règle) ; La pièce « Cherche » montre ses chiffres ; Memory ne compte pas une paire
   fausse (décision du mainteneur).
@@ -984,14 +991,14 @@ un commit par jeu, tout poussé jusqu'à `1abb5a720` ; **CI verte sur les 7 jobs
    Reste : **menu Échap des parties, graphisme et modernisation** (l'ancien intitulé « refonte graphique du menu des
    jeux » désignait ce menu, pas le menu principal des jeux, refait le 28/10). Décisions du mainteneur du 17/11 :
    coins gardés pour l'engrenage libérés ; **le temps passé menu ouvert n'est plus compté** dans les durées (option A
-   de `MODERNIZATION.md` 2an : changement de sens des durées, donc nouvelle version du format de résultats) ; en
+   de `docs/suivi/MODERNIZATION.md` 2an : changement de sens des durées, donc nouvelle version du format de résultats) ; en
    évaluation, seulement le volume et Quitter (décision du 13/11). Maquettes proposées le 17/11 (page Artifact « Menu
    Échap des parties ») : **maquette A choisie** (fenêtre au centre : Reprendre, Recommencer, Quitter la partie, puis
    les cartes Son, Jeu et Anneau de progression) ; libellés « Vitesse des éléments » et « Taille des éléments » (pour
    ne pas confondre avec la durée de fixation) ; **couleur de fond et plein écran retirés du menu Échap** (décision du
    mainteneur, « pour éviter tout souci ») : seulement dans les réglages du menu principal. Constat : Bulles et le Jeu
    de l'œuf posent leur propre fond plein écran, qui cache la couleur de fond commune (`gamingRoot`). **Codé le 17/11**
-   (`GameMenuView`, format v6, détail dans `MODERNIZATION.md` 2aq), essai du mainteneur attendu, non commité.
+   (`GameMenuView`, format v6, détail dans `docs/suivi/MODERNIZATION.md` 2aq), essai du mainteneur attendu, non commité.
    Retour du 17/11 (« les options n'ont pas d'incidence ») : couleur de l'anneau branchée sur tous les anneaux
    (`-gp-ring`, appliquée tout de suite ; nouveau premier choix « couleur principale », `ACCENT`, valeur par défaut) ;
    taille de l'anneau appliquée à l'anneau commun (`FixationRing`, `ProgressButton`), grisée dans les jeux qui
@@ -1070,7 +1077,7 @@ un commit par jeu, tout poussé jusqu'à `1abb5a720` ; **CI verte sur les 7 jobs
   `SurviveAgainstRobotsTest`, qui passait jusqu’ici), puis la JVM bloquée jusqu’à la limite. **Hypothèse (non
   vérifiée)** : le problème de mémoire des tests analysé le 4/11 (les objets simulés de Mockito gardent les parties et
   leurs images) ; les 4 nouvelles classes de tests ont fait passer la suite au-dessus des 4 Go.
-- **Non commité** : ces notes (`REVUE_DES_JEUX.md`), à commiter avec la suite ou seules, sur demande.
+- **Non commité** : ces notes (`docs/suivi/REVUE_DES_JEUX.md`), à commiter avec la suite ou seules, sur demande.
 
 **Ordre du jour du lundi 16/11/2026** :
 1. **En priorité : la mémoire des tests** (décision du mainteneur du 13/11), pour remettre la CI au vert. D’après
@@ -1263,7 +1270,7 @@ menu) ; restent ouverts la question RGPD, l’essai réel des vidéos lues par F
 ## REPRISE DU MARDI 10/11/2026 (bilan de la séance du lundi 9/11/2026)
 
 **Fait le lundi 9/11/2026** (fiches en bas) :
-- **GazePlay Eval** : formats des médias alignés sur le site GazePlay Eval (`246cf538c`, `GazePlayEval.md` 24 ; `.m4a`, `.aac`,
+- **GazePlay Eval** : formats des médias alignés sur le site GazePlay Eval (`246cf538c`, `docs/suivi/GazePlayEval.md` 24 ; `.m4a`, `.aac`,
   `.flv` et `.fxm` refusés à l'import).
 - **Course du regard (Gaze Race)** : revue, validée, commitée et poussée (`e049e3dbc`). Groupe 6 terminé.
 - **Groupe 7, trois jeux revus puis essayés par le mainteneur** :
@@ -1341,7 +1348,7 @@ des jeux et de l'écran des statistiques, inventaire des sons, notes de version 
 ## BILAN DE LA SÉANCE DU VENDREDI 6/11/2026 (reprise du lundi 9/11/2026)
 
 **Lundi 9/11/2026 : reprise de la revue des jeux, sur Course du regard (Gaze Race)**, décalée de vendredi à lundi par le mainteneur.
-**Fait le 9/11** : formats des médias d'Eval alignés sur le site (`GazePlayEval.md` 24) ; **Course du regard revue, validée,
+**Fait le 9/11** : formats des médias d'Eval alignés sur le site (`docs/suivi/GazePlayEval.md` 24) ; **Course du regard revue, validée,
 commitée et poussée** (fiche en bas) ; groupe 6 terminé. Groupe 7 (jeux de réflexion) : **Labyrinthe revu et commité**
 (`a15cfcae7`), **Jeu de taquin revu et commité** (`f0e496bdc`), **Embouteillage (Rush Hour) revu** ; rien n'est poussé.
 **Suite (décision du mainteneur du 9/11/2026) : la phase d'essai de ces trois jeux par le mainteneur, avant tout autre
@@ -1396,7 +1403,7 @@ nouveau `.exe` sans demande.
 - La tablette : issue [#1738](https://github.com/GazePlay/GazePlay/issues/1738), à faire quand un appareil sera disponible.
 - Le lancement réel des vidéos par FFmpeg sur les plateformes autres que Windows.
 - Les sons des évaluations restent sur JavaFX Media. Depuis le 9/11/2026, `.m4a`, `.aac`, `.flv` et `.fxm` sont refusés à l'import :
-  même liste que le site, et le message `EvalUnsupportedMedia` la donne (`GazePlayEval.md` section 24). Reste un écart : le site
+  même liste que le site, et le message `EvalUnsupportedMedia` la donne (`docs/suivi/GazePlayEval.md` section 24). Reste un écart : le site
   refuse les WAV autres que 16 bits, GazePlay Learning ne les contrôle pas.
 - La cause des échecs de JavaFX Media (mise à jour Windows du 14/10/2026 : hypothèse non prouvée).
 
@@ -1410,33 +1417,33 @@ l'engrenage de **tous les jeux et des évaluations** ; le menu s'ouvre et se fer
 le geste est expliqué dans l'aide ; plein écran changeable dans les jeux, **grisé dans les évaluations**. Pas de graphisme
 aujourd'hui : le panneau garde son contenu, avec un bouton « Fermer ». **Rien pour la tablette sans appareil pour essayer :
 issue [#1738](https://github.com/GazePlay/GazePlay/issues/1738)** ; d'ici là, un poste sans clavier ne peut plus ouvrir le
-menu. Détail : `GazePlayEval.md` section 18. **Essayé et validé par le mainteneur** (Bulles au Tobii seul : pause, menu,
+menu. Détail : `docs/suivi/GazePlayEval.md` section 18. **Essayé et validé par le mainteneur** (Bulles au Tobii seul : pause, menu,
 fermeture à la souris, reprise au regard, statistiques et carte de chaleur corrects ; évaluations sans souci).
 
 **Retours 2 et 3 : dossiers des passations.** Tout dans le dossier de la passation, plus rien dans `statistics` pour une
 évaluation ; bouton des statistiques vers la passation ; dossiers par jour puis `<date>_<heure>_<évaluation>`. Détail :
-`GazePlayEval.md` section 19. Essayé par le mainteneur (passation complète, interrompue, règles `Tout` et `BonneReponse`).
+`docs/suivi/GazePlayEval.md` section 19. Essayé par le mainteneur (passation complète, interrompue, règles `Tout` et `BonneReponse`).
 
 **Retour 4 : médias illisibles.** Message à l'examinateur et lecture des vidéos par FFmpeg (`EvalVideoPlayer`) essayés et validés
 par le mainteneur au Tobii le 5/11/2026 (passation de 14:03 : 6 vidéos, aucune `erreur_media`, image centrée et fluide, pause,
-son calé, coupure nette ; message vu en mode test) ; `GazePlayEval.md` sections 20 et 21. Décision du
+son calé, coupure nette ; message vu en mode test) ; `docs/suivi/GazePlayEval.md` sections 20 et 21. Décision du
 mainteneur : on ne change rien sur le site. La relance automatique d'une vidéo n'est plus nécessaire pour l'instant. Même comportement en vraie passation et en mode test (décisions du mainteneur) :
 vidéo, son ou image d'une consigne, avec un temps de passage, message puis écran suivant après 5 s même si ce temps est plus court, bouton « Commencer » désactivé et grisé avec ou sans temps ; sans temps, le message reste et donne
 la touche Espace ; sur une grille, message 3 s et elle continue ; pas de message sur la carte de fin. **Cette règle n'est pas encore
 commitée, et ses derniers ajouts sont à essayer** (voir la reprise ci-dessus). Sous Windows, JavaFX Media peut garder ouvert un son
 illisible après `dispose()` : sans effet sur une passation, le nettoyage de `GazeplayEvalTest` réessaie donc pendant 10 s au plus.
 
-**Retour 5 : carte de chaleur et pointeur** (`GazePlayEval.md` section 22). Avec l'option de cacher les images, le fond de la
+**Retour 5 : carte de chaleur et pointeur** (`docs/suivi/GazePlayEval.md` section 22). Avec l'option de cacher les images, le fond de la
 carte est pris à l'affichage de la grille. Pointeur de la souris sur l'écran des parties, jeux et évaluations (`GameCursor`) :
 toujours visible en mode souris ; caché sauf quand elle bouge en mode `tobii` ; il suit la dernière entrée utilisée en mode
 `tobii_and_mouse`, et une souris cachée ne joue plus. Essayés et validés par le mainteneur.
 
-**Retour 6 : écran des statistiques** (`GazePlayEval.md` section 22). Titre et « i » d'explication au-dessus de la carte de chaleur
+**Retour 6 : écran des statistiques** (`docs/suivi/GazePlayEval.md` section 22). Titre et « i » d'explication au-dessus de la carte de chaleur
 et du graphique, même hauteur pour les deux. Essayé et validé par le mainteneur (« ça fait le travail »). Le
 reste de l'écran attend sa refonte.
 
 **Retour 7 : comprendre les fichiers de résultats.** Sixième carte du menu des évaluations, qui ouvre une fenêtre décrivant chaque
-fichier, ses colonnes, ses valeurs et son usage (`GazePlayEval.md` section 22). Validé par le mainteneur.
+fichier, ses colonnes, ses valeurs et son usage (`docs/suivi/GazePlayEval.md` section 22). Validé par le mainteneur.
 
 ## BILAN DE LA SÉANCE DU MERCREDI 4/11/2026
 
@@ -1548,7 +1555,7 @@ avec ses nouveaux dessins : OK. CI des commits du soir : à vérifier à la repr
 avec la bouche d'origine** (la petite bouche ouverte en « 3 » couché, rose, de la Biboule du laboratoire) **et les ailes
 d'origine, plus détaillées** (feuilles avec leur nervure centrale et leurs nervures latérales, contour foncé). Rien n'est
 appliqué : à faire demain, sur sa demande. **Copie de sauvegarde de la Biboule d'origine** (demande du mainteneur :
-c'est la mascotte, pouvoir revenir en arrière) : `gradle/images/biboule-originale/` (34 dessins de tous les jeux où
+c'est la mascotte, pouvoir revenir en arrière) : `outils/ressources/biboule-originale/` (34 dessins de tous les jeux où
 elle apparaît, rangés par jeu, avec un `LISEZMOI.txt` ; non livrés, non commités pour l'instant).
 
 **Avancement du mardi 3/11/2026** (non commité) : CI des commits du 2/11 verte (run 41483667774). Point 1 fait : la
@@ -1568,7 +1575,7 @@ clavier » de Sprint Finish retiré ; essayé et validé par le mainteneur, comm
 1. **[Fait le 3/11, Tir seulement]** **Biboule** : refaire la version A avec la **bouche d'origine** et les **ailes d'origine** (détaillées), la montrer
    au mainteneur ; une fois validée, la
    mettre dans le jeu « Tir » (`data/shooter/biboule/images/Blue.png` à `Red.png`, dessinée par
-   `gradle/images/make_shooter_images.py`, aux mêmes proportions 500 × 400). **Demander** s'il faut aussi la mettre
+   `outils/ressources/make_shooter_images.py`, aux mêmes proportions 500 × 400). **Demander** s'il faut aussi la mettre
    dans les autres jeux où la Biboule apparaît (Pet, Horses, Frogs Race, Biboule Jump…), pour qu'elle soit la même
    partout.
 2. **Jeu « Tir »** (commité le 2/11 au soir) : vérifier la CI, regarder le jeu en vraie fenêtre avec les nouveaux
@@ -1585,7 +1592,7 @@ clavier » de Sprint Finish retiré ; essayé et validé par le mainteneur, comm
 ## REPRISE DU LUNDI 2/11/2026 (bilan de la séance du vendredi 30/10/2026)
 
 **État laissé le 30/10/2026 au soir** : tout est commité et poussé sur `addClaudeCode`, dernier commit `2e1957327`
-(Pet). Rien en cours dans la copie de travail, à part ce bilan (`REVUE_DES_JEUX.md`, `CLAUDE.md`). `build` :
+(Pet). Rien en cours dans la copie de travail, à part ce bilan (`docs/suivi/REVUE_DES_JEUX.md`, `CLAUDE.md`). `build` :
 **634 tests, 0 échec** ; CI verte pour tous les commits du jour, `2e1957327` compris (run 41082263427, 7 jobs).
 
 **Fait le 30/10/2026** (un commit par point, chacun validé par le mainteneur, CI verte) :
@@ -1632,7 +1639,7 @@ SHA-256 `81c3bcaa…f0d2a6`, construit depuis `2e1957327` ; `gradlew generateWin
    l'installation réelle dans `CLAUDE.md` (« L'installation réelle n'a pas été testée »).
 2. **Retours du mainteneur sur les jeux du jour**, à corriger s'il y en a : Sounds Of Life (les 15 sons de Commons
    ont été choisis sur leur titre, **sans écoute** : à écouter, surtout poisson, pieuvre, crabe, dauphin, girafe) ;
-   Spot The Differences (difficulté du niveau Difficile, réglable dans `gradle/images/make_spotdifferences_images.py`) ;
+   Spot The Differences (difficulté du niveau Difficile, réglable dans `outils/ressources/make_spotdifferences_images.py`) ;
    Pet au regard (marge autour de la bouche pour la cuillère, 3 s de douche pour laver).
 3. **Question en attente** : retirer de `multilinguism.csv` les clés `Spot all the differences` et
    `Differences found`, qui ne servent plus depuis la revue de Spot The Differences ?
@@ -1668,7 +1675,7 @@ essayés en vrai (sauf ce qu'il a signalé). **Ne rien commiter pour l'instant**
      Évaluations vers la ligne 293) et `buildQuitKeyChooser` ; le raccourci `GameContext.createQuitShortcut` (et
      `isTyping`, ajouté le 29/10 pour le formulaire d'Eval) ; l'exception de la touche « quitter » dans
      `GameContextFactory.blocksGameInput` (le clavier sera entièrement bloqué pendant que le menu est ouvert) ; la
-     traduction `QuitKey` ; les tests qui en parlent ; la mention dans `GazePlayEval.md` (« la touche quitter
+     traduction `QuitKey` ; les tests qui en parlent ; la mention dans `docs/suivi/GazePlayEval.md` (« la touche quitter
      quitte aussi une évaluation »).
    - **Retirer aussi la clé `QUIT_KEY` de `Configuration`** (décision du mainteneur du 29/10/2026 : elle ne sert plus) :
      propriété, accesseurs, valeur par défaut. Vérifier avant qu'aucun jeu ne la lit pour autre chose, et qu'un fichier
@@ -1704,7 +1711,7 @@ essayés en vrai (sauf ce qu'il a signalé). **Ne rien commiter pour l'instant**
    les touches de l'examinateur pendant une évaluation (`Espace` écran suivant, `P` rejouer le son ou la vidéo, `R` ou
    `←` recommencer, `C` ou `→` continuer, `Entrée` confirmer la proposition du participant ; l'engrenage pour quitter),
    les modes de passation (classique, soutien oral, soutien visuel, autonomie totale), le délai avant sélection, ce
-   qui est enregistré et où, la différence avec « Tester une évaluation ». Source : `GazePlayEval.md` 12.3. Faire
+   qui est enregistré et où, la différence avec « Tester une évaluation ». Source : `docs/suivi/GazePlayEval.md` 12.3. Faire
    relire le texte au mainteneur avant de le figer ; traductions français et anglais.
 4. **[Codé le 30/10/2026, essai réel du mainteneur à faire]** Bouton « Commencer » (`EvalStartButton`, pilule de la
    couleur principale) sous les champs ; retirés : `EvalFormHint` (code et traduction), le `setOnAction` des champs,
@@ -1735,7 +1742,7 @@ essayés en vrai (sauf ce qu'il a signalé). **Ne rien commiter pour l'instant**
    lancement est détecté).
    **Menu principal des évaluations (`EvalMenuScreen`) : un bouton qui ouvre le site GazePlay Eval** (demande du
    mainteneur du 30/10/2026), pour créer une évaluation. Adresse : `https://lig-gazeplay.imag.fr/#/home` (celle du
-   README du dépôt du site et de `GazePlayEval.md`). Ouvre le navigateur par défaut du système. Ce sera une carte
+   README du dépôt du site et de `docs/suivi/GazePlayEval.md`). Ouvre le navigateur par défaut du système. Ce sera une carte
    secondaire au style des menus, à côté de « Tester », « Importer » et « Résultats » (et de l'aide du point 3).
    - À vérifier avant : comment `SystemFileManager.openFolder` ouvre un dossier, pour ouvrir une adresse de la même
      façon et sous chaque système (Windows, Linux, macOS), sans bloquer le thread JavaFX. Il n'y a encore aucune
@@ -1751,7 +1758,7 @@ essayés en vrai (sauf ce qu'il a signalé). **Ne rien commiter pour l'instant**
    `GameMenuPanel`, `GameContextFactory`, `GameContext.createControlPanel`). La partie fonctionnelle (Échap à la place
    de l'engrenage) est faite depuis le 5/11/2026 ; à la refonte, libérer les coins gardés pour lui. À
    préparer comme les autres étapes (état des lieux, propositions validées). Penser à la décision encore ouverte sur
-   le temps du menu compté dans les durées (`MODERNIZATION.md` 2an).
+   le temps du menu compté dans les durées (`docs/suivi/MODERNIZATION.md` 2an).
    **Au même niveau (demande du mainteneur du 2/11/2026)** : **refonte graphique de l'écran des statistiques** de fin
    de partie (titre, chiffres, cartes de chaleur, courbes, boutons du bas : rejouer, dossier, menu, suivant ;
    `StatsContext`), dans le style des menus et des jeux revus. Même marche à suivre : état des lieux, propositions
@@ -1807,7 +1814,7 @@ essayés en vrai (sauf ce qu'il a signalé). **Ne rien commiter pour l'instant**
 ## Règles pour chaque jeu
 
 - Ressources **libres seulement** (GPL-3.0-or-later, ou compatible : CC0, CC BY, CC BY-SA, Apache-2.0, OFL), avec la
-  source et la licence notées dans `gradle/images/README.txt` et dans la licence affichée (`gradle/templates/licence.txt`).
+  source et la licence notées dans `outils/ressources/README.txt` et dans la licence affichée (`gradle/templates/licence.txt`).
   Remplacer en priorité les images **non libres**, puis celles **à risque**.
 - Une image remplacée garde son nom de fichier quand c'est possible (le code ne change pas). Une image retirée : vérifier
   qu'aucun code ne la lit.
@@ -2253,7 +2260,7 @@ le mainteneur valide avant tout changement.
 |---|---|---|
 | **1. État des lieux** | Lire le code du jeu (`gazeplay-games/.../games/<jeu>`), ses variantes et ses ressources ; le lancer en vrai (souris, Tobii si possible) ; captures « avant » | Fiche du jeu : ce qu'il fait, ses variantes, ses défauts vus (bugs, lenteurs, textes non traduits) |
 | **2. Propositions** | Graphisme (style des menus : couleurs, polices, contours ; lisibilité au regard : taille des cibles, contraste, retour visuel de la fixation), gameplay (règles, difficulté, progression, récompense, fin de partie, variantes utiles ou à retirer), images à remplacer | Liste courte, classée, **validée par le mainteneur** |
-| **3. Images et sons** | Remplacer les ressources non libres ou à risque (voir la colonne « Images ») ; noter source et licence | Ressources libres, créditées dans `gradle/images/README.txt` et la licence affichée |
+| **3. Images et sons** | Remplacer les ressources non libres ou à risque (voir la colonne « Images ») ; noter source et licence | Ressources libres, créditées dans `outils/ressources/README.txt` et la licence affichée |
 | **4. Graphisme** | Appliquer ce qui a été validé ; garder les noms de fichiers ou adapter le code | Jeu au nouveau style |
 | **5. Gameplay** | Appliquer ce qui a été validé ; ne pas changer ce que les statistiques enregistrent sans versionner le format | Règles améliorées |
 | **6. Tests** | Tests du jeu (en ajouter si le jeu n'en a pas), `build`, `allGamesTest -PallGamesOnly=<nameCode> -PallGamesRepeat=5`, essai réel du mainteneur | Tout vert, retours du mainteneur pris en compte |
@@ -2516,10 +2523,10 @@ GazePlay isolé). Pas d'essai avec le Tobii.
     (girafe, aigle, chouette, paon, perroquet, pigeon, zèbre, hippopotame, dauphin, crocodile, pieuvre, hippocampe,
     vautour, loup, renard, chat, ours, raton laveur, mouton, serpent, chien, poule…), 5 retirées sans remplaçant
     (castor : 1 photo ; abeille, chouette, zèbre, vautour : 2). Where Is The Animal : 144 photos.
-  - Triangle de Where Is The Sound : aucune photo libre utilisable, dessiné par `gradle/images/make_triangle_image.py`.
+  - Triangle de Where Is The Sound : aucune photo libre utilisable, dessiné par `outils/ressources/make_triangle_image.py`.
     Castor, poule, applaudissements, flûte, harpe, trompette, violon : 1 ou 2 photos seulement (rien de mieux sur
     Commons) ; les animaux sont gardés (un animal nouveau n'aurait pas de voix pour sa question). Scripts et choix :
-    `gradle/images/commons/`.
+    `outils/ressources/commons/`.
 - **Fait (graphisme, gameplay), 29/10/2026** :
   - A1 filtre exact (`WhereIsIt.filterFolders`) ; A2 son de Where Is The Sound dans toutes les langues, « listen »
     traduit ; A3 consigne de l'intrus dite, traduction chinoise corrigée ; A4 victoire centrée (la carte entière) ;
@@ -2547,7 +2554,7 @@ GazePlay isolé). Pas d'essai avec le Tobii.
   la fenêtre du dossier de Where Is It.
 - **Étape 7 (finitions), 29/10/2026** : 9 vignettes du menu refaites (`common/Thumbnails`, mêmes noms) à partir de
   captures des jeux, roue des réglages masquée, 960 × 540 (format des cartes du menu) ; Where Is It montré avec un
-  dossier d'exemple (4 photos de Where Is The Animal). Crédits : `gradle/images/README.txt` (les vignettes montrent les
+  dossier d'exemple (4 photos de Where Is The Animal). Crédits : `outils/ressources/README.txt` (les vignettes montrent les
   photos créditées dans les `CREDITS.txt`), inventaire mis à jour. Traductions : « listen » dans les 21 langues, pas
   d'autre texte nouveau (le bouton « Réécouter » n'a pas de texte). `build` : **543 tests, 0 échec**.
 - **Commit** : `c3c67bb5e` (29/10/2026), `feat(whereisit): revue de la famille Where Is It`.
@@ -2610,11 +2617,11 @@ ce qui est compté (un point par zone remplie).
 - **Validées le 29/10/2026 : toutes (A, B, C, D) ✔** ; D2 : contours d'OpenMoji.
 - **Images remplacées** : 17 coloriages (dont Hello Kitty) → 20 contours noirs d'OpenMoji (CC BY-SA 4.0 ; pomme,
   ballon, papillon, gâteau, poussin, poisson, fleur, grenouille, cadeau, raisin, maison, glace, coccinelle, étoile,
-  fraise, soleil, ourson, train, arbre, tortue), générés par `gradle/images/make_coloring_images.py` : agrandis, traits
+  fraise, soleil, ourson, train, arbre, tortue), générés par `outils/ressources/make_coloring_images.py` : agrandis, traits
   épaissis ; **zones fermées vérifiées une à une** (le chat, le chien, la voiture, le lapin entier, l'éléphant,
   l'arc-en-ciel d'OpenMoji ont des traits ouverts : la couleur aurait coulé sur tout le fond, non retenus). Images des
   flèches, de la palette et des boutons retirées (icônes Material Symbols : `arrow_forward`, `undo`, `restart_alt`,
-  `save`, `print` ajoutées à `data/icons`). Crédits : licence affichée, `gradle/images/README.txt`, inventaire.
+  `save`, `print` ajoutées à `data/icons`). Crédits : licence affichée, `outils/ressources/README.txt`, inventaire.
 - **Fait (29/10/2026)** :
   - A1 flèches : changent seulement le dessin (`changeDrawing`) ; plus de relance du jeu ni d'exception ; nœuds et
     écouteurs créés une fois, retirés par `dispose()`. A2 dessins chargés à 1600 px au plus ; pixels traités dans un
@@ -2666,7 +2673,7 @@ ce qui est compté (un point par zone remplie).
 - **Essai réel du mainteneur (29/10/2026)** : validé (« tout est ok »), avec la palette personnalisée.
 - **Étape 7 (finitions), 29/10/2026** : vignette du menu refaite (`common/Thumbnails/colors.png`, même nom) : capture
   de la Moyenne palette, papillon à moitié colorié, roue des réglages masquée, 960 × 540. Crédits :
-  `gradle/images/README.txt`, inventaire. Traductions des textes nouveaux : français et anglais. `build` : **556
+  `outils/ressources/README.txt`, inventaire. Traductions des textes nouveaux : français et anglais. `build` : **556
   tests, 0 échec**.
 - **Commit** : `475853c04` (29/10/2026), `feat(colors): revue du jeu Coloriage, et images de l'utilisateur en variante`.
 
@@ -2678,7 +2685,7 @@ reste que les jeux).
 **Étape 1 (état des lieux) faite le 29/10/2026.** Captures « avant » : `build/game-screenshots/avant/eval/`
 (évaluation de référence « Tests sons et vidéos », installée dans un dossier GazePlay isolé ; une image par seconde
 pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. Les menus des évaluations
-(`EvalMenuScreen`, fenêtre de choix, réglages) ont déjà été refaits (`REFONTE_GRAPHIQUE.md`) : la revue porte sur le
+(`EvalMenuScreen`, fenêtre de choix, réglages) ont déjà été refaits (`docs/suivi/REFONTE_GRAPHIQUE.md`) : la revue porte sur le
 **lecteur** (`GazeplayEval`, 1 260 lignes ; `EvalTarget`).
 
 - **Écrans du lecteur** : message (aucune évaluation, évaluation illisible) ; formulaire participant ; transition
@@ -2786,7 +2793,7 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
     s'accumulent) ; `dispose()` n'arrête pas les animations des insectes.
   - D9. « Score: » écrit en dur (non traduit), en blanc sans fond ; la vignette du menu montre l'ancien score et
     l'ancien engrenage.
-- **Images (licences, `INVENTAIRE_IMAGES.md`)** : `Racer.png` non libre probable (inutilisée) ; `frogJump.gif`
+- **Images (licences, `docs/suivi/INVENTAIRE_IMAGES.md`)** : `Racer.png` non libre probable (inutilisée) ; `frogJump.gif`
   (grenouille animée de style dessin animé, 372 Ko) et `Background.jpg` (jungle vectorielle de style banque
   d'images) : source inconnue, **à risque** ; Biboules (`Blue`…`Red`, `Flash`) : dessins du projet (kuhlkrein,
   2018), à confirmer ; `frog.WAV` : source inconnue.
@@ -2814,10 +2821,10 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
       apparu.
     - P4. Corriger D8 (écouteurs retirés, animations arrêtées).
 - **Fait (30/10/2026)** :
-  - Images : `gradle/images/make_race_images.py` dessine 4 grenouilles de course (vert pour le joueur, bleu,
+  - Images : `outils/ressources/make_race_images.py` dessine 4 grenouilles de course (vert pour le joueur, bleu,
     orange, violet ; assise et en saut), la grenouille de la rive (de face, bouche ouverte) et la mare (ciel et
     arbres en haut, rive, eau). Retirés : `Racer.png`, `Cage.png`, `hand.png`, `handShot.png`, `frogJump.gif`,
-    `Background.jpg`. Crédits : `gradle/images/README.txt`, licence affichée, inventaire.
+    `Background.jpg`. Crédits : `outils/ressources/README.txt`, licence affichée, inventaire.
   - `Race.java` réécrit : 8 insectes (un douzième de la hauteur, couleur au hasard) qui volent dans le ciel ; à
     l'entrée du regard ou de la souris, la grenouille de la rive tire la langue, ramène l'insecte, et la grenouille
     du joueur saute (20 insectes pour arriver). 4 couloirs sur la mare, celui du joueur bordé de la couleur
@@ -2897,10 +2904,10 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
 - **Décisions du mainteneur (30/10/2026)** : tout validé ✔ ; garder les deux sortes de variantes (contre
   l'ordinateur et à plusieurs) ; le premier pion arrivé gagne.
 - **Fait (30/10/2026)** :
-  - Images : `gradle/images/make_horses_images.py` dessine les deux plateaux d'après `positions.json` et
+  - Images : `outils/ressources/make_horses_images.py` dessine les deux plateaux d'après `positions.json` et
     `positionsSimplified.json` (les cases tombent où le jeu pose les pions ; couleurs adoucies, numéros de
     l'échelle, flèches de départ et de sortie) et les 4 boutons du dé ; `selector.png` retiré. Crédits :
-    `gradle/images/README.txt`, licence affichée, inventaire.
+    `outils/ressources/README.txt`, licence affichée, inventaire.
   - Variantes (`HorsesVariant`, un seul générateur pour les deux jeux) : 1 joueur contre 1, 2 ou 3 ordinateurs ;
     2, 3 ou 4 joueurs. Une partie enregistrée avant (variante « nombre de joueurs ») se rejoue en « 2 joueurs ».
   - Ordinateur : il prend les équipes restantes après le choix des personnes, lance le dé et choisit un pion après
@@ -3006,7 +3013,7 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
   - Images par défaut : chouette, crabe, écureuil, hérisson, lapin, méduse, poulpe redessinés d'après OpenMoji
     (mêmes noms) ; `renard.png` et `tortue.png` (un second renard, une seconde tortue) remplacés par `penguin.png`
     et `frog.png` (`make_default_images.py`). Les versions sans fond du labyrinthe ne changent pas. Crédits : licence
-    affichée, `gradle/images/README.txt`, inventaire.
+    affichée, `outils/ressources/README.txt`, inventaire.
   - Rejeu : les parties des 6 anciens jeux sont rejouées par Memory avec la variante correspondante
     (`ReplayingGameFromJson.formerGame`) ; l'ordre des cartes d'une ancienne partie n'est pas retrouvé (autre tirage).
   - Vignette refaite ; les 5 autres vignettes retirées. Aide du jeu (`data/help/games/Memory-*.txt`).
@@ -3056,7 +3063,7 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
 - **Réponses du mainteneur (30/10/2026)** : tout est validé ; zèbre et girafe ; la mer redessinée ; le nom affiché
   convient.
 - **Fait (30/10/2026)** :
-  - Images (I1, I2) : les 4 décors dessinés par `gradle/images/make_soundsoflife_images.py` (ferme avec grange et
+  - Images (I1, I2) : les 4 décors dessinés par `outils/ressources/make_soundsoflife_images.py` (ferme avec grange et
     clôture, jungle, savane avec point d'eau, fond marin), qui place aussi les animaux et écrit `elements.json` ;
     21 animaux OpenMoji (CC BY-SA 4.0). Scènes : Ferme (mouton, vache, cheval, cochon, coq, poule), Jungle (singe,
     perroquet, éléphant, léopard, serpent, grenouille), Savane (lion, zèbre, girafe, crocodile), Mer (dauphin,
@@ -3064,7 +3071,7 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
   - Sons (I3) : un son MP3 par animal (raccourci à 8 s, normalisé, mono) : 15 de Wikimedia Commons (CC0, domaine
     public, CC BY 3.0/4.0, CC BY-SA 4.0), 6 repris de Where Is The Sound (vache, cochon, mouton, éléphant, serpent,
     lion). Auteur, licence et page de chacun dans `data/soundsoflife/CREDITS.txt`, livré avec le jeu ; crédits aussi
-    dans `gradle/images/README.txt` et `gradle/templates/licence.txt`. **Les 15 sons de Commons ont été choisis
+    dans `outils/ressources/README.txt` et `gradle/templates/licence.txt`. **Les 15 sons de Commons ont été choisis
     d'après leur titre et leur description, sans écoute** : à écouter (le poisson, la pieuvre et le crabe sont des
     bruits d'eau et de bulles, le dauphin un sifflement accéléré, la girafe un bourdonnement grave).
   - G1 : anneau de la couleur principale autour de l'animal, qui se remplit pendant la fixation.
@@ -3073,7 +3080,7 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
   - P1 : le rejeu reprend la graine de la partie (D1) ; les animaux sont placés au même endroit avec ou sans fond (D2) ;
     plus d'exception quand le regard sort avant d'être entré (D3).
   - Aide (`SoundsOfLife-fra.txt`, `-eng.txt`) : principe, comment jouer, rien à gagner, les 4 scènes. Vignette du
-    menu : capture de la ferme (960 x 540). Inventaire : `inventaire-images.csv` et `INVENTAIRE_IMAGES.md` à jour.
+    menu : capture de la ferme (960 x 540). Inventaire : `inventaire-images.csv` et `docs/suivi/INVENTAIRE_IMAGES.md` à jour.
 - **Vérifications** : `SoundsOfLifeTest` (6 tests : fichiers de chaque scène, placement sans fond, mêmes sons au
   rejeu et nom affiché) ; `GameHelpTest` avec `SoundsOfLife` ; captures sans fenêtre de la ferme et de la mer
   (anneau et pastille vus) ; `allGamesTest -PallGamesOnly=SoundsOfLife -PallGamesRepeat=5` réussi ; `build` :
@@ -3141,13 +3148,13 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
   autre durée, ou pas d'indice ?) ; P4 (les 3 niveaux de difficulté vous conviennent-ils ?)
 - **Réponses du mainteneur (30/10/2026)** : tout est validé ; 8 scènes ; indice après 20 s ; les 3 niveaux.
 - **Fait (30/10/2026)** :
-  - Images (I1) : `gradle/images/make_spotdifferences_images.py` dessine 8 décors (maison, camping, concert, cuisine,
+  - Images (I1) : `outils/ressources/make_spotdifferences_images.py` dessine 8 décors (maison, camping, concert, cuisine,
     oasis, mer, neige, ferme) et y pose des objets OpenMoji (CC BY-SA 4.0) ; il fait lui-même les différences de
     chaque niveau (objet retiré, remplacé, ou d'une autre couleur : les plus grands objets en Facile, les plus petits
     en Difficile) et écrit `instances.json` (nouvelle forme : une première image par scène, puis pour chaque niveau la
     seconde image et ses différences). Images de 1000 x 1000 en palette : 32 images, 1,1 Mo en tout (contre 3,4 Mo
     pour les 15 anciennes). Les anciennes images et `next.png` sont retirées.
-  - Son (I2) : `ding.wav` synthétisé par `gradle/images/make_spotdifferences_sound.py` (deux notes de clochette).
+  - Son (I2) : `ding.wav` synthétisé par `outils/ressources/make_spotdifferences_sound.py` (deux notes de clochette).
     Flèche : bouton rond des jeux revus (`GazeRoundButton`, icône `arrow_forward`).
   - G1 : images de 76 % de la hauteur, encadrées, côte à côte ; pastille « Différences : 2 / 5 » en haut (clé
     `SpotDifferencesFound`) ; flèche sous l'image de droite, dans le coin, sans rien cacher.
@@ -3161,7 +3168,7 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
   - P5 : en quittant une image (flèche, fin, sortie du jeu), les zones d'intérêt des différences non trouvées
     reçoivent une heure de fin. Rien n'est écrit sur disque pour ces zones : aucun changement de format.
   - Aide (`SpotDifference-fra.txt`, `-eng.txt`), vignette (capture de l'oasis, 960 x 540), crédits
-    (`gradle/images/README.txt`, `gradle/templates/licence.txt`), inventaire à jour.
+    (`outils/ressources/README.txt`, `gradle/templates/licence.txt`), inventaire à jour.
 - **Vérifications** : `SpotTheDifferencesTest` (9 tests : fichiers et nombre de différences de chaque niveau,
   variantes, fixation sans bouger et sortie avant la fin, image suivante après « Bravo », indice, même ordre au rejeu,
   zones d'intérêt terminées) ; `GameHelpTest` avec `SpotDifference` ; captures sans fenêtre des 3 niveaux ;
@@ -3237,7 +3244,7 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
   Normal » ?) ; G2 (la Biboule triste et la bulle : d'accord ?) ; I1 (jardin plutôt que parc : d'accord ?)
 - **Réponses du mainteneur (30/10/2026)** : tout est validé ; 2 minutes ; Biboule triste et bulle ; jardin.
 - **Fait (30/10/2026)** :
-  - Images (I1, I2, I3) : `gradle/images/make_pet_images.py` dessine le salon, la cuisine, la salle de bain et le
+  - Images (I1, I2, I3) : `outils/ressources/make_pet_images.py` dessine le salon, la cuisine, la salle de bain et le
     jardin (1200 x 900), la nourriture du bol et de la cuillère pleine et la bouche triste ; objets OpenMoji (main,
     cuillère, bol, douche, ballon). Les 15 anciennes images (photos, marques, pictogrammes) sont retirées ; la
     Biboule est gardée. Boutons : icônes Material Symbols ajoutées à `data/icons` (`home_fill1`, `restaurant`,
@@ -3335,7 +3342,7 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
 - **Réponses du mainteneur (2/11/2026)** : tout est validé ; l'euro gardé, dessiné ; somme affichée par défaut ; les
   2 variantes ; les mots sur 4 colonnes.
 - **Fait (2/11/2026, première version ; ses règles de jeu P1 et P2 sont remplacées plus bas)** :
-  - Images (I1, I2) : `gradle/images/make_flowerofnumbers_images.py` dessine les 5 mains (main stylisée, 1 à 5 doigts
+  - Images (I1, I2) : `outils/ressources/make_flowerofnumbers_images.py` dessine les 5 mains (main stylisée, 1 à 5 doigts
     levés), les 6 dés, les pièces de 1 € et 2 € (deux métaux, valeur et €) et les billets de 5 € et 10 € (rectangle
     coloré, valeur, € et « EURO », aucun motif officiel). Mêmes noms de fichiers. `flower.png` et les 5 auras sont
     retirées : la fleur (tige, 5 pétales, cœur jaune) et l'aura (contour vert lumineux) sont dessinées par le jeu.
@@ -3356,8 +3363,8 @@ pour le début : `eval-video-t03..16`). Mode souris, pas d'essai avec le Tobii. 
     par fleur complète ; mêmes fichiers. Une partie enregistrée sans variante se rejoue « Jusqu'à 20 » (même tirage
     des nombres qu'avant), avec les sommes ; le regard enregistré tombe sur l'ancienne disposition (P5, accepté).
   - Aide (`FlowerOfNumbers-fra.txt`, `-eng.txt`), traductions (`FlowerUpTo10`, `FlowerUpTo20`, `FlowerSumShown`,
-    `FlowerSumHidden`), vignette (capture, 960 x 540), crédits (`gradle/images/README.txt`,
-    `gradle/templates/licence.txt`), inventaire (`inventaire-images.csv`, `INVENTAIRE_IMAGES.md`).
+    `FlowerSumHidden`), vignette (capture, 960 x 540), crédits (`outils/ressources/README.txt`,
+    `gradle/templates/licence.txt`), inventaire (`inventaire-images.csv`, `docs/suivi/INVENTAIRE_IMAGES.md`).
 - **Vérifications** : `FlowerOfNumbersGameTest` (7 tests : valeurs de chaque variante, valeur posée puis retirée
   avec sa somme et son son, pétale plein et qui dépasse, victoire avec les 5 pétales justes, sommes cachées,
   disposition sans chevauchement en 800 x 600, variantes relues) ; `FlowerTest` gardé ; `GameHelpTest` avec
@@ -3552,7 +3559,7 @@ par seconde du niveau 1 dans les deux modes : `timeline/*-planche.png`). Pas d'e
 - **Propositions** (à valider ✔ / refuser ✘ ; elles dépendent des questions plus bas) :
   - Images
     - I1. Chat, chien, gamelle, os ou croquettes : **OpenMoji** (CC BY-SA 4.0) ; prairie, murs (haies), portes
-      (barrières en bois) et boutons **dessinés par script** (`gradle/images/make_sprintfinish_images.py`) ; nouvelle
+      (barrières en bois) et boutons **dessinés par script** (`outils/ressources/make_sprintfinish_images.py`) ; nouvelle
       vignette (capture).
   - Graphisme
     - G1. Plateau dessiné à l'échelle de l'écran (niveaux décrits sur une grille, pas en pixels) ; murs en haies,
@@ -3624,7 +3631,7 @@ par seconde du niveau 1 dans les deux modes : `timeline/*-planche.png`). Pas d'e
     retirées ; classes `Cat`, `Interrupteur`, `MovingWall`, `SprintFinishMouse*` retirées. Branches propres à Sprint
     Finish retirées de `GameVariantDialog` ; traduction « Niveau 6-5 » corrigée (« Niveau 6-11 », encore utilisée par
     Rush Hour). Aide (`SprintFinish-fra.txt`, `-eng.txt`), vignette (capture d'une carte avec enclos, 960 × 540),
-    crédits (`gradle/images/README.txt`, licence affichée), inventaire.
+    crédits (`outils/ressources/README.txt`, licence affichée), inventaire.
 - **Vérifications** : `SprintFinishTest` (8 tests : cartes jouables sur 150 tirages pour chaque difficulté, modèles et
   nombre de chiens ; chat aux flèches, Z Q S D et W A S D, clavier écouté puis plus à la fin ; chat au regard ; même
   carte après avoir été attrapé, sans les chiens d'avant ; les 5 cartes du Facile puis la fin ; bouton ouvert par le
@@ -3920,7 +3927,7 @@ pointeur entre dans l'œuf, y reste 2,7 s, sort, revient ; planches `*-planche.p
   nervure centrale et nervures latérales). Dessinée par `make_shooter_images.py` (`biboule`), en 500 × 400 au lieu de
   335 × 250 : le jeu garde les proportions dans un cadre de 1,25 × la taille, le rapport exact du nouveau format.
   **Dans le Tir seulement** pour l'instant (décision du mainteneur) ; les autres jeux gardent la Biboule d'origine.
-  Planche : `build/game-screenshots/propositions/biboule-A2.png`. Originales : `gradle/images/biboule-originale/`.
+  Planche : `build/game-screenshots/propositions/biboule-A2.png`. Originales : `outils/ressources/biboule-originale/`.
 
 ### Survive Against Robots (`SurviveAgainstRobots`, `SurviveAgainstRobotsMouse`, code `surviveAgainstRobots`) — 3/11/2026
 
@@ -4062,7 +4069,7 @@ pointeur entre dans l'œuf, y reste 2,7 s, sort, revient ; planches `*-planche.p
   n'est pas libre, comme pour les images ; la GPL ne couvre que ce que le projet a le droit de distribuer). **Fait** :
   **la tour bleue est un canon** (`CanonTower` : un tir toutes les 1,5 s au lieu de 0,67 s, 18 dégâts au lieu de 5,
   portée 4 au lieu de 3, boulet gros, foncé et plus lent, 35 pièces) ; **les 3 sons remplacés** par 4 sons faits par
-  script (`gradle/images/make_towerdefense_sounds.py` : construction, construction de la tour double, tir, coup de
+  script (`outils/ressources/make_towerdefense_sounds.py` : construction, construction de la tour double, tir, coup de
   canon) ; aide mise à jour (le rôle et le prix de chaque tour) ; test `shouldGiveTheCannonARoleOfItsOwn`.
   **À faire plus tard** (recommandation) : un inventaire des sons de tous les jeux, comme celui des images.
 - **Retours du mainteneur (3/11/2026, à l'essai)** : l'indicateur de progression était l'ancien (le cercle jaune qui se
@@ -4867,7 +4874,7 @@ pointeur entre dans l'œuf, y reste 2,7 s, sort, revient ; planches `*-planche.p
   lapins sont commités le 24/03/2018 à 21 h 55 par kuhlkrein, contributeur de GazePlay). **Fait** : aucun document
   d'un autre logiciel ni d'une autre période. **Hypothèse** : dessins faits pour le projet, comme les Biboules du même
   auteur, gardées le 30/10 ; une image recopiée à la main ou collée depuis un navigateur ne laisserait pas de trace.
-  **Risque** : faible, le même que pour les Biboules. Crédités comme dessins du projet (`gradle/images/README.txt`,
+  **Risque** : faible, le même que pour les Biboules. Crédités comme dessins du projet (`outils/ressources/README.txt`,
   licence affichée, inventaire).
 - **Fait** : le jeu réécrit (`Divisor`, classe interne `Target` ; `DivisorTheme`, `DivisorTouch`, `DivisorLevel`,
   `DivisorGameVariantGenerator` ; retirés : `Target`, `RabbitsGameSpecSource`, `RabbitsGameLauncher`, `coeur.png`,

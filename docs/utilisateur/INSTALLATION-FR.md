@@ -9,13 +9,13 @@ Il faut avoir:
 <br>Précision : 
 * le compte github est gratuit.
 * depuis octobre 2026, GazePlay n'utilise plus Spring : l'édition gratuite Community d'IntelliJ suffit. Détails,
-  configurations de lancement et dépannage : [INTELLIJ.md](INTELLIJ.md).
+  configurations de lancement et dépannage : [INTELLIJ.md](../developpeur/INTELLIJ.md).
 
 ## Etape 1 : Installer Intellij
 
 Le téléchargement d'Intellij est ici : https://www.jetbrains.com/fr-fr/idea/download/#section=windows
 
-![telechargement intellij](AssetsInstallation/DL-intellij-FR.png)
+![telechargement intellij](images/DL-intellij-FR.png)
 
 Puis exécuter l'installateur et suivez la procédure d'installation.
 
@@ -25,18 +25,18 @@ Pour forker le projet, il faut aller sur le dépôt git Gazeplay : https://githu
 <br>
 Puis cliquer sur le bouton fork en haut à droite de l'écran.
 
-![fork](AssetsInstallation/fork.png)
+![fork](images/fork.png)
 
 ## Etape 3 : récupérer le projet forké
 
 Lancer Intellij, celui-ci vous demandera de vous connecter avec votre compte (il faut le créer si vous n'en avez pas).
 <br> Une fois connecté aller dans "get from vcs" sélectionner votre compte.
 
-![GetFromVCS](AssetsInstallation/GetFromVCS.png)
+![GetFromVCS](images/GetFromVCS.png)
 
 Puis sélectionner le projet gazeplay et cloner.
 
-![clone](AssetsInstallation/clone.png)
+![clone](images/clone.png)
 
 ## Etape 4 : télécharger le SDK azul-25
 
@@ -44,25 +44,25 @@ Dans Intellij, il faut télécharger le SDK azul-25.
 <br>
 Pour ce faire : file -> project structure -> SDKs -> "+" -> download JDK
 
-![telechargement azul](AssetsInstallation/DL-azul-FR.png)
+![telechargement azul](images/DL-azul-FR.png)
 
 Assurez-vous que le projet est bien configuré sur l'azul-25 téléchargé précédemment.
 <br> 
 Pour ce faire : file -> project structure -> Project
 
-![mise en place azul](AssetsInstallation/DL-setAzul.png)
+![mise en place azul](images/DL-setAzul.png)
 
 ## Etape 5 : Vérifier les paramètres de Gradle
 
 Vérifier que Gradle utilise le JDK Azul 25, sinon changer le. Régler aussi « Build and run using » et « Run tests
 using » sur Gradle : les tests doivent toujours passer par Gradle, qui les isole de votre vrai dossier GazePlay.
-![gradleSettings](AssetsInstallation/gradleSettings.png)
+![gradleSettings](images/gradleSettings.png)
 
 ## Etape 6 : Build le projet
 
 Pour lancer le build : appuyer sur le marteau vert en haut à droite de l'écran et le build va se lancer.
 
-![build](AssetsInstallation/build.png)
+![build](images/build.png)
 
 ## Etape 7 : lancer le projet
 
@@ -70,7 +70,7 @@ Choisir la configuration **GazePlay** dans la liste en haut à droite de l'écra
 le dossier `.run/` ; recharger le projet Gradle si elle n'apparaît pas), puis appuyer sur la flèche verte et gazeplay va
 se lancer. Les anciennes configurations de type « Spring Boot » ne fonctionnent plus : les supprimer.
 
-![run](AssetsInstallation/run.png)
+![run](images/run.png)
 
 Tester de lancer au moins un jeu.
 

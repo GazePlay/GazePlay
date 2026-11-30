@@ -1,7 +1,7 @@
 # GazePlay architecture
 
 Short map of the code, for developers. The history of the changes and the open decisions are in
-[MODERNIZATION.md](MODERNIZATION.md).
+[MODERNIZATION.md](../suivi/MODERNIZATION.md).
 
 ## Modules
 
@@ -36,7 +36,7 @@ Versions of all libraries and plugins: `gradle/libs.versions.toml`.
    `--user`/`--default-user`, `--game` and `--variant`.
 5. On Windows, every JVM keeps the audio library of Windows (`MMDevAPI.dll`) loaded until it ends
    (`GazePlayLauncher.keepTheWindowsAudioLibraryLoaded`): unloaded while a sound of JavaFX Media started, it made a
-   game stop in native code (see REFONTE_GRAPHIQUE.md 8.3 sexies).
+   game stop in native code (see docs/suivi/REFONTE_GRAPHIQUE.md 8.3 sexies).
 
 ## Look of the menus
 
@@ -49,7 +49,7 @@ system) and `MenuButtons` (full screen, theme, version). Their rules are in `dat
 `base-dark.css`. `CssUtil.setPreferredStylesheets` applies, in order: the light or dark base, the main color
 (`-gp-accent`, chosen in the settings: `BuiltInUiTheme`, key `CSS_FILE`), the former stylesheet of that color (still
 used by the controls of the games), `menus.css`, then the user's stylesheets of the `styles` folder. The plan and the
-decisions are in [REFONTE_GRAPHIQUE.md](REFONTE_GRAPHIQUE.md).
+decisions are in [REFONTE_GRAPHIQUE.md](../suivi/REFONTE_GRAPHIQUE.md).
 
 ## Games
 
@@ -60,7 +60,7 @@ runs in the `GameContext` given by the application.
 
 GazePlay Eval (`gazeplayEval`) is a game of the catalog whose variants are the evaluations imported from the GazePlay
 Eval website (settings page, section "Evaluations"; stored in `Documents/GazePlay_Learning/evaluations/<name>`). See
-[GazePlayEval.md](GazePlayEval.md).
+[GazePlayEval.md](../suivi/GazePlayEval.md).
 
 ## Gaze
 
@@ -82,7 +82,7 @@ These are persistent formats used by researchers. `replayData.json` holds its ve
 the files of version 1, 4 since October 2026); the files are never rewritten, and `ReplayDataFormat` documents the
 differences between the versions and converts the fixation sequence when the replay reads a file. The gaze samples
 are dated when they are read from the eye tracker (`GazeSample.time`, carried by `GazeEvent.getSampleTime()`). The behaviour is pinned by
-`StatsRecordingCharacterizationTest` and `ReplayDataWriterTest`; the history is in MODERNIZATION.md.
+`StatsRecordingCharacterizationTest` and `ReplayDataWriterTest`; the history is in docs/suivi/MODERNIZATION.md.
 
 When the areas of interest are enabled, `Stats` also computes them during the game, for each source separately
 (`AreaOfInterestRecording`, one for the gaze and one for the mouse, grouping with `AreaOfInterestGrouper`). The
@@ -105,4 +105,4 @@ by `ConfigurationSource` (old keys renamed in 1.11.1 are migrated by `LegacyConf
 
 ## Tests
 
-See [BUILD.MD](BUILD.MD): hermetic (`build/test-home`), without window (Monocle), plus a launch smoke test.
+See [BUILD.md](BUILD.md): hermetic (`build/test-home`), without window (Monocle), plus a launch smoke test.

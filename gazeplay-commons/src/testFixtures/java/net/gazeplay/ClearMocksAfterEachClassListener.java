@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Frees the mocks of Mockito at the end of the test class that created them, in each JVM of tests of the modules using
  * these fixtures. A mock keeps every call made on it with its arguments: the games given to the mocks of a test (nodes,
- * so the scene and its images) stayed in memory until the end of the JVM. Measured on 16/11/2026 (REVUE_DES_JEUX.md,
+ * so the scene and its images) stayed in memory until the end of the JVM. Measured on 16/11/2026 (docs/suivi/REVUE_DES_JEUX.md,
  * "Mémoire des tests"): the tests of gazeplay-games went over 4 GB without it.
  * <p>
  * At once since 18/11/2026: every test closes the games it launches ({@code LaunchedGames} in gazeplay-games), so no

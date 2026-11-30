@@ -1,11 +1,11 @@
 Sounds Of Life, "Les cris des animaux" since 27/11/2026 (gazeplay-games: data/soundsoflife), October 2026.
 
-Backgrounds (<scene>/background.png): drawn for GazePlay Learning by gradle/images/make_soundsoflife_images.py,
+Backgrounds (<scene>/background.png): drawn for GazePlay Learning by outils/ressources/make_soundsoflife_images.py,
 under the license of GazePlay Learning (GPL-3.0-or-later).
 Animals (<scene>/<animal>.png) and the sailing boat (sea/boat.png, without the water drawn under it): All emojis
 designed by OpenMoji (https://openmoji.org/) - the open-source emoji and icon project. License: CC BY-SA 4.0
 (https://creativecommons.org/licenses/by-sa/4.0/). Resized. The seagull (sea/gull.png) is drawn for GazePlay Learning
-by gradle/images/make_soundsoflife_images.py (GPL-3.0-or-later).
+by outils/ressources/make_soundsoflife_images.py (GPL-3.0-or-later).
 
 Sounds from Wikimedia Commons (file | title | author | licence | source), shortened to 8 s at most, normalized,
 mono MP3 (ffmpeg); chosen after their title and description, without listening:
@@ -33,10 +33,10 @@ savanna/elephant.mp3 (in the jungle until 27/11/2026): Elephant voice - trumpeti
 Rattlesnake.ogg, public domain.
 
 Made for GazePlay Learning (GPL-3.0-or-later): sea/boat.wav, the bell of the boat, by
-gradle/images/make_soundsoflife_sounds.py (no free recording of a ship's bell was found).
+outils/ressources/make_soundsoflife_sounds.py (no free recording of a ship's bell was found).
 
 27/11/2026 (tester's feedback, point 81): the new sounds (lion, monkey, dolphin, hippopotamus, seagull) are the loudest
 8 seconds of their recording, with fades, chosen after their title and description, without listening.
 
 Volume of the sounds: brought to the loudness of the voices of the games (-17 LUFS, peaks at most -1.5 dBFS) on
-20/11/2026 by gradle/images/normalize_sounds.py (a constant gain, and a limiter on the few peaks); nothing else changed.
+20/11/2026 by outils/ressources/normalize_sounds.py (a constant gain, and a limiter on the few peaks); nothing else changed.

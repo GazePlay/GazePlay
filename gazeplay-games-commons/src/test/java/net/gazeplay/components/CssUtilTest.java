@@ -17,7 +17,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * The main color of the menus (REFONTE_GRAPHIQUE.md 3.3): its stylesheet replaces the -gp-accent of the base, on the
+ * The main color of the menus (docs/suivi/REFONTE_GRAPHIQUE.md 3.3): its stylesheet replaces the -gp-accent of the base, on the
  * light and on the dark theme, and the former stylesheet of the color is still loaded for the games; the buttons of
  * the games are light or dark as chosen (24/11/2026).
  */

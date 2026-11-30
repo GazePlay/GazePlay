@@ -21,9 +21,9 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 /**
- * Game "SoundsOfLife" (reviewed on 30/10/2026, REVUE_DES_JEUX.md): a scene of the variant (farm, jungle, savanna,
+ * Game "SoundsOfLife" (reviewed on 30/10/2026, docs/suivi/REVUE_DES_JEUX.md): a scene of the variant (farm, jungle, savanna,
  * sea) shows animals that play their sound after a fixation, and show their name; there is nothing to win, the player
- * explores. The scenes are described by data/soundsoflife/&lt;scene&gt;/elements.json (gradle/images/make_soundsoflife_images.py).
+ * explores. The scenes are described by data/soundsoflife/&lt;scene&gt;/elements.json (outils/ressources/make_soundsoflife_images.py).
  */
 @Slf4j
 public class SoundsOfLife implements GameLifeCycle {

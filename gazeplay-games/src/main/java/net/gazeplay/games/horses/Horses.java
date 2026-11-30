@@ -38,7 +38,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Game "Horses" (French "petits chevaux"; reviewed on 30/10/2026, REVUE_DES_JEUX.md), on a normal or a simplified
+ * Game "Horses" (French "petits chevaux"; reviewed on 30/10/2026, docs/suivi/REVUE_DES_JEUX.md), on a normal or a simplified
  * board, for 2 to 4 teams, played by people taking turns or by the computer (see {@link HorsesVariant}). The people
  * choose their team by a fixation on its stable; each team in turn rolls the die (a fixation on the button in the middle) and
  * chooses a pawn to move (a fixation on a pawn with a pulsing ring). A 6 takes a pawn out of its stable and gives
@@ -74,7 +74,7 @@ public class Horses implements GameLifeCycle {
     }
 
     /**
-     * Colors of the teams, as on the board (gradle/images/make_horses_images.py).
+     * Colors of the teams, as on the board (outils/ressources/make_horses_images.py).
      */
     private static final Map<TEAMS, Color> TEAM_COLORS = new EnumMap<>(Map.of(
         TEAMS.BLUE, Color.rgb(61, 155, 233), TEAMS.RED, Color.rgb(230, 88, 80),

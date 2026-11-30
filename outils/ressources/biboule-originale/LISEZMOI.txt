@@ -5,7 +5,7 @@ modernisée de la Biboule (proposition A, avec la bouche et les ailes d'origine)
 des dessins d'origine, pour pouvoir revenir en arrière.
 
 Le 3/11/2026, la version modernisée a été mise dans le jeu « Tir » seulement (dessinée par
-gradle/images/make_shooter_images.py, 500 x 400) ; les autres jeux gardent la Biboule d'origine pour l'instant
+outils/ressources/make_shooter_images.py, 500 x 400) ; les autres jeux gardent la Biboule d'origine pour l'instant
 (décision du mainteneur). Pour revenir en arrière dans le Tir : recopier shooter/*.png dans
 gazeplay-games/src/main/resources/data/shooter/biboule/images et retirer la boucle BIBOULES du script.
 
@@ -17,7 +17,7 @@ Ce dossier contient ces dessins tels qu'ils étaient le 2/11/2026 (34 fichiers),
 - sliding-puzzle/ : le puzzle de la Biboule (data/sliding-puzzle/biboule, p1.png à p9.png).
 - autres/ : Follow, Ladder, Math101 (main), Potions (cliente), Whac-A-Mole (taupe), nommés <jeu>-<fichier> ; et,
   depuis le 27/11/2026, bravo.gif, la Biboule de l'écran « Bravo » (data/common/images), remplacée par les deux
-  images lisses de gradle/images/make_bravo_images.py, qui reprend ses contours (point 88).
+  images lisses de outils/ressources/make_bravo_images.py, qui reprend ses contours (point 88).
 
 Ces fichiers ne sont pas livrés avec l'application (ils ne sont pas dans les ressources des jeux). Pour revenir à
 l'ancienne Biboule dans un jeu, recopier le fichier à son ancienne place. L'historique git garde aussi chaque

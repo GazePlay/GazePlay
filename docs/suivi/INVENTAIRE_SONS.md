@@ -3,8 +3,8 @@
 Demandé par le mainteneur (tâches de fin, après l'inventaire des images, [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md)) :
 savoir quels sons livrés sont libres, pour que GazePlay Learning respecte sa licence (GPL-3.0-or-later, accepte toute
 ressource compatible). Ce document ne remplace aucun son : il dit où sont les risques et ce qu'il faudrait faire. Liste
-complète, son par son : [`gradle/images/inventaire-sons.csv`](gradle/images/inventaire-sons.csv), refaite par
-`python gradle/images/inventaire_sons.py` (depuis la racine du dépôt ; `--survey` montre les métadonnées par dossier).
+complète, son par son : [`outils/ressources/inventaire-sons.csv`](../../outils/ressources/inventaire-sons.csv), refaite par
+`python outils/ressources/inventaire_sons.py` (depuis la racine du dépôt ; `--survey` montre les métadonnées par dossier).
 
 ## 1. Méthode
 
@@ -15,8 +15,8 @@ autre format) :
    ressources déplacées par milliers en décembre 2019, un `git log --follow` fichier par fichier).
 2. **Métadonnées** lues dans le fichier : étiquettes ID3 (titre, artiste, commentaire, copyright, encodeur), encodeur
    écrit dans les trames MP3 (LAME, `Lavf` de FFmpeg), bloc INFO d'un WAV.
-3. **Sources déjà écrites par le projet** : les scripts `gradle/images/make_*.py` qui fabriquent des sons, les
-   fichiers `CREDITS.txt` livrés avec les jeux, `gradle/images/README.txt`.
+3. **Sources déjà écrites par le projet** : les scripts `outils/ressources/make_*.py` qui fabriquent des sons, les
+   fichiers `CREDITS.txt` livrés avec les jeux, `outils/ressources/README.txt`.
 4. **Historique de GitHub** : les tickets et pull requests qui ont ajouté des voix (#1116, #1121, #1415, #1516,
    #1603, #1626).
 
@@ -52,12 +52,12 @@ par le coassement des « Sons de la vie » (Wikimedia Commons, CC BY-SA 4.0, `da
 voix de source inconnue, aucun son non libre.** Reste la recommandation 3 (les voix).
 
 **Mise à jour du 20/11/2026 (recommandations 3 et 4 faites, voie B, décisions du mainteneur)** : les **944 voix**
-(Où est… et Trouve l'intrus 736, Identifier les lettres 208) sont **régénérées** par `gradle/images/make_voices.py`
+(Où est… et Trouve l'intrus 736, Identifier les lettres 208) sont **régénérées** par `outils/ressources/make_voices.py`
 avec Piper 1.8.0 (GPL-3.0-or-later, hors ligne, non livré), avec le texte affiché par le jeu, en 4 voix choisies par
 le mainteneur après lecture de leurs fiches : `fr_FR-siwis-medium` (français, femme, CC BY 4.0, crédit obligatoire),
 `fr_FR-tom-medium` (français, homme, AGPL 3.0 ; réserve : la voix de départ du modèle n'est pas indiquée),
 `en_US-kristin-medium` et `en_US-norman-medium` (anglais, femme et homme, LibriVox, domaine public). Le fichier
-`gradle/images/voix.csv` donne la voix et le texte de chaque fichier ; `inventaire_sons.py` le lit. Crédits :
+`outils/ressources/voix.csv` donne la voix et le texte de chaque fichier ; `inventaire_sons.py` le lit. Crédits :
 `gazeplay-games/src/main/resources/data/CREDITS-VOICES.txt` et paragraphe « Voix des jeux » de la licence affichée
 (`gradle/templates/licence.txt`). Le même jour : textes anglais rendus plus naturels (couleurs, chiffres, lettres,
 quelques animaux et formes), tutoiement (« Trouve l'intrus », aussi pour le nom du jeu, et « Trouve les

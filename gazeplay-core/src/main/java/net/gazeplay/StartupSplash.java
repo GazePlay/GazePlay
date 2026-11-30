@@ -19,7 +19,7 @@ import java.util.List;
  * The loading screen shown while GazePlay Learning starts (point A11 of the review of 30/11/2026: the application took
  * time to show and nothing said that it was starting). Java shows it first, before any code of GazePlay, from the option
  * {@code -splash:} of the shortcuts of the installer, of the launch scripts and of the shortcuts of the games (image made
- * by {@code gradle/images/make_splash.py}); the JVM of a game started from the menu has none (the menu shows its own
+ * by {@code outils/ressources/make_splash.py}); the JVM of a game started from the menu has none (the menu shows its own
  * loading screen, {@code LoadingContext}).
  * <p>
  * The image of Java is still: an animated one was jerky while the application loads (maintainer's feedback of

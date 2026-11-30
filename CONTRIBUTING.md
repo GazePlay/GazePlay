@@ -86,7 +86,7 @@ All required components will be installed from the internet, so make sure you're
 
 GazePlay is compiled for Java 25 and needs a JDK 25 or newer. We recommend [Azul Zulu 25](https://www.azul.com/downloads/?version=java-25-lts&package=jdk),
 the runtime bundled with GazePlay; JavaFX is provided by Gradle, so a JDK without JavaFX is enough. Gradle stops the
-build with an explicit message on anything lower than Java 25. See [BUILD.MD](BUILD.MD), and [INTELLIJ.md](INTELLIJ.md)
+build with an explicit message on anything lower than Java 25. See [BUILD.md](docs/developpeur/BUILD.md), and [INTELLIJ.md](docs/developpeur/INTELLIJ.md)
 (in French) to set up IntelliJ IDEA.
 
 ## Testing
@@ -115,7 +115,7 @@ these tests are written both online and in the test files themselves.
 You will often need to use [TestFX](https://github.com/TestFX/TestFX/wiki) in your tests to access JavaFX components, see
 existing tests on how to add this to your own.
 
-Mocking of objects is done using [Mockito](site.mockito.org), whilst static objects should be mocked with 
+Mocking of objects is done using [Mockito](https://site.mockito.org), whilst static objects should be mocked with 
 [JMockit](https://jmockit.github.io/). You can find examples in this repo, whilst far more are available online. Please
 feel free to suggest new alternatives if they provide a better testing experience.
 

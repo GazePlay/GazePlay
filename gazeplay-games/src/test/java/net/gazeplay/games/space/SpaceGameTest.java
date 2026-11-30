@@ -55,7 +55,7 @@ class SpaceGameTest {
 
     /**
      * The games launched by a test, closed after it: else "Lost!" shows the statistics after the end of the test, on
-     * the mocks of the next class (see "Mémoire des tests" in REVUE_DES_JEUX.md).
+     * the mocks of the next class (see "Mémoire des tests" in docs/suivi/REVUE_DES_JEUX.md).
      */
     private final java.util.List<SpaceGame> games = new java.util.ArrayList<>();
 

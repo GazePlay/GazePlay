@@ -22,7 +22,7 @@ import java.util.List;
  * is enabled in the settings.
  * <p>
  * Since 27/11/2026 (maintainer's request, point 88): the Biboule is two pictures shown in turn, 2 seconds each (a wink
- * with the mouth open, then both eyes open), drawn smooth and twice as large by gradle/images/make_bravo_images.py,
+ * with the mouth open, then both eyes open), drawn smooth and twice as large by outils/ressources/make_bravo_images.py,
  * instead of the GIF of 891 x 627 whose edges were jagged and shades grainy.
  * <p>
  * Created by schwab on 30/10/2016.

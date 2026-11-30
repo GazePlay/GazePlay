@@ -33,7 +33,7 @@ import java.util.Objects;
  * picture (in an order drawn with the seed of the game, for the replay); the game does not stop by itself. After
  * {@link #HINT_DELAY} without finding, a difference left blinks. A round button skips the picture. A variant shows a
  * ring during the fixation on a difference (2/11/2026; it tells where the difference is). The scenes are drawn
- * by gradle/images/make_spotdifferences_images.py, which writes instances.json.
+ * by outils/ressources/make_spotdifferences_images.py, which writes instances.json.
  */
 @Slf4j
 public class SpotTheDifferences implements GameLifeCycle {

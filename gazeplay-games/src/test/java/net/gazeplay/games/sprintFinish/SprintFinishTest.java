@@ -62,7 +62,7 @@ class SprintFinishTest {
 
     /**
      * The games launched by a test, closed after it: else the countdown of the next map plays its sound after the end
-     * of the test, on the mocks of the next class (see "Mémoire des tests" in REVUE_DES_JEUX.md).
+     * of the test, on the mocks of the next class (see "Mémoire des tests" in docs/suivi/REVUE_DES_JEUX.md).
      */
     private final List<SprintFinish> games = new ArrayList<>();
 

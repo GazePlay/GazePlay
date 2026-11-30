@@ -1,6 +1,6 @@
-# GazePlayEval.md — Fusion de GazePlay Eval
+# docs/suivi/GazePlayEval.md — Fusion de GazePlay Eval
 
-Sections 1 à 11 : repérage du 27/10/2026, branche `addClaudeCode` (après l'étape 37 de `MODERNIZATION.md`), écrit
+Sections 1 à 11 : repérage du 27/10/2026, branche `addClaudeCode` (après l'étape 37 de `docs/suivi/MODERNIZATION.md`), écrit
 **avant toute modification** : ce qu'elles décrivent du code est l'état d'avant la fusion. **La réalisation est en
 section 12.** Section 13 : les deux modes « Jeux » et « Évaluations » au lancement (état des lieux et plan) ;
 section 14 : leur réalisation. Légende :
@@ -285,7 +285,7 @@ Aucun n'a été vérifié en exécution. Chaque point dit pourquoi il est probab
   l'image et se décale selon la colonne (`firstPosition`). **Hypothèse** : la zone ne recouvre pas exactement
   l'image affichée ; à mesurer sur écran.
 - **E9 — Minuteries pendant le menu de l'engrenage.** Les `Timeline` d'écran ne sont pas mises en pause quand le
-  menu est ouvert (étape 37). Lié à la décision encore ouverte sur le temps de menu (`MODERNIZATION.md` 2an).
+  menu est ouvert (étape 37). Lié à la décision encore ouverte sur le temps de menu (`docs/suivi/MODERNIZATION.md` 2an).
 - **E10 — État partagé.** Beaucoup de champs `public` modifiés par `PictureCard`, `ScreenCard`,
   `EvalOptionsCard`, et du code mort (échantillonnage du regard, `listImages` jamais rempli) : difficile à tester.
 
@@ -627,7 +627,7 @@ tous les jeux.
 test par mode), `CatalogBasedGamesLocatorTest`, `LaunchSmokeTest` (lance l'application avec `--default-user`, puis un
 jeu), `AllGamesLaunchTest` (`--game`, non concerné).
 
-**Leçon de l'ancienne « édition BERA »** (retirée les 21-23/10/2026, `MODERNIZATION.md` 2k et 2ag) : elle passait par
+**Leçon de l'ancienne « édition BERA »** (retirée les 21-23/10/2026, `docs/suivi/MODERNIZATION.md` 2k et 2ag) : elle passait par
 un fichier d'édition persistant (`argsGazeplay.txt`), hérité par les JVM des jeux, un nom de catalogue dans un champ
 statique, et des `if (bera)` dans le menu, les réglages et les statistiques. Défauts constatés : édition qui « collait »
 d'un lancement à l'autre, état statique, branches mortes difficiles à retirer. **À ne pas refaire.**
@@ -685,10 +685,10 @@ Chaque étape compile, garde la suite verte, et le mode Jeux reste identique à 
 5. `EvalMenuScreen`. Tests : une carte par évaluation importée (dossier de test), lancement de la passation
    (commande construite, comme `GameMenuControllerTest`), import et suppression.
 6. « Eval Test » selon la réponse à Q-M1.
-7. Traductions (français, anglais), documentation (`ARCHITECTURE.md`, `CLAUDE.md`, ce fichier), puis la suite
+7. Traductions (français, anglais), documentation (`docs/developpeur/ARCHITECTURE.md`, `CLAUDE.md`, ce fichier), puis la suite
    complète, `smokeTest`, `allGamesTest`, et un essai réel des deux modes.
 
-**Risque** : la refonte graphique du menu principal est prévue juste après (`MODERNIZATION.md` 9). L'écran des modes et
+**Risque** : la refonte graphique du menu principal est prévue juste après (`docs/suivi/MODERNIZATION.md` 9). L'écran des modes et
 le menu des évaluations seront donc simples et fonctionnels, sans travail graphique poussé, pour ne pas le faire
 deux fois.
 
@@ -848,7 +848,7 @@ réglages du même jour. **Rien n'est commité.** « Eval Test » n'est pas cod�
 Demande du mainteneur : revoir le graphisme du **menu principal**, des **paramètres**, du **choix de l'utilisateur** et
 du **choix du mode**. Ce qui suit est un état des lieux et une méthode ; **rien n'est codé**.
 
-> **Suite** : les réponses du mainteneur (27/10/2026) et le plan détaillé sont dans **`REFONTE_GRAPHIQUE.md`**, qui
+> **Suite** : les réponses du mainteneur (27/10/2026) et le plan détaillé sont dans **`docs/suivi/REFONTE_GRAPHIQUE.md`**, qui
 > remplace cette section pour la refonte.
 
 **Les écrans et leur code (faits)**
@@ -864,7 +864,7 @@ du **choix du mode**. Ce qui suit est un état des lieux et une méthode ; **rie
 - **Styles** : `gazeplay-core/src/main/resources/data/stylesheets/`. `base-light.css` / `base-dark.css` (fond clair ou
   sombre), un fichier par thème de couleur (`main-*.css`, 7 thèmes dans `BuiltInUiTheme`, **Argent et or** par
   défaut), et des tailles par largeur d'écran (`base-max-width-0800.css` à `2560`). `CssUtil.setPreferredStylesheets`
-  les applique (12 appels). *Depuis l'étape 7 de la refonte (28/10/2026, `REFONTE_GRAPHIQUE.md` 8.3 sexies) : les
+  les applique (12 appels). *Depuis l'étape 7 de la refonte (28/10/2026, `docs/suivi/REFONTE_GRAPHIQUE.md` 8.3 sexies) : les
   thèmes sont devenus la « Couleur principale » des menus, et les feuilles par largeur d'écran ont été retirées.*
 - Réglages liés à l'apparence, à garder (clés persistantes) : thème (`CSS_FILE`), fond clair/sombre, couleur de fond,
   orientation du menu, fond activé.
@@ -930,7 +930,7 @@ laissé « pour plus tard » en 15.1.)
   dans `Documents\GazePlayLearning_Eval` ni dans `statistics`.
 ## 17. Graphisme du lecteur (29/10/2026)
 
-Revue du lecteur dans le style des menus, comme les jeux (détail dans `REVUE_DES_JEUX.md`, fiche « GazePlay Eval et
+Revue du lecteur dans le style des menus, comme les jeux (détail dans `docs/suivi/REVUE_DES_JEUX.md`, fiche « GazePlay Eval et
 GazePlay Eval Test ») : formulaire, boutons et messages sur des cartes arrondies, tailles proportionnelles à l'écran,
 cartes claires sous les images de la grille, **anneau de fixation de la couleur principale** sur le bord de la cible
 (cercle autour de la croix) à la place du cercle de progression gris, haut-parleur au lieu de « ♪ ». **Les zones des

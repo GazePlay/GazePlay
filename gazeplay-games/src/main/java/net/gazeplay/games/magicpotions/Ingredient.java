@@ -2,7 +2,7 @@ package net.gazeplay.games.magicpotions;
 
 /**
  * The ingredients of "Recettes magiques" (24/11/2026): emoji of OpenMoji, CC BY-SA 4.0
- * (gradle/images/make_magicrecipes_images.py), in data/potions/images/ingredients. Their names are not shown: the
+ * (outils/ressources/make_magicrecipes_images.py), in data/potions/images/ingredients. Their names are not shown: the
  * recipe is in pictures.
  */
 public enum Ingredient {

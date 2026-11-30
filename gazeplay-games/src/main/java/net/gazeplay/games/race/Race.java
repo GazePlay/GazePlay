@@ -40,7 +40,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Game "FrogsRace" (reviewed on 30/10/2026, REVUE_DES_JEUX.md): bugs (the flying Biboules) fly in the sky; each bug the
+ * Game "FrogsRace" (reviewed on 30/10/2026, docs/suivi/REVUE_DES_JEUX.md): bugs (the flying Biboules) fly in the sky; each bug the
  * gaze (or the mouse) enters is caught by the frog of the bank, which shoots its tongue at it, and the frog of the
  * player hops forward on its lane (the first one, marked "You"). The three other frogs hop on their own, at the speed
  * of the variant; when a frog reaches the finish, the ranking is shown, then a new race starts.
@@ -63,7 +63,7 @@ public class Race extends Parent implements GameLifeCycle {
     static final int LANES = 4;
 
     /**
-     * The mouth of the catching frog, as fractions of the size of its picture (see gradle/images/make_race_images.py).
+     * The mouth of the catching frog, as fractions of the size of its picture (see outils/ressources/make_race_images.py).
      */
     private static final double CATCHER_MOUTH_X = 0.5;
     private static final double CATCHER_MOUTH_Y = 196.0 / 300;

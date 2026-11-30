@@ -1,7 +1,7 @@
 Photos of the game (data/whereIsTheSound/images), from Wikimedia Commons, under licences compatible with
 the GPL version 3 of GazePlay Learning (CC0, public domain, CC BY, CC BY-SA 4.0). They were resized to
 1280 pixels at most and saved as JPEG (October 2026); they replace photos whose source was unknown
-or whose licence was not free. See REVUE_DES_JEUX.md.
+or whose licence was not free. See docs/suivi/REVUE_DES_JEUX.md.
 
 File | Title on Wikimedia Commons | Author | Licence | Page
 
@@ -87,7 +87,7 @@ violin/violin_4.jpg | Emanuel Hüller Violine.jpg | Gert Haussner | CC BY-SA 4.0
 
 harp/harp_1.jpg: The Metropolitan Museum of Art, Open Access (CC0).
 
-triangle/triangle_1.jpg: drawn for GazePlay Learning by gradle/images/make_triangle_image.py, under the license of
+triangle/triangle_1.jpg: drawn for GazePlay Learning by outils/ressources/make_triangle_image.py, under the license of
 the project (GPL-3.0-or-later); no photo of Wikimedia Commons under a compatible licence showed the instrument well.
 
 Sounds (data/whereIsTheSound/sounds):
@@ -118,4 +118,4 @@ applause.mp3, bird.mp3, car.mp3, cat.mp3, chicken.mp3, cow.mp3, dog.mp3, duck.mp
 storm.mp3: La Sonothèque (https://lasonotheque.org), licence CC0 1.0.
 
 Volume of the sounds: brought to the loudness of the voices of the games (-17 LUFS, peaks at most -1.5 dBFS) on
-20/11/2026 by gradle/images/normalize_sounds.py (a constant gain, and a limiter on the few peaks); nothing else changed.
+20/11/2026 by outils/ressources/normalize_sounds.py (a constant gain, and a limiter on the few peaks); nothing else changed.

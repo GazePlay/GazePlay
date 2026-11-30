@@ -1,5 +1,5 @@
 Choice of the photos and sounds of Where Is The Animal and Where Is The Sound on Wikimedia Commons (October 2026,
-see REVUE_DES_JEUX.md). Kept to trace the choices; the results are in the games and their CREDITS.txt files.
+see docs/suivi/REVUE_DES_JEUX.md). Kept to trace the choices; the results are in the games and their CREDITS.txt files.
 
 1. commons_fetch.py <folder>: 8 candidate photos per subject (Quality images first, licences CC0, public domain,
    CC BY, CC BY-SA 4.0; at most 2 photos of an author), with their author and licence in meta.json.
@@ -14,7 +14,7 @@ see REVUE_DES_JEUX.md). Kept to trace the choices; the results are in the games 
    silenceremove (start, -45 dB), atrim 0-8 s, afade out 0.6 s, loudnorm (I=-16, TP=-1.5, LRA=11), mono, 44.1 kHz,
    MP3 128 kb/s.
 
-5. Changes made by hand on 23/11/2026, after a tester's feedback (REVUE_DES_JEUX.md, points 16 to 19); the credits
+5. Changes made by hand on 23/11/2026, after a tester's feedback (docs/suivi/REVUE_DES_JEUX.md, points 16 to 19); the credits
    of the games are up to date, and running install_photos.py again would undo the accordion:
    - sound-elephant: candidate 3 (two young elephants) replaced by candidate 7 of a new commons_fetch.py search, same
      order of the candidates (choices.txt: "1 7 8").
@@ -28,4 +28,4 @@ see REVUE_DES_JEUX.md). Kept to trace the choices; the results are in the games 
      guitar_1 to _3 + _4, _5; flute_2 (pan flute) + flute_3; trumpet_2 + trumpet_3; violin_1, _2 + _3, _4 (musicians
      replaced by the instrument alone).
    - Sounds (not commons_audio.py): lion.mp3 (also in Sounds of Life), violin.mp3 and guitar.mp3, cut with ffmpeg
-     the same way (without loudnorm), then brought to -17 LUFS by gradle/images/normalize_sounds.py.
+     the same way (without loudnorm), then brought to -17 LUFS by outils/ressources/normalize_sounds.py.

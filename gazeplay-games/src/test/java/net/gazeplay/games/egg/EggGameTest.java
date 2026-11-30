@@ -61,7 +61,7 @@ class EggGameTest {
 
     /**
      * The games launched by a test, closed after it: else the next egg comes after the end of the test, on the mocks
-     * of the next class (see "Mémoire des tests" in REVUE_DES_JEUX.md).
+     * of the next class (see "Mémoire des tests" in docs/suivi/REVUE_DES_JEUX.md).
      */
     private final List<EggGame> games = new ArrayList<>();
 

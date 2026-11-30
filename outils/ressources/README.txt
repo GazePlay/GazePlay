@@ -369,7 +369,7 @@ The thumbnail (gazeplay-core: data/common/Thumbnails/space.png, 960 x 540) is ma
 
 Photos of Where Is The Animal and Where Is The Sound (gazeplay-games: data/whereIsTheAnimal/images,
 data/whereIsTheSound/images) and 11 sounds of Where Is The Sound: Wikimedia Commons, under CC0, public domain, CC BY
-or CC BY-SA 4.0 (October 2026, see REVUE_DES_JEUX.md). The author, licence and page of each file are in the
+or CC BY-SA 4.0 (October 2026, see docs/suivi/REVUE_DES_JEUX.md). The author, licence and page of each file are in the
 CREDITS.txt file of each game (data/whereIsTheAnimal/CREDITS.txt, data/whereIsTheSound/CREDITS.txt), shipped with
 the game. The photos were resized to 1280 pixels at most; the sounds shortened to 8 seconds, normalized and made mono.
 The triangle of Where Is The Sound (data/whereIsTheSound/images/triangle/triangle_1.jpg) is drawn by

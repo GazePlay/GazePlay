@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Game "Memory" (reviewed on 30/10/2026, REVUE_DES_JEUX.md; one card in the menu instead of six): pairs of cards
+ * Game "Memory" (reviewed on 30/10/2026, docs/suivi/REVUE_DES_JEUX.md; one card in the menu instead of six): pairs of cards
  * showing pictures, letters, digits or the pictures of the user, face down or face up. A fixation chooses a card; two
  * cards of a pair are framed in green and removed; two cards of different pairs are framed in the color "danger", then
  * turn back. When all the pairs are found: "Bravo", then a new round. With the dynamic difficulty, the size of the

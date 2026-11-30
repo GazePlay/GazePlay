@@ -2,7 +2,7 @@
 
 Demandé par le mainteneur : savoir quelles images du dépôt sont libres, pour que GazePlay Learning respecte sa licence
 (GPL-3.0-or-later, accepte toute ressource compatible). Ce document ne remplace aucune image : il dit où sont les
-risques et ce qu'il faudrait faire. Liste complète, image par image : [`gradle/images/inventaire-images.csv`](gradle/images/inventaire-images.csv).
+risques et ce qu'il faudrait faire. Liste complète, image par image : [`outils/ressources/inventaire-images.csv`](../../outils/ressources/inventaire-images.csv).
 
 ## 1. Méthode
 
@@ -31,7 +31,7 @@ beaucoup de jeux revus dessinent maintenant leurs images eux-mêmes.
 
 | Catégorie | Nombre au 13/11 | Détail |
 |---|---|---|
-| **Libre, source connue** | 670 (110 le 28/10, 452 le 30/10) | Images de Frogs Race et Horses, décors de Sounds Of Life, scènes de Spot The Differences et pièces de Pet (dessinés pour le projet, 30/10/2026), Biboule de Pet (dessin du projet), images par défaut (revue de Memory), animaux de Sounds Of Life et objets de Spot The Differences et de Pet (OpenMoji, CC BY-SA 4.0, 30/10/2026), coloriages de Coloring (OpenMoji, CC BY-SA 4.0, 29/10/2026), photos de Where Is The Animal et Where Is The Sound (Wikimedia Commons, 29/10/2026, voir `CREDITS.txt` de chaque jeu), triangle dessiné pour le projet, icônes des menus (Material Symbols, Apache-2.0), animaux et explosion (OpenMoji, CC BY-SA 4.0), Magic Potions (dessinées pour le projet), logo du projet, icônes Flaticon (CC BY 3.0), ciel de Room (ESA/Hubble, CC BY 4.0), tableau de Math101 (Openclipart, domaine public), harpe (Metropolitan Museum, CC0) ; depuis le 30/10, les images des jeux revus ensuite (dessinées par script, OpenMoji, Wikimedia Commons : fiches de `REVUE_DES_JEUX.md` et `gradle/images/README.txt`) |
+| **Libre, source connue** | 670 (110 le 28/10, 452 le 30/10) | Images de Frogs Race et Horses, décors de Sounds Of Life, scènes de Spot The Differences et pièces de Pet (dessinés pour le projet, 30/10/2026), Biboule de Pet (dessin du projet), images par défaut (revue de Memory), animaux de Sounds Of Life et objets de Spot The Differences et de Pet (OpenMoji, CC BY-SA 4.0, 30/10/2026), coloriages de Coloring (OpenMoji, CC BY-SA 4.0, 29/10/2026), photos de Where Is The Animal et Where Is The Sound (Wikimedia Commons, 29/10/2026, voir `CREDITS.txt` de chaque jeu), triangle dessiné pour le projet, icônes des menus (Material Symbols, Apache-2.0), animaux et explosion (OpenMoji, CC BY-SA 4.0), Magic Potions (dessinées pour le projet), logo du projet, icônes Flaticon (CC BY 3.0), ciel de Room (ESA/Hubble, CC BY 4.0), tableau de Math101 (Openclipart, domaine public), harpe (Metropolitan Museum, CC0) ; depuis le 30/10, les images des jeux revus ensuite (dessinées par script, OpenMoji, Wikimedia Commons : fiches de `docs/suivi/REVUE_DES_JEUX.md` et `outils/ressources/README.txt`) |
 | **Libre probable** | 153 | 128 photos Pixabay publiées avant 2019 (Find the Odd One Out, Where Is The Animal Dynamic), alors sous CC0 ; 25 drapeaux de Wikimedia Commons (domaine public en général) |
 | **Non libre, certain** | 0 (7 le 28/10) | Le coloriage Hello Kitty (Colors) est retiré le 29/10/2026 ; les 5 photos iStock / Getty (Where Is The Sound) et la photo CC BY-NC-SA (castor) ont été remplacées le 29/10/2026 |
 | **Non libre, probable** | 0 (1 le 28/10) | `race/images/Racer.png` (clipart de www.cutecolors.com, site commercial) : lu par aucun code, retiré le 30/10/2026 avec la revue de Frogs Race, dont la grenouille et le décor (source inconnue) sont redessinés |
@@ -141,7 +141,7 @@ jeu. **Hypothèse** à confirmer par leurs auteurs (noms dans l'historique git e
 | Sliding Puzzle (dont la Joconde, domaine public) | 36 |
 | ~~Cake~~ | ~~24~~ **Fait le 12/11/2026** (« La Fabrique à gâteaux ») : les 24 images retirées (étages, nappages, bonbons, décorations, aérographe, pince, fond, icônes des menus ; faites dans Photoshop en 2018, auteur non prouvé) ; tout est dessiné par le jeu (les Biboules ailées redessinées) ; les 3 sons de source inconnue remplacés par 2 sons faits par script (`make_cakes_sounds.py`) ; vignette faite d’une capture |
 | ~~Tower Defense~~ | ~~23~~ **Fait le 3/11/2026** : les 23 images retirées (dont les icônes qui ressemblaient à des icônes Flaticon et le GIF du blizzard) ; terrain, château, tours, monstres, missile, explosion et icônes dessinés par script (`make_towerdefense_images.py`), neige du blizzard dessinée par le jeu ; vignette composée des images du jeu. Les 3 sons de source inconnue (`craft.mp3`, `craftdouble.mp3`, `piou.mp3`) remplacés par 4 sons faits par script (`make_towerdefense_sounds.py`) |
-| ~~Shooter~~ | ~~20~~ **Fait le 2/11/2026** : décors, robots, cage, soucoupe, éclairs, baguette et canon redessinés par script ; les 5 Biboules gardées (mascotte du laboratoire, dessinée par lui), puis **modernisées le 3/11/2026** par le même script (bouche et ailes d'origine ; originales dans `gradle/images/biboule-originale`) |
+| ~~Shooter~~ | ~~20~~ **Fait le 2/11/2026** : décors, robots, cage, soucoupe, éclairs, baguette et canon redessinés par script ; les 5 Biboules gardées (mascotte du laboratoire, dessinée par lui), puis **modernisées le 3/11/2026** par le même script (bouche et ailes d'origine ; originales dans `outils/ressources/biboule-originale`) |
 | Labyrinth | 19 |
 | ~~Follow~~ | ~~13~~ **Fait le 13/11/2026** (« Suivre le chemin ») : les 13 images retirées ; carte, haies, pièces, clés, portes et coffre dessinés par le jeu, Biboule du Tir ; 3 sons faits par script (`make_follow_sounds.py`) ; vignette faite d’une capture |
 | ~~Space~~ | ~~12~~ **Fait le 3/11/2026** : les 12 images retirées (vaisseaux, boss, extraterrestres, fond, lasers, bouton) ; fond de nuit douce, fusée, 5 soucoupes et boss dessinés par script (`make_space_images.py`) ; vignette composée des images du jeu |
@@ -179,7 +179,7 @@ assez d'originalité pour être protégés, ou domaine public (drapeaux) : **auc
   `data/whereIsTheAnimal/CREDITS.txt` et `data/whereIsTheSound/CREDITS.txt`, et dans la licence affichée ; inventaire
   CSV mis à jour.
 - Sons de Where Is The Sound inventoriés : 13 de La Sonothèque (CC0) gardés, 11 remplacés (Wikimedia Commons). Voix
-  des questions de la famille : source à confirmer auprès de leurs auteurs (voir `REVUE_DES_JEUX.md`).
+  des questions de la famille : source à confirmer auprès de leurs auteurs (voir `docs/suivi/REVUE_DES_JEUX.md`).
 
 - Coloring : 17 coloriages (dont Hello Kitty) remplacés par 24 contours d'OpenMoji (CC BY-SA 4.0) ; 5 images de
   boutons retirées (icônes Material Symbols).
@@ -192,6 +192,6 @@ assez d'originalité pour être protégés, ou domaine public (drapeaux) : **auc
 2. **Risque élevé (372)** : demander aux auteurs (historique git) d'où viennent ces images ; à défaut, les remplacer
    jeu par jeu, en commençant par Where Is The Animal et Where Is The Sound (photos : OpenMoji ou photos CC0).
 3. **Dessins des jeux (377)** : faire confirmer par leurs auteurs qu'ils les ont faits ; sinon, même traitement.
-4. **Pour la suite** : n'accepter une image qu'avec sa source et sa licence, notées dans `gradle/images/README.txt` et
+4. **Pour la suite** : n'accepter une image qu'avec sa source et sa licence, notées dans `outils/ressources/README.txt` et
    dans la licence affichée ; préférer CC0, CC BY, CC BY-SA, ou des dessins faits pour le projet.
 5. **Sons et musiques** : même inventaire à faire.

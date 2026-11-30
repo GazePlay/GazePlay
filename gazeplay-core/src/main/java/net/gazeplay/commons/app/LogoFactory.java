@@ -26,7 +26,7 @@ public class LogoFactory {
 
     /**
      * GAZE PLAY and its mascot, with "Learning" below (October 2026). The word is written with the Fredoka font
-     * (SIL Open Font License 1.1); the images are built by gradle/logo/make_logo.py.
+     * (SIL Open Font License 1.1); the images are built by outils/logo/make_logo.py.
      */
     final static String staticLogoImagePath = "data/common/images/logos/gazeplay-learning-top-logo.png";
 

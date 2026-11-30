@@ -1,7 +1,7 @@
 # Lancer GazePlay sous IntelliJ IDEA
 
 Guide pour développer et lancer GazePlay depuis IntelliJ depuis la modernisation d'octobre 2026, qui a retiré Spring
-Boot. Les commandes en ligne et la construction des distributions sont décrites dans [BUILD.MD](BUILD.MD).
+Boot. Les commandes en ligne et la construction des distributions sont décrites dans [BUILD.md](BUILD.md).
 
 ## Ce qui a changé par rapport à Spring
 

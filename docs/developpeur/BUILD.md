@@ -7,7 +7,7 @@ Commands are given for the Unix shell (`./gradlew`); on Windows use `gradlew` in
 - A JDK 25 or newer (the CI uses Azul Zulu 25 and 26). The code is compiled for Java 25 (`options.release = 25`)
   whatever the JDK; with an older JDK the build stops at once with an explicit message.
 - Nothing else: the Gradle wrapper (Gradle 9.8.2, checksum pinned in `gradle/wrapper/gradle-wrapper.properties`)
-  downloads Gradle. All versions of libraries and plugins are in [gradle/libs.versions.toml](gradle/libs.versions.toml).
+  downloads Gradle. All versions of libraries and plugins are in [gradle/libs.versions.toml](../../gradle/libs.versions.toml).
 
 ## Compile and test
 
@@ -79,7 +79,7 @@ aarch64, macOS x64 and Apple Silicon; the 32 bits builds were dropped in October
 ```
 
 - The archives are cached in `~/.m2/repository/jre` under their own versioned name, and their **SHA-256 is checked**
-  after each download ([gradle/jre.gradle](gradle/jre.gradle)). To change the runtime version, update in the same
+  after each download ([gradle/jre.gradle](../../gradle/jre.gradle)). To change the runtime version, update in the same
   change the version and all the checksums in `gradle/jre.gradle`.
 - JavaFX: the code is compiled and tested against JavaFX 21 (`javafx` in `gradle/libs.versions.toml`), the oldest
   version it supports, so that it also runs with the JavaFX of the system (no-JRE distribution: Java 25 and JavaFX 21
@@ -100,7 +100,7 @@ The Windows installer is built with Inno Setup 6 (`./gradlew generateWindowsInst
 (`AppId=GazePlayLearning`), next to a former GazePlay.
 
 The logo images (`logos/gazeplay-learning-top-logo.png`, `GazePlayLetters/learning.png`) are built by
-`gradle/logo/make_logo.py`, with the Fredoka font (SIL Open Font License 1.1, see `gradle/logo/Fredoka-OFL.txt`).
+`outils/logo/make_logo.py`, with the Fredoka font (SIL Open Font License 1.1, see `outils/logo/Fredoka-OFL.txt`).
 
 The menus ship two fonts, Andika and Fredoka (SIL Open Font License 1.1), and draw Material Symbols icons (Apache
 License 2.0). Their licenses and origin are in `gazeplay-core/src/main/resources/data/fonts` (`README.txt`) and

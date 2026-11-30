@@ -21,7 +21,7 @@ import java.util.function.DoubleSupplier;
 
 /**
  * The loading screen of the start drawn by JavaFX (point A11 of 30/11/2026): it takes the place of the image shown by
- * Java ({@code gradle/images/make_splash.py}) as soon as JavaFX runs, at the same place and with the same look, because
+ * Java ({@code outils/ressources/make_splash.py}) as soon as JavaFX runs, at the same place and with the same look, because
  * an animated image of Java was jerky while the application was loading; its image is now still, this window animates it
  * from the moment it is shown. 640 x 400, in the colors of the image
  * (not those of the theme: the two must look the same), in French as the image.

@@ -57,7 +57,7 @@ import java.util.Map;
 
 /**
  * The statistics screen shown after a game or an evaluation (refonte of 16/11/2026, maquette A chosen by the
- * maintainer, REVUE_DES_JEUX.md), for an adult, in the look of the menus (menus.css, light and dark themes):
+ * maintainer, docs/suivi/REVUE_DES_JEUX.md), for an adult, in the look of the menus (menus.css, light and dark themes):
  * <ul>
  *   <li>at the top, the game, its variant, the profile, the date and time, and the switch "Simple | Advanced"; the
  *   screen always opens in the simple mode (maintainer's decision);</li>
