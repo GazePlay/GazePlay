@@ -415,6 +415,9 @@ public class ColorsGame implements GameLifeCycle {
         return new Image(url, size, size, true, true);
     }
 
+    /**
+     * @return the URL of a text, null when it is not one
+     */
     private static URL toUrl(final String url) {
         try {
             return URI.create(url).toURL();
@@ -451,12 +454,18 @@ public class ColorsGame implements GameLifeCycle {
         placeDrawing();
     }
 
+    /**
+     * Shows the pixels of the drawing being colored.
+     */
     private void showPixels() {
         writableImg.getPixelWriter().setPixels(0, 0, imageWidth, imageHeight, PixelFormat.getIntArgbInstance(), pixels,
             0, imageWidth);
         drawing.setFill(new ImagePattern(writableImg, 0, 0, 1, 1, true));
     }
 
+    /**
+     * Shows the number of the drawing among the drawings ("2 / 5").
+     */
     private void updateCounter() {
         if (counterFontSize <= 0) {
             return;
@@ -473,6 +482,9 @@ public class ColorsGame implements GameLifeCycle {
         counter.getChildren().setAll(pill);
     }
 
+    /**
+     * Enables the undo button when there is something to undo.
+     */
     private void updateUndoButton() {
         if (colorToolBox != null) {
             colorToolBox.getUndoButton().setEnabled(!undoStack.isEmpty());
@@ -538,6 +550,9 @@ public class ColorsGame implements GameLifeCycle {
         showPixels();
     }
 
+    /**
+     * Keeps the pixels before a change, to undo it (at most the last {@value #UNDO_LEVELS}).
+     */
     private void pushUndo() {
         undoStack.push(pixels.clone());
         while (undoStack.size() > UNDO_LEVELS) {
@@ -594,6 +609,9 @@ public class ColorsGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Starts a fixation at a point of the drawing, which fills its area once it lasts.
+     */
     private void startFixation(final double x, final double y) {
         gazeXOrigin = x;
         gazeYOrigin = y;
@@ -677,11 +695,17 @@ public class ColorsGame implements GameLifeCycle {
         return Math.sqrt(red * red + green * green + blue * blue) <= COLOR_EQUALITY_THRESHOLD;
     }
 
+    /**
+     * @return a color as an opaque ARGB integer
+     */
     static int toArgb(final javafx.scene.paint.Color color) {
         return 0xFF000000 | ((int) Math.round(color.getRed() * 255) << 16)
             | ((int) Math.round(color.getGreen() * 255) << 8) | (int) Math.round(color.getBlue() * 255);
     }
 
+    /**
+     * @return the gray level of a pixel, from 0 (black) to 255 (white)
+     */
     private static double gray(final int argb) {
         return (((argb >> 16) & 0xFF) + ((argb >> 8) & 0xFF) + (argb & 0xFF)) / 3d;
     }

@@ -73,6 +73,9 @@ public enum Song {
         this.beats = beats;
     }
 
+    /**
+     * @return the number of notes of the whole song
+     */
     int size() {
         return notes.length;
     }

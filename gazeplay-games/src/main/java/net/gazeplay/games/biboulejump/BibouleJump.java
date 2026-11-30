@@ -254,6 +254,9 @@ public class BibouleJump implements GameLifeCycle {
         return GAME_IMAGES.computeIfAbsent(path, Image::new);
     }
 
+    /**
+     * The Biboule goes sideways towards the gaze or the mouse.
+     */
     private void aim(final Event event) {
         if (event instanceof GazeEvent gaze && (gaze.getEventType() == GazeEvent.GAZE_MOVED
             || gaze.getEventType() == GazeEvent.GAZE_ENTERED)) {
@@ -311,6 +314,9 @@ public class BibouleJump implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return a new cloud at a position, moving or not, with a springboard or not
+     */
     private Cloud addCloud(final double x, final double surface, final double cloudWidth, final boolean moving,
                            final boolean springboard) {
         final Cloud cloud = new Cloud(x, surface, cloudWidth, moving, springboard);
@@ -352,6 +358,9 @@ public class BibouleJump implements GameLifeCycle {
         }
     }
 
+    /**
+     * Waits before the first jump, by a time, the Biboule blinking when asked; then it jumps.
+     */
     private void waitToJump(final double seconds) {
         waiting -= seconds;
         if (blinking) {
@@ -366,6 +375,9 @@ public class BibouleJump implements GameLifeCycle {
         placeBiboule();
     }
 
+    /**
+     * Moves the Biboule sideways towards where it is aimed, by a time, inside the screen.
+     */
     private void moveSideways(final double seconds) {
         final double margin = pictureWidth * BODY_IN_PICTURE;
         final double wanted = Math.max(margin, Math.min(width - margin, aimX));
@@ -404,10 +416,16 @@ public class BibouleJump implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether the feet went down through a surface since the last step
+     */
     private boolean crosses(final double before, final double surface) {
         return before <= surface && feetY >= surface;
     }
 
+    /**
+     * Makes the Biboule jump at a speed, squashed for a moment, with a sound.
+     */
     private void jump(final double speed, final String sound) {
         velocity = -speed;
         squash = 1;
@@ -443,6 +461,9 @@ public class BibouleJump implements GameLifeCycle {
         }
     }
 
+    /**
+     * Puts the Biboule at its position, tilted and squashed as it moves.
+     */
     private void placeBiboule() {
         biboule.setLayoutX(bibouleX - pictureWidth / 2);
         biboule.setLayoutY(feetY - pictureHeight * FEET_IN_PICTURE);
@@ -473,6 +494,9 @@ public class BibouleJump implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Shows at the top the lives and the score.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;
@@ -499,6 +523,9 @@ public class BibouleJump implements GameLifeCycle {
         }
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen, once.
+     */
     private void win() {
         if (phase != Phase.PLAY) {
             return;
@@ -509,6 +536,9 @@ public class BibouleJump implements GameLifeCycle {
         gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
     }
 
+    /**
+     * No life left: "Lost", then the statistics screen.
+     */
     private void lose() {
         phase = Phase.OVER;
         loop.stop();

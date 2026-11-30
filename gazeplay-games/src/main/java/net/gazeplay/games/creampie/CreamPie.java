@@ -249,6 +249,9 @@ public class CreamPie implements GameLifeCycle {
         }
     }
 
+    /**
+     * Puts the pie with its middle at a position, at a scale, turned by an angle.
+     */
     private void placePie(final double cx, final double cy, final double scale, final double angle) {
         pie.setLayoutX(cx - pieSize / 2);
         pie.setLayoutY(cy - pieSize / 2);
@@ -327,6 +330,9 @@ public class CreamPie implements GameLifeCycle {
         targetAOIList.add(new TargetAOI(targetX, targetY, (int) radius, System.currentTimeMillis()));
     }
 
+    /**
+     * @return the picture of the next target: an animal, or a picture of the user that can be read
+     */
     private Image nextImage() {
         if (pictures == CreamPiePictures.ANIMALS) {
             return animals.pickRandomImage();
@@ -347,6 +353,9 @@ public class CreamPie implements GameLifeCycle {
         return loaded;
     }
 
+    /**
+     * Shows at the top the pies thrown (out of the pies of the game, when it has an end).
+     */
     private void showScore() {
         final String text = gameContext.getTranslator().translate("PiePies") + " " + pies
             + (end.getPies() > 0 ? " / " + end.getPies() : "");
@@ -356,10 +365,16 @@ public class CreamPie implements GameLifeCycle {
         hud.getChildren().setAll(score);
     }
 
+    /**
+     * The gaze enters the target.
+     */
     void lookAt() {
         looked = true;
     }
 
+    /**
+     * The gaze leaves the target: the fixation stops, unless it is kept on a moving target until the gaze comes back.
+     */
     void lookAway() {
         looked = false;
         if (keepsTheFixation()) {
@@ -434,6 +449,9 @@ public class CreamPie implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the target appear, its size at a part (0 to 1) of its growth.
+     */
     private void grow(final double u) {
         final double scale = Math.max(0.01, 1 - Math.pow(1 - u, 3));
         target.setScaleX(scale);
@@ -542,6 +560,9 @@ public class CreamPie implements GameLifeCycle {
         showScore();
     }
 
+    /**
+     * Draws the cream splashed on the target.
+     */
     private void drawCream() {
         final Color shade = Color.rgb(200, 188, 168);
         final Color white = Color.rgb(255, 253, 247);
@@ -586,6 +607,9 @@ public class CreamPie implements GameLifeCycle {
         cream.getChildren().addAll(cherry, gleam);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -593,6 +617,9 @@ public class CreamPie implements GameLifeCycle {
         gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
     }
 
+    /**
+     * Removes the target and stops following the gaze on it.
+     */
     private void removeTarget() {
         if (zone != null) {
             gameContext.getGazeDeviceManager().removeEventFilter(zone);

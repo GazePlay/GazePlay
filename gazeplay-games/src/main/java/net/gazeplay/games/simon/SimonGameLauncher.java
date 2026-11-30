@@ -47,6 +47,9 @@ public class SimonGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return new Simon(gameContext, stats, modeOf(gameVariant), endOf(gameVariant), gameSeed);
     }
 
+    /**
+     * @return the mode of a variant: classic, two players or free
+     */
     static SimonMode modeOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return SimonMode.of(grouped.getSubGroup());
@@ -57,6 +60,9 @@ public class SimonGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return SimonMode.CLASSIC;
     }
 
+    /**
+     * @return the end of a variant
+     */
     static SimonEnd endOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return SimonEnd.of(grouped.getValue());

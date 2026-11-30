@@ -443,6 +443,9 @@ public class Simon implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Lights a button for a time, with its note.
+     */
     private void light(final int button, final double seconds) {
         lit = button;
         litLeft = seconds;
@@ -450,6 +453,9 @@ public class Simon implements GameLifeCycle {
         paint();
     }
 
+    /**
+     * Makes the fixation on the button looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked < 0) {
             return;
@@ -485,6 +491,9 @@ public class Simon implements GameLifeCycle {
         showLooked();
     }
 
+    /**
+     * The gaze leaves a button: its fixation stops.
+     */
     void lookAway(final int button) {
         if (looked == button) {
             looked = -1;
@@ -493,6 +502,9 @@ public class Simon implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on the button looked at, when the buttons can be chosen.
+     */
     private void showLooked() {
         if (looked >= 0 && (phase == Phase.INPUT || phase == Phase.ADD) && !gameContext.isSelectionBlocked()) {
             final double angle = Math.toRadians(ANGLES[looked] + 45);
@@ -580,6 +592,10 @@ public class Simon implements GameLifeCycle {
         }
     }
 
+    /**
+     * After a mistake: with two players the other one wins; without heart left, the best sequence is said; else the
+     * sequence is heard again.
+     */
     private void afterMistake() {
         if (mode == SimonMode.DUO) {
             winner = 3 - player;
@@ -593,6 +609,9 @@ public class Simon implements GameLifeCycle {
         }
     }
 
+    /**
+     * Says how the game ends (with the best sequence when asked), shown for a while before the statistics.
+     */
     private void endGame(final String key) {
         String text = gameContext.getTranslator().translate(key);
         if ("SimonBest".equals(key)) {
@@ -609,6 +628,9 @@ public class Simon implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation when it was won.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -624,6 +646,9 @@ public class Simon implements GameLifeCycle {
         return won;
     }
 
+    /**
+     * Shows at the top whose turn it is (two players), the hearts, and the length of the sequence.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;

@@ -44,6 +44,9 @@ public class PianoGameLauncher implements IGameLauncher<ShooterGamesStats, IGame
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant
+     */
     static Piano create(final IGameContext gameContext, final IGameVariant gameVariant,
                         final net.gazeplay.commons.utils.stats.Stats stats, final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {

@@ -199,6 +199,9 @@ public class ColorToolBox extends Pane {
         select(colorBoxes.get(0));
     }
 
+    /**
+     * @return a round button of the tool box, chosen by a fixation or a click
+     */
     private GazeRoundButton button(final String icon, final String tooltip, final double size, final Runnable action) {
         final GazeRoundButton button = new GazeRoundButton(gameContext, size, icon, tooltip, action);
         buttons.add(button);
@@ -356,6 +359,9 @@ public class ColorToolBox extends Pane {
         messagePause.play();
     }
 
+    /**
+     * Removes the message shown, and its delay.
+     */
     private void removeMessage() {
         if (messagePause != null) {
             messagePause.stop();

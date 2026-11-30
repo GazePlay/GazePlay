@@ -82,6 +82,10 @@ public class ColorBox extends Group {
         addEventFilter(GazeEvent.ANY, this::handle);
     }
 
+    /**
+     * A click chooses the color at once; a gaze or the mouse entering starts its fixation, which chooses it at its end;
+     * leaving stops it.
+     */
     private void handle(final Event e) {
         if (selected) {
             return;
@@ -105,6 +109,9 @@ public class ColorBox extends Group {
         }
     }
 
+    /**
+     * Stops the fixation and empties its arc.
+     */
     private void stopFixation() {
         if (fixationTimeline != null) {
             fixationTimeline.stop();

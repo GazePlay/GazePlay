@@ -432,6 +432,9 @@ public class Piano implements GameLifeCycle {
         hint.getChildren().addAll(frame, arrow);
     }
 
+    /**
+     * Shows at the top the songs played (song mode only), and the title of the choice of the song while choosing it.
+     */
     private void showHud() {
         hud.getChildren().clear();
         if (mode != PianoMode.SONG) {
@@ -583,6 +586,9 @@ public class Piano implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * The gaze enters a card of the choice of the song: its fixation starts again from zero.
+     */
     void lookAtCard(final int index) {
         if (lookedCard == index) {
             return;
@@ -592,6 +598,9 @@ public class Piano implements GameLifeCycle {
         cardRing.setVisible(false);
     }
 
+    /**
+     * The gaze leaves a card of the choice of the song: its fixation stops.
+     */
     void lookAwayCard(final int index) {
         if (lookedCard == index) {
             lookedCard = -1;
@@ -657,6 +666,9 @@ public class Piano implements GameLifeCycle {
         startSong(randomSong());
     }
 
+    /**
+     * Starts a song from its first note: a new round.
+     */
     private void startSong(final Song next) {
         song = next;
         noteIndex = 0;
@@ -697,6 +709,9 @@ public class Piano implements GameLifeCycle {
         }
     }
 
+    /**
+     * Goes to a phase, its time starting from zero.
+     */
     private void setPhase(final Phase next) {
         phase = next;
         phaseTime = 0;
@@ -749,6 +764,9 @@ public class Piano implements GameLifeCycle {
         swinger.setTranslateY(bounceTime < BOUNCE ? -height * 0.016 * Math.sin(Math.PI * bounceTime / BOUNCE) : 0);
     }
 
+    /**
+     * Makes the fixation on the key looked at go on by a time, with its ring.
+     */
     private void fixate(final double seconds) {
         if (looked == null || Stats.isConfigMenuOpen()) {
             return;
@@ -768,6 +786,9 @@ public class Piano implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a key: its fixation starts again from zero.
+     */
     void lookAt(final Key key) {
         if (looked == key) {
             return;
@@ -777,6 +798,9 @@ public class Piano implements GameLifeCycle {
         ring.stop();
     }
 
+    /**
+     * The gaze leaves a key: its fixation stops.
+     */
     void lookAway(final Key key) {
         if (looked == key) {
             looked = null;
@@ -833,6 +857,9 @@ public class Piano implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the notes played fly up and fade, by a time, and removes the old ones.
+     */
     private void fly(final double seconds) {
         final Iterator<FlyingNote> it = notes.iterator();
         while (it.hasNext()) {
@@ -919,6 +946,9 @@ public class Piano implements GameLifeCycle {
         return keyboard.getOpacity();
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         setPhase(Phase.OVER);
         loop.stop();

@@ -52,11 +52,17 @@ public class BibouleJumpGameLauncher implements IGameLauncher<BibouleJumpStats, 
         return game;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static BibouleJumpLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? BibouleJumpLevel.of(grouped.getSubGroup())
             : BibouleJumpLevel.NORMAL;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static BibouleJumpEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? BibouleJumpEnd.of(grouped.getValue())
             : BibouleJumpEnd.ENDLESS;
