@@ -632,6 +632,9 @@ public class MagicPotions implements GameLifeCycle {
         }
     }
 
+    /**
+     * The potion is ready: the client starts drinking it.
+     */
     private void startDrink() {
         flask.setImage(new Image(IMAGES + POTIONS[potion]));
         phase = Phase.DRINK;
@@ -670,6 +673,9 @@ public class MagicPotions implements GameLifeCycle {
         }
     }
 
+    /**
+     * After a client: the game is won when all the clients of the end are served, else a new recipe comes.
+     */
     private void afterClient() {
         client.setTranslateY(0);
         bubble.setTranslateY(0);
@@ -681,6 +687,9 @@ public class MagicPotions implements GameLifeCycle {
         newRecipe();
     }
 
+    /**
+     * Shows "Lost" (no heart left) before the statistics.
+     */
     private void showLost() {
         bravo = false;
         final Group pill = GameStyle.pill(gameContext.getTranslator().translate("PotionsLost"), height * 0.05);
@@ -691,11 +700,17 @@ public class MagicPotions implements GameLifeCycle {
         elapsed = 0;
     }
 
+    /**
+     * @return whether an ingredient of the shelf can be chosen: neither added to the potion nor refused for this recipe
+     */
     private boolean choosable(final int index) {
         final Ingredient ingredient = shelf.get(index);
         return !added.contains(ingredient) && !refused.contains(ingredient);
     }
 
+    /**
+     * Makes the fixation on the ingredient looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked < 0 || !choosable(looked)) {
             return;
@@ -719,6 +734,9 @@ public class MagicPotions implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters an ingredient: its fixation starts again from zero.
+     */
     void lookAt(final int index) {
         if (looked == index) {
             return;
@@ -729,6 +747,9 @@ public class MagicPotions implements GameLifeCycle {
         showRing(index);
     }
 
+    /**
+     * The gaze leaves an ingredient: its fixation stops.
+     */
     void lookAway(final int index) {
         if (looked == index) {
             looked = -1;
@@ -744,6 +765,9 @@ public class MagicPotions implements GameLifeCycle {
         lookAt(shelf.indexOf(ingredient));
     }
 
+    /**
+     * Shows the fixation ring on the edge of an ingredient's card, when it can be chosen.
+     */
     private void showRing(final int index) {
         if (phase != Phase.PLAY || !choosable(index) || gameContext.isSelectionBlocked()) {
             return;
@@ -789,6 +813,9 @@ public class MagicPotions implements GameLifeCycle {
         }
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation after a "Bravo".
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -836,6 +863,9 @@ public class MagicPotions implements GameLifeCycle {
         return bubble.getChildren().stream().filter(child -> child instanceof ImageView).count();
     }
 
+    /**
+     * Shows at the top the hearts (when chosen) and the clients served.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;

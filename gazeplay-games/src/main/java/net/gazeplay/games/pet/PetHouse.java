@@ -217,6 +217,9 @@ public class PetHouse implements GameLifeCycle {
         this(gameContext, stats, new ReplayablePseudoRandom(gameSeed));
     }
 
+    /**
+     * Creates the game with its random generator (a new one, or that of a replay).
+     */
     private PetHouse(final IGameContext gameContext, final Stats stats, final ReplayablePseudoRandom random) {
         this.gameContext = gameContext;
         this.stats = stats;
@@ -380,6 +383,9 @@ public class PetHouse implements GameLifeCycle {
         }
     }
 
+    /**
+     * Creates the thought bubble of the pet, which shows its lowest need.
+     */
     private void createBubble() {
         final double size = pet.getPetWidth() * 0.55;
         final Ellipse cloud = new Ellipse(size / 2, size / 2, size / 2, size * 0.42);
@@ -422,6 +428,9 @@ public class PetHouse implements GameLifeCycle {
         placeBubble();
     }
 
+    /**
+     * Updates the gauges of the needs (a low one blinks), the face of the pet, and its bubble with the lowest need.
+     */
     private void updateGauges() {
         Need lowest = null;
         for (final Need need : Need.values()) {
@@ -458,6 +467,9 @@ public class PetHouse implements GameLifeCycle {
         return bubble.isVisible();
     }
 
+    /**
+     * Puts the bubble at the top right of the pet.
+     */
     private void placeBubble() {
         bubble.setLayoutX(pet.getLayoutX() + pet.getPetWidth() * 0.95);
         bubble.setLayoutY(pet.getLayoutY() - pet.getPetWidth() * 0.35);
@@ -500,6 +512,9 @@ public class PetHouse implements GameLifeCycle {
         }
     }
 
+    /**
+     * Stops the animations of the activity going on.
+     */
     private void stopActivity() {
         if (flight != null) {
             flight.stop();
@@ -526,6 +541,9 @@ public class PetHouse implements GameLifeCycle {
         }
     }
 
+    /**
+     * Puts the pet in the middle of the room, with its bubble.
+     */
     private void placePetAtTheCenter() {
         pet.setLayoutX(roomView.getX() + (roomView.getWidth() - pet.getPetWidth()) / 2);
         pet.setLayoutY(roomView.getY() + (roomView.getHeight() - pet.getPetHeight()) / 2);
@@ -555,6 +573,9 @@ public class PetHouse implements GameLifeCycle {
         roomView.addEventFilter(GazeEvent.ANY, this::onPointer);
     }
 
+    /**
+     * Follows the position of the gaze or of the mouse in the room, and when it leaves.
+     */
     private void onPointer(final Event e) {
         if (e.getEventType() == MouseEvent.MOUSE_EXITED || e.getEventType() == GazeEvent.GAZE_EXITED) {
             pointerLeft();
@@ -568,6 +589,9 @@ public class PetHouse implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze or the mouse left the room: the pointer is hidden, and a stroke stops.
+     */
     private void pointerLeft() {
         pointer = null;
         cursor.setVisible(false);

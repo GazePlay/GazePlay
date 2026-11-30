@@ -337,14 +337,23 @@ public class SlidingPuzzle implements GameLifeCycle {
         return tile;
     }
 
+    /**
+     * @return the number of the empty piece, the last one
+     */
     private int empty() {
         return size * size - 1;
     }
 
+    /**
+     * @return the left of a place of the board on screen
+     */
     private double placeX(final int place) {
         return boardX + (place % size) * cell;
     }
 
+    /**
+     * @return the top of a place of the board on screen
+     */
     private double placeY(final int place) {
         final int line = place / size;
         return boardY + line * cell;
@@ -368,6 +377,9 @@ public class SlidingPuzzle implements GameLifeCycle {
         gazeNodes.add(node);
     }
 
+    /**
+     * Removes the pieces and stops following the gaze on them.
+     */
     private void clearPieces() {
         gazeNodes.forEach(node -> gameContext.getGazeDeviceManager().removeEventFilter(node));
         gazeNodes.clear();
@@ -388,6 +400,9 @@ public class SlidingPuzzle implements GameLifeCycle {
         return solved;
     }
 
+    /**
+     * @return whether each piece is at its place
+     */
     static boolean isSolved(final int[] board) {
         for (int i = 0; i < board.length; i++) {
             if (board[i] != i) {
@@ -559,6 +574,9 @@ public class SlidingPuzzle implements GameLifeCycle {
         slide(done);
     }
 
+    /**
+     * The puzzle solved: its last piece appears, by a time; at the end, the game is won or a new puzzle comes.
+     */
     private void rejoice(final double seconds) {
         elapsed += seconds;
         pieces.get(empty()).node.setOpacity(Math.min(1, elapsed / 0.5));
@@ -606,6 +624,9 @@ public class SlidingPuzzle implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a piece: its fixation stops.
+     */
     void lookAway(final int piece) {
         if (looked == piece) {
             looked = -1;
@@ -614,6 +635,9 @@ public class SlidingPuzzle implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a piece.
+     */
     private void showRing(final int piece) {
         final int place = placeOf(piece);
         ring.setSize(cell * 0.8);
@@ -667,6 +691,9 @@ public class SlidingPuzzle implements GameLifeCycle {
         }
     }
 
+    /**
+     * Slides the pieces towards their places, by a time (faster while the puzzle is shuffled).
+     */
     private void slidePieces(final double seconds) {
         final double speed = (phase == Phase.SHOW ? 2.5 * size / SHUFFLE : SLIDE) * cell * seconds;
         for (final Piece piece : pieces) {
@@ -685,6 +712,9 @@ public class SlidingPuzzle implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows at the top the puzzles solved (out of the puzzles of the game, when it has an end).
+     */
     private void showHud() {
         hud.getChildren().clear();
         final String text = gameContext.getTranslator().translate("PuzzleScore") + " " + score
@@ -695,6 +725,9 @@ public class SlidingPuzzle implements GameLifeCycle {
         hud.getChildren().add(pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void win() {
         phase = Phase.OVER;
         loop.stop();

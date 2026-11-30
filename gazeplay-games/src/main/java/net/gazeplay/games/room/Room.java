@@ -209,6 +209,9 @@ public class Room implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return the radius of the round arrows turning the view
+     */
     private double buttonRadius() {
         return Math.min(height * 0.075, width * 0.045);
     }
@@ -397,6 +400,9 @@ public class Room implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows at the top the objects found (search mode), and the compass of the four walls, the one seen filled.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double size = height * 0.03;
@@ -522,6 +528,9 @@ public class Room implements GameLifeCycle {
         }
     }
 
+    /**
+     * Goes to a phase, its time starting from zero.
+     */
     private void setPhase(final Phase next) {
         phase = next;
         phaseTime = 0;
@@ -585,6 +594,10 @@ public class Room implements GameLifeCycle {
         setPhase(Phase.TURN);
     }
 
+    /**
+     * Shows the new view by a step: the wall left slides out and the new one in, or they cross-fade when the view does
+     * not turn.
+     */
     private void slide() {
         final double u = Math.min(1, phaseTime / TURN);
         final double eased = 1 - (1 - u) * (1 - u);
@@ -606,6 +619,9 @@ public class Room implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the spot looked at go on by a time, with its ring.
+     */
     private void fixate(final double seconds) {
         if (looked == null || Stats.isConfigMenuOpen()) {
             return;
@@ -625,6 +641,9 @@ public class Room implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a spot: its fixation starts again from zero.
+     */
     void lookAt(final Spot spot) {
         if (looked == spot) {
             return;
@@ -634,6 +653,9 @@ public class Room implements GameLifeCycle {
         ring.stop();
     }
 
+    /**
+     * The gaze leaves a spot: its fixation stops.
+     */
     void lookAway(final Spot spot) {
         if (looked == spot) {
             looked = null;
@@ -700,6 +722,9 @@ public class Room implements GameLifeCycle {
         reward.getChildren().setAll(star, pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         setPhase(Phase.OVER);
         loop.stop();
@@ -725,6 +750,9 @@ public class Room implements GameLifeCycle {
         return spots;
     }
 
+    /**
+     * @return the spot of an object on the wall shown (for the tests)
+     */
     Spot spot(final RoomObject object) {
         return view.spots.stream().filter(s -> s.object == object).findFirst().orElseThrow();
     }

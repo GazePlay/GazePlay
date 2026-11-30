@@ -112,6 +112,9 @@ class Mypet extends Group {
         waitToBlink();
     }
 
+    /**
+     * @return an image of a part of the pet, at a scale
+     */
     private static ImageView view(final Image image, final double ratio) {
         final ImageView view = new ImageView(image);
         view.setFitWidth(image.getWidth() * ratio);
@@ -119,11 +122,17 @@ class Mypet extends Group {
         return view;
     }
 
+    /**
+     * Blinks again after 2 to 8 s.
+     */
     private void waitToBlink() {
         blink.setDuration(Duration.millis(2000 + random.nextDouble() * 6000));
         blink.playFromStart();
     }
 
+    /**
+     * Closes the eyes for a moment, unless the pet is busy (eating, happy...).
+     */
     private void blinkOnce() {
         if (!busy) {
             setEyes(eyeClosed);
@@ -138,6 +147,9 @@ class Mypet extends Group {
         waitToBlink();
     }
 
+    /**
+     * Shows both eyes with an image.
+     */
     private void setEyes(final Image image) {
         leftEye.setImage(image);
         rightEye.setImage(image);
@@ -165,6 +177,9 @@ class Mypet extends Group {
         showUsualFace();
     }
 
+    /**
+     * Shows the usual face: eyes open, sad mouth when a need is low.
+     */
     private void showUsualFace() {
         setEyes(eyeOpen);
         mouth.setImage(sad ? sadImage : mouthImage);
@@ -196,6 +211,9 @@ class Mypet extends Group {
         eating.play();
     }
 
+    /**
+     * Stops the animation of eating.
+     */
     private void stopEating() {
         if (eating != null) {
             eating.stop();

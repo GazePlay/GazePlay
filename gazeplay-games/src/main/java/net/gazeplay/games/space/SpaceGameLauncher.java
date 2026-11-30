@@ -51,11 +51,17 @@ public class SpaceGameLauncher implements IGameLauncher<SpaceGameStats, IGameVar
         return game;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static SpaceLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? SpaceLevel.of(grouped.getSubGroup())
             : SpaceLevel.NORMAL;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static SpaceEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? SpaceEnd.of(grouped.getValue()) : SpaceEnd.ENDLESS;
     }

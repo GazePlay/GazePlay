@@ -84,6 +84,9 @@ public enum RoomObject {
         return "RoomWhere" + camel();
     }
 
+    /**
+     * @return the name of the object for the translation keys, its words capitalized, e.g. "Window"
+     */
     private String camel() {
         final StringBuilder out = new StringBuilder();
         for (final String part : name().split("_")) {

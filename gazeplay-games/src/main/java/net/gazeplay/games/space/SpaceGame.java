@@ -230,6 +230,9 @@ public class SpaceGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * The rocket goes towards the gaze or the mouse, along the bottom.
+     */
     private void aim(final Event event) {
         if (event instanceof GazeEvent gaze && (gaze.getEventType() == GazeEvent.GAZE_MOVED
             || gaze.getEventType() == GazeEvent.GAZE_ENTERED)) {
@@ -247,10 +250,16 @@ public class SpaceGame implements GameLifeCycle {
         aiming = true;
     }
 
+    /**
+     * @return the radius of the rocket for the collisions
+     */
     private double shipRadius() {
         return shipSize * 0.38;
     }
 
+    /**
+     * @return the size of an alien
+     */
     private double alienSize() {
         return height * 0.1;
     }
@@ -296,6 +305,9 @@ public class SpaceGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Moves the rocket towards where it is aimed, by a time.
+     */
     private void moveShip(final double dt) {
         if (!aiming) {
             return;
@@ -307,6 +319,9 @@ public class SpaceGame implements GameLifeCycle {
         shipX = Math.max(margin, Math.min(width - margin, shipX));
     }
 
+    /**
+     * Puts the rocket at its position; it blinks while it cannot be hurt after a life lost.
+     */
     private void placeShip() {
         shipView.setLayoutX(shipX - shipSize * 1.25 / 2);
         shipView.setLayoutY(shipY - shipSize / 2);
@@ -314,6 +329,9 @@ public class SpaceGame implements GameLifeCycle {
         shipView.setOpacity(invincible > 0 && ((int) (invincible * 8)) % 2 == 0 ? 0.35 : 1);
     }
 
+    /**
+     * Adds an alien after a delay while there are fewer than the level wants.
+     */
     private void spawnAliens(final double dt) {
         if (aliens.size() >= level.getAliens()) {
             return;
@@ -340,6 +358,9 @@ public class SpaceGame implements GameLifeCycle {
         return alien;
     }
 
+    /**
+     * Shoots a laser upwards at a regular pace.
+     */
     private void shoot(final double dt) {
         shotWait -= dt;
         if (shotWait > 0) {
@@ -349,6 +370,9 @@ public class SpaceGame implements GameLifeCycle {
         addShot(new Shot(shipX, shipY - shipSize * 0.45, 0, -1, true, LASER_SPEED));
     }
 
+    /**
+     * Adds a shot, of the rocket or of an alien.
+     */
     private void addShot(final Shot shot) {
         shots.add(shot);
         actors.getChildren().add(shot.node);
@@ -440,6 +464,9 @@ public class SpaceGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows an explosion for a moment at a position.
+     */
     private void flash(final double x, final double y, final double size) {
         final ImageView view = new ImageView(flashImage);
         view.setFitWidth(size * 1.25);
@@ -496,11 +523,17 @@ public class SpaceGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Stops the game loop.
+     */
     private void stopPlaying() {
         phase = Phase.OVER;
         loop.stop();
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen, once.
+     */
     private void win() {
         if (phase == Phase.OVER) {
             return;

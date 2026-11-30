@@ -42,6 +42,9 @@ public class RoomGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant
+     */
     static Room create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                        final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {

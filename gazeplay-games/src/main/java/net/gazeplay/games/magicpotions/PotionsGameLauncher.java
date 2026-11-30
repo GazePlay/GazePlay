@@ -60,11 +60,17 @@ public class PotionsGameLauncher implements IGameLauncher<MagicPotionsStats, IGa
         return game;
     }
 
+    /**
+     * @return the number of ingredients of the recipes of a variant, two by default
+     */
     static RecipeSize sizeOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? RecipeSize.of(grouped.getValue())
             : RecipeSize.TWO;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static PotionsEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? PotionsEnd.of(grouped.getSubGroup())
             : PotionsEnd.ENDLESS;

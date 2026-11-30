@@ -47,6 +47,9 @@ public class PuzzleGameLauncher implements IGameLauncher<Stats, IGameVariant> {
             gameSeed);
     }
 
+    /**
+     * @return what the pieces show in a variant: numbers or pictures
+     */
     static PuzzleContent contentOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return PuzzleContent.of(grouped.getGroup());
@@ -58,11 +61,17 @@ public class PuzzleGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return PuzzleContent.PICTURES;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static PuzzleLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? PuzzleLevel.of(grouped.getSubGroup())
             : PuzzleLevel.NORMAL;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static PuzzleEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? PuzzleEnd.of(grouped.getValue())
             : PuzzleEnd.ENDLESS;
