@@ -74,6 +74,11 @@ sourceSets.main.resources.srcDir generatedLicenceDir
 // Assure que processResources attend bien la licence
 tasks.named('processResources') {
     dependsOn createLicence
+    // The icon of the installer, also given to the shortcuts of the games created from the settings (GameShortcut):
+    // the distribution in .zip has no other copy of it
+    from("${rootDir}/gradle/innosetup/gazeplayicon.ico") {
+        into 'data/common/images'
+    }
 }
 
 // Catalog of the games (GazePlay Eval included): the *SpecSource classes of gazeplay-games, read by
@@ -150,6 +155,7 @@ def menuScreenshotTasks = []
                 'user.home'                : home.absolutePath,
                 'gazeplay.folder'          : new File(home, 'GazePlay').absolutePath,
                 'gazeplay.documents'       : new File(home, 'Documents').absolutePath,
+                'gazeplay.desktop'         : new File(home, 'Desktop').absolutePath,
                 'glass.platform'           : 'Monocle',
                 'monocle.platform'         : 'Headless',
                 'headless.geometry'        : "${size[0]}x${size[1]}-32",

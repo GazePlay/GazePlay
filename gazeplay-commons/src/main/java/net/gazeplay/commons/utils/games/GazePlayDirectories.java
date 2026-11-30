@@ -192,11 +192,41 @@ public class GazePlayDirectories {
     }
 
     /**
-     * @return the default folder of the shortcuts of the games created from the settings (it was in the "files"
-     * folder, removed on 3/11/2026)
+     * System property replacing the Desktop folder, for the tests: the one of Windows does not depend on user.home.
+     */
+    public static final String DESKTOP_FOLDER_PROPERTY = "gazeplay.desktop";
+
+    /**
+     * @return the default folder of the shortcuts of the games created from the settings: the Desktop of the user
+     * (maintainer's decision of 30/11/2026; it was the folder "raccourcis" of the GazePlay folder, and before
+     * 3/11/2026 the "files" folder), the "raccourcis" folder if there is no Desktop
      */
     public static File getShortcutDirectory() {
-        return new File(getGazePlayFolder(), "raccourcis");
+        final File desktop = getDesktopFolder();
+        return desktop != null ? desktop : new File(getGazePlayFolder(), "raccourcis");
+    }
+
+    /**
+     * @return the Desktop of the user (the one known to Windows, also when it is moved, e.g. by OneDrive, else
+     *   ~/Desktop), or null if there is none
+     */
+    public static File getDesktopFolder() {
+        File desktop = null;
+        final String desktopForTests = System.getProperty(DESKTOP_FOLDER_PROPERTY);
+        if (desktopForTests != null && !desktopForTests.isBlank()) {
+            desktop = new File(desktopForTests);
+        } else if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
+            // Under Windows, the "home directory" of FileSystemView is the Desktop of the shell
+            try {
+                desktop = FileSystemView.getFileSystemView().getHomeDirectory();
+            } catch (RuntimeException e) {
+                desktop = null;
+            }
+        }
+        if (desktop == null || !desktop.isDirectory()) {
+            desktop = new File(System.getProperty("user.home"), "Desktop");
+        }
+        return desktop.isDirectory() ? desktop : null;
     }
 
     /**

@@ -33,7 +33,6 @@ import net.gazeplay.GameSpec;
 import net.gazeplay.GazePlay;
 import net.gazeplay.ui.SystemFileManager;
 import net.gazeplay.commons.configuration.*;
-import net.gazeplay.commons.gamevariants.IGameVariant;
 import net.gazeplay.commons.gamevariants.UserImagesVariant;
 import net.gazeplay.commons.gaze.EyeTracker;
 import net.gazeplay.commons.themes.BuiltInUiTheme;
@@ -77,7 +76,6 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
 
     private final boolean currentLanguageAlignmentIsLeftAligned;
 
-    private IGameVariant currentSelectedVariant;
     private GameSpec currentSelectedGame;
 
     Configuration config = ActiveConfigurationContext.getInstance();
@@ -203,7 +201,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return the language, and the shortcuts to the games (Windows, games only)
+     * @return the language, and the voice of the games (games only)
      */
     private SettingsPage.Section languageSection(Configuration config, Translator translator, boolean evaluations) {
         final SettingsPage.SectionBuilder section = new SettingsPage.SectionBuilder("SettingsLanguage", MenuIcon.LANGUAGE)
@@ -213,19 +211,17 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
             // not in the menu Esc of a game
             section.add("VoiceGender", buildVoiceChooser(config, translator));
         }
-        if (Utils.isWindows() && !evaluations) {
-            section.add("CreateShortcut", buildVariantShortcutMaker(config, this));
-        }
         return section.build();
     }
 
     /**
-     * @return the settings of the games
+     * @return the settings of the games, with the shortcuts to the games (Windows only; in the section of the language
+     * until the review of 30/11/2026, point A2)
      */
     private SettingsPage.Section gamesSection(Configuration config) {
         final net.gazeplay.ui.AnimationSpeedRatioControl speed = net.gazeplay.ui.AnimationSpeedRatioControl.getInstance();
         final Locale locale = getGazePlay().getTranslator().currentLocale();
-        return new SettingsPage.SectionBuilder("SettingsGames", MenuIcon.GAMES)
+        final SettingsPage.SectionBuilder section = new SettingsPage.SectionBuilder("SettingsGames", MenuIcon.GAMES)
             .add("QuestionLength", buildSpinner(0.5, 20, (double) config.getQuestionLength() / 1000,
                 0.5, config.getQuestionLengthProperty()))
             .add("GameStartDelay", buildSpinner(0, 5, (double) config.getGameStartDelay() / 1000,
@@ -235,7 +231,11 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
             // The buttons "Print" and "Keep my drawing" of the coloring game, to hide (tester's feedback of 24/11/2026,
             // points 74 and 75)
             .add(COLORING_PRINT_KEY, buildCheckBox(config.getColoringPrintEnabledProperty()))
-            .add(COLORING_SAVE_KEY, buildCheckBox(config.getColoringSaveEnabledProperty()))
+            .add(COLORING_SAVE_KEY, buildCheckBox(config.getColoringSaveEnabledProperty()));
+        if (Utils.isWindows()) {
+            section.add("CreateShortcut", buildGameShortcutMaker(config, this));
+        }
+        return section
             // The settings of the menu Esc of a game, to set them once for all (maintainer's request of 17/11/2026)
             .group("SettingsGameElements")
             // The values written as in the menu Esc (GameMenuView)
@@ -662,89 +662,94 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return the controls creating a shortcut that starts a game (and a variant) directly: the folder of the
-     *   shortcuts, the game, and the "Generate" button
+     * @return the controls creating a shortcut that starts a game: the folder of the shortcuts (the Desktop by
+     *   default), the game, and the "Create the shortcut" button; aligned on the right as the other settings, with the
+     *   whole name of the game (it was cut). No variant is chosen here (review of 30/11/2026: the list of the variants
+     *   repeated the same names, the choices of one variant being on several rows): the shortcut opens the window of the
+     *   variants of its game, as in the menu, then starts the game ({@code GazePlayFxApp}, game without variant)
      */
-    VBox buildVariantShortcutMaker(
+    VBox buildGameShortcutMaker(
         Configuration configuration,
         ConfigurationContext configurationContext
     ) {
-
-        VBox shortCutBox = new VBox(buildDirectoryChooser(configuration, configurationContext, getGazePlay().getTranslator(), DirectoryType.SHORTCUT));
-        MenuButton gameBox = new MenuButton();
-        I18NButton generateButton = new I18NButton(getGazePlay().getTranslator(), "Generate");
-        gameBox.setText(getGazePlay().getTranslator().translate("SelectGame"));
-        gameBox.textProperty().addListener((arg, oldVal, newVal) -> {
-            if (newVal.equals(getGazePlay().getTranslator().translate("SelectGame"))) {
-                generateButton.setDisable(true);
-                generateButton.setOpacity(0.5);
-            } else {
-                generateButton.setDisable(false);
-                generateButton.setOpacity(1);
-            }
-        });
+        final Translator translator = getGazePlay().getTranslator();
+        final VBox shortCutBox = new VBox(8, buildDirectoryChooser(configuration, configurationContext, translator,
+            DirectoryType.SHORTCUT));
+        shortCutBox.setAlignment(Pos.CENTER_RIGHT);
+        final MenuButton gameBox = new MenuButton(translator.translate("SelectGame"));
+        final I18NButton generateButton = new I18NButton(translator, "Generate");
         generateButton.setDisable(true);
         generateButton.setOpacity(0.5);
-        MenuButton variantBox = new MenuButton(getGazePlay().getTranslator().translate("SelectVariant"));
 
-        GamesLocator gamesLocator = getGazePlay().getGamesLocator();
+        // Says that the shortcut is created, and where, or that it could not be (maintainer's request of 30/11/2026:
+        // nothing was shown); hidden until the button is used, and again when another game is chosen
+        final Label message = new Label();
+        message.setWrapText(true);
+        message.setMaxWidth(380);
+        message.setVisible(false);
+        message.setManaged(false);
+
+        final GamesLocator gamesLocator = getGazePlay().getGamesLocator();
         if (gamesLocator != null) {
             // Shortcuts to the games only (decision of the maintainer: no shortcut to an evaluation)
-            List<GameSpec> games = AppMode.GAMES.filter(gamesLocator.listGames(getGazePlay().getTranslator()));
-            for (GameSpec game : games) {
-
-                Set<IGameVariant> variants = game.getGameVariantGenerator().getVariants();
-                MenuItem gameShortcutItem = new MenuItem(getGazePlay().getTranslator().translate(game.getGameSummary().getNameCode()));
+            for (GameSpec game : AppMode.GAMES.filter(gamesLocator.listGames(translator))) {
+                final MenuItem gameShortcutItem = new MenuItem(translator.translate(game.getGameSummary().getNameCode()));
                 gameShortcutItem.setOnAction(event -> {
                     currentSelectedGame = game;
-                    currentSelectedVariant = null;
-                    variantBox.getItems().clear();
-                    variantBox.setText(getGazePlay().getTranslator().translate("SelectVariant"));
-                    shortCutBox.getChildren().remove(variantBox);
                     gameBox.setText(gameShortcutItem.getText());
-                    if (variants.size() > 0) {
-                        shortCutBox.getChildren().remove(generateButton);
-
-                        for (IGameVariant variant : variants) {
-                            MenuItem gameAndVariantShortcut = new MenuItem(variant.getLabel(getGazePlay().getTranslator()));
-
-                            gameAndVariantShortcut.setOnAction(event2 -> {
-
-                                currentSelectedVariant = variant;
-                                variantBox.setText(gameAndVariantShortcut.getText());
-                            });
-
-                            variantBox.getItems().add(gameAndVariantShortcut);
-                        }
-                        shortCutBox.getChildren().add(variantBox);
-                        shortCutBox.getChildren().add(generateButton);
-                    }
-
+                    generateButton.setDisable(false);
+                    generateButton.setOpacity(1);
+                    message.setVisible(false);
+                    message.setManaged(false);
                 });
-
                 gameBox.getItems().add(gameShortcutItem);
             }
         }
-        shortCutBox.getChildren().add(gameBox);
 
-        generateButton.setOnAction(e3 -> {
+        generateButton.setOnAction(event -> {
             if (currentSelectedGame != null) {
-                String label = gameBox.getText() + (currentSelectedVariant == null ? "" : " - " + variantBox.getText());
+                final File folder = new File(configuration.getShortcutDir());
+                final String label = GameShortcut.label(gameBox.getText());
                 try {
-                    GameShortcut.create(new File(configuration.getShortcutDir()), label, configuration.getUserName(),
-                        currentSelectedGame.getGameSummary().getNameCode(), currentSelectedVariant);
-                } catch (IOException e) {
+                    GameShortcut.create(folder, label, configuration.getUserName(),
+                        currentSelectedGame.getGameSummary().getNameCode(), null);
+                    showShortcutMessage(message, shortcutCreatedMessage(translator, label, folder), false);
+                } catch (IOException | RuntimeException e) {
                     log.warn("Cannot create the shortcut of the game", e);
+                    showShortcutMessage(message, translator.translate("ShortcutFailed"), true);
                 }
             }
         });
 
-        shortCutBox.getChildren().add(generateButton);
-
-        gameBox.setPrefWidth(PREF_WIDTH);
+        // As wide as its text (a fixed width cut "Choisis un jeu")
+        gameBox.setMinWidth(Region.USE_PREF_SIZE);
         gameBox.setPrefHeight(PREF_HEIGHT);
-
+        generateButton.setMinWidth(Region.USE_PREF_SIZE);
+        shortCutBox.getChildren().addAll(gameBox, generateButton, message);
         return shortCutBox;
+    }
+
+    /**
+     * @return the message of a created shortcut: on the Desktop, or in the folder chosen in the settings
+     */
+    static String shortcutCreatedMessage(final Translator translator, final String label, final File folder) {
+        final File desktop = GazePlayDirectories.getDesktopFolder();
+        final boolean onTheDesktop = desktop != null
+            && desktop.getAbsoluteFile().toPath().normalize().equals(folder.getAbsoluteFile().toPath().normalize());
+        return onTheDesktop
+            ? translator.translate("ShortcutCreatedOnDesktop").replace("{0}", label)
+            : translator.translate("ShortcutCreatedInFolder").replace("{0}", label)
+                .replace("{1}", folder.getAbsolutePath());
+    }
+
+    private static void showShortcutMessage(final Label message, final String text, final boolean error) {
+        message.setText(text);
+        message.getStyleClass().remove("gp-shortcut-error");
+        if (error) {
+            message.getStyleClass().add("gp-shortcut-error");
+        }
+        message.setVisible(true);
+        message.setManaged(true);
     }
 
     /**

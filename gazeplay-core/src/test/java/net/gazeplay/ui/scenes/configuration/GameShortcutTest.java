@@ -2,6 +2,7 @@ package net.gazeplay.ui.scenes.configuration;
 
 import mslinks.ShellLink;
 import net.gazeplay.commons.gamevariants.DimensionGameVariant;
+import net.gazeplay.commons.utils.games.GazePlayDirectories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
@@ -41,6 +42,26 @@ class GameShortcutTest {
         assertEquals("-cp \"cp\" " + LAUNCHER + " --default-user --game \"Ninja\" --variant \""
                 + new DimensionGameVariant(2, 3) + "\"",
             GameShortcut.arguments("cp", List.of(), "", "Ninja", new DimensionGameVariant(2, 3)));
+    }
+
+    @Test
+    void shouldNameTheShortcutAfterGazePlayAndTheGame() {
+        assertEquals("GazePlay - Tartes à la crème", GameShortcut.label("Tartes à la crème"));
+    }
+
+    /**
+     * Without installation (no icon in bin), the icon of the application is copied in the GazePlay folder.
+     */
+    @Test
+    void shouldGiveTheIconOfTheApplication(@TempDir File bin) throws Exception {
+        File icon = GameShortcut.icon(bin);
+
+        assertEquals(new File(GazePlayDirectories.getGazePlayFolder(), "gazeplayicon.ico"), icon);
+        assertTrue(icon.length() > 0);
+
+        File installed = new File(bin, "gazeplayicon.ico");
+        assertTrue(installed.createNewFile());
+        assertEquals(installed, GameShortcut.icon(bin), "the icon of the installation first");
     }
 
     @Test

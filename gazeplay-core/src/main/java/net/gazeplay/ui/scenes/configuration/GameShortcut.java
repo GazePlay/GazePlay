@@ -3,11 +3,14 @@ package net.gazeplay.ui.scenes.configuration;
 import mslinks.ShellLink;
 import net.gazeplay.GazePlayLauncher;
 import net.gazeplay.commons.gamevariants.IGameVariant;
+import net.gazeplay.commons.utils.games.GazePlayDirectories;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,15 +32,14 @@ public final class GameShortcut {
         Files.createDirectories(folder.toPath());
         File code = codeLocation();
         File bin = new File(code.getParentFile().getParentFile(), "bin");
-        File icon = new File(bin, "gazeplayicon.ico");
 
         ShellLink link = ShellLink.createLink(
                 System.getProperty("java.home") + File.separator + "bin" + File.separator + "javaw.exe")
             .setCMDArgs(arguments(classpath(code, System.getProperty("java.class.path")),
                 GazePlayLauncher.jvmOptions(), user, game, variant));
         link.setWorkingDir(bin.isDirectory() ? bin.getAbsolutePath() : new File("").getAbsolutePath());
-        // The icon is installed by the installer only, not with the .zip distribution
-        if (icon.isFile()) {
+        File icon = icon(bin);
+        if (icon != null) {
             link.setIconLocation(icon.getAbsolutePath());
             link.getHeader().setIconIndex(0);
         }
@@ -46,6 +48,41 @@ public final class GameShortcut {
         link.saveTo(shortcut.getAbsolutePath());
         return shortcut;
     }
+
+    /**
+     * @return the name of the shortcut of a game, "GazePlay - " then the name of the game (maintainer's request of
+     *   30/11/2026: the shortcuts of GazePlay are found together on the Desktop)
+     */
+    public static String label(String gameName) {
+        return "GazePlay - " + gameName;
+    }
+
+    /**
+     * @return the icon of the shortcut: the one of the installation (bin), else a copy of the icon of the application
+     *   in the GazePlay folder (the distribution in .zip has no icon file; a shortcut had no icon), null if it
+     *   cannot be written
+     */
+    static File icon(File bin) {
+        final File installed = new File(bin, ICON_NAME);
+        if (installed.isFile()) {
+            return installed;
+        }
+        final File copy = new File(GazePlayDirectories.getGazePlayFolder(), ICON_NAME);
+        try (InputStream resource = GameShortcut.class.getClassLoader()
+            .getResourceAsStream("data/common/images/" + ICON_NAME)) {
+            if (resource == null) {
+                return null;
+            }
+            Files.createDirectories(copy.getParentFile().toPath());
+            Files.copy(resource, copy.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            return copy;
+        } catch (IOException e) {
+            // The shortcut is created without icon
+            return copy.isFile() ? copy : null;
+        }
+    }
+
+    private static final String ICON_NAME = "gazeplayicon.ico";
 
     /**
      * @return the jar of GazePlay in a distribution, the folder of the classes when running from the sources

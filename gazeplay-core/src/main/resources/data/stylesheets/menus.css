@@ -29,6 +29,11 @@
     -fx-fill: -gp-danger;
 }
 
+/* A shortcut to a game that could not be created (settings, section of the games) */
+.gp-menu .gp-shortcut-error {
+    -fx-text-fill: -gp-danger;
+}
+
 /* Windows of the menus (MenuDialog): a rounded card in a transparent window, with a title and a close button */
 
 /* Room around the card for its shadow */

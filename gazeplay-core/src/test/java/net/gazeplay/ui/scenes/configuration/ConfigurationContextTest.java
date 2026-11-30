@@ -37,6 +37,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -208,6 +209,9 @@ class ConfigurationContextTest {
             assertEquals(List.of("w", "m"), voice.getItems());
             assertEquals("VoiceGender", sections.getFirst().groups().getFirst().settings().get(1).key());
             assertEquals(Utils.isWindows(), has(sections, "CreateShortcut"));
+            // The shortcuts to the games in the section of the games, no longer in the one of the language (30/11/2026)
+            assertEquals(Utils.isWindows(), sections.get(1).groups().stream().flatMap(group -> group.settings().stream())
+                .anyMatch(setting -> setting.key().equals("CreateShortcut")));
             // Games: question length, reask on fail, reward sound (no quit key: the menu button leaves a game; no color
             // of the piano tiles since the review of the Piano, 13/11/2026: its keys have their colors; no time and score
             // limiters since 16/11/2026)
@@ -620,6 +624,31 @@ class ConfigurationContextTest {
         assertFalse(expectedFile.exists());
 
         assertTrue(testFolder.delete());
+    }
+
+    /**
+     * The message under the button of the shortcuts (30/11/2026): on the Desktop, or the folder chosen in the settings.
+     */
+    @Test
+    void shouldSayWhereTheShortcutIsCreated(@TempDir File desktop) {
+        Translator translator = mock(Translator.class);
+        when(translator.translate("ShortcutCreatedOnDesktop")).thenReturn("« {0} » sur le Bureau");
+        when(translator.translate("ShortcutCreatedInFolder")).thenReturn("« {0} » dans {1}");
+        String before = System.getProperty(GazePlayDirectories.DESKTOP_FOLDER_PROPERTY);
+        System.setProperty(GazePlayDirectories.DESKTOP_FOLDER_PROPERTY, desktop.getAbsolutePath());
+        try {
+            assertEquals("« GazePlay - Ninja ! » sur le Bureau",
+                ConfigurationContext.shortcutCreatedMessage(translator, "GazePlay - Ninja !", desktop));
+            File other = new File(desktop, "jeux");
+            assertEquals("« GazePlay - Ninja ! » dans " + other.getAbsolutePath(),
+                ConfigurationContext.shortcutCreatedMessage(translator, "GazePlay - Ninja !", other));
+        } finally {
+            if (before == null) {
+                System.clearProperty(GazePlayDirectories.DESKTOP_FOLDER_PROPERTY);
+            } else {
+                System.setProperty(GazePlayDirectories.DESKTOP_FOLDER_PROPERTY, before);
+            }
+        }
     }
 
     @Test

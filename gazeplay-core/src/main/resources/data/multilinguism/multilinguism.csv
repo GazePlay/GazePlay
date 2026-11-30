@@ -932,9 +932,11 @@ Select,,,,,,,Select,,Sélectionner,,,,,,,,,,,,
 # LANGUAGE SETTINGS
 Lang,Gjuha,لغة,Мова,语言,Sprache,Γλώσσα,Language,kieli,Langue,भाषा,Jezik,Bahasa,Lingua,,Taal,Język,lingua,Язык,Idioma,Ngôn ngữ,Bahasa
 CreateShortcut,,,,,,,Create Game Shortcuts,,Créer des raccourcis vers les jeux,,,,,,,,,,,,
-SelectGame,,,,,,,Select a Game,,Sélectionner un Jeu,,,,,,,,,,,,
-SelectVariant,,,,,,,Select a Variant,,Sélectionner une Variante,,,,,,,,,,,,
-Generate,,,,,,,Generate Shortcut,,Générer le raccourcis,,,,,,,,,,,,
+SelectGame,,,,,,,Choose a game,,Choisis un jeu,,,,,,,,,,,,
+Generate,,,,,,,Create the shortcut,,Créer le raccourci,,,,,,,,,,,,
+ShortcutCreatedOnDesktop,,,,,,,The shortcut "{0}" is on your Desktop.,,Le raccourci « {0} » est sur ton Bureau.,,,,,,,,,,,,
+ShortcutCreatedInFolder,,,,,,,The shortcut "{0}" was created in {1}.,,Le raccourci « {0} » a été créé dans {1}.,,,,,,,,,,,,
+ShortcutFailed,,,,,,,The shortcut could not be created.,,Le raccourci n'a pas pu être créé.,,,,,,,,,,,,
 
 # FEEDBACK (GAZEPLAY EVAL) AND RESULTS FOLDER
 nothing,,,,,,,Nothing,,Rien,,,,,,,,,,,,

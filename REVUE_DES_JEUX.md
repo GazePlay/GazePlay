@@ -107,9 +107,11 @@ rien n'est corrigé.
   image ».
 
 **Décisions du mainteneur du 30/11/2026 sur ces constats** (à faire un par un, chacun vérifié puis commité) :
-- A1. Opacité de la carte de chaleur : curseur en pourcentages (comme la taille et l'épaisseur) ; le fichier garde
+- A1. **Fait** (`d4a746dd9`). Opacité de la carte de chaleur : curseur en pourcentages (comme la taille et l'épaisseur) ; le fichier garde
   `HEATMAP_OPACITY=0.7`.
-- A2. « Créer des raccourcis vers les jeux » : rangé dans la bonne section, texte non coupé, bouton « Créer le
+- A2. **Fait** (section Jeux ; sans choix de variante : le raccourci ouvre la fenêtre des variantes ; nom « GazePlay -
+  jeu », icône de l'application, message sous le bouton ; vérifié par le mainteneur avec l'installeur). « Créer des
+  raccourcis vers les jeux » : rangé dans la bonne section, texte non coupé, bouton « Créer le
   raccourci », Bureau par défaut (trouvé par Windows : il peut être dans OneDrive).
 - A3. Tutoiement dans la partie Games, vouvoiement dans la partie Eval ; l'écran du choix du mode vouvoie ; les écrans
   communs (profils, réglages) suivent le mode choisi.
@@ -123,6 +125,14 @@ rien n'est corrigé.
 - A9. Écran des statistiques : « Durée de la partie » (ancien « Temps de jeu actif ») et « Temps passé à chercher »
   (ancien « Temps effectif de jeu »), aide comprise.
 - A10. Lecteur de musique : le vrai titre de la musique.
+- A11. Écran de chargement au lancement (demande du mainteneur du 30/11/2026 : l'application met du temps à
+  s'afficher, on croit que rien ne s'est passé) : écran de démarrage de Java (`-splash:`, affiché avant notre code,
+  GIF animé possible, fermé à l'affichage du menu), à ajouter à tous les lancements (installeur, `.bat`, raccourcis
+  des jeux, autres systèmes). Animation sans pourcentage recommandée (une barre qui avance doit dire vrai). **Maquette
+  d'abord.** À décider : le même écran au lancement de chaque partie (« Chargement du jeu… ») ? Mesurer avant les
+  temps réels dans `gazeplay.log` (démarrage de l'application, d'une partie). Même attente constatée par le mainteneur
+  entre « Lancer une évaluation » et l'affichage du formulaire du participant (même cause supposée : la JVM de la
+  partie démarre ; à mesurer aussi, avec la lecture de l'évaluation).
 - Gardés tels quels : les interrupteurs (sens et libellés), la vidéo éteinte par défaut, l'import des évaluations
   depuis le menu seulement ; 800 × 600 : issue #1743 ; numéro 2.0 à la toute fin.
 

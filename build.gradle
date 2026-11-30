@@ -150,6 +150,8 @@ subprojects {
         systemProperty 'gazeplay.folder', new File(testHome, 'GazePlay').absolutePath
         // Same for the Documents folder, where GazePlay Eval writes its results (GazePlayLearning_Eval)
         systemProperty 'gazeplay.documents', new File(testHome, 'Documents').absolutePath
+        // And for the Desktop, default folder of the shortcuts of the games
+        systemProperty 'gazeplay.desktop', new File(testHome, 'Desktop').absolutePath
         // JavaFX runs without any window (Monocle) unless -Pgui is given, e.g. to watch a test while debugging.
         // AWT (screen recording, robot) is not affected and still needs a display (xvfb in the CI).
         if (!project.hasProperty('gui')) {
