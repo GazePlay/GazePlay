@@ -47,11 +47,17 @@ public class Connect4GameLauncher implements IGameLauncher<Stats, IGameVariant> 
         return new Connect4(gameContext, stats, opponentOf(gameVariant), endOf(gameVariant), gameSeed);
     }
 
+    /**
+     * @return the opponent of a variant, the easy computer by default
+     */
     static Connect4Opponent opponentOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? Connect4Opponent.of(grouped.getSubGroup())
             : Connect4Opponent.EASY;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static Connect4End endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? Connect4End.of(grouped.getValue())
             : Connect4End.ENDLESS;

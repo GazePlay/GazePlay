@@ -354,6 +354,9 @@ public class Scribble implements GameLifeCycle {
         paintTools();
     }
 
+    /**
+     * @return a new button of the tool bar, shown or not, followed by the gaze
+     */
     private Tool addTool(final double cx, final double cy, final double radius, final Tool.Kind kind,
                          final Color toolColor, final int widthIndex, final boolean shown) {
         final Tool tool = new Tool(kind, toolColor, widthIndex, cx, cy, radius);
@@ -376,6 +379,10 @@ public class Scribble implements GameLifeCycle {
         return tool;
     }
 
+    /**
+     * Marks the tools chosen, and paints the dots of the widths in what is drawn: the color, the rainbow, or for the
+     * eraser the color it will go back to.
+     */
     private void paintTools() {
         // The dots of the widths show what is drawn: the color chosen, or the rainbow (tester's feedback of
         // 23/11/2026, point 47); with the eraser, the color it will go back to
@@ -566,6 +573,9 @@ public class Scribble implements GameLifeCycle {
         }
     }
 
+    /**
+     * Stops the fixation on the new sheet button.
+     */
     private void stopSheetFixation() {
         sheetRing.stop();
     }
@@ -664,6 +674,9 @@ public class Scribble implements GameLifeCycle {
         return picture;
     }
 
+    /**
+     * Draws a dot of the width and the ink chosen at a point of the sheet.
+     */
     private void dot(final double x, final double y) {
         final double size = lineWidth();
         pen.setFill(ink(0));
@@ -671,6 +684,9 @@ public class Scribble implements GameLifeCycle {
         drawn = true;
     }
 
+    /**
+     * @return the width of the line chosen, wider for the eraser
+     */
     private double lineWidth() {
         return height * (eraser ? ERASER_WIDTHS : WIDTHS)[widthIndex];
     }
@@ -725,6 +741,9 @@ public class Scribble implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the tool looked at go on by a time, with its ring.
+     */
     private void fixate(final double seconds) {
         if (looked == null) {
             return;
@@ -744,11 +763,17 @@ public class Scribble implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a tool.
+     */
     private void showRing(final Tool tool) {
         ring.setSize(tool.radius * 2.5);
         ring.show(tool.x, tool.y);
     }
 
+    /**
+     * The gaze enters a tool: its fixation starts again from zero.
+     */
     void lookAt(final Tool tool) {
         if (looked == tool) {
             return;
@@ -761,6 +786,9 @@ public class Scribble implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a tool: its fixation stops.
+     */
     void lookAway(final Tool tool) {
         if (looked == tool) {
             looked = null;
@@ -815,6 +843,9 @@ public class Scribble implements GameLifeCycle {
         messageLeft = ASK;
     }
 
+    /**
+     * Ends the question of the new sheet: its ✔ and ✖ give their place back to the new sheet button.
+     */
     private void endAsking() {
         askLeft = 0;
         toolsLayer.getChildren().removeAll(confirmTool.node, cancelTool.node);
@@ -848,6 +879,9 @@ public class Scribble implements GameLifeCycle {
         stats.incrementNumberOfGoalsToReach();
     }
 
+    /**
+     * Counts the sheet as a goal reached, once, when something was drawn on it.
+     */
     private void countSheet() {
         if (drawn && !counted) {
             counted = true;
@@ -855,6 +889,9 @@ public class Scribble implements GameLifeCycle {
         }
     }
 
+    /**
+     * Fills the sheet with its paper again, the pens lifted.
+     */
     private void clearSheet() {
         pen.setFill(background.getPaper());
         pen.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
@@ -903,6 +940,9 @@ public class Scribble implements GameLifeCycle {
         return out;
     }
 
+    /**
+     * Shows a message in the middle of the sheet for a while.
+     */
     private void say(final String key) {
         final Group pill = GameStyle.pill(gameContext.getTranslator().translate(key), height * 0.035);
         pill.setLayoutX(canvas.getLayoutX() + (canvas.getWidth() - pill.getBoundsInLocal().getWidth()) / 2);

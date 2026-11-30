@@ -234,6 +234,9 @@ public class Follow implements GameLifeCycle {
         }
     }
 
+    /**
+     * The Biboule goes towards the gaze or the mouse, shown by a pointer.
+     */
     private void aim(final Event event) {
         if (event instanceof GazeEvent gaze && (gaze.getEventType() == GazeEvent.GAZE_MOVED
             || gaze.getEventType() == GazeEvent.GAZE_ENTERED)) {
@@ -293,11 +296,17 @@ public class Follow implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * @return a corner of the board drawn at random, the start of the Biboule
+     */
     private int[] corner() {
         final int corner = random.nextInt(4);
         return new int[]{corner < 2 ? 0 : level.getLines() - 1, corner % 2 == 0 ? 0 : level.getColumns() - 1};
     }
 
+    /**
+     * Puts the coins of the level on boxes drawn at random, but the start.
+     */
     private void placeCoins(final int[] start) {
         final List<int[]> boxes = new ArrayList<>();
         for (int i = 0; i < level.getLines(); i++) {
@@ -423,6 +432,9 @@ public class Follow implements GameLifeCycle {
         return reached;
     }
 
+    /**
+     * @return whether the passage between two boxes is closed, in a way or the other
+     */
     private static boolean isClosed(final List<int[][]> closed, final int l1, final int c1, final int l2,
                                     final int c2) {
         for (final int[][] edge : closed) {
@@ -434,10 +446,16 @@ public class Follow implements GameLifeCycle {
         return false;
     }
 
+    /**
+     * @return the horizontal position on screen of the middle of a column of the board
+     */
     private double boxX(final int column) {
         return boardX + (column + 0.5) * cell;
     }
 
+    /**
+     * @return the vertical position on screen of the middle of a line of the board
+     */
     private double boxY(final int line) {
         return boardY + (line + 0.5) * cell;
     }
@@ -518,6 +536,9 @@ public class Follow implements GameLifeCycle {
         doors.add(new Door(color, node, new double[]{bar.getX(), bar.getY(), bar.getX() + w, bar.getY() + h}));
     }
 
+    /**
+     * Puts an item on a box: a coin, a key of a color, or the chest.
+     */
     private void addItem(final Kind kind, final int color, final int[] box) {
         final double itemX = boxX(box[1]);
         final double itemY = boxY(box[0]);
@@ -532,6 +553,9 @@ public class Follow implements GameLifeCycle {
         items.add(new Item(kind, color, itemX, itemY, node));
     }
 
+    /**
+     * @return a gold coin of a radius
+     */
     private static Group coin(final double r) {
         final Circle outer = new Circle(r, Color.rgb(255, 198, 40));
         outer.setStroke(Color.rgb(196, 132, 0));
@@ -543,6 +567,9 @@ public class Follow implements GameLifeCycle {
         return new Group(outer, inner, shine);
     }
 
+    /**
+     * @return a key of a color and a size
+     */
     private static Group key(final double s, final Color color) {
         final Color edge = color.darker();
         final Circle head = new Circle(-s * 0.26, 0, s * 0.2, color);
@@ -562,6 +589,9 @@ public class Follow implements GameLifeCycle {
         return key;
     }
 
+    /**
+     * @return a chest of a size
+     */
     private static Group chest(final double s) {
         final Color wood = Color.rgb(156, 96, 44);
         final Color dark = Color.rgb(96, 56, 22);
@@ -587,11 +617,17 @@ public class Follow implements GameLifeCycle {
         return new Group(body, lid, band1, band2, lock);
     }
 
+    /**
+     * Puts the middle of the Biboule at its position.
+     */
     private void placeBiboule() {
         biboule.setLayoutX(x - biboule.getFitWidth() / 2);
         biboule.setLayoutY(y - biboule.getFitHeight() / 2);
     }
 
+    /**
+     * Shows at the top the maps done (out of the maps of the game, when it has an end).
+     */
     private void showHud() {
         final double size = height * 0.03;
         final Group count = GameStyle.pill(gameContext.getTranslator().translate("FollowMaps") + " " + maps
@@ -747,6 +783,9 @@ public class Follow implements GameLifeCycle {
         }
     }
 
+    /**
+     * Moves the Biboule to a position, unless a hedge or a closed door is in the way.
+     */
     private void tryAt(final double newX, final double newY) {
         if (blocking(newX, newY).isEmpty()) {
             x = newX;
@@ -773,6 +812,9 @@ public class Follow implements GameLifeCycle {
         return hit;
     }
 
+    /**
+     * @return whether a square of a half side at a position overlaps a rectangle (left, top, right, bottom)
+     */
     private static boolean overlaps(final double[] box, final double atX, final double atY, final double half) {
         return atX + half > box[0] && atX - half < box[2] && atY + half > box[1] && atY - half < box[3];
     }
@@ -840,6 +882,9 @@ public class Follow implements GameLifeCycle {
         }
     }
 
+    /**
+     * A map done: counted, a sound, "Well done!", then the next map.
+     */
     private void mapDone() {
         maps++;
         stats.incrementNumberOfGoalsReached();
@@ -850,6 +895,9 @@ public class Follow implements GameLifeCycle {
         phase = Phase.JOY;
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();

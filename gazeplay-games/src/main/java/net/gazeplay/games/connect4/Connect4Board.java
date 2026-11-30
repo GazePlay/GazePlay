@@ -76,6 +76,9 @@ final class Connect4Board {
         return count == COLUMNS * ROWS;
     }
 
+    /**
+     * @return the number of tokens in the grid
+     */
     int count() {
         return count;
     }

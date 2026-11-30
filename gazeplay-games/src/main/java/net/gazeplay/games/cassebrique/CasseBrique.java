@@ -301,6 +301,9 @@ public class CasseBrique implements GameLifeCycle {
         }
     }
 
+    /**
+     * The paddle goes towards the gaze or the mouse.
+     */
     private void aim(final Event event) {
         if (event instanceof GazeEvent gaze && (gaze.getEventType() == GazeEvent.GAZE_MOVED
             || gaze.getEventType() == GazeEvent.GAZE_ENTERED)) {
@@ -317,18 +320,27 @@ public class CasseBrique implements GameLifeCycle {
         aimX = x;
     }
 
+    /**
+     * Puts the paddle where it is aimed, inside the screen.
+     */
     private void placePaddle() {
         paddleX = Math.max(paddleWidth / 2, Math.min(width - paddleWidth / 2, aimX));
         paddle.setX(paddleX - paddleWidth / 2);
         paddle.setY(paddleY - paddle.getHeight() / 2);
     }
 
+    /**
+     * Puts the ball on the paddle, before it is thrown.
+     */
     private void placeBallOnPaddle() {
         ballX = paddleX;
         ballY = paddleY - paddle.getHeight() / 2 - ballRadius;
         placeBall();
     }
 
+    /**
+     * Puts the ball at its position.
+     */
     private void placeBall() {
         ball.setCenterX(ballX);
         ball.setCenterY(ballY);
@@ -372,6 +384,9 @@ public class CasseBrique implements GameLifeCycle {
         velocityY = -speed * Math.cos(angle);
     }
 
+    /**
+     * Moves the ball by a time: it bounces on the edges, the paddle and the bricks, which break.
+     */
     private void move(final double dt) {
         ballX += velocityX * dt;
         ballY += velocityY * dt;
@@ -409,6 +424,9 @@ public class CasseBrique implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the ball bounce on a brick, on the side where it overlaps it the least.
+     */
     private void bounceOn(final Brick brick) {
         final double overlapLeft = ballX + ballRadius - brick.x;
         final double overlapRight = brick.x + brick.width - (ballX - ballRadius);
@@ -471,6 +489,9 @@ public class CasseBrique implements GameLifeCycle {
         placeBallOnPaddle();
     }
 
+    /**
+     * Shows at the top the lives and the bricks broken.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;
@@ -490,6 +511,9 @@ public class CasseBrique implements GameLifeCycle {
         hud.getChildren().add(pill);
     }
 
+    /**
+     * All the bricks are broken: the win animation, then the statistics screen, once.
+     */
     private void win() {
         if (phase != Phase.PLAY) {
             return;
@@ -500,6 +524,9 @@ public class CasseBrique implements GameLifeCycle {
         gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
     }
 
+    /**
+     * No life left: "Lost" for 2 s, then the statistics screen, once.
+     */
     private void lose() {
         if (phase != Phase.PLAY) {
             return;

@@ -42,6 +42,9 @@ public class DiceGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant: its mode, its number of dice, its end and its hearts
+     */
     static Dice create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                        final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
@@ -75,6 +78,9 @@ public class DiceGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return 2;
     }
 
+    /**
+     * @return a number of dice kept between 1 and the most offered
+     */
     private static int clamp(final int dice) {
         return Math.max(1, Math.min(DiceGameVariantGenerator.MOST_DICE, dice));
     }

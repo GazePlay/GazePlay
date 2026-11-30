@@ -52,16 +52,25 @@ public class CasseBriqueGameLauncher implements IGameLauncher<Stats, IGameVarian
         return game;
     }
 
+    /**
+     * @return the layout of the bricks of a variant
+     */
     static CasseBriqueMap mapOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? CasseBriqueMap.of(grouped.getValue())
             : CasseBriqueMap.BLOC;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static CasseBriqueLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? CasseBriqueLevel.of(grouped.getSubGroup())
             : CasseBriqueLevel.NORMAL;
     }
 
+    /**
+     * @return the background of a variant, drawn by default
+     */
     static CasseBriqueBackground backgroundOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? CasseBriqueBackground.of(grouped.getGroup())
             : CasseBriqueBackground.DRAWN;

@@ -239,6 +239,9 @@ public class Connect4 implements GameLifeCycle {
         boardY = top + (availableHeight - cell * (Connect4Board.ROWS + 1.3)) / 2 + cell * 1.1;
     }
 
+    /**
+     * @return the horizontal position on screen of the middle of a column
+     */
     private double columnX(final int column) {
         return boardX + (column + 0.5) * cell;
     }
@@ -250,6 +253,9 @@ public class Connect4 implements GameLifeCycle {
         return boardY + (Connect4Board.ROWS - 0.5 - row) * cell;
     }
 
+    /**
+     * @return the vertical position of the token shown above the grid
+     */
     private double ghostY() {
         return boardY - cell * 0.6;
     }
@@ -466,6 +472,9 @@ public class Connect4 implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a column: its fixation stops.
+     */
     void lookAway(final int column) {
         if (looked == column) {
             looked = -1;
@@ -502,6 +511,9 @@ public class Connect4 implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows above a column the token the player would drop in it.
+     */
     private void showGhost(final int column) {
         ghost.getChildren().setAll(token(current));
         ghost.setLayoutX(columnX(column));
@@ -533,6 +545,9 @@ public class Connect4 implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Puts the falling token at its height.
+     */
     private void placeFalling() {
         fallingToken.setLayoutY(rowY(fallingY));
     }
@@ -562,6 +577,9 @@ public class Connect4 implements GameLifeCycle {
         placeFalling();
     }
 
+    /**
+     * A token landed: the game ends on a line of four or a full grid, else the other player plays.
+     */
     private void landed() {
         if (board.lineThrough(fallingColumn, fallingRow, current)) {
             endGame(current);
@@ -650,6 +668,9 @@ public class Connect4 implements GameLifeCycle {
         return scores[player];
     }
 
+    /**
+     * Shows at the top whose turn it is and the scores.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;

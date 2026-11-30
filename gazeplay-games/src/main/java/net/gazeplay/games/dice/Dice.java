@@ -366,6 +366,9 @@ public class Dice implements GameLifeCycle {
         gazeNodes.add(spot.node);
     }
 
+    /**
+     * Stops following the gaze on a node.
+     */
     private void forget(final Node node) {
         gameContext.getGazeDeviceManager().removeEventFilter(node);
         gazeNodes.remove(node);
@@ -447,6 +450,10 @@ public class Dice implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether a spot can be selected now: the "Roll" button and the dice (throw mode) while waiting for a
+     *   throw, an answer card not done while answering
+     */
     private boolean isEnabled(final Spot spot) {
         if (spot == rollSpot) {
             return phase == Phase.READY;
@@ -457,6 +464,9 @@ public class Dice implements GameLifeCycle {
         return phase == Phase.ANSWER && spot.card != null && !spot.card.done;
     }
 
+    /**
+     * Makes the fixation on the spot looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null || !isEnabled(looked)) {
             return;
@@ -480,6 +490,9 @@ public class Dice implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a spot.
+     */
     private void showRing(final Spot spot) {
         ring.setSize(spot.ringSize);
         ring.show(spot.x, spot.y);
@@ -491,6 +504,9 @@ public class Dice implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a spot: its fixation starts again from zero.
+     */
     void lookAt(final Spot spot) {
         if (looked == spot) {
             return;
@@ -504,6 +520,9 @@ public class Dice implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a spot: its fixation stops.
+     */
     void lookAway(final Spot spot) {
         if (looked == spot) {
             looked = null;
@@ -537,6 +556,9 @@ public class Dice implements GameLifeCycle {
         startRolling();
     }
 
+    /**
+     * Counts the total of the faces drawn and lets the dice roll.
+     */
     private void startRolling() {
         total = 0;
         for (final int face : faces) {
@@ -656,12 +678,18 @@ public class Dice implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * The game is lost (no heart left): said, then shown for a while before the statistics.
+     */
     private void endGame() {
         showQuestion("DiceLost");
         phase = Phase.SHOW;
         elapsed = 0;
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation after a "Bravo".
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -673,6 +701,9 @@ public class Dice implements GameLifeCycle {
         }
     }
 
+    /**
+     * Removes the answer cards and their fixation.
+     */
     private void clearCards() {
         cards.forEach(card -> forget(card.node));
         if (looked != null && looked.card != null) {
@@ -687,6 +718,9 @@ public class Dice implements GameLifeCycle {
         }
     }
 
+    /**
+     * Lights the answer card looked at, while answering.
+     */
     private void paintCards() {
         cards.forEach(card -> card.paint(looked == card.spot && phase == Phase.ANSWER && !card.done));
     }
@@ -778,6 +812,10 @@ public class Dice implements GameLifeCycle {
         message.getChildren().setAll(pill);
     }
 
+    /**
+     * Shows at the top, in the count mode, the hearts and the totals found (out of the totals of the game, when it has
+     * an end).
+     */
     private void showHud() {
         hud.getChildren().clear();
         if (mode != DiceMode.COUNT) {
