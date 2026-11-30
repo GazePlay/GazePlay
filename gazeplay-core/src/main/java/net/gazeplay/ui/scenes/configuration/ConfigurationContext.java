@@ -17,6 +17,7 @@ import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -1107,30 +1108,47 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     /**
      * Adds one color picker per color of the heatmaps; a change saves the colors.
      */
-    private void fillHBoxWithColorPickers(HBox hbox, Configuration config) {
+    private void fillHBoxWithColorPickers(FlowPane hbox, Configuration config) {
         for (Color color : config.getHeatMapColors()) {
-            ColorPicker colorPicker = new ColorPicker(color);
-            colorPicker.valueProperty()
-                .addListener((observableValue, color1, t1) -> updateHeatMapColorProperty(hbox, config));
-            hbox.getChildren().add(colorPicker);
+            hbox.getChildren().add(heatMapColorPicker(color, hbox, config));
         }
     }
 
     /**
-     * @return the colors of the heatmaps, with buttons resetting them, adding a color and removing the last one
+     * @return the choice of one color of the heatmaps: its color only, without its name, which was cut ("…": review of
+     * 30/11/2026); a change saves the colors
      */
-    HBox buildHeatMapColorHBox(Configuration config, Translator translator) {
-        HBox hbox = new HBox();
-        hbox.setSpacing(5);
+    private ColorPicker heatMapColorPicker(Color color, FlowPane hbox, Configuration config) {
+        final ColorPicker colorPicker = new ColorPicker(color);
+        colorPicker.getStyleClass().add("gp-heatmap-color");
+        colorPicker.setMinWidth(Region.USE_PREF_SIZE);
+        colorPicker.valueProperty()
+            .addListener((observableValue, color1, t1) -> updateHeatMapColorProperty(hbox, config));
+        return colorPicker;
+    }
+
+    /**
+     * @return the colors of the heatmaps, with buttons resetting them, adding a color and removing the last one; on
+     *   several lines when the row is too narrow (a small screen), instead of cutting its texts
+     */
+    FlowPane buildHeatMapColorHBox(Configuration config, Translator translator) {
+        FlowPane hbox = new FlowPane(5, 5);
+        hbox.setAlignment(Pos.CENTER_RIGHT);
+        hbox.setPrefWrapLength(900);
 
         final I18NButton resetButton = new I18NButton(translator, "Reset");
         Button plusButton = new Button("+");
-        Button minusButton = new Button("-");
+        Button minusButton = new Button("−");
 
         hbox.getChildren().addAll(resetButton, plusButton, minusButton);
 
-        int btnCount = hbox.getChildren().size();
-        resetButton.prefWidthProperty().bind(hbox.widthProperty().divide(btnCount));
+        // Whole texts (the reset button had a third of the row, "…" on a small screen), "+" and "−" as large as the
+        // colors
+        resetButton.setMinWidth(Region.USE_PREF_SIZE);
+        for (Button button : List.of(plusButton, minusButton)) {
+            button.getStyleClass().add("gp-heatmap-color-count");
+            button.setMinWidth(Region.USE_PREF_SIZE);
+        }
 
         resetButton.setOnAction((event) -> {
             config.setHeatMapColors(Configuration.DEFAULT_VALUE_HEATMAP_COLORS);
@@ -1153,10 +1171,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
 
         plusButton.setOnAction(e -> {
             if (hbox.getChildren().size() < 10) {
-                ColorPicker colorPicker = new ColorPicker(Color.RED);
-                colorPicker.valueProperty()
-                    .addListener((observableValue, color1, t1) -> updateHeatMapColorProperty(hbox, config));
-                hbox.getChildren().add(colorPicker);
+                hbox.getChildren().add(heatMapColorPicker(Color.RED, hbox, config));
                 updateHeatMapColorProperty(hbox, config);
                 minusButton.setDisable(false);
             }
@@ -1180,7 +1195,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     /**
      * Saves the colors of the color pickers as the colors of the heatmaps.
      */
-    private void updateHeatMapColorProperty(HBox hbox, Configuration config) {
+    private void updateHeatMapColorProperty(FlowPane hbox, Configuration config) {
         StringBuilder stringBuilder = new StringBuilder();
         for (int i = 3; i < hbox.getChildren().size(); i++) {
             stringBuilder.append(((ColorPicker) (hbox.getChildren().get(i))).getValue().toString());

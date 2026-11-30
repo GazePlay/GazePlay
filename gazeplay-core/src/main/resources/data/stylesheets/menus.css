@@ -678,6 +678,19 @@
     -fx-font-weight: normal;
 }
 
+/* The colors of the heatmaps: a larger swatch without the name of the color (it was cut, review of 30/11/2026), the
+   buttons "+" and "−" as high as them */
+.gp-menu .gp-settings-card .color-picker.gp-heatmap-color {
+    -fx-color-label-visible: false;
+    -fx-padding: 6 10 6 10;
+}
+
+.gp-menu .gp-settings-card .button.gp-heatmap-color-count {
+    -fx-font-size: 14pt;
+    -fx-font-weight: bold;
+    -fx-padding: 2 14 2 14;
+}
+
 .gp-menu .gp-settings-card .choice-box > .open-button > .arrow,
 .gp-menu .gp-settings-card .combo-box > .arrow-button > .arrow,
 .gp-menu .gp-settings-card .menu-button > .arrow-button > .arrow {

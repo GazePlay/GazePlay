@@ -10,6 +10,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -160,7 +161,7 @@ class ConfigurationContextTest {
             // Heatmaps of the screens: disabled, opacity, colors, in their own card
             assertInstanceOf(CheckBox.class, control(sections, "DisableHeatMap"));
             assertInstanceOf(HBox.class, control(sections, "HeatMapOpacity"));
-            assertInstanceOf(HBox.class, control(sections, "HeatMapColors"));
+            assertInstanceOf(FlowPane.class, control(sections, "HeatMapColors"));
             assertEquals(List.of("HeatMapSettings"),
                 sections.getLast().groups().stream().map(SettingsPage.Group::titleKey).toList());
             for (String gamesOnly : List.of("CreateShortcut", "QuestionLength", "MenuOrientation", "GameTheme", "GameButtons",
@@ -254,7 +255,7 @@ class ConfigurationContextTest {
             assertInstanceOf(Button.class, control(sections, "ResultDir"));
             assertInstanceOf(CheckBox.class, control(sections, "DisableHeatMap"));
             assertInstanceOf(HBox.class, control(sections, "HeatMapOpacity"));
-            assertInstanceOf(HBox.class, control(sections, "HeatMapColors"));
+            assertInstanceOf(FlowPane.class, control(sections, "HeatMapColors"));
             assertInstanceOf(CheckBox.class, control(sections, "EnableAreaOfInterest"));
             assertInstanceOf(CheckBox.class, control(sections, "DisableSequence"));
             assertInstanceOf(CheckBox.class, control(sections, "EnableVideoRecording"));
@@ -689,7 +690,7 @@ class ConfigurationContextTest {
             when(mockConfig.getHeatMapColorsProperty()).thenReturn(heatMapProperty);
             when(mockConfig.getHeatMapColors()).thenReturn(colors);
 
-            HBox result = context.buildHeatMapColorHBox(mockConfig, mockTranslator);
+            FlowPane result = context.buildHeatMapColorHBox(mockConfig, mockTranslator);
             assertEquals(7, result.getChildren().size());
 
             Button reset = (Button) result.getChildren().get(0);

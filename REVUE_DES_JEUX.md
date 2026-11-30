@@ -120,7 +120,7 @@ rien n'est corrigé.
   dossier » ; « La course des grenouilles ! ».
 - A6. **Fait**. Unités de temps des réglages : « (secondes) » partout (« (s) » d'abord, puis « (secondes) », plus parlant : décision du
   mainteneur du 30/11).
-- A7. Couleurs de la carte de chaleur : listes non coupées.
+- A7. **Fait** (couleur seule sans son nom, « + » et « − » plus gros, passage à la ligne sur petit écran). Couleurs de la carte de chaleur : listes non coupées.
 - A8. Points des cartes du menu : vert si le jeu se rejoue, rouge sinon, avec une info-bulle ; le bouton Rejouer du menu
   ouvre d'abord une fenêtre qui explique le mode Rejouer, puis le choix du fichier.
 - A9. Écran des statistiques : « Durée de la partie » (ancien « Temps de jeu actif ») et « Temps passé à chercher »
