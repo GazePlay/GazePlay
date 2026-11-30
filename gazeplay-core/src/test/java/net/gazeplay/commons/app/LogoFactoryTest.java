@@ -5,7 +5,6 @@ import javafx.beans.property.ReadOnlyDoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.geometry.Dimension2D;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import net.gazeplay.GazePlay;
 import net.gazeplay.commons.utils.screen.ScreenDimensionSupplier;
@@ -37,20 +36,6 @@ class LogoFactoryTest {
         MockitoAnnotations.initMocks(this);
         when(gazePlay.getCurrentScreenDimensionSupplier()).thenReturn(screenDimensionSupplier);
         when(screenDimensionSupplier.get()).thenReturn(new Dimension2D(1024, 768));
-    }
-
-    @Test
-    void shouldCreateAnAnimatedLogo() {
-        when(stage.getHeight()).thenReturn(100d);
-
-        LogoFactory logoFactory = LogoFactory.getInstance();
-        Pane result = (Pane) logoFactory.createLogoAnimated(stage);
-
-        // The 8 letters and the space, then "Learning"
-        assertEquals(2, result.getChildren().size());
-        assertEquals(9, ((Pane) result.getChildren().get(0)).getChildren().size());
-        assertTrue(((ImageView) result.getChildren().get(1)).getImage().getUrl()
-            .contains(LogoFactory.learningWordImagePath));
     }
 
     @Test

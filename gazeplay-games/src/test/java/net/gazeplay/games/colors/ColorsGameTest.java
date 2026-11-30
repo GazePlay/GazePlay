@@ -72,7 +72,6 @@ class ColorsGameTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getUserName()).thenReturn("");
-        when(configuration.getColorsDefaultImage()).thenReturn(Configuration.DEFAULT_VALUE_COLORS_DEFAULT_IMAGE);
         when(configuration.isColoringPrintEnabled()).thenReturn(true);
         when(configuration.isColoringSaveEnabled()).thenReturn(true);
     }

@@ -47,13 +47,7 @@ public class Configuration {
     // LIMITER_TIME_ENABLED, LIMITER_TIME, LIMITER_SCORE_ENABLED and LIMITER_SCORE (time and score limiters) removed on
     // 16/11/2026: ApplicationConfig keeps the unknown keys, an older file is read and saved with them, unused
     /* Settings of the evaluations (GazePlay Eval) */
-    private static final String PROPERTY_NAME_TRANSITION_TIME = "TRANSITION_TIME";
     private static final String PROPERTY_NAME_DELAY_BEFORE_SELECTION_TIME = "DELAY_BEFORE_SELECTION_TIME";
-    private static final String PROPERTY_NAME_QUESTION_TIME_ENABLED = "QUESTION_TIME_ENABLED";
-    private static final String PROPERTY_NAME_QUESTION_TIME = "QUESTION_TIME";
-    private static final String PROPERTY_NAME_COLUMNAR_IMAGES_ENABLED = "COLUMNAR_IMAGES_ENABLED";
-    private static final String PROPERTY_NAME_SOUND_ENABLED = "SOUND_ENABLED";
-    private static final String PROPERTY_NAME_FEEDBACK = "FEEDBACK";
     private static final String PROPERTY_NAME_EVAL_OPTIONS = "EVAL_OPTIONS";
     private static final String PROPERTY_NAME_EVAL_SOUND_BLOCKS_SELECTION = "EVAL_SOUND_BLOCKS_SELECTION";
     /* Eye-tracking settings */
@@ -76,7 +70,6 @@ public class Configuration {
     // FILE_DIR, the files folder of a profile, no longer read (3/11/2026: the images of the user are in one folder,
     // GazePlayDirectories.getImagesDirectory); kept in the files as it is
     private static final String PROPERTY_NAME_MUSIC_DIR = "MUSIC_DIR";
-    private static final String PROPERTY_NAME_WHERE_IS_IT_DIR = "WHERE_IS_IT_DIR";
     /* Stats settings */
     private static final String PROPERTY_NAME_HEATMAP_DISABLED = "HEATMAP_DISABLED";
     private static final String PROPERTY_NAME_HEATMAP_OPACITY = "HEATMAP_OPACITY";
@@ -100,10 +93,7 @@ public class Configuration {
     /* Menu settings */
     private static final String PROPERTY_NAME_USER_NAME = "USER_NAME";
     private static final String PROPERTY_NAME_USER_PICTURE = "USER_PICTURE";
-    private static final String PROPERTY_NAME_LATEST_NEWS_POPUP_LAST_SHOWN_TIME = "LATEST_NEWS_POPUP_LAST_SHOWN_TIME";
-    private static final String PROPERTY_NAME_DISPLAY_NEWS_FORCED = "DISPLAY_NEWS_FORCED";
     private static final String PROPERTY_NAME_SHORTCUT_DIR = "SHORTCUT_DIR";
-    private static final String PROPERTY_NAME_COLORS_DEFAULT_IMAGE = "COLORS_DEFAULT_IMAGE";
     private static final String PROPERTY_NAME_FAVORITE_GAMES = "FAVORITE_GAMES";
     private static final String PROPERTY_NAME_HIDDEN_CATEGORIES = "HIDDEN_CATEGORIES";
 
@@ -113,13 +103,7 @@ public class Configuration {
     private static final boolean DEFAULT_VALUE_QUESTION_REASKED_ON_FAIL = true;
     private static final boolean DEFAULT_VALUE_REWARD_SOUND_ENABLED = true;
     /* Settings of the evaluations (GazePlay Eval) */
-    private static final int DEFAULT_VALUE_TRANSITION_TIME = 2000;
     private static final int DEFAULT_VALUE_DELAY_BEFORE_SELECTION_TIME = 1000;
-    private static final boolean DEFAULT_VALUE_QUESTION_TIME_ENABLED = false;
-    private static final int DEFAULT_VALUE_QUESTION_TIME = 5000;
-    private static final boolean DEFAULT_VALUE_COLUMNAR_IMAGES_ENABLED = false;
-    private static final boolean DEFAULT_VALUE_SOUND_ENABLED = true;
-    private static final String DEFAULT_VALUE_FEEDBACK = Feedback.standard.toString();
     private static final String DEFAULT_VALUE_EVAL_OPTIONS = EvalOptions.Classique.name();
     private static final boolean DEFAULT_VALUE_EVAL_SOUND_BLOCKS_SELECTION = true;
     /* Eye-tracking settings */
@@ -150,7 +134,6 @@ public class Configuration {
     private static final boolean DEFAULT_VALUE_EVAL_DARK_BUTTONS_ENABLED = false;
     /* Directories settings */
     public static final String DEFAULT_VALUE_MUSIC_DIR = "";
-    public static final String DEFAULT_VALUE_WHERE_IS_IT_DIR = "";
     /* Stats settings */
     private static final boolean DEFAULT_VALUE_HEATMAP_DISABLED = false;
     private static final double DEFAULT_VALUE_HEATMAP_OPACITY = 0.7;
@@ -205,8 +188,6 @@ public class Configuration {
     /* Menu settings */
     private static final String DEFAULT_VALUE_USER_NAME = "";
     private static final String DEFAULT_VALUE_USER_PICTURE = "";
-    private static final boolean DEFAULT_VALUE_DISPLAY_NEWS_FORCED = false;
-    public static final String DEFAULT_VALUE_COLORS_DEFAULT_IMAGE = "data/colors/images/draw-flower.png";
 
     /* PROPERTIES */
     /* Language settings */
@@ -223,19 +204,7 @@ public class Configuration {
     private final BooleanProperty rewardSoundEnabledProperty;
     /* Settings of the evaluations (GazePlay Eval) */
     @Getter
-    private final IntegerProperty transitionTimeProperty;
-    @Getter
     private final IntegerProperty delayBeforeSelectionTimeProperty;
-    @Getter
-    private final BooleanProperty questionTimeEnabledProperty;
-    @Getter
-    private final IntegerProperty questionTimeProperty;
-    @Getter
-    private final BooleanProperty columnarImagesEnabledProperty;
-    @Getter
-    private final BooleanProperty soundEnabledProperty;
-    @Getter
-    private final StringProperty feedbackProperty;
     @Getter
     private final StringProperty evalOptionsProperty;
     @Getter
@@ -270,8 +239,6 @@ public class Configuration {
     /* Directories settings */
     @Getter
     private final StringProperty musicDirProperty;
-    @Getter
-    private final StringProperty whereIsItDirProperty;
     /* Stats settings */
     @Getter
     private final BooleanProperty heatMapDisabledProperty;
@@ -316,12 +283,6 @@ public class Configuration {
     @Getter
     private final StringProperty userPictureProperty;
     @Getter
-    private final LongProperty latestNewsPopupShownTime;
-    @Getter
-    private final BooleanProperty latestNewsDisplayForcedProperty;
-    @Getter
-    private final StringProperty colorsDefaultImageProperty;
-    @Getter
     private final StringProperty shortcutDirProperty;
     @Getter
     private final SetProperty<String> favoriteGamesProperty;
@@ -351,13 +312,7 @@ public class Configuration {
         tileColorsProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_TILE_COLORS, DEFAULT_VALUE_TILE_COLORS, propertyChangeListener);
 
         /* Settings of the evaluations (GazePlay Eval) */
-        transitionTimeProperty = new ApplicationConfigBackedIntegerProperty(applicationConfig, PROPERTY_NAME_TRANSITION_TIME, DEFAULT_VALUE_TRANSITION_TIME, propertyChangeListener);
         delayBeforeSelectionTimeProperty = new ApplicationConfigBackedIntegerProperty(applicationConfig, PROPERTY_NAME_DELAY_BEFORE_SELECTION_TIME, DEFAULT_VALUE_DELAY_BEFORE_SELECTION_TIME, propertyChangeListener);
-        questionTimeEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_QUESTION_TIME_ENABLED, DEFAULT_VALUE_QUESTION_TIME_ENABLED, propertyChangeListener);
-        questionTimeProperty = new ApplicationConfigBackedIntegerProperty(applicationConfig, PROPERTY_NAME_QUESTION_TIME, DEFAULT_VALUE_QUESTION_TIME, propertyChangeListener);
-        columnarImagesEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_COLUMNAR_IMAGES_ENABLED, DEFAULT_VALUE_COLUMNAR_IMAGES_ENABLED, propertyChangeListener);
-        soundEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_SOUND_ENABLED, DEFAULT_VALUE_SOUND_ENABLED, propertyChangeListener);
-        feedbackProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_FEEDBACK, DEFAULT_VALUE_FEEDBACK, propertyChangeListener);
         evalOptionsProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_EVAL_OPTIONS, DEFAULT_VALUE_EVAL_OPTIONS, propertyChangeListener);
         evalSoundBlocksSelectionProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_SOUND_BLOCKS_SELECTION, DEFAULT_VALUE_EVAL_SOUND_BLOCKS_SELECTION, propertyChangeListener);
 
@@ -378,7 +333,6 @@ public class Configuration {
 
         /* Directories settings */
         musicDirProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_MUSIC_DIR, DEFAULT_VALUE_MUSIC_DIR, propertyChangeListener);
-        whereIsItDirProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_WHERE_IS_IT_DIR, DEFAULT_VALUE_WHERE_IS_IT_DIR, propertyChangeListener);
 
         /* Stats settings */
         heatMapOpacityProperty = new ApplicationConfigBackedDoubleProperty(applicationConfig, PROPERTY_NAME_HEATMAP_OPACITY, DEFAULT_VALUE_HEATMAP_OPACITY, propertyChangeListener);
@@ -404,10 +358,7 @@ public class Configuration {
         /* Menu settings */
         userNameProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_USER_NAME, DEFAULT_VALUE_USER_NAME, propertyChangeListener);
         userPictureProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_USER_PICTURE, DEFAULT_VALUE_USER_PICTURE, propertyChangeListener);
-        latestNewsPopupShownTime = new ApplicationConfigBackedLongProperty(applicationConfig, PROPERTY_NAME_LATEST_NEWS_POPUP_LAST_SHOWN_TIME, 0, propertyChangeListener);
-        latestNewsDisplayForcedProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_DISPLAY_NEWS_FORCED, DEFAULT_VALUE_DISPLAY_NEWS_FORCED, propertyChangeListener);
         shortcutDirProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_SHORTCUT_DIR, GazePlayDirectories.getShortcutDirectory().getAbsolutePath(), propertyChangeListener);
-        colorsDefaultImageProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_COLORS_DEFAULT_IMAGE, DEFAULT_VALUE_COLORS_DEFAULT_IMAGE, propertyChangeListener);
         favoriteGamesProperty = new ApplicationConfigBackedStringSetProperty(applicationConfig, PROPERTY_NAME_FAVORITE_GAMES, Sets.newLinkedHashSet(), propertyChangeListener);
         hiddenCategoriesProperty = new ApplicationConfigBackedStringSetProperty(applicationConfig, PROPERTY_NAME_HIDDEN_CATEGORIES, Sets.newLinkedHashSet(), propertyChangeListener);
 
@@ -553,57 +504,10 @@ public class Configuration {
     /* Settings of the evaluations (GazePlay Eval) */
 
     /**
-     * @return the former time between two screens of an evaluation, in milliseconds. Read by no code any more; the key
-     * stays in the files.
-     */
-    public Integer getTransitionTime() {
-        return transitionTimeProperty.getValue();
-    }
-
-    /**
      * @return the delay before a selection is possible on a screen of an evaluation, in milliseconds
      */
     public Integer getDelayBeforeSelectionTime() {
         return delayBeforeSelectionTimeProperty.getValue();
-    }
-
-    /**
-     * @return whether the former evaluations limited the time of a question. Read by no code any more; the key stays
-     * in the files.
-     */
-    public Boolean isQuestionTimeEnabled() {
-        return questionTimeEnabledProperty.getValue();
-    }
-
-    /**
-     * @return the former time limit of a question of an evaluation. Read by no code any more; the key stays in the
-     * files.
-     */
-    public Integer getQuestionTime() {
-        return questionTimeProperty.getValue();
-    }
-
-    /**
-     * @return whether the former evaluations showed their images in columns. Read by no code any more; the key stays
-     * in the files.
-     */
-    public Boolean isColumnarImagesEnabled() {
-        return columnarImagesEnabledProperty.getValue();
-    }
-
-    /**
-     * @return whether the former evaluations played their sounds. Read by no code any more; the key stays in the files.
-     */
-    public Boolean isSoundEnabled() {
-        return soundEnabledProperty.getValue();
-    }
-
-    /**
-     * @return the former feedback of the evaluations after an answer. Read by no code any more; the key stays in the
-     * files.
-     */
-    public String getFeedback() {
-        return feedbackProperty.getValue();
     }
 
     /**
@@ -708,14 +612,6 @@ public class Configuration {
      */
     public String getMusicDir() {
         return musicDirProperty.getValue();
-    }
-
-    /**
-     * @return the former folder of the games "Where is it?" made by the user (now in the folder ou-est-ce of the
-     * GazePlay folder). Read by no code any more; the key stays in the files.
-     */
-    public String getWhereIsItDir() {
-        return whereIsItDirProperty.getValue();
     }
 
     /* Stats settings */
@@ -889,26 +785,10 @@ public class Configuration {
     }
 
     /**
-     * @return whether the former window of the news was always shown. Read by no code any more; the key stays in the
-     * files.
-     */
-    public Boolean isLatestNewsDisplayForced() {
-        return latestNewsDisplayForcedProperty.getValue();
-    }
-
-    /**
      * @return the folder of the shortcuts of the games created from the settings (the Desktop by default)
      */
     public String getShortcutDir() {
         return shortcutDirProperty.getValue();
-    }
-
-    /**
-     * @return the former drawing of the coloring game shown first. Read by no code any more; the key stays in the
-     * files.
-     */
-    public String getColorsDefaultImage() {
-        return colorsDefaultImageProperty.getValue();
     }
 
     /* SETTERS */
@@ -977,13 +857,6 @@ public class Configuration {
         musicDirProperty.setValue(musicDir);
     }
 
-    /**
-     * Sets the former folder of the games "Where is it?". Called by no code.
-     */
-    public void setWhereIsItDir(final String whereIsItDir) {
-        whereIsItDirProperty.setValue(whereIsItDir);
-    }
-
     /* Stats settings */
 
     /**
@@ -1032,10 +905,4 @@ public class Configuration {
         shortcutDirProperty.setValue(shortcutDir);
     }
 
-    /**
-     * Sets the former first drawing of the coloring game. Called by no code.
-     */
-    public void setColorsDefaultImage(final String colorsDefaultImage) {
-        colorsDefaultImageProperty.setValue(colorsDefaultImage);
-    }
 }

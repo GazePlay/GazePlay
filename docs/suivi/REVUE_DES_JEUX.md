@@ -66,6 +66,19 @@ par écran, avec le mainteneur :
    refaites par `outils/documentation/make_game_lists.py` d'après le code : catalogue (59 jeux, plus GazePlay Eval à
    part), noms traduits, paragraphe « Le principe » de l'aide de chaque jeu, miniature. À relancer après un changement
    des jeux. Plus aucun lien cassé dans la documentation.
+   **Ménage du code (30/11/2026, demande du mainteneur)**, ce que le tour avait trouvé d'inutilisé :
+   - 10 réglages lus par aucun code (anciennes options d'Eval `TRANSITION_TIME`, `QUESTION_TIME_ENABLED`,
+     `QUESTION_TIME`, `COLUMNAR_IMAGES_ENABLED`, `SOUND_ENABLED`, `FEEDBACK` ; `WHERE_IS_IT_DIR` ; fenêtre des
+     nouveautés `DISPLAY_NEWS_FORCED`, `LATEST_NEWS_POPUP_LAST_SHOWN_TIME` ; `COLORS_DEFAULT_IMAGE`) retirés de
+     `Configuration` avec l'énumération `Feedback`. Leurs clés restent dans `GazePlay.properties` : l'enregistrement
+     écrit tout ce qui a été lu (`applicationConfig`), vérifié par `ConfigurationTest.shouldStoreTheApplicationConfig`.
+   - Logo animé de l'ancien écran d'accueil (`GazePlayAnimatedLogo`, `LogoFactory.createLogoAnimated` et
+     `stopAnimation`) et ses 34 images (`GazePlayLetters/`, libres, retirées de l'inventaire) ; `make_logo.py` ne
+     fabrique plus que le logo du menu.
+   - 5 textes de traduction utilisés par aucun code : 3 vouvoyés (`closeWindowToContinueToGazePlay Learning`,
+     `imgLoadChooserTitle`, `confirmBWText`) et les 2 autres du passage en noir et blanc (`confirmBWTitle`,
+     `confirmBWHeader`).
+   Tests ciblés (configuration, traductions, logo, profils, menus, Coloriage) au vert.
 8. Noter chaque problème trouvé, puis les corriger un par un (même méthode).
 9. En attente (inchangé) : 34, 13, 20, 27, 28 ; 35 et 67 après la réunion. Notes de version 2.0, numéro et publication
    au feu vert du mainteneur seulement.

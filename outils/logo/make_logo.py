@@ -4,8 +4,8 @@ Usage: python make_logo.py <font.ttf> <output dir>
 
 <font.ttf>: Fredoka, variable version (https://github.com/google/fonts/tree/main/ofl/fredoka, file
 "Fredoka[wdth,wght].ttf", SIL Open Font License 1.1: see Fredoka-OFL.txt). The font itself is not shipped: only the
-images it draws: copy them to gazeplay-core/src/main/resources/data/common/images (logos/gazeplay-learning-top-logo.png,
-GazePlayLetters/learning.png). The source logo, gazeplay-top-logo.png (drawn GAZE PLAY letters and mascot), is next to
+images it draws: copy them to gazeplay-core/src/main/resources/data/common/images (logos/gazeplay-learning-top-logo.png).
+The source logo, gazeplay-top-logo.png (drawn GAZE PLAY letters and mascot), is next to
 this script. Needs Pillow.
 """
 import os
@@ -92,11 +92,6 @@ def main():
     result = stack(logo, word, int(logo.height * 0.08))
     result.save(os.path.join(output, "gazeplay-learning-top-logo.png"))
     print("gazeplay-learning-top-logo.png", logo.size, "->", result.size)
-
-    # Word alone, shown below the animated letters
-    word = word_image(font_path, "Learning", 120)
-    word.save(os.path.join(output, "learning.png"))
-    print("learning.png", word.size)
 
 
 if __name__ == "__main__":

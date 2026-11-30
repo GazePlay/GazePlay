@@ -99,7 +99,7 @@ The Windows installer is built with Inno Setup 6 (`./gradlew generateWindowsInst
 (`./gradlew generateWindowsInstallerInDocker`). It installs GazePlay Learning in its own folder
 (`AppId=GazePlayLearning`), next to a former GazePlay.
 
-The logo images (`logos/gazeplay-learning-top-logo.png`, `GazePlayLetters/learning.png`) are built by
+The logo image (`logos/gazeplay-learning-top-logo.png`) is built by
 `outils/logo/make_logo.py`, with the Fredoka font (SIL Open Font License 1.1, see `outils/logo/Fredoka-OFL.txt`).
 
 The menus ship two fonts, Andika and Fredoka (SIL Open Font License 1.1), and draw Material Symbols icons (Apache

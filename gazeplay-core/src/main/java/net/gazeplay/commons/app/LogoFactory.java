@@ -1,24 +1,15 @@
 package net.gazeplay.commons.app;
 
-import javafx.animation.Animation;
-import javafx.animation.PauseTransition;
-import javafx.animation.SequentialTransition;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 
 /**
- * Creates the logo shown at the top of the main screens: the animated letters, or the static image of GazePlay
- * Learning.
+ * Creates the logo shown at the top of the main screens: the static image of GazePlay Learning (the animated letters
+ * of the former versions were removed on 30/11/2026, used by no screen any more).
  */
-@Slf4j
 public class LogoFactory {
 
     @Getter
@@ -29,53 +20,6 @@ public class LogoFactory {
      * (SIL Open Font License 1.1); the images are built by outils/logo/make_logo.py.
      */
     final static String staticLogoImagePath = "data/common/images/logos/gazeplay-learning-top-logo.png";
-
-    final static String learningWordImagePath = "data/common/images/GazePlayLetters/learning.png";
-
-    private PauseTransition logoAnimationDelay;
-    private SequentialTransition logoAnimatedAnimationTransition;
-
-    /**
-     * @return the animated logo, a tenth of the height of the window, whose animation starts after a short delay
-     */
-    public Node createLogoAnimated(Stage stage) {
-        final double preferredHeight = stage.getHeight() * 0.1d;
-        log.info("preferredHeight = {}", preferredHeight);
-
-        GazePlayAnimatedLogo gazePlayAnimatedLogo = GazePlayAnimatedLogo.newInstance((int) preferredHeight);
-
-        // The animation starts on the JavaFX thread: it used to be created and played from a thread of its own
-        logoAnimationDelay = new PauseTransition(Duration.seconds(2));
-        logoAnimationDelay.setOnFinished(event -> {
-            logoAnimatedAnimationTransition = gazePlayAnimatedLogo.createAnimation();
-            logoAnimatedAnimationTransition.setCycleCount(Animation.INDEFINITE);
-            logoAnimatedAnimationTransition.play();
-        });
-        logoAnimationDelay.play();
-
-        // "Learning" below the animated GAZE PLAY letters
-        final ImageView learningWord = new ImageView(new Image(learningWordImagePath));
-        learningWord.setPreserveRatio(true);
-        learningWord.setFitHeight(preferredHeight * 0.45d);
-        final VBox logo = new VBox(gazePlayAnimatedLogo.getLetters(), learningWord);
-        logo.setAlignment(Pos.CENTER);
-        // Room above the letters, which bump upwards in the animation
-        logo.setPadding(new Insets(preferredHeight * 0.4d, 0, 0, 0));
-        logo.setStyle(gazePlayAnimatedLogo.getLetters().getStyle());
-        return logo;
-    }
-
-    /**
-     * Stops the animation of the animated logo, if any.
-     */
-    public void stopAnimation(){
-        if (logoAnimationDelay != null) {
-            logoAnimationDelay.stop();
-        }
-        if (logoAnimatedAnimationTransition != null) {
-            logoAnimatedAnimationTransition.stop();
-        }
-    }
 
     /**
      * @return the static logo, which follows the size of the window

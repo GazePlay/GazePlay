@@ -88,12 +88,12 @@ class ConfigurationTest {
         assertFalse(configuration.isGameDarkThemeEnabled(), "the menu still has its former value");
 
         configuration.reloadFromFile();
-        configuration.getWhereIsItDirProperty().set("another/path");
+        configuration.getMusicDirProperty().set("another/path");
 
         final Configuration read = ConfigurationSource.createFromPropertiesResource(testProperties);
         assertTrue(read.isGameDarkThemeEnabled());
         assertTrue(read.isDarkButtonsEnabled());
-        assertEquals("another/path", read.getWhereIsItDir());
+        assertEquals("another/path", read.getMusicDir());
     }
 
     /**
@@ -116,23 +116,29 @@ class ConfigurationTest {
         assertEquals(chosen, player.get(), 1e-9);
     }
 
+    /**
+     * The settings are saved with the keys read by no code any more (WHERE_IS_IT_DIR, removed from the code on
+     * 30/11/2026): a file is never emptied of what a former or a later version wrote in it.
+     */
     @Test
     void shouldStoreTheApplicationConfig() {
-        String oldPath = configuration.getWhereIsItDir();
+        String oldPath = configuration.getMusicDir();
         String newPath = "some/path";
 
-        configuration.getWhereIsItDirProperty().set(newPath);
+        configuration.getMusicDirProperty().set(newPath);
         configuration.saveConfigIgnoringExceptions();
 
+        final Properties saved = new Properties();
         try (InputStream is = Files.newInputStream(testProperties.toPath())) {
-            properties.load(is);
+            saved.load(is);
         } catch (IOException ie) {
             log.debug("Error in loading test properties: ", ie);
         }
 
-        assertEquals(newPath, properties.getProperty("WHERE_IS_IT_DIR"));
+        assertEquals(newPath, saved.getProperty("MUSIC_DIR"));
+        assertEquals("/Users/admin/GazePlay/whereisit", saved.getProperty("WHERE_IS_IT_DIR"));
 
-        configuration.getWhereIsItDirProperty().set(oldPath);
+        configuration.getMusicDirProperty().set(oldPath);
     }
 
     /**
@@ -363,11 +369,6 @@ class ConfigurationTest {
     }
 
     @Test
-    void shouldGetWhereIsItDir() {
-        assertEquals(properties.get("WHERE_IS_IT_DIR"), configuration.getWhereIsItDir());
-    }
-
-    @Test
     void shouldGetQuestionLength() {
         assertEquals(properties.get("QUESTION_LENGTH"), Long.toString(configuration.getQuestionLength()));
     }
@@ -454,10 +455,5 @@ class ConfigurationTest {
         assertEquals(newPicture, configuration.getUserPicture());
 
         configuration.setUserPicture(oldPicture);
-    }
-
-    @Test
-    void shouldGetIsLatestNewsDisplayForced() {
-        assertEquals(properties.get("DISPLAY_NEWS_FORCED"), configuration.isLatestNewsDisplayForced().toString());
     }
 }

@@ -65,7 +65,6 @@ class LegacyConfigurationKeysTest {
         assertEquals("mouse_control", configuration.getEyeTracker());
         assertEquals(900, configuration.getFixationLength());
         assertEquals("builtin:BLUE", configuration.getCssFile());
-        assertTrue(configuration.isLatestNewsDisplayForced());
         assertEquals(4000, configuration.getQuestionLength());
 
         configuration.setUserName("someone");
