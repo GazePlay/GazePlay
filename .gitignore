@@ -22,3 +22,6 @@ out
 /argsGazeplay.txt
 /GazePlay.properties
 gazeplay.log
+
+# Python
+__pycache__/
