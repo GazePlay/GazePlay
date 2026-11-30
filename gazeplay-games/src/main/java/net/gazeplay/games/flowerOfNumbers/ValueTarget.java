@@ -105,6 +105,9 @@ class ValueTarget extends Group {
         addEventFilter(GazeEvent.ANY, this::handle);
     }
 
+    /**
+     * The gaze or the mouse entering starts the fixation (once until it leaves); leaving stops it.
+     */
     private void handle(final Event e) {
         if (e.getEventType() == MouseEvent.MOUSE_ENTERED || e.getEventType() == GazeEvent.GAZE_ENTERED) {
             if (enabled && armed) {
@@ -116,6 +119,9 @@ class ValueTarget extends Group {
         }
     }
 
+    /**
+     * Starts the fixation, with its ring; at its end, the value is chosen.
+     */
     private void startFixation() {
         stopFixation();
         ring.setVisible(true);
@@ -131,6 +137,9 @@ class ValueTarget extends Group {
         fixation.playFromStart();
     }
 
+    /**
+     * Stops the fixation and hides its ring.
+     */
     private void stopFixation() {
         if (fixation != null) {
             fixation.stop();

@@ -215,6 +215,9 @@ public class EggGame implements GameLifeCycle {
         newEgg();
     }
 
+    /**
+     * @return a picture of the game, of the size of the egg
+     */
     private ImageView picture(final String name) {
         final ImageView view = new ImageView(new Image(FOLDER + "images/" + name + ".png"));
         view.setFitWidth(width);
@@ -222,6 +225,9 @@ public class EggGame implements GameLifeCycle {
         return view;
     }
 
+    /**
+     * Mixes a list with the random generator of the game (the same order in a replay).
+     */
     private void shuffle(final List<String> list) {
         for (int i = list.size() - 1; i > 0; i--) {
             final int j = random.nextInt(i + 1);
@@ -309,6 +315,9 @@ public class EggGame implements GameLifeCycle {
         showCount();
     }
 
+    /**
+     * Shows at the top the eggs hatched.
+     */
     private void showCount() {
         hud.getChildren().clear();
         final Group count = GameStyle.pill(gameContext.getTranslator().translate("EggHatched") + " " + hatched,
@@ -318,6 +327,9 @@ public class EggGame implements GameLifeCycle {
         hud.getChildren().add(count);
     }
 
+    /**
+     * The gaze or the mouse entering the egg starts the fixation; leaving it stops it.
+     */
     private void handle(final Event event) {
         if (event.getEventType() == GazeEvent.GAZE_ENTERED || event.getEventType() == MouseEvent.MOUSE_ENTERED) {
             looked = true;
@@ -328,6 +340,9 @@ public class EggGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Starts the fixation on the egg, which cracks it at its end (when the egg is ready).
+     */
     private void startFixation() {
         if (phase != Phase.READY) {
             return;
@@ -346,6 +361,9 @@ public class EggGame implements GameLifeCycle {
         fixation.playFromStart();
     }
 
+    /**
+     * Stops the fixation on the egg.
+     */
     private void stopFixation() {
         if (fixation != null) {
             fixation.stop();
@@ -400,6 +418,9 @@ public class EggGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Gives a crack of the shell its color and its width.
+     */
     private void styleCrack(final Polyline line) {
         line.setStroke(Color.web("#6B4E2E"));
         line.setStrokeWidth(Math.max(2, eggWidth * 0.018));

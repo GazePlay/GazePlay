@@ -55,6 +55,9 @@ public class WhereIsItGameLauncher implements IGameLauncher<Stats, IGameVariant>
         return gameVariant instanceof CustomWhereIsItVariant custom ? CustomGames.load(custom.getFolder()) : null;
     }
 
+    /**
+     * @return whether a game made by the user is played with hearts
+     */
     private static boolean hasLives(final IGameVariant gameVariant) {
         return gameVariant instanceof CustomWhereIsItVariant custom && custom.hasLives();
     }

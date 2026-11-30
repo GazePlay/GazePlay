@@ -489,6 +489,9 @@ public class WhereIsIt implements GameLifeCycle {
         return replayHint;
     }
 
+    /**
+     * Removes the hint about the button saying the question again, and its pulse.
+     */
     private void hideReplayHint() {
         if (hintPause != null) {
             hintPause.stop();
@@ -1096,6 +1099,9 @@ public class WhereIsIt implements GameLifeCycle {
         message(MultilinguismFactory.getSingleton().getTranslation("WII-error", language));
     }
 
+    /**
+     * Shows a message instead of the game (no game, or an error), in the middle of the screen.
+     */
     private void message(final String message) {
         gameContext.clear();
 

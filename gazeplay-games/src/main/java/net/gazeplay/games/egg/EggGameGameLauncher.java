@@ -62,6 +62,9 @@ public class EggGameGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return 3;
     }
 
+    /**
+     * @return what comes out of the eggs in a variant, animals by default
+     */
     static EggContent contentOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? EggContent.of(grouped.getSubGroup())
             : EggContent.ANIMALS;

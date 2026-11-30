@@ -60,16 +60,25 @@ public class ShooterGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         }
     }
 
+    /**
+     * @return the theme of a variant, the Biboules by default
+     */
     static ShooterTheme themeOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? ShooterTheme.of(grouped.getSubGroup())
             : ShooterTheme.BIBOULES;
     }
 
+    /**
+     * @return how a target is shot in a variant: at once by default, or by a fixation
+     */
     static ShooterShot shotOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? ShooterShot.of(grouped.getGroup())
             : ShooterShot.AT_ONCE;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static ShooterEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? ShooterEnd.of(grouped.getValue())
             : ShooterEnd.ENDLESS;

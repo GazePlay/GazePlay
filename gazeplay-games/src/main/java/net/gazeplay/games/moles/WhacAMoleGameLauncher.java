@@ -42,26 +42,41 @@ public class WhacAMoleGameLauncher implements IGameLauncher<Stats, IGameVariant>
         return game(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant: its targets, its level, its end and how a target is hit
+     */
     private static Moles game(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                               final double gameSeed) {
         return new Moles(gameContext, stats, targetOf(gameVariant), levelOf(gameVariant), hitOf(gameVariant),
             endOf(gameVariant), gameSeed);
     }
 
+    /**
+     * @return the targets of a variant, the moles by default
+     */
     static MolesTarget targetOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? MolesTarget.of(grouped.getGroup())
             : MolesTarget.MOLES;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static MolesLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? MolesLevel.of(grouped.getSubGroup())
             : MolesLevel.NORMAL;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static MolesEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? MolesEnd.of(grouped.getValue()) : MolesEnd.ENDLESS;
     }
 
+    /**
+     * @return how a target is hit in a variant: at once by default, or by a fixation
+     */
     static MolesHit hitOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped && !grouped.getExtras().isEmpty()
             ? MolesHit.of(grouped.getExtras().get(0)) : MolesHit.AT_ONCE;

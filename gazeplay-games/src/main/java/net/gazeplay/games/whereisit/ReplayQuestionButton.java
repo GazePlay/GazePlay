@@ -80,6 +80,9 @@ class ReplayQuestionButton extends Group {
         addEventFilter(GazeEvent.ANY, handler);
     }
 
+    /**
+     * The gaze or the mouse entering starts the fixation (once until it leaves); leaving stops it.
+     */
     private void handle(final Event e) {
         if (e.getEventType() == MouseEvent.MOUSE_ENTERED || e.getEventType() == GazeEvent.GAZE_ENTERED) {
             if (armed) {
@@ -91,6 +94,9 @@ class ReplayQuestionButton extends Group {
         }
     }
 
+    /**
+     * Starts the fixation, with its arc; at its end, the question is said again.
+     */
     private void startFixation() {
         stopFixation();
         fixationTimeline = new Timeline(
@@ -111,6 +117,9 @@ class ReplayQuestionButton extends Group {
         fixationTimeline.playFromStart();
     }
 
+    /**
+     * Stops the fixation and empties its arc.
+     */
     private void stopFixation() {
         if (fixationTimeline != null) {
             fixationTimeline.stop();

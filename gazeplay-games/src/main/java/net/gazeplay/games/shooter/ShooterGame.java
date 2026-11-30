@@ -155,6 +155,9 @@ public class ShooterGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return the path of a file of the theme
+     */
     private String path(final String name) {
         return "data/shooter/" + theme.getFolder() + "/" + name;
     }
@@ -240,6 +243,9 @@ public class ShooterGame implements GameLifeCycle {
         aimAt(x, y);
     }
 
+    /**
+     * Turns the gun towards a point, at most 75° on each side.
+     */
     private void aimAt(final double x, final double y) {
         final double angle = Math.toDegrees(Math.atan2(x - width / 2, height - y));
         gun.setRotate(Math.max(-75, Math.min(75, angle)));
@@ -256,6 +262,9 @@ public class ShooterGame implements GameLifeCycle {
         box.setLayoutY(top + Math.sin(time * 0.9) * height * 0.03);
     }
 
+    /**
+     * Shows at the top the targets hit (out of the targets of the game, when it has an end).
+     */
     private void showScore() {
         hud.getChildren().clear();
         String text = gameContext.getTranslator().translate("ShooterScore") + " " + score;
@@ -325,6 +334,9 @@ public class ShooterGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen, once.
+     */
     private void finish() {
         if (phase != Phase.PLAY) {
             return;

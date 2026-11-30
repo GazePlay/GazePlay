@@ -336,6 +336,9 @@ public class Moles implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows a star over a hole for a moment (a target hit).
+     */
     private void playStar(final Hole hole) {
         final double outer = hole.size * 0.42;
         final double inner = outer * 0.5;
@@ -371,6 +374,9 @@ public class Moles implements GameLifeCycle {
         animation.play();
     }
 
+    /**
+     * Shows at the top the targets hit.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;
@@ -390,6 +396,9 @@ public class Moles implements GameLifeCycle {
         }
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen, once.
+     */
     private void win() {
         if (phase != Phase.PLAY) {
             return;

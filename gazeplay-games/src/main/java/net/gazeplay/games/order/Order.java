@@ -262,6 +262,9 @@ public class Order implements GameLifeCycle {
         gazeNodes.add(node);
     }
 
+    /**
+     * Stops following the gaze on a node.
+     */
     private void forget(final Node node) {
         gameContext.getGazeDeviceManager().removeEventFilter(node);
         gazeNodes.remove(node);
@@ -336,6 +339,9 @@ public class Order implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the target looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null || looked.found) {
             return;
@@ -361,6 +367,9 @@ public class Order implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a target: its fixation starts again from zero.
+     */
     void lookAt(final Target target) {
         if (looked == target) {
             return;
@@ -374,6 +383,9 @@ public class Order implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a target: its fixation stops.
+     */
     void lookAway(final Target target) {
         if (looked == target) {
             looked = null;
@@ -420,6 +432,9 @@ public class Order implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Says how the game ends, shown for a while before the statistics.
+     */
     private void endGame(final String key) {
         final Group pill = GameStyle.pill(gameContext.getTranslator().translate(key), height * 0.05);
         pill.setLayoutX((width - pill.getBoundsInLocal().getWidth()) / 2);
@@ -430,6 +445,9 @@ public class Order implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation after a "Bravo".
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -445,6 +463,9 @@ public class Order implements GameLifeCycle {
         return bravo;
     }
 
+    /**
+     * Shows at the top the hearts (when chosen), the rounds and the targets found.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;

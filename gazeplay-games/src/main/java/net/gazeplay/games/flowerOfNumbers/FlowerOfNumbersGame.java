@@ -315,6 +315,9 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
         return sums;
     }
 
+    /**
+     * Adds the sums made by adding up to a number of places of the values, from one of them, each value once.
+     */
     private static void reach(final int[] values, final int from, final int places, final int sum,
                               final Set<Integer> sums) {
         sums.add(sum);
@@ -420,6 +423,9 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
         card(Petal.DICE, 3, false, 84, 84, 8, RIGHT_X, y);
     }
 
+    /**
+     * @return the numbers from 1 to a last one
+     */
     private static int[] range(final int last) {
         final int[] values = new int[last];
         for (int i = 0; i < last; i++) {
@@ -508,6 +514,9 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
         return text;
     }
 
+    /**
+     * @return a picture of the game of a size, its image loaded once
+     */
     private ImageView picture(final String name, final double width, final double height) {
         final Image image = images.computeIfAbsent(name, key -> new Image(FOLDER + "images/" + key + ".png"));
         final ImageView view = new ImageView(image);
@@ -761,6 +770,9 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
         wasOver = over;
     }
 
+    /**
+     * Shakes a node from side to side (a wrong choice).
+     */
     private static void shake(final Node node) {
         final TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
         shake.setFromX(0);

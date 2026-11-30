@@ -58,6 +58,9 @@ public class OrderGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return game;
     }
 
+    /**
+     * @return the level of a variant, five targets by default (an old variant gives the level of its number of targets)
+     */
     static OrderLevel levelOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return OrderLevel.of(grouped.getSubGroup());
@@ -68,6 +71,9 @@ public class OrderGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return OrderLevel.FIVE;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static OrderEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? OrderEnd.of(grouped.getValue()) : OrderEnd.ENDLESS;
     }
