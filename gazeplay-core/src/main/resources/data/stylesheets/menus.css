@@ -1791,3 +1791,19 @@
     -fx-border-radius: 999;
     -fx-cursor: hand;
 }
+
+/* The screen of the menu while a game starts (LoadingContext, point A11 of 30/11/2026): the colors of the theme */
+.gp-menu.gp-loading {
+    -fx-background-color: -gp-bg;
+}
+
+.gp-menu .gp-loading-title {
+    -fx-font-family: "Fredoka SemiBold";
+    -fx-font-size: 30pt;
+    -fx-text-fill: -gp-text;
+}
+
+.gp-menu .gp-loading-text {
+    -fx-font-size: 18pt;
+    -fx-text-fill: -gp-text-muted;
+}

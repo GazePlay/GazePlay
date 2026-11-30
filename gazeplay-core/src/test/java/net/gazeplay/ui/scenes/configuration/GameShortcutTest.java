@@ -44,6 +44,20 @@ class GameShortcutTest {
             GameShortcut.arguments("cp", List.of(), "", "Ninja", new DimensionGameVariant(2, 3)));
     }
 
+    /**
+     * A shortcut shows the loading screen of Java (point A11 of 30/11/2026) when the distribution has it next to the jar.
+     */
+    @Test
+    void shouldShowTheLoadingScreenOfTheDistribution(@TempDir File lib) throws Exception {
+        File jar = new File(lib, "gazeplay-core-1.11.10.jar");
+        assertTrue(GameShortcut.jvmOptions(jar).stream().noneMatch(option -> option.startsWith("-splash:")));
+
+        File splash = new File(lib, "splash.png");
+        assertTrue(splash.createNewFile());
+        List<String> options = GameShortcut.jvmOptions(jar);
+        assertEquals("-splash:\"" + splash.getAbsolutePath() + "\"", options.get(0));
+    }
+
     @Test
     void shouldNameTheShortcutAfterGazePlayAndTheGame() {
         assertEquals("GazePlay - Tartes à la crème", GameShortcut.label("Tartes à la crème"));

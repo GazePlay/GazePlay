@@ -16,7 +16,7 @@
 
 ; The options of the Java command of gazeplay-learning-windows.bat, to keep the same; in a parameter of the script, a
 ; quote is written twice
-#define LaunchParameters "-cp """"{app}\\lib\\*"""" -Xms256m -Xmx1g --enable-native-access=javafx.graphics,javafx.media,ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -Dlogging.appender.console.level=OFF net.gazeplay.GazePlayLauncher"
+#define LaunchParameters "-splash:""""{app}\\lib\\splash.png"""" -cp """"{app}\\lib\\*"""" -Xms256m -Xmx1g --enable-native-access=javafx.graphics,javafx.media,ALL-UNNAMED --sun-misc-unsafe-memory-access=allow -Dlogging.appender.console.level=OFF net.gazeplay.GazePlayLauncher"
 
 [Setup]
 ; Not "GazePlay": GazePlay Learning is installed next to a former GazePlay, which is left as it is

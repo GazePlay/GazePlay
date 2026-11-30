@@ -3,6 +3,7 @@ package net.gazeplay.ui.scenes.gamemenu;
 import net.gazeplay.GameSpec;
 import net.gazeplay.GameSummary;
 import net.gazeplay.GazePlayLauncher;
+import net.gazeplay.commons.ui.Translator;
 import net.gazeplay.commons.utils.games.BackgroundMusicManager;
 import net.gazeplay.ui.MusicControl;
 import net.gazeplay.ui.scenes.ingame.GameContext;
@@ -18,6 +19,7 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import java.util.List;
 
 import net.gazeplay.commons.gamevariants.DimensionGameVariant;
+import net.gazeplay.commons.gamevariants.GazeplayEvalGameVariant;
 import net.gazeplay.commons.gamevariants.GroupedGameVariant;
 import net.gazeplay.commons.gamevariants.IGameVariant;
 
@@ -124,4 +126,19 @@ class GameMenuControllerTest {
         assertEquals(ProcessBuilder.Redirect.INHERIT, withConsole.redirectInput());
     }
 
+
+    /**
+     * The loading screen names the game, or the evaluation, starting (point A11 of 30/11/2026).
+     */
+    @Test
+    void shouldNameTheGameOrTheEvaluationOnTheLoadingScreen() {
+        Translator translator = org.mockito.Mockito.mock(Translator.class);
+        when(translator.translate("TrainSwitches")).thenReturn("Aiguillages");
+        assertEquals("Aiguillages", GameMenuController.loadingTitle(translator, "TrainSwitches", null));
+        assertEquals("Tests sons et vidéos", GameMenuController.loadingTitle(translator, "GazePlayEval",
+            new GazeplayEvalGameVariant("Tests sons et vidéos")));
+        assertTrue(GameMenuController.isEvaluation("GazePlayEval"));
+        assertTrue(GameMenuController.isEvaluation("GazePlayEvalTest"));
+        assertFalse(GameMenuController.isEvaluation("TrainSwitches"));
+    }
 }

@@ -63,6 +63,23 @@ public class GazePlayLauncher {
     }
 
     /**
+     * @return the options giving the JVM of a game the modules of this JVM: JavaFX is a module when GazePlay is started
+     *   by {@code ./gradlew run} (javafx plugin), and the game, given the class path only, stopped at once without
+     *   JavaFX (30/11/2026); none in a distribution, where JavaFX is in the runtime or on the class path
+     */
+    public static List<String> modulePathOptions() {
+        return modulePathOptions(System.getProperty("jdk.module.path"), ModuleLayer.boot().modules().stream()
+            .map(Module::getName).filter(name -> name.startsWith("javafx.")).sorted().toList());
+    }
+
+    static List<String> modulePathOptions(final String modulePath, final List<String> javaFxModules) {
+        if (modulePath == null || modulePath.isBlank() || javaFxModules.isEmpty()) {
+            return List.of();
+        }
+        return List.of("--module-path", modulePath, "--add-modules", String.join(",", javaFxModules));
+    }
+
+    /**
      * @return the Java program starting the JVM of a game: javaw when this JVM is a javaw (the shortcuts of the Windows
      *   installer), since java would open a terminal for each game when there is none to share; java otherwise
      */

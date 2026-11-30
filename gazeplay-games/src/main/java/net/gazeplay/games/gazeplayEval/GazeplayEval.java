@@ -303,17 +303,12 @@ public class GazeplayEval implements GameLifeCycle {
         attempts.clear();
         layouts.clear();
         installHandlers();
-        if (!hasVideos()) {
-            begin();
-            return;
+        // FFmpeg gets ready while the examiner fills the form: it delayed the form by several seconds (review of
+        // 30/11/2026); only the first screen waits for it, if it is not ready yet (startWhenVideosReady)
+        if (hasVideos()) {
+            EvalVideoPlayer.preload();
         }
-        // The first screen waits for FFmpeg: its time must not run while a video gets ready (nor a message about it)
-        int thisLaunch = ++launches;
-        EvalVideoPlayer.preload().whenComplete((result, error) -> Platform.runLater(() -> {
-            if (thisLaunch == launches) {
-                begin();
-            }
-        }));
+        begin();
     }
 
     private boolean hasVideos() {
@@ -323,10 +318,30 @@ public class GazeplayEval implements GameLifeCycle {
 
     private void begin() {
         if (test || definition.participantFields().isEmpty()) {
-            startSession(new LinkedHashMap<>());
+            startWhenVideosReady(new LinkedHashMap<>());
         } else {
             showForm();
         }
+    }
+
+    /**
+     * Starts the session at once, or once FFmpeg is loaded when the evaluation has videos: the time of the first screen
+     * must not run while a video gets ready (nor a message about it). Meanwhile "Preparing the videos…" is shown.
+     */
+    private void startWhenVideosReady(Map<String, String> participant) {
+        if (!hasVideos() || EvalVideoPlayer.preload().isDone()) {
+            startSession(participant);
+            return;
+        }
+        phase = Phase.MESSAGE;
+        gameContext.getChildren().add(centeredCard(translate("EvalPreparingVideos"), unit() * 3.6));
+        int thisLaunch = ++launches;
+        EvalVideoPlayer.preload().whenComplete((result, error) -> Platform.runLater(() -> {
+            if (thisLaunch == launches) {
+                gameContext.clear();
+                startSession(participant);
+            }
+        }));
     }
 
     // ----------------------------------------------------------------------------------------------------------------
@@ -410,7 +425,7 @@ public class GazeplayEval implements GameLifeCycle {
             participant.put(definition.participantFields().get(i), participantFields.get(i).getText().trim());
         }
         gameContext.clear();
-        startSession(participant);
+        startWhenVideosReady(participant);
     }
 
     private void startSession(Map<String, String> participant) {

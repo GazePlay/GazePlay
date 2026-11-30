@@ -226,6 +226,13 @@ def licenseReportContents = copySpec {
 distributions {
     main {
         distributionBaseName = distributionName
+        contents {
+            // The loading screen shown by Java while GazePlay starts (option -splash of the launch scripts, of the
+            // shortcuts of the installer and of the shortcuts of the games), made by gradle/images/make_splash.py
+            from("gazeplay-dist/src/main/splash/splash.png") {
+                into 'lib'
+            }
+        }
     }
 
     noJRE {
@@ -421,6 +428,11 @@ application {
     mainClass = 'net.gazeplay.GazePlayLauncher'
     // See GazePlayLauncher.jvmOptions
     applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow']
+}
+
+// The loading screen of the distributions also when GazePlay is started from the sources (./gradlew run)
+tasks.named('run') {
+    jvmArgs "-splash:${file('gazeplay-dist/src/main/splash/splash.png').absolutePath}"
 }
 
 defaultTasks 'clean', 'build'

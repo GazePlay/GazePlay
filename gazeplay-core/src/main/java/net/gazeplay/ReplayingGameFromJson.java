@@ -400,7 +400,8 @@ public class ReplayingGameFromJson {
             @Override
             public Void call() {
                 gazePlay.getPrimaryScene().setCursor(Cursor.WAIT);
-                gazePlay.getPrimaryScene().setRoot(new LoadingContext(gazePlay));
+                gazePlay.getPrimaryScene().setRoot(new LoadingContext(gazePlay,
+                    currentGameNameCode == null ? null : gazePlay.getTranslator().translate(currentGameNameCode)));
                 return null;
             }
         };
@@ -427,6 +428,8 @@ public class ReplayingGameFromJson {
         // The same GazePlay folder as the menu: the game does not look for it, nor move it, again
         commands.add("-D" + GazePlayDirectories.GAZEPLAY_FOLDER_PROPERTY + "="
             + GazePlayDirectories.getGazePlayFolder().getAbsolutePath());
+        // JavaFX as a module when the menu has it so (./gradlew run)
+        commands.addAll(GazePlayLauncher.modulePathOptions());
         commands.addAll(Arrays.asList("-cp", classpath, GazePlayLauncher.class.getName()));
 
         String user = ActiveConfigurationContext.getInstance().getUserName();

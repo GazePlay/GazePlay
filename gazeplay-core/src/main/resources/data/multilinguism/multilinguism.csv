@@ -924,6 +924,9 @@ Replay,Përsëritje,اعادتها,Паўтор,重播,Wiederholung,Επανάλ
 Logout,Shkyç,تسجيل خروج,Выйсці з сістэмы,登出,Ausloggen,Αποσύνδεση,Logout,Kirjautua ulos,Déconnexion,लॉग आउट,Odjavite se,Keluar,Disconnettersi,ログアウト,Uitloggen,Wyloguj,Sair,Выйти,Cerrar sesión,Đăng xuất,Log keluar
 Exit,Dilni,مخرج,Выхад,出口,Ausgang,Εξοδος,Exit,Poistu,Quitter,बाहर निकलना,Izlaz,Keluar,Uscita,出口,Uitgang,Wyjście,Saída,Выход,Salida,Lối ra,Keluar
 Loading...,,,Загрузка,,,,Loading...,,Chargement...,,,,,,,,,Загрузка,,,
+LoadingGame,,,,,,,Loading the game…,,Chargement du jeu…,,,,,,,,,,,,
+LoadingEvaluation,,,,,,,Loading the evaluation…,,Chargement de l'évaluation…,,,,,,,,,,,,
+EvalPreparingVideos,,,,,,,Preparing the videos…,,Préparation des vidéos…,,,,,,,,,,,,
 
 # SETTING SECTIONS
 HeatMapSettings,,,Налады цеплавой карты,眼动追踪地图设置,,,HeatMap Settings,,Paramètres de la carte de chaleur,,,,,,,,,Настройки тепловой карты,,,

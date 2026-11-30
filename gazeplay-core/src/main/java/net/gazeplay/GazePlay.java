@@ -124,7 +124,8 @@ public class GazePlay {
         translator.setFormalAddress(true);
         ModeSelectionContext modeSelectionContext = screens.newModeSelectionContext();
         modeSelectionContext.setUpOnStage(primaryScene);
-        primaryStage.show();
+        // After the loading screen of Java, kept at least 5 s at startup (point A11)
+        StartupSplash.whenReady(primaryStage::show);
     }
 
     /**
@@ -198,7 +199,7 @@ public class GazePlay {
 
         userProfileScreen = screens.newUserProfileContext();
         userProfileScreen.setUpOnStage(primaryScene);
-        primaryStage.show();
+        StartupSplash.whenReady(primaryStage::show);
     }
 
     /**

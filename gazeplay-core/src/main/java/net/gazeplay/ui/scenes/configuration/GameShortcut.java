@@ -36,7 +36,7 @@ public final class GameShortcut {
         ShellLink link = ShellLink.createLink(
                 System.getProperty("java.home") + File.separator + "bin" + File.separator + "javaw.exe")
             .setCMDArgs(arguments(classpath(code, System.getProperty("java.class.path")),
-                GazePlayLauncher.jvmOptions(), user, game, variant));
+                jvmOptions(code), user, game, variant));
         link.setWorkingDir(bin.isDirectory() ? bin.getAbsolutePath() : new File("").getAbsolutePath());
         File icon = icon(bin);
         if (icon != null) {
@@ -47,6 +47,25 @@ public final class GameShortcut {
         File shortcut = new File(folder, fileName(label));
         link.saveTo(shortcut.getAbsolutePath());
         return shortcut;
+    }
+
+    /**
+     * Name of the loading screen of Java, in the folder lib of a distribution (gazeplay-dist/src/main/splash).
+     */
+    static final String SPLASH_NAME = "splash.png";
+
+    /**
+     * @return the options of the JVM of the shortcut: those of the JVM of a game, after the loading screen shown by Java
+     *   while GazePlay starts (point A11 of 30/11/2026), when the distribution has it next to the jar of GazePlay
+     */
+    static List<String> jvmOptions(File code) {
+        final List<String> options = new ArrayList<>();
+        final File splash = new File(code.getParentFile(), SPLASH_NAME);
+        if (splash.isFile()) {
+            options.add("-splash:" + quoted(splash.getAbsolutePath()));
+        }
+        options.addAll(GazePlayLauncher.jvmOptions());
+        return options;
     }
 
     /**

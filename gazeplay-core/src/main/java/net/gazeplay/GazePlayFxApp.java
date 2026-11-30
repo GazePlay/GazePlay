@@ -193,9 +193,12 @@ public class GazePlayFxApp extends Application {
                                     new BorderPane(),
                                     selectedGameSpec.getGameVariantGenerator().getVariantChooseText());
                                 dialog.setTitle(selectedGameNameCode);
-                                dialog.show();
-                                dialog.toFront();
-                                dialog.setAlwaysOnTop(true);
+                                // A shortcut of a game: its variants after the loading screen (point A11)
+                                StartupSplash.whenReady(() -> {
+                                    dialog.show();
+                                    dialog.toFront();
+                                    dialog.setAlwaysOnTop(true);
+                                });
                                 displayStageAtTheEnd = false;
                             }
                         }
@@ -214,9 +217,11 @@ public class GazePlayFxApp extends Application {
                                 new BorderPane(),
                                 selectedGameSpec.getGameVariantGenerator().getVariantChooseText());
                             dialog.setTitle(selectedGameNameCode);
-                            dialog.show();
-                            dialog.toFront();
-                            dialog.setAlwaysOnTop(true);
+                            StartupSplash.whenReady(() -> {
+                                dialog.show();
+                                dialog.toFront();
+                                dialog.setAlwaysOnTop(true);
+                            });
                             displayStageAtTheEnd = false;
                         }
                     }
@@ -237,7 +242,7 @@ public class GazePlayFxApp extends Application {
             if (!primaryStage.isFullScreen()) {
                 primaryStage.centerOnScreen();
             }
-            primaryStage.show();
+            StartupSplash.whenReady(primaryStage::show);
         }
         log.info("Window: x = {}, y = {}, {} x {}, full screen = {}", primaryStage.getX(), primaryStage.getY(),
             primaryStage.getWidth(), primaryStage.getHeight(), primaryStage.isFullScreen());

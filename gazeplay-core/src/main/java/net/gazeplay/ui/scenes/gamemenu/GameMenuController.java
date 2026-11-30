@@ -13,8 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import net.gazeplay.*;
 import net.gazeplay.commons.configuration.ActiveConfigurationContext;
 import net.gazeplay.commons.configuration.Configuration;
+import net.gazeplay.commons.gamevariants.GazeplayEvalGameVariant;
 import net.gazeplay.commons.gamevariants.IGameVariant;
 import net.gazeplay.commons.gamevariants.UserImagesVariant;
+import net.gazeplay.commons.ui.Translator;
 import net.gazeplay.commons.utils.games.BackgroundMusicManager;
 import net.gazeplay.commons.utils.games.GazePlayDirectories;
 import net.gazeplay.commons.utils.stats.Stats;
@@ -113,7 +115,11 @@ public class GameMenuController {
         IGameVariant gameVariant
     ) {
         gazePlay.getPrimaryScene().setCursor(Cursor.WAIT);
-        gazePlay.getPrimaryScene().setRoot(new LoadingContext(gazePlay));
+        // The name of the game on the loading screen, the one of the evaluation for GazePlay Eval (point A11 of
+        // 30/11/2026)
+        final String nameCode = selectedGameSpec.getGameSummary().getNameCode();
+        gazePlay.getPrimaryScene().setRoot(new LoadingContext(gazePlay,
+            loadingTitle(gazePlay.getTranslator(), nameCode, gameVariant), isEvaluation(nameCode)));
         ProcessBuilder builder;
 
         int height = 0;
@@ -144,21 +150,51 @@ public class GameMenuController {
             }
 
             // The menu is rebuilt on the JavaFX thread: from this thread, its CSS raced with the pulse
-            Platform.runLater(() -> {
-                ((LoadingContext) gazePlay.getPrimaryScene().getRoot()).stopAnimation();
-                gazePlay.getPrimaryScene().setCursor(Cursor.DEFAULT);
-                gazePlay.onReturnToMenu();
-            });
+            Platform.runLater(() -> returnToMenuAfterLoading(gazePlay));
         });
 
         displayLoadingContextThread.start();
 
         try {
             final Process game = shareOutput(builder, GazePlayLauncher.runsWithoutConsole()).start();
-            // The settings changed in the game are read again when it ends (24/11/2026)
-            game.onExit().thenRun(() -> Platform.runLater(gazePlay::onGameProcessEnded));
+            // The settings changed in the game are read again when it ends (24/11/2026); a game closed within the 6
+            // seconds shows the menu at once, not the loading screen until then (point A11 of 30/11/2026)
+            game.onExit().thenRun(() -> Platform.runLater(() -> {
+                returnToMenuAfterLoading(gazePlay);
+                gazePlay.onGameProcessEnded();
+            }));
         } catch (Exception e) {
             log.error("Cannot start the game process", e);
+        }
+    }
+
+    /**
+     * @return the title of the loading screen of a game: the name of the evaluation for GazePlay Eval, the name of the
+     *   game otherwise
+     */
+    static String loadingTitle(Translator translator, String nameCode, IGameVariant variant) {
+        if (variant instanceof GazeplayEvalGameVariant evaluation) {
+            return evaluation.getLabel(translator);
+        }
+        return translator.translate(nameCode);
+    }
+
+    /**
+     * @return whether a game of the catalog is GazePlay Eval or GazePlay Eval Test
+     */
+    static boolean isEvaluation(String nameCode) {
+        return nameCode != null && nameCode.startsWith("GazePlayEval");
+    }
+
+    /**
+     * Shows the menu again, if the loading screen is still shown (the game was closed, or 6 seconds have passed): once
+     * only, whichever comes first.
+     */
+    static void returnToMenuAfterLoading(GazePlay gazePlay) {
+        if (gazePlay.getPrimaryScene().getRoot() instanceof LoadingContext loading) {
+            loading.stopAnimation();
+            gazePlay.getPrimaryScene().setCursor(Cursor.DEFAULT);
+            gazePlay.onReturnToMenu();
         }
     }
 
@@ -187,6 +223,8 @@ public class GameMenuController {
         // The same GazePlay folder as the menu: the game does not look for it, nor move it, again
         commands.add("-D" + GazePlayDirectories.GAZEPLAY_FOLDER_PROPERTY + "="
             + GazePlayDirectories.getGazePlayFolder().getAbsolutePath());
+        // JavaFX as a module when the menu has it so (./gradlew run)
+        commands.addAll(GazePlayLauncher.modulePathOptions());
         commands.addAll(Arrays.asList("-cp", classpath, GazePlayLauncher.class.getName()));
 
         String user = ActiveConfigurationContext.getInstance().getUserName();

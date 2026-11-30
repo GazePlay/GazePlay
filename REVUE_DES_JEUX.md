@@ -126,7 +126,14 @@ rien n'est corrigé.
 - A9. **Fait** (anglais : « Game duration », « Time spent searching »). Écran des statistiques : « Durée de la partie » (ancien « Temps de jeu actif ») et « Temps passé à chercher »
   (ancien « Temps effectif de jeu »), aide comprise.
 - A10. **Fait** (« Copycat – syncopika » pour la musique livrée, « titre – artiste » mis à jour quand le fichier est lu). Lecteur de musique : le vrai titre de la musique.
-- A11. Écran de chargement au lancement (demande du mainteneur du 30/11/2026 : l'application met du temps à
+- A11. **Fait** (vérifié par le mainteneur avec l'installeur) : image fixe de Java (`splash.png`, `make_splash.py`)
+  remplacée dès que JavaFX tourne par la même fenêtre animée (`SplashView`, `BibouleDots` ; l'image animée de Java
+  ramait), au moins 5 s au démarrage et à l'ouverture d'un raccourci de jeu (`StartupSplash`) ; écran du menu au
+  lancement d'une partie refait (`LoadingContext` : nom du jeu ou de l'évaluation, « Chargement du jeu… » ou « de
+  l'évaluation… ») ; retour au menu dès la fin de la partie (plus d'attente des 6 s après Alt+F4) ; formulaire d'Eval
+  affiché sans attendre FFmpeg (chargé pendant la saisie, « Préparation des vidéos… » s'il ne l'est pas encore) ;
+  parties lancées depuis `gradlew run` : JavaFX transmis en module (elles s'arrêtaient sans message). Pas sur macOS
+  (écran de Java et JavaFX mal assortis, non essayé). Écran de chargement au lancement (demande du mainteneur du 30/11/2026 : l'application met du temps à
   s'afficher, on croit que rien ne s'est passé) : écran de démarrage de Java (`-splash:`, affiché avant notre code,
   GIF animé possible, fermé à l'affichage du menu), à ajouter à tous les lancements (installeur, `.bat`, raccourcis
   des jeux, autres systèmes). Animation sans pourcentage recommandée (une barre qui avance doit dire vrai). **Maquette
@@ -134,6 +141,15 @@ rien n'est corrigé.
   temps réels dans `gazeplay.log` (démarrage de l'application, d'une partie). Même attente constatée par le mainteneur
   entre « Lancer une évaluation » et l'affichage du formulaire du participant (même cause supposée : la JVM de la
   partie démarre ; à mesurer aussi, avec la lecture de l'évaluation).
+  **30/11 après-midi** : mesures sur le PC du mainteneur (application installée, Windows déjà chargé, 3 essais
+  chacun, du lancement de `javaw` à la fenêtre titrée) : menu 1,74 à 1,84 s, partie de Memory 2,03 à 2,23 s
+  (dont environ 1,5 s de notre code d'après `gazeplay.log`) ; démarrage à froid (après un redémarrage) non mesuré.
+  **Décision du mainteneur : au moins 5 s d'écran de chargement**, obligatoires. Maquette (4 écrans : barre qui va et
+  vient, Biboule qui saute, trois points, version d'une partie) : https://claude.ai/artifact/FrRyAd6LQRvt9vnqA4yorJ
+  Choix du mainteneur : **E, mélange de B et C** (la Biboule saute d'un point à l'autre, chaque point s'allume quand
+  elle s'y pose, « Chargement en cours… ») ; **5 s minimum au démarrage seulement**, l'ouverture d'un raccourci de jeu
+  comprise ; au lancement d'une partie depuis le menu, l'écran D (nom du jeu, « Chargement du jeu… ») le temps du
+  chargement seulement. Maquette E à valider avant de coder.
 - Gardés tels quels : les interrupteurs (sens et libellés), la vidéo éteinte par défaut, l'import des évaluations
   depuis le menu seulement ; 800 × 600 : issue #1743 ; numéro 2.0 à la toute fin.
 
