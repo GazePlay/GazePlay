@@ -44,6 +44,9 @@ public final class HeatMapGrid {
         }
     }
 
+    /**
+     * Adds one point to a cell of the grid; nothing outside it.
+     */
     private void increment(final int row, final int column) {
         if (row >= 0 && column >= 0 && row < counts.length && column < counts[0].length) {
             counts[row][column]++;

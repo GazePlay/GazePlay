@@ -95,6 +95,9 @@ public final class ReplayDataFormat {
         return version >= 2 ? swapCoordinates(inFile) : new ArrayList<>(inFile);
     }
 
+    /**
+     * @return copies of the sequences whose points have their x and y swapped (R11: in memory, x holds Y and y holds X)
+     */
     private static ArrayList<LinkedList<FixationPoint>> swapCoordinates(final List<LinkedList<FixationPoint>> sequences) {
         final ArrayList<LinkedList<FixationPoint>> result = new ArrayList<>();
         for (final LinkedList<FixationPoint> sequence : sequences) {
