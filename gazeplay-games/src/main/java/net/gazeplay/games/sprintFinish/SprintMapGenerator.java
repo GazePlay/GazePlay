@@ -63,6 +63,9 @@ public final class SprintMapGenerator {
         return map;
     }
 
+    /**
+     * @return a map drawn at random from a model, with a number of dogs; the caller checks that it can be played
+     */
     private static SprintMap attempt(final Model model, final int dogs, final int index,
                                      final ReplayablePseudoRandom random) {
         final Cell cat = new Cell(random.nextInt(2), 1 + random.nextInt(5));

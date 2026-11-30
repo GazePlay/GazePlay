@@ -496,6 +496,9 @@ public class Letters implements GameLifeCycle {
         return right < 0 ? whole : new Rectangle2D(left, top, right - left + 1.0, bottom - top + 1.0);
     }
 
+    /**
+     * @return whether a pixel belongs to the margin of a picture: transparent or almost white
+     */
     private static boolean isMargin(final int argb) {
         final boolean transparent = (argb >>> 24) < 16;
         // Almost white too: the edges of a JPEG picture
@@ -503,6 +506,10 @@ public class Letters implements GameLifeCycle {
         return transparent || white;
     }
 
+    /**
+     * @return the next picture under the cards: an animal, or a picture of the user that can be read (another than the
+     *   last one)
+     */
     private Image nextImage() {
         if (pictures == LettersPictures.ANIMALS) {
             return animals.pickRandomImage();
@@ -561,12 +568,19 @@ public class Letters implements GameLifeCycle {
         return text;
     }
 
+    /**
+     * @return the font of the small letters, the title font when it cannot be loaded
+     */
     private static Font smallFont(final double size) {
         final var url = Letters.class.getClassLoader().getResource(SMALL_FONT);
         final Font font = url == null ? null : Font.loadFont(url.toExternalForm(), size);
         return font != null ? font : GameStyle.titleFont(size);
     }
 
+    /**
+     * Shows at the top the pictures uncovered (out of the pictures of the game, when it has an end), the hearts, and
+     * the hint of the loudspeaker.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double margin = height * 0.025;
@@ -621,6 +635,9 @@ public class Letters implements GameLifeCycle {
         hintLeft = HINT_SHOWN;
     }
 
+    /**
+     * Removes the hint about the loudspeaker.
+     */
     private void hideHint() {
         hud.getChildren().remove(hint);
         hint = null;
@@ -656,11 +673,17 @@ public class Letters implements GameLifeCycle {
         hud.getChildren().add(lost);
     }
 
+    /**
+     * Says the question about the letter to find, in the voice chosen.
+     */
     void sayQuestion() {
         gameContext.getSoundManager().add(SOUNDS + language + (voiceFemale ? "/f" : "/m") + "/quest/"
             + Character.toUpperCase(asked) + ".mp3");
     }
 
+    /**
+     * Says a letter, in the voice chosen.
+     */
     private void sayLetter(final char letter) {
         gameContext.getSoundManager().add(SOUNDS + language + (voiceFemale ? "/f" : "/m") + "/letter/"
             + Character.toUpperCase(letter) + ".mp3");
@@ -684,6 +707,9 @@ public class Letters implements GameLifeCycle {
         gazeNodes.add(spot.node);
     }
 
+    /**
+     * Stops following the gaze on a node.
+     */
     private void forget(final Node node) {
         gameContext.getGazeDeviceManager().removeEventFilter(node);
         gazeNodes.remove(node);
@@ -738,11 +764,18 @@ public class Letters implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether a spot can be selected now: the loudspeaker, or a card neither found, tried (until looked at
+     *   again) nor blocked
+     */
     private boolean isEnabled(final Spot spot) {
         return phase == Phase.PLAY && (spot == replay || spot.card != null && !spot.card.found
             && !spot.card.tried && !spot.card.blocked);
     }
 
+    /**
+     * Makes the fixation on the spot looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null || !isEnabled(looked)) {
             return;
@@ -768,11 +801,17 @@ public class Letters implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a spot.
+     */
     private void showRing(final Spot spot) {
         ring.setSize(spot.ringSize);
         ring.show(spot.x, spot.y);
     }
 
+    /**
+     * The gaze enters a spot: its fixation starts again from zero.
+     */
     void lookAt(final Spot spot) {
         if (looked == spot) {
             return;
@@ -785,6 +824,9 @@ public class Letters implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a spot: its fixation stops, and a card tried can be chosen again.
+     */
     void lookAway(final Spot spot) {
         if (spot.card != null) {
             spot.card.tried = false;
@@ -839,6 +881,9 @@ public class Letters implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Removes the cards and their fixation.
+     */
     private void clearCards() {
         cards.forEach(card -> forget(card.node));
         cards.clear();
@@ -850,6 +895,9 @@ public class Letters implements GameLifeCycle {
         }
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();

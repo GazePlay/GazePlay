@@ -49,6 +49,9 @@ public class RockPaperScissorsLauncher implements IGameLauncher<RockPaperScissor
         return new RockPaperScissorsGame(gameContext, stats, modeOf(gameVariant), endOf(gameVariant), gameSeed);
     }
 
+    /**
+     * @return the mode of a variant (match or learning the rule)
+     */
     static RockPaperScissorsMode modeOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return RockPaperScissorsMode.of(grouped.getSubGroup());
@@ -60,6 +63,9 @@ public class RockPaperScissorsLauncher implements IGameLauncher<RockPaperScissor
         return RockPaperScissorsMode.VERSUS;
     }
 
+    /**
+     * @return the end of a variant
+     */
     static RockPaperScissorsEnd endOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return RockPaperScissorsEnd.of(grouped.getValue());

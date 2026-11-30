@@ -400,6 +400,10 @@ public class SprintFinish implements GameLifeCycle {
         }
     }
 
+    /**
+     * Moves the cat by a time: with the arrow keys (or ZQSD, WASD) when it is played with the keyboard, else towards
+     * the gaze; the hedges and the closed fences stop it.
+     */
     private void moveCat(final double seconds) {
         double dx = 0;
         double dy = 0;
@@ -453,6 +457,9 @@ public class SprintFinish implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether one of the keys is held down
+     */
     private boolean isPressed(final KeyCode... codes) {
         for (final KeyCode code : codes) {
             if (pressed.contains(code)) {
@@ -527,6 +534,9 @@ public class SprintFinish implements GameLifeCycle {
      */
     private List<Cell> closed = List.of();
 
+    /**
+     * @return the cells of the fences still closed (their button not pressed)
+     */
     private List<Cell> closedFences() {
         final List<Cell> fences = new ArrayList<>();
         for (final ButtonPiece button : buttons) {
@@ -598,12 +608,18 @@ public class SprintFinish implements GameLifeCycle {
         }
     }
 
+    /**
+     * A key held down, during the countdown or the play.
+     */
     void press(final KeyCode code) {
         if (phase == Phase.PLAY || phase == Phase.COUNTDOWN) {
             pressed.add(code);
         }
     }
 
+    /**
+     * A key released.
+     */
     void release(final KeyCode code) {
         pressed.remove(code);
     }
@@ -631,11 +647,17 @@ public class SprintFinish implements GameLifeCycle {
         }
     }
 
+    /**
+     * Puts the middle of a picture at a position of the map, in cells.
+     */
     private void place(final ImageView view, final double x, final double y, final double size) {
         view.setLayoutX((x - size / 2) * cell);
         view.setLayoutY((y - size / 2) * cell);
     }
 
+    /**
+     * @return a picture of the game of a size in cells, which lets the gaze through
+     */
     private ImageView picture(final String name, final double size) {
         final ImageView view = new ImageView(image(name));
         view.setFitWidth(size * cell);
@@ -646,6 +668,9 @@ public class SprintFinish implements GameLifeCycle {
         return view;
     }
 
+    /**
+     * @return an image of the game, loaded once
+     */
     private Image image(final String name) {
         return images.computeIfAbsent(name, key -> new Image(FOLDER + "images/" + key + ".png"));
     }
@@ -683,6 +708,9 @@ public class SprintFinish implements GameLifeCycle {
         gazeNodes.put(node, handler);
     }
 
+    /**
+     * Stops following the gaze and the mouse on all the nodes.
+     */
     private void unfollowAll() {
         for (final Map.Entry<Node, EventHandler<Event>> entry : gazeNodes.entrySet()) {
             gameContext.getGazeDeviceManager().removeEventFilter(entry.getKey());
@@ -692,6 +720,9 @@ public class SprintFinish implements GameLifeCycle {
         gazeNodes.clear();
     }
 
+    /**
+     * Stops the countdown, the pause after a map and the animations of the buttons.
+     */
     private void stopTransitions() {
         if (countdown != null) {
             countdown.stop();

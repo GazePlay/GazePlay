@@ -248,10 +248,16 @@ public class Labyrinth implements GameLifeCycle {
         boardY = topRoom + (availableHeight - cell * level.getLines()) / 2;
     }
 
+    /**
+     * @return the size of the four arrows around the maze (global arrows)
+     */
     private double globalArrowSize() {
         return Math.min(width, height) * 0.12;
     }
 
+    /**
+     * Puts the four global arrows around the maze, each on its side.
+     */
     private void placeGlobalArrows() {
         final double size = globalArrowSize();
         final double gap = Math.min(width, height) * 0.03;
@@ -403,10 +409,16 @@ public class Labyrinth implements GameLifeCycle {
         wallsLayer.getChildren().add(hedge);
     }
 
+    /**
+     * @return the horizontal position on screen of the middle of a column of the maze
+     */
     private double boxX(final int boxColumn) {
         return boardX + (boxColumn + 0.5) * cell;
     }
 
+    /**
+     * @return the vertical position on screen of the middle of a line of the maze
+     */
     private double boxY(final int boxLine) {
         return boardY + (boxLine + 0.5) * cell;
     }
@@ -494,6 +506,9 @@ public class Labyrinth implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the goal reached beat, by a time; at the end, the game is won or a new maze comes.
+     */
     private void rejoice(final double seconds) {
         elapsed += seconds;
         final double pulse = 1 + 0.25 * Math.sin(Math.min(1, elapsed / JOY) * Math.PI * 3);
@@ -508,6 +523,10 @@ public class Labyrinth implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether a target can be selected now: an arrow shown towards an open way, or the character when it is not
+     *   selected yet
+     */
     private boolean isEnabled(final Object target) {
         if (target instanceof Arrow arrow) {
             return arrow.node.isVisible() && maze.canGo(line, column, arrow.direction);
@@ -530,6 +549,9 @@ public class Labyrinth implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on an arrow or on the character.
+     */
     private void showRing(final Object target) {
         if (target instanceof Arrow arrow) {
             ring.setSize(arrow.size * 1.1);
@@ -540,6 +562,9 @@ public class Labyrinth implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a target: its fixation stops.
+     */
     void lookAway(final Object target) {
         if (looked == target) {
             looked = null;
@@ -624,6 +649,9 @@ public class Labyrinth implements GameLifeCycle {
         }
     }
 
+    /**
+     * Slides the character towards its box, by a time.
+     */
     private void slideCharacter(final double seconds) {
         final double targetX = boxX(column);
         final double targetY = boxY(line);
@@ -639,11 +667,17 @@ public class Labyrinth implements GameLifeCycle {
         placeCharacter();
     }
 
+    /**
+     * Puts the character at its position on screen.
+     */
     private void placeCharacter() {
         characterView.setLayoutX(shownX - characterView.getFitWidth() / 2);
         characterView.setLayoutY(shownY - characterView.getFitHeight() / 2);
     }
 
+    /**
+     * Shows at the top the goals reached (out of the goals of the game, when it has an end).
+     */
     private void showHud() {
         hud.getChildren().clear();
         final String text = gameContext.getTranslator().translate(character.getGoalsKey()) + " " + score
@@ -654,6 +688,9 @@ public class Labyrinth implements GameLifeCycle {
         hud.getChildren().add(pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void win() {
         phase = Phase.OVER;
         loop.stop();

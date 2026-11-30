@@ -244,6 +244,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return a text in the title font, centered vertically, which lets the gaze through
+     */
     private Text label(final String content, final double size) {
         final Text text = new Text(content);
         text.setFont(GameStyle.titleFont(size));
@@ -274,6 +277,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         return new Group(back, hand, name);
     }
 
+    /**
+     * Paints the cards: the one looked at lit, the greyed ones (and all of them out of play) grey.
+     */
     private void paintCards() {
         for (final HandSign sign : HandSign.values()) {
             final boolean off = greyed.contains(sign) || phase != Phase.PLAY;
@@ -369,6 +375,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         return badge;
     }
 
+    /**
+     * Shows a hand in a slot (of the player or of the computer): a sign, or a "?" when none is shown yet.
+     */
     private void showSlot(final Group slot, final HandSign sign, final double scale, final double angle) {
         final Node content;
         if (sign == null) {
@@ -391,6 +400,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         slot.getChildren().setAll(content);
     }
 
+    /**
+     * Shows a message under the hands, above the cards.
+     */
     private void say(final String text, final double size) {
         final Group pill = GameStyle.pill(text, size);
         pill.setLayoutX((width - pill.getBoundsInLocal().getWidth()) / 2);
@@ -536,6 +548,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         playerSlot.setTranslateX(Math.sin(t * 45) * handSize * 0.08 * (shakeLeft / SHAKE));
     }
 
+    /**
+     * Makes the fixation on the card looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked == null || greyed.contains(looked)) {
             return;
@@ -559,6 +574,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a card: its fixation starts again from zero.
+     */
     void lookAt(final HandSign sign) {
         if (looked == sign) {
             return;
@@ -570,6 +588,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         paintCards();
     }
 
+    /**
+     * The gaze leaves a card: its fixation stops.
+     */
     void lookAway(final HandSign sign) {
         if (looked == sign) {
             looked = null;
@@ -579,6 +600,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Lights the card looked at and shows its ring, when it can be chosen.
+     */
     private void showLooked() {
         if (looked != null && phase == Phase.PLAY && !greyed.contains(looked) && !gameContext.isSelectionBlocked()) {
             final Group card = cards.get(looked);
@@ -713,6 +737,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         afterRound();
     }
 
+    /**
+     * Removes the button of the next round.
+     */
     private void removeNextButton() {
         if (nextButton != null) {
             nextButton.dispose();
@@ -724,6 +751,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * After a round: the match ends when a side has won the rounds of the end (match mode), else the next round.
+     */
     private void afterRound() {
         if (mode == RockPaperScissorsMode.VERSUS && end.getCount() > 0) {
             if (playerWins >= end.getCount()) {
@@ -745,6 +775,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         newRound(true);
     }
 
+    /**
+     * Says how the game ends, shown for a while before the statistics.
+     */
     private void endGame(final String key) {
         say(gameContext.getTranslator().translate(key), height * 0.05);
         phase = Phase.SHOW;
@@ -752,6 +785,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         paintCards();
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation when the player won.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -771,6 +807,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         return greyed.contains(sign);
     }
 
+    /**
+     * Shows at the top the score of the match, or the right answers when learning the rule.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;

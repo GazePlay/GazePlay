@@ -84,6 +84,9 @@ public final class Maze {
         }
     }
 
+    /**
+     * Opens the wall of a box on a side, and keeps it in the order of the openings.
+     */
     private void open(final int line, final int column, final Direction direction) {
         switch (direction) {
             case RIGHT -> {

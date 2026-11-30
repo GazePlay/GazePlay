@@ -309,6 +309,9 @@ public class RushHour implements GameLifeCycle {
         return star;
     }
 
+    /**
+     * @return the round button starting the parking again
+     */
     private Group restartButton() {
         final Circle disc = new Circle(restartSize / 2);
         // Light or dark as chosen in the settings, whatever the theme (24/11/2026; a cream white before), the dark
@@ -343,11 +346,17 @@ public class RushHour implements GameLifeCycle {
         gazeNodes.add(node);
     }
 
+    /**
+     * Stops following the gaze on a node.
+     */
     private void forget(final Node node) {
         gameContext.getGazeDeviceManager().removeEventFilter(node);
         gazeNodes.remove(node);
     }
 
+    /**
+     * @return an image of the game, loaded once
+     */
     private static Image image(final String path) {
         return IMAGES.computeIfAbsent(path, Image::new);
     }
@@ -468,6 +477,10 @@ public class RushHour implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether a target can be selected now: a vehicle not selected, a mark where the selected one can go, the
+     *   restart button
+     */
     private boolean isEnabled(final Object target) {
         if (phase != Phase.PLAY) {
             return false;
@@ -496,6 +509,9 @@ public class RushHour implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a target: its fixation stops.
+     */
     void lookAway(final Object target) {
         if (looked == target) {
             looked = null;
@@ -504,6 +520,9 @@ public class RushHour implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a vehicle, a mark or the restart button.
+     */
     private void showRing(final Object target) {
         if (target instanceof Car car) {
             ring.setSize(cell * 0.8);
@@ -563,6 +582,9 @@ public class RushHour implements GameLifeCycle {
         gameContext.onGameStarted();
     }
 
+    /**
+     * Shows a mark at each place the selected vehicle can reach.
+     */
     private void showMarks() {
         clearMarks();
         if (selected == null) {
@@ -578,6 +600,9 @@ public class RushHour implements GameLifeCycle {
         }
     }
 
+    /**
+     * Removes the marks and their fixation.
+     */
     private void clearMarks() {
         markNodes.forEach(this::forget);
         markNodes.clear();
@@ -609,6 +634,9 @@ public class RushHour implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Makes the red car leave the parking through its opening, by a time.
+     */
     private void leave(final double seconds) {
         elapsed += seconds;
         final Car red = cars.get(0);
@@ -623,6 +651,9 @@ public class RushHour implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows at the top the parkings solved (out of the parkings of the game, when it has an end).
+     */
     private void showHud() {
         hud.getChildren().clear();
         final String text = gameContext.getTranslator().translate("RushHourScore") + " " + score
@@ -633,6 +664,9 @@ public class RushHour implements GameLifeCycle {
         hud.getChildren().add(pill);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void win() {
         phase = Phase.OVER;
         loop.stop();

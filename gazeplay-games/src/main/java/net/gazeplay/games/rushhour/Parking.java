@@ -90,10 +90,16 @@ final class Parking {
         return vehicles;
     }
 
+    /**
+     * @return the red car, which must leave the parking
+     */
     Vehicle red() {
         return vehicles.get(0);
     }
 
+    /**
+     * @return the fewest moves solving the parking
+     */
     int getFewestMoves() {
         return fewestMoves;
     }

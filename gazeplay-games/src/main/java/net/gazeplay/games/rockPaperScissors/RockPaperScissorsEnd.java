@@ -32,6 +32,9 @@ public enum RockPaperScissorsEnd {
      */
     private final RockPaperScissorsMode mode;
 
+    /**
+     * @return whether this end is offered in a mode
+     */
     boolean isFor(final RockPaperScissorsMode chosen) {
         return mode == null || mode == chosen;
     }

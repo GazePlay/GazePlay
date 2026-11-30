@@ -44,11 +44,17 @@ public class LabyrinthGameLauncher implements IGameLauncher<LabyrinthStats, IGam
             endOf(gameVariant), gameSeed);
     }
 
+    /**
+     * @return the variant of the former versions, null for a new one
+     */
     private static LabyrinthGameVariant old(final IGameVariant gameVariant) {
         return gameVariant instanceof EnumGameVariant<?> old && old.getEnumValue() instanceof LabyrinthGameVariant value
             ? value : null;
     }
 
+    /**
+     * @return the character of a variant
+     */
     static LabyrinthCharacter characterOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return LabyrinthCharacter.of(grouped.getGroup());
@@ -57,11 +63,17 @@ public class LabyrinthGameLauncher implements IGameLauncher<LabyrinthStats, IGam
         return old != null ? old.getCharacter() : LabyrinthCharacter.MOUSE;
     }
 
+    /**
+     * @return the level of a variant, normal by default
+     */
     static LabyrinthLevel levelOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? LabyrinthLevel.of(grouped.getSubGroup())
             : LabyrinthLevel.NORMAL;
     }
 
+    /**
+     * @return how the character is moved in a variant (arrows next to it, around the maze, or chosen then guided)
+     */
     static LabyrinthMove moveOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return LabyrinthMove.of(grouped.getExtras().isEmpty() ? null : grouped.getExtras().get(0));
@@ -70,6 +82,9 @@ public class LabyrinthGameLauncher implements IGameLauncher<LabyrinthStats, IGam
         return old != null ? old.getMove() : LabyrinthMove.LOCAL_ARROWS;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static LabyrinthEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? LabyrinthEnd.of(grouped.getValue())
             : LabyrinthEnd.ENDLESS;

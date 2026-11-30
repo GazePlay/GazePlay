@@ -42,11 +42,17 @@ public class SprintFinishLauncher implements IGameLauncher<Stats, IGameVariant> 
         return new SprintFinish(gameContext, stats, modeOf(gameVariant), difficultyOf(gameVariant), gameSeed);
     }
 
+    /**
+     * @return the mode of a variant, the cat alone with the gaze by default
+     */
     static SprintMode modeOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? SprintMode.of(grouped.getSubGroup())
             : SprintMode.SOLO_GAZE;
     }
 
+    /**
+     * @return the difficulty of a variant, normal by default
+     */
     static SprintDifficulty difficultyOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? SprintDifficulty.of(grouped.getValue())
             : SprintDifficulty.NORMAL;

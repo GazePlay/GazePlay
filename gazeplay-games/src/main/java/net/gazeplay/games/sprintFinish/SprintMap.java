@@ -62,6 +62,9 @@ public class SprintMap {
         return inside(column, row) && hedges[column][row];
     }
 
+    /**
+     * Puts or removes a hedge in a box of the map; nothing outside the map.
+     */
     void setHedge(final int column, final int row, final boolean hedge) {
         if (inside(column, row)) {
             hedges[column][row] = hedge;

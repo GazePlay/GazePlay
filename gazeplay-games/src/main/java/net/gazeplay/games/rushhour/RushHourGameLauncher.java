@@ -45,6 +45,9 @@ public class RushHourGameLauncher implements IGameLauncher<Stats, IGameVariant> 
         return new RushHour(gameContext, stats, levelOf(gameVariant), endOf(gameVariant), gameSeed);
     }
 
+    /**
+     * @return the level of a variant (an old numbered variant gives the level of its number)
+     */
     static RushHourLevel levelOf(final IGameVariant gameVariant) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
             return RushHourLevel.of(grouped.getSubGroup());
@@ -56,6 +59,9 @@ public class RushHourGameLauncher implements IGameLauncher<Stats, IGameVariant> 
         return RushHourLevel.NORMAL;
     }
 
+    /**
+     * @return the end of a variant, without end by default
+     */
     static RushHourEnd endOf(final IGameVariant gameVariant) {
         return gameVariant instanceof GroupedGameVariant grouped ? RushHourEnd.of(grouped.getValue())
             : RushHourEnd.ENDLESS;
