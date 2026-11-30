@@ -9,7 +9,7 @@ Selection games,Lojëra përzgjedhëse,ألعاب التحديد,Гульні з
 Memorization games,Lojëra memorizuese,ألعاب الحفظ,Гульні з запамінаннем,记忆游戏,Gedächtnisspiele,Παιχνίδια απομνημόνευσης,Memorization games,Muistipelit,Jeux mémorisation,याद रखने का खेल,Igre pamćenja,Game menghafal,Giochi di memorizzazione,暗記ゲーム,Geheugenspellen,Gry zapamiętywania,Jogos de memorização,Игры с запоминанием,Juegos de memorización,Trò chơi ghi nhớ,Permainan hafalan
 Logic and Maths games,Lojëra logjike dhe matematikore,ألعاب المنطق والرياضيات,Матэматыка-лагічныя гульні,数理游戏,Logik- und Mathematikspiele,Παιχνίδια λογικής και μαθηματικών,Logic and Maths games,Logiikka- ja matematiikkapelejä,Jeux de maths et logique,तर्क और गणित के खेल,Logičke i matematičke igre,Permainan logika dan matematika,Giochi di logica e matematica,論理と数学のゲーム,Logica en wiskunde spellen,Gry logiczne i matematyczne,Jogos de lógica e matemática,Математико–логические игры,juegos de logica y matematicas,Trò chơi logic và toán học,Permainan Logik dan Matematik
 Literacy games,Lojëra shkrim-leximi,ألعاب محو الأمية,Гульні на пісьменнасць,读写游戏,Alphabetisierungsspiele,Παιχνίδια αλφαβητισμού,Literacy games,Lukutaitopelit,Jeux de littératie,साक्षरता खेल,Igre opismenjavanja,Permainan literasi,Giochi di alfabetizzazione,識字ゲーム,Alfabetiseringsspellen,Gry alfabetyczne,Jogos de alfabetização,Игры на грамотность,Juegos de alfabetización,Trò chơi luyện chữ,Permainan celik huruf
-Multimedia,Multimedia,الوسائط المتعددة,Мультымедыя,多媒体,Multimedia,Πολυμέσα,Multimedia,Multimedia,Multimedia,मल्टीमीडिया,Multimedija,Multimedia,Multimedia,マルチメディア,Multimedia,Multimedialne,Multimídia,Мультимедия,Multimedia,Đa phương tiện,Multimedia
+Multimedia,Multimedia,الوسائط المتعددة,Мультымедыя,多媒体,Multimedia,Πολυμέσα,Multimedia,Multimedia,Multimédia,मल्टीमीडिया,Multimedija,Multimedia,Multimedia,マルチメディア,Multimedia,Multimedialne,Multimídia,Мультимедия,Multimedia,Đa phương tiện,Multimedia
 
 # GAMES
 GazePlayEval,,,,,,,Launch an evaluation,,Lancer une évaluation,,,,,,,,,,,,
@@ -297,7 +297,7 @@ HorsesNoMove,,,,,,,No move possible,,Aucun déplacement possible,,,,,,,,,,,,
 HorsesPlayAgain,,,,,,,A 6: play again!,,Un 6 : rejoue !,,,,,,,,,,,,
 HorsesWins,,,,,,,Well done! The winner:,,Bravo ! La gagnante :,,,,,,,,,,,,
 HorsesComputerWins,,,,,,,The computer won with:,,L’ordinateur a gagné avec :,,,,,,,,,,,,
-FrogsRace,Vrapo bretkosë!,سباق الضفادع!,Жабіны гонкі,兔子赛跑!,Ribbit Run!,Ribbit Run!,Ribbit Run!,La course des grenouilles,La course des grenouilles!,रिबिट रन!,Ribbit Run!,Ribbit Run!,Ribbit Run!,Ribbit Run!,Kikker Loop!,Ribbit Run!,Ribbit Run!,Лягушачие гонки,Ribbit Run!,Ribbit Run!,Frog Runner!
+FrogsRace,Vrapo bretkosë!,سباق الضفادع!,Жабіны гонкі,兔子赛跑!,Ribbit Run!,Ribbit Run!,Ribbit Run!,La course des grenouilles,La course des grenouilles !,रिबिट रन!,Ribbit Run!,Ribbit Run!,Ribbit Run!,Ribbit Run!,Kikker Loop!,Ribbit Run!,Ribbit Run!,Лягушачие гонки,Ribbit Run!,Ribbit Run!,Frog Runner!
 RaceYou,,,,,,,You,,Toi,,,,,,,,,,,,
 RaceCaught,,,,,,,Bugs caught:,,Insectes attrapés :,,,,,,,,,,,,
 RaceWon,,,,,,,You won the race!,,Bravo : tu as gagné la course !,,,,,,,,,,,,
@@ -946,7 +946,7 @@ nothing,,,,,,,Nothing,,Rien,,,,,,,,,,,,
 standard,,,,,,,Standard,,Standard,,,,,,,,,,,,
 framed,,,,,,,Framed,,Encadrement,,,,,,,,,,,,
 ResultDir,,,,,,,Result folder,,Dossier des résultats,,,,,,,,,,,,
-SeeFolder,,,,,,,See folder,,voir dossier,,,,,,,,,,,,
+SeeFolder,,,,,,,See folder,,Voir dossier,,,,,,,,,,,,
 
 # GAME SETTINGS
 GameStartDelay,,,,,,,Delay before a selection is possible when new choices appear (s),,Délai avant de pouvoir sélectionner de nouveaux choix (s),,,,,,,,,,,,
@@ -1083,10 +1083,10 @@ green,,,жоўты,绿,,,green,,vert,,,,,,groen,,,жёлтый,,,
 From,,,Ад,从,,,From,,De,,,,,,Van,,,От,,,
 to,,,да,到,,,to,,à,,,,,,tot,,,до,,,
 MathDesc,,,Складанне & Адніманне & Множанне & Дзяленне,加减乘除,,,Addition & Subtraction Multiplication & Division,,Addition & Soustraction Multiplication & Division,,,,,,Optellen en aftrekken en vermenigvuldigen en delen,,,Сложение & Вычитание & Умножение & Деление,,,
-MathDescAdd,,,Складзі два чысла!,把两个数相加！,,,Add two numbers!,,Addition de deux nombres!,,,,,,Tel de twee getallen op!,,,Сложи два числа!,,,
-MathDescSub,,,Вылічы два чысла!,把两个数相减！,,,Subtract two numbers!,,Soustraction de deux nombres!,,,,,,Trek de twee getallen van elkaar af!,,,Вычти два числа!,,,
-MathDescMult,,,Памнож два чысла!,把两个数相乘！,,,Multiply two numbers!,,Multiplication de deux nombres!,,,,,,Vermenigvuldig de twee getallen!,,,Умножь два числа!,,,
-MathDescDiv,,,Падзялі два чысла!,把两个数相除！,,,Divide two numbers!,,Division de deux nombres!,,,,,,Deel de twee getallen!,,,Раздели два числа!,,,
+MathDescAdd,,,Складзі два чысла!,把两个数相加！,,,Add two numbers!,,Addition de deux nombres !,,,,,,Tel de twee getallen op!,,,Сложи два числа!,,,
+MathDescSub,,,Вылічы два чысла!,把两个数相减！,,,Subtract two numbers!,,Soustraction de deux nombres !,,,,,,Trek de twee getallen van elkaar af!,,,Вычти два числа!,,,
+MathDescMult,,,Памнож два чысла!,把两个数相乘！,,,Multiply two numbers!,,Multiplication de deux nombres !,,,,,,Vermenigvuldig de twee getallen!,,,Умножь два числа!,,,
+MathDescDiv,,,Падзялі два чысла!,把两个数相除！,,,Divide two numbers!,,Division de deux nombres !,,,,,,Deel de twee getallen!,,,Раздели два числа!,,,
 Math101,Matematika 101,رياضيات 101,Вучымся лічыць,数学101,Mathe 101,Μαθηματικά 101,Math 101,Matematiikka 101,Apprends les maths,गणित 101,Matematika 101,Matematika 101,Matematica 101,数学 101,Wiskunde 101,Matematyka 101,Matemática 101,Учимся считать,Matemáticas 101,Toán 101,Matematik 101
 MathAddition,,,,,,,Additions,,Additions,,,,,,,,,,,,
 MathSubtraction,,,,,,,Subtractions,,Soustractions,,,,,,,,,,,,
