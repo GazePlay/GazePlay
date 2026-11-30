@@ -100,7 +100,7 @@ Autres points :
 - Dépréciations Gradle restantes : uniquement dans les plugins `release` et `javafxplugin`, déjà à leur dernière version, sans effet en Gradle 9.9.3.
 - Le site public est publié depuis la branche **`gh-pages`** (son ancienne copie `docs/` a été retirée le 30/11/2026).
 - **Arborescence (30/11/2026, point 7)** : à la racine, seulement README, LICENSE, CLAUDE.md, CONTRIBUTING/CONTRIBUER
-  et les fichiers du build ; la documentation dans `docs/` (`utilisateur/` : installation, listes des jeux, FAQ ;
+  et les fichiers du build ; la documentation dans `docs/` (`utilisateur/` : installation, listes des jeux faites par `outils/documentation/make_game_lists.py` ;
   `developpeur/` : BUILD, INTELLIJ, ARCHITECTURE, site web ; `suivi/` : MODERNIZATION, REVUE_DES_JEUX, GazePlayEval,
   REFONTE_GRAPHIQUE, RETOURS_TESTEUSE, inventaires ; `versions/` : anciennes notes de version) ; `gradle/` pour le
   build seulement ; `outils/ressources/` (scripts qui fabriquent images et sons, inventaires `.csv`, ex-`gradle/images`)

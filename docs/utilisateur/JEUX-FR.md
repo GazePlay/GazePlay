@@ -1,268 +1,373 @@
-# Action-réaction
+# Les jeux de GazePlay Learning
 
-# Selection
+Les 59 jeux du mode « Jeux », rangés par catégorie (celles des filtres du menu), puis par nom. Chaque jeu a ses variantes (niveau, fin, avec ou sans cœurs, images de l'utilisateur…), décrites par le bouton « i » de sa carte dans le menu.
 
-# Mémoire à court terme
+Liste faite par `outils/documentation/make_game_lists.py` d'après le code de l'application (catalogue, traductions, aides des jeux) : la relancer après un changement des jeux.
 
-# Mémoire à long terme
+## Jeux action – réaction
 
-# Logique
+### Aiguillages
 
-# Multimedia
+Des trains de couleur sortent du tunnel : envoie chacun à la gare de sa couleur en changeant les aiguillages ! Chaque train porte le même symbole que sa gare (étoile, rond, carré, cœur…).
 
+![Aiguillages](../../gazeplay-core/src/main/resources/data/common/Thumbnails/trainSwitches.png)
 
-## Tartes à la crème
+### Blocs
 
-Le joueur lance une tarte à la crème sur la cible statique lorsqu'il la regarde.
+Une image est cachée sous des blocs de couleur. Fais disparaître les blocs avec ton regard pour la découvrir !
 
-![Jeu des tartes à la crème](../../gazeplay-core/src/main/resources/data/common/Thumbnails/creamPie.png)
+![Blocs](../../gazeplay-core/src/main/resources/data/common/Thumbnails/block.png)
 
-## Ninja
+### Bulles
 
-La cible suit des mouvements aléatoires et explose lorsque le joueur la regarde.
-
-![Ninja](../../gazeplay-core/src/main/resources/data/common/Thumbnails/ninja.png)
-
-## Cartes magiques
-
-Plusieurs cartes sont affichées et le joueur doit les regarder pour les retourner. L'une de ces cartes comporte une image.
-Une récompense est offerte au joueur lorsqu'il l'a trouvée.
-
-![magic-card-2](../../gazeplay-core/src/main/resources/data/common/Thumbnails/magicCard.png)
-
-## Blocs
-
-Une grande image est cachée par des blocs de couleur que le joueur doit regarder pour les faire disparaître. Lorsque l'ensemble des blocs ont disparu, la récompense est offerte.
-
-![blocs](../../gazeplay-core/src/main/resources/data/common/Thumbnails/block.png)
-
-## Cartes à gratter
-
-Une grande image est cachée dans une carte à gratter. Le joueur gratte la carte grâce à son regard. Lorsque une grande partie de la carte a été grattée, l'image est affichée et la récompense offerte.
-
-![Scratchcard](../../gazeplay-core/src/main/resources/data/common/Thumbnails/scratchcard.png)
-
-## Où est-ce?
-
-Le joueur doit regarder l'image correspondant à ce qui a été indiqué au début du jeu. Ce jeux est disponible en cinq versions : Où est cette Couleur? , Où est cet Animal? , Où est cette Lettre? , Où est ce Nombre? et Où est-ce? .Pour la dernière version l'utilisateur peut choisir ses propres ressources pour le jeu.
-
-![OuEst](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereisit.png)
-
-## Bulles colorées
-
-Des bulles de couleur remontent lentement à la surface et exploser lorsque le joueur les regarde.
+Une image est cachée sous des vitres. Des bulles passent : chaque bulle éclatée enlève une vitre. Découvre toute l'image !
 
 ![Bulles](../../gazeplay-core/src/main/resources/data/common/Thumbnails/bubblecolor.png)
 
-## Bulles Portrait
+### Cartes à gratter
 
-Des bulles contenant des portraits remontent lentement à la surface et exploser lorsque le joueur les regarde.
+Une carte est couverte d’une couche argentée. Gratte-la avec une pièce que tu déplaces avec tes yeux pour découvrir l’image cachée dessous !
 
-![BullesPortrait](../../gazeplay-core/src/main/resources/data/common/Thumbnails/bubble.png)
+![Cartes à gratter](../../gazeplay-core/src/main/resources/data/common/Thumbnails/scratchcard.png)
 
-## Ordre
+### Casse-brique
 
-Regardez les cibles dans l'ordre qu'elles sont apparues. Si l'ordre est correct une récompense sera offerte.
+Renvoie la balle avec la raquette pour casser toutes les briques du mur.
 
-![Ordre](../../gazeplay-core/src/main/resources/data/common/Thumbnails/ordre.png)
+![Casse-brique](../../gazeplay-core/src/main/resources/data/common/Thumbnails/cassebrique.png)
 
-## Biboules
+### Course du regard
 
-Regardez les biboules qui sont en train d'échapper pour les retourner dans leur cage avec votre baguette magique. Plus de biboules vous capturez, plus de points vous aurez.
+Conduis la voiture bleue à rayures blanches sur la route, attrape les étoiles et évite les autres voitures et les barrières de travaux !
 
-![Biboule](../../gazeplay-core/src/main/resources/data/common/Thumbnails/biboules.png)
+![Course du regard](../../gazeplay-core/src/main/resources/data/common/Thumbnails/gazeRace.png)
 
-## Robots
+### Défendre le château
 
-Les robots villains veulent occuper ton planète! Détruisez les tous avec votre regard et cumulez le score le plus élevé.
+Des petits monstres suivent la route jusqu'à ton château. Construis des tours le long de la route pour les arrêter !
 
-![Robots](../../gazeplay-core/src/main/resources/data/common/Thumbnails/robots.png)
+![Défendre le château](../../gazeplay-core/src/main/resources/data/common/Thumbnails/TowerDefense.png)
 
-## Diviseur
+### Diviseur
 
-Plusieurs cibles bougent aléatoirement sur l'écran. En les regardant vous pouvez les diviser en deux cibles plus petites. Continuez la division jusqu'au moment où il n'y aura plus. Essayez de le faire dans le temps le plus court possible !
+Une grande image rebondit dans la prairie. Regarde-la : elle éclate en deux images plus petites, qui partent chacune de leur côté. Fais-les toutes éclater !
 
 ![Diviseur](../../gazeplay-core/src/main/resources/data/common/Thumbnails/divisor.png)
 
-## Lapins
+### Gribouille
 
-Plusieurs lapins bougent aléatoirement sur l'écran. En les regardant vous pouvez les diviser en deux lapins plus petits. Continuez la division jusqu'au moment où il n'y aura plus. Essayez de le faire dans le temps le plus court possible !
-
-![Lapins](../../gazeplay-core/src/main/resources/data/common/Thumbnails/rabbits.png)
-
-## Jeu de la taupe
-
-Tapez les taupes qui essaient de sortir de la terre en les regardant.
-
-![JeuTape](../../gazeplay-core/src/main/resources/data/common/Thumbnails/mole.png)
-
-## Gobelets passe-passe
-
-Trouvez la balle cachée au dessous d'un des gobelets après avoir été mixés.
-
-![PassPass](../../gazeplay-core/src/main/resources/data/common/Thumbnails/passpass.png)
-
-## Memory Ouvert
-
-Associez les cartes qui ont le même image en les regardant. Ce jeux est en trois versions : images, lettres et nombres.
-
-![MemoryOuvert](../../gazeplay-core/src/main/resources/data/common/Thumbnails/openMemory.png)
-
-## Piano 
-
-Jouez une mélodie en regardant les touches jaunes du piano qui vous guident. 
-
-![Piano](../../gazeplay-core/src/main/resources/data/common/Thumbnails/pianosight.png)
-
-## J'ai un Biboule!
-
-Prenez-vous soin de votre Biboule en le nourrissant , le lavant , en jouant avec lui et en le caressant.
-
-![Pet](../../gazeplay-core/src/main/resources/data/common/Thumbnails/pet.png)
-
-
-## Gribouille 
-
-Dessinez à travers votre regard sur la toile. Vous pouvez changer de couleur en sortant des contours de la toile.
+Dessine avec tes yeux ! Ton regard est un crayon : là où tu regardes sur la feuille, un trait se dessine.
 
 ![Gribouille](../../gazeplay-core/src/main/resources/data/common/Thumbnails/gribouille.png)
 
-## Rush Hour
+### Invasion
 
-Aidez le taxi jeune à sortir du parking en déplacant les voitures qui le bloquent.
+Des Biboules s'échappent de leur cage (ou des robots sortent de leur soucoupe volante). Touche-les avec le regard !
 
-![RushHour](../../gazeplay-core/src/main/resources/data/common/Thumbnails/rushHour.png)
+![Invasion](../../gazeplay-core/src/main/resources/data/common/Thumbnails/shootTheBiboules.png)
 
-## Labyrinthe
+### Jeu de la taupe
 
-Guidez la souris vers le fromage en choisissant l'une des options au début du jeu.
+Des taupes sortent de leurs trous. Touche-les avec le regard avant qu'elles ne rentrent !
+
+![Jeu de la taupe](../../gazeplay-core/src/main/resources/data/common/Thumbnails/mole.png)
+
+### La bataille de l'espace
+
+Des extraterrestres dans leurs soucoupes volantes attaquent ! Ta fusée les détruit avec ses lasers, puis il faut battre le boss.
+
+![La bataille de l'espace](../../gazeplay-core/src/main/resources/data/common/Thumbnails/space.png)
+
+### La course des grenouilles !
+
+Une course de grenouilles sur la mare : attrape des insectes pour faire avancer ta grenouille.
+
+![La course des grenouilles !](../../gazeplay-core/src/main/resources/data/common/Thumbnails/frogsrace.png)
+
+### Labyrinthe
+
+Guide la souris jusqu'au fromage (ou l'animal jusqu'à sa maison) dans un labyrinthe de haies !
 
 ![Labyrinthe](../../gazeplay-core/src/main/resources/data/common/Thumbnails/labyrinth.png)
 
-## La fabrique a Gateaux
+### Ninja !
 
-Faites le gateaux indiqué sur le livre de recettes. Vous devriez vous soigner des tous les couches, les glaçages et les décorations pour satisfaire votre client. Si vous arrivez à fabriquer le gateau comme demandé vous serez recompensé.
+Un fruit se promène dans le verger. Suis-le des yeux et coupe-le en deux !
 
-![fabriqueGateaux](../../gazeplay-core/src/main/resources/data/common/Thumbnails/cakes.png)
+![Ninja !](../../gazeplay-core/src/main/resources/data/common/Thumbnails/ninja.png)
 
-## Trouve les drapeaux
+### Piano
 
-Après avoir lu le nom du pays le joueur doit regarder le drapeau correspondant.
- 
-![TrouveLesDrapeaux](../../gazeplay-core/src/main/resources/data/common/Thumbnails/flags.png)
+Joue du piano avec les yeux ! Le clavier a une octave, du do au do : 8 touches blanches, chacune de sa couleur avec le nom de sa note, et 5 touches noires. Joue des chansons en suivant les touches qui s’allument, ou joue librement.
 
-## Trouve l'intrus
+![Piano](../../gazeplay-core/src/main/resources/data/common/Thumbnails/pianosight.png)
 
-Le joueur doit trouver l'intrus parmi les photos qui sont affichées.
+### Répète après moi
 
-![Find-the-odd-one-out](../../gazeplay-core/src/main/resources/data/common/Thumbnails/findtheodd.jpg)
+Écoute la mélodie de l'appareil, puis répète-la en regardant ses boutons ! Chaque bouton a sa couleur, son symbole (triangle, étoile, carré, rond) et sa note.
 
-## Jeu de taquin
+![Répète après moi](../../gazeplay-core/src/main/resources/data/common/Thumbnails/simon.png)
 
-Le jeu de taquin doit être résolu en regardant la piece de puzzle à bouger.
+### Saut de Biboule
 
-![Sliding-Puzzle](../../gazeplay-core/src/main/resources/data/common/Thumbnails/slidingpuzzle.png)
+La Biboule rebondit de nuage en nuage. Fais-la monter le plus haut possible sans tomber !
 
-## Saut de Biboule
+![Saut de Biboule](../../gazeplay-core/src/main/resources/data/common/Thumbnails/biboulejump.png)
 
-Sauter de nuage en nuage pour atteindre la plus haute altitude.
+### Sprint jusqu'à l'arrivée
 
-![Biboule-Jump](../../gazeplay-core/src/main/resources/data/common/Thumbnails/biboulejump.png)
+Le chat doit atteindre sa gamelle, à droite, sans se faire attraper par les chiens. On peut jouer seul ou à deux.
 
-## Trouve les différences
+![Sprint jusqu'à l'arrivée](../../gazeplay-core/src/main/resources/data/common/Thumbnails/sprintToTheFinish.png)
 
-Il faut trouver les différences entre les deux images en les fixant du regard.
+### Suivre le chemin
 
-![Trouvez-les-differences](../../gazeplay-core/src/main/resources/data/common/Thumbnails/spotthedifference.png)
+La Biboule va là où tu regardes, sans s’arrêter, et les haies l’arrêtent. Guide-la dans le chemin pour ramasser les pièces, ou pour prendre les clés qui ouvrent les portes, jusqu’au trésor !
 
-## Dés
+![Suivre le chemin](../../gazeplay-core/src/main/resources/data/common/Thumbnails/follow.png)
 
-Lancer de 1 à 6 dés.
+### Survivre contre des robots
 
-![Des](../../gazeplay-core/src/main/resources/data/common/Thumbnails/common/dice.png)
+La Biboule vole au milieu de robots. Elle lance des étincelles pour les détruire : échappe-leur et détruis-en le plus possible !
 
-## Jeux de Mathématiques
+![Survivre contre des robots](../../gazeplay-core/src/main/resources/data/common/Thumbnails/surviveAgainstRobots.png)
 
-Résoudre les problèmes de maths: Addition, Soustraction, Multiplication et Division de deux nombres.
+### Tartes à la crème
 
-![Math101](../../gazeplay-core/src/main/resources/data/common/Thumbnails/math101.png)
+Lance des tartes à la crème sur les images ! Regarde une cible : la main en bas de l’écran lui envoie une tarte.
 
-## Identifiez La Lettre
+![Tartes à la crème](../../gazeplay-core/src/main/resources/data/common/Thumbnails/creamPie.png)
 
-Supprimez tous les blocs contenant la lettre mentionnée.
+## Jeux sélection
 
-![Literacy](../../gazeplay-core/src/main/resources/data/common/Thumbnails/letters.png)
+### Apprends les maths
 
-## Potions Magiques
+Une opération est écrite au tableau. Trouve la bonne réponse parmi les trois cartes !
 
-Mélangez les bonnes potions colorées pour préparer la commande de Biboule. Attention à ne pas faire un mauvais mélange ! 
+![Apprends les maths](../../gazeplay-core/src/main/resources/data/common/Thumbnails/math101.png)
 
-![PotionsMagiques](../../gazeplay-core/src/main/resources/data/common/Thumbnails/potions.jpg)
+### Bouteille
 
-## Jeu de l'oie
+Au stand de la fête foraine, casse des bouteilles avec une balle ! Casse-les toutes, ou seulement celles de la couleur demandée.
 
-Lancez les dés pour avancer le long des cases afin d'atteindre la fin avant les autres joueurs.
+![Bouteille](../../gazeplay-core/src/main/resources/data/common/Thumbnails/bottle.jpg)
 
-![Goosegame](../../gazeplay-core/src/main/resources/data/common/Thumbnails/goosegame.png)
+### Cartes magiques
 
-## Jeu Spatial 
+Des images sont montrées sur des cartes, puis les cartes se retournent et se mélangent sous tes yeux : retrouve les cartes des images !
 
-Tuez les biboules aliénés avec les lasers de votre vaisseau spatial et incrementez votre score. Faites attention à ne pas être touché de leurs lasers rouges !
+![Cartes magiques](../../gazeplay-core/src/main/resources/data/common/Thumbnails/magicCard.png)
 
-![Spacegame](../../gazeplay-core/src/main/resources/data/common/Thumbnails/space.png)
+### Dés
 
-## Lecteur Video avec retour 
+Des dés sur un tapis de jeu. Compte leurs points et trouve le bon total, ou lance-les simplement pour un jeu de société.
 
-![Lecteur](../../gazeplay-core/src/main/resources/data/common/Thumbnails/youtube.png)
+![Dés](../../gazeplay-core/src/main/resources/data/common/Thumbnails/dice.png)
 
-## Media Player 
+### Échelle
 
-![Media](../../gazeplay-core/src/main/resources/data/common/Thumbnails/gazeMedia.png)
+Une échelle japonaise : des cordes de couleur reliées par des barreaux. La Biboule descend une corde et prend chaque barreau qu’elle rencontre, jusqu’à une image en bas. Trouve le départ qui la mène à l’image demandée !
 
-## La pièce 
+![Échelle](../../gazeplay-core/src/main/resources/data/common/Thumbnails/ladder.png)
 
-![piece](../../gazeplay-core/src/main/resources/data/common/Thumbnails/home.png)
+### Embouteillage
 
-## Coloriage
+Fais sortir la voiture rouge (celle avec l'étoile) du parking par l'ouverture à droite, en poussant les voitures, les camions et les bus qui la bloquent ! Elle doit arriver sur les cases rouges avec l'étoile, devant l'ouverture.
 
-![coloriage](../../gazeplay-core/src/main/resources/data/common/Thumbnails/colors.png)
+![Embouteillage](../../gazeplay-core/src/main/resources/data/common/Thumbnails/rushHour.png)
 
-##Où est-cet animal ?
+### Identifier les lettres
 
-##Où est-cette couleur ?
+Une lettre est demandée. Trouve toutes les cartes de cette lettre : elles se retournent et une image apparaît.
 
-##Où est-cette lettre ?
+![Identifier les lettres](../../gazeplay-core/src/main/resources/data/common/Thumbnails/letters.png)
 
-##Où est-ce nombre ?
+### J'ai un Biboule !
 
-##Lapin
+Occupe-toi de la Biboule : donne-lui à manger, lave-la et joue avec elle.
 
-##Memory
+![J'ai un Biboule !](../../gazeplay-core/src/main/resources/data/common/Thumbnails/pet.png)
 
-##Memory lettres
+### Jeu de l'oie
 
-##Memory (Nombres)
+Le jeu de l’oie : chaque joueur à son tour lance deux dés et avance sa Biboule sur un chemin en spirale. Le premier arrivé sur la case 63 gagne. Les règles sont plus douces que celles du jeu de l’oie classique, pour que le jeu ne soit pas frustrant (voir « Ce qui change par rapport au jeu classique », en bas).
 
-##Memory ouvert (Lettres)
+![Jeu de l'oie](../../gazeplay-core/src/main/resources/data/common/Thumbnails/goosegame.png)
 
-##Course Grenouille
+### Jeu de l'œuf
 
-##Math 101
+Un œuf attend dans son nid. Regarde-le : il se fêle, puis il éclot. Qui va sortir ?
 
-##Math 102
+![Jeu de l'œuf](../../gazeplay-core/src/main/resources/data/common/Thumbnails/egg.png)
 
-##Math 103
+### Jeu de taquin
 
-##Math 104
+Remets l'image en ordre en faisant glisser ses morceaux dans la case vide !
 
-##Grille de videos
+![Jeu de taquin](../../gazeplay-core/src/main/resources/data/common/Thumbnails/slidingpuzzle.png)
 
-##Petits chevaux
+### La fabrique à gâteaux
 
-##Petits chevaux simplifiés
+Fabrique un gâteau étage par étage : le gâteau, le nappage, un accessoire autour des étages du dessous, puis les bonbons et la décoration sur le dernier étage. Copie le modèle, ou invente ton propre gâteau !
 
-##Ferme
+![La fabrique à gâteaux](../../gazeplay-core/src/main/resources/data/common/Thumbnails/cakes.png)
 
-##Jungle
+### La fleur des nombres
 
-##Savane
+Un nombre est écrit au cœur de la fleur. Fais ce nombre avec tous les pétales ensemble.
+
+![La fleur des nombres](../../gazeplay-core/src/main/resources/data/common/Thumbnails/flowerOfNumbers.png)
+
+### La pièce
+
+Promène-toi dans les pièces d’une maison : le salon, la cuisine, la chambre et la salle de bain. Cherche l’objet demandé, ou explore librement et découvre le nom des objets.
+
+![La pièce](../../gazeplay-core/src/main/resources/data/common/Thumbnails/home.png)
+
+### Les cris des animaux
+
+Écoute les cris des animaux : chaque animal regardé fait son cri, et son nom s'affiche. En mer, le voilier fait sonner sa cloche.
+
+![Les cris des animaux](../../gazeplay-core/src/main/resources/data/common/Thumbnails/soundsOfLife.png)
+
+### Mélanger les couleurs
+
+Verse des pots de peinture dans le grand pot et mélange-les, comme un peintre : le jaune et le bleu font du vert, le rouge et le jaune de l’orange, le rouge et le bleu du violet ; le blanc éclaircit, le noir fonce. Fais la couleur demandée !
+
+![Mélanger les couleurs](../../gazeplay-core/src/main/resources/data/common/Thumbnails/colorblend.png)
+
+### Memory
+
+Retrouve les paires de cartes identiques.
+
+![Memory](../../gazeplay-core/src/main/resources/data/common/Thumbnails/memory.png)
+
+### Opinions
+
+Tes propres images sont montrées une par une : dis si tu aimes chacune ou pas.
+
+![Opinions](../../gazeplay-core/src/main/resources/data/common/Thumbnails/opinions.jpg)
+
+### Ordre
+
+Des cibles, toutes pareilles, apparaissent l'une après l'autre. Retiens l'ordre où elles sont apparues, puis regarde-les dans le même ordre !
+
+![Ordre](../../gazeplay-core/src/main/resources/data/common/Thumbnails/ordre.png)
+
+### Où est l'animal ?
+
+Une question demande un animal (« Où est le chat ? ») : trouve sa photo parmi les autres.
+
+![Où est l'animal ?](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereIsTheAnimal.png)
+
+### Où est la couleur ?
+
+Une couleur est demandée (« Où est le rouge ? ») : trouve-la parmi les autres.
+
+![Où est la couleur ?](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereIsTheColor.png)
+
+### Où est la forme ?
+
+Une forme est demandée (« Où est le triangle ? ») : trouve-la parmi les autres.
+
+![Où est la forme ?](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereIsTheShape.png)
+
+### Où est la lettre ?
+
+Une lettre est demandée : trouve-la parmi les autres.
+
+![Où est la lettre ?](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereIsTheLetter.png)
+
+### Où est le chiffre ?
+
+Un chiffre est demandé (de 0 à 9) : trouve-le parmi les autres.
+
+![Où est le chiffre ?](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereIsTheNumber.png)
+
+### Où est le drapeau ?
+
+Un pays est demandé : trouve son drapeau parmi les autres.
+
+![Où est le drapeau ?](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereIsTheFlag.png)
+
+### Où est-ce ?
+
+Le même jeu que « Où est l'animal ? », avec tes propres images : une question demande une image, trouve-la parmi les autres.
+
+![Où est-ce ?](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereIsIt.png)
+
+### Pierre papier ciseaux
+
+Joue à pierre, papier, ciseaux contre l'ordinateur ! La pierre casse les ciseaux, le papier enveloppe la pierre, les ciseaux coupent le papier.
+
+![Pierre papier ciseaux](../../gazeplay-core/src/main/resources/data/common/Thumbnails/rockPaperScissors.png)
+
+### Quatre en ligne
+
+Aligne 4 jetons de ta couleur avant ton adversaire : en ligne, en colonne ou en diagonale ! Tu as les jetons rouges (avec une étoile), ton adversaire les jaunes (avec un rond).
+
+![Quatre en ligne](../../gazeplay-core/src/main/resources/data/common/Thumbnails/connect4.png)
+
+### Quel est ce son ?
+
+Écoute un son (le cri d'un animal ou un instrument de musique) et trouve l'image de ce qui le fait.
+
+![Quel est ce son ?](../../gazeplay-core/src/main/resources/data/common/Thumbnails/whereIsTheSound.png)
+
+### Recettes magiques
+
+Une Biboule veut une potion magique : sa bulle montre la recette, des ingrédients en images. Trouve-les sur l'étagère et mets-les dans le chaudron !
+
+![Recettes magiques](../../gazeplay-core/src/main/resources/data/common/Thumbnails/potions.jpg)
+
+### Trouve les différences
+
+Deux images presque pareilles : trouve ce qui change entre les deux.
+
+![Trouve les différences](../../gazeplay-core/src/main/resources/data/common/Thumbnails/spotthedifference.png)
+
+### Trouve l’intrus
+
+Toutes les images se ressemblent sauf une, l'intrus : trouve-le.
+
+![Trouve l’intrus](../../gazeplay-core/src/main/resources/data/common/Thumbnails/findTheOddOneOut.jpg)
+
+## Jeux mémorisation
+
+### Gobelets passe-passe
+
+Une balle est cachée sous un gobelet. Suis bien ce gobelet des yeux pendant que les gobelets s'échangent, puis retrouve la balle !
+
+![Gobelets passe-passe](../../gazeplay-core/src/main/resources/data/common/Thumbnails/passpass.png)
+
+## Jeux de maths et logique
+
+### Morpion
+
+Aligne 3 croix avant que ton adversaire aligne 3 ronds : en ligne, en colonne ou en diagonale ! Tu as les croix rouges, ton adversaire les ronds bleus.
+
+![Morpion](../../gazeplay-core/src/main/resources/data/common/Thumbnails/ticTacToe.png)
+
+### Point par point
+
+Relie les points dans l’ordre, 1, 2, 3… ou A, B, C… Un dessin apparaît : devine ce que c’est !
+
+![Point par point](../../gazeplay-core/src/main/resources/data/common/Thumbnails/dottodot.png)
+
+## Multimédia
+
+### Coloriage
+
+Colorie un dessin en noir et blanc, zone par zone, avec le regard.
+
+![Coloriage](../../gazeplay-core/src/main/resources/data/common/Thumbnails/colors.png)
+
+### Jeu des petits chevaux
+
+Le jeu des petits chevaux : sors tes pions de l'écurie, fais-leur faire le tour du plateau, puis monte l'échelle jusqu'au centre.
+
+![Jeu des petits chevaux](../../gazeplay-core/src/main/resources/data/common/Thumbnails/horses.png)
+
+## Évaluations
+
+GazePlay Eval joue, dans le mode « Évaluations », les évaluations créées avec le site GazePlay Eval (https://lig-gazeplay.imag.fr) puis importées dans l'application ; « Tester une évaluation » la joue sans formulaire et sans rien enregistrer, pour vérifier la calibration de l'oculomètre.

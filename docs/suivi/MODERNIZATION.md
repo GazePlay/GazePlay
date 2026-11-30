@@ -1607,7 +1607,7 @@ Avec le point 22 des retours de la testeuse (délai des réglages à chaque appa
 ### Suite (décision du mainteneur du 26/10/2026)
 1. **Fusion de `GazePlayLearning`** (Eval ; anomalie R12) : **faite le 27/10/2026, non commitée**, suivie dans [GazePlayEval.md](GazePlayEval.md) (section 12). Reste l'essai réel avec le Tobii Eye Tracker 5.
 2. **Refonte graphique du menu principal.**
-3. **Sortie de GazePlay 2.0** : pas de 1.12.0 ; les notes `docs/versions/GazePlay-1.12.0.md` seront reprises pour la 2.0 ; `CLAUDE.md` à mettre à jour à ce moment.
+3. **Sortie de GazePlay 2.0** : pas de 1.12.0 ; le brouillon de notes `GazePlay-1.12.0.md` a été supprimé le 30/11/2026 (décision du mainteneur : périmé), les notes de la 2.0 seront écrites à neuf ; `CLAUDE.md` à mettre à jour à ce moment.
 
 ### Décisions encore ouvertes (documentées, à trancher par le mainteneur)
 - Temps passé dans le menu de l'engrenage compté dans les durées : options A, B et C (2an).

@@ -60,10 +60,12 @@ par écran, avec le mainteneur :
    **Fait le 30/11/2026** (proposition validée par le mainteneur : `docs/` retiré, noms en français, `.pyc` retiré) :
    arborescence décrite dans `CLAUDE.md` ; déplacements par `git mv` (historique gardé), puis références corrigées
    (liens Markdown recalculés depuis le nouvel emplacement de chaque document, chemins depuis la racine ailleurs :
-   licence, CREDITS, inventaires, commentaires). Liens vérifiés : 19 restent cassés, déjà avant, dans les deux listes
-   des jeux (`docs/utilisateur/JEUX-FR.md`, `GAMES-EN.md`) qui montrent des jeux retirés ou devenus des variantes ; ces
-   listes sont à refaire. `GazePlay-1.12.0.md`, la FAQ de 2020 et la liste anglaise gardés en attendant l'avis du
-   mainteneur. Compilation de tous les modules et de leurs tests sans erreur.
+   licence, CREDITS, inventaires, commentaires). Compilation de tous les modules et de leurs tests sans erreur.
+   Ensuite (décision du mainteneur) : brouillon `GazePlay-1.12.0.md` et FAQ de 2020 supprimés ; les deux listes des
+   jeux (`docs/utilisateur/JEUX-FR.md`, `GAMES-EN.md`), qui montraient des jeux retirés ou devenus des variantes, sont
+   refaites par `outils/documentation/make_game_lists.py` d'après le code : catalogue (59 jeux, plus GazePlay Eval à
+   part), noms traduits, paragraphe « Le principe » de l'aide de chaque jeu, miniature. À relancer après un changement
+   des jeux. Plus aucun lien cassé dans la documentation.
 8. Noter chaque problème trouvé, puis les corriger un par un (même méthode).
 9. En attente (inchangé) : 34, 13, 20, 27, 28 ; 35 et 67 après la réunion. Notes de version 2.0, numéro et publication
    au feu vert du mainteneur seulement.
