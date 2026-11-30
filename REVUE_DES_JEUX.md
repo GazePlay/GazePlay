@@ -153,6 +153,36 @@ rien n'est corrigé.
 - Gardés tels quels : les interrupteurs (sens et libellés), la vidéo éteinte par défaut, l'import des évaluations
   depuis le menu seulement ; 800 × 600 : issue #1743 ; numéro 2.0 à la toute fin.
 
+### Dépendances : inventaire du 30/11/2026 (point 5 de l'ordre du jour)
+
+Versions comparées aux dernières versions stables publiées (Maven Central, portail des plugins Gradle, services.gradle.org,
+API d'Azul, releases GitHub), le 30/11/2026 vers 17 h. Rien n'est encore mis à jour.
+
+| Élément | Utilisé | Dernière | Nature |
+|---|---|---|---|
+| JRE livré (Zulu FX) | 25.0.4.1 | 25.0.5.1 | mise à jour trimestrielle (correctifs de sécurité) |
+| Gradle | 9.8.2 | 9.9.3 | version mineure de la 9 (pas de 10 : décision du mainteneur) |
+| Apache POI (XLSX d'Eval) | 5.5.1 | 6.0.0 | **version majeure** : changements possibles, à essayer à part |
+| logback-classic | 1.6.5 | 1.6.8 | correctifs |
+| Gson | 2.14.0 | 2.15.0 | mineure |
+| Guava | 33.7.2-jre | 33.8.0-jre | mineure |
+| Mockito (tests) | 5.24.0 | 5.25.0 | mineure |
+| JaCoCo | 0.8.15 | 0.8.16 | correctifs |
+| JavaFX (API de compilation, branche 21) | 21.0.13 | 21.0.13.1 | correctif |
+| Plugin lombok (freefair) | 9.8.2 | 9.8.3 | correctifs |
+| Plugin license-report | 3.1.4 | 3.1.5 | correctifs |
+| Plugin spotbugs | 6.5.13 | 6.5.15 | correctifs |
+| actions/setup-java | v6 | v6.3.0 | déjà suivie par l'étiquette v6 |
+| actions checkout, upload/download-artifact | v7, v7, v8 | v7.0.1, v7.0.2, v8.0.2 | déjà suivies par leur étiquette |
+| jlumbroso/free-disk-space | commit du 17/09/2026 | v2.0.0 (même jour) | épinglée sur un commit de documentation après v2.0.0 : à repointer sur v2.0.0 |
+
+À jour : SLF4J 2.0.20, sysout-over-slf4j 1.0.2, commons-io 2.22.0, picocli 4.7.7, org.json 20260814, everit-json-schema
+1.14.6, mslinks 1.0.6.2, log4j-to-slf4j 2.26.1, JAVE 4.2.0, JavaCV et JavaCPP 1.5.14, FFmpeg 8.1.2-1.5.14,
+video-recorder-core 2.0, JUnit 6.1.3, TestFX 4.0.18, Monocle 21.0.2 (dernière 21), Lombok 1.18.48, SpotBugs 4.10.5,
+plugins javafx 0.1.0, release 3.2.0, download 5.7.0, ncipollo/release-action v1.21.0, peter-evans/create-issue-from-file
+v6.0.0. Non vérifiable par Maven Central : TobiiStreamEngineForJava 5.0 (JitPack, dépôt GazePlay, version figée).
+JavaFX 27.0.1.1 existe, mais l'API reste en 21 tant qu'il n'y a pas de Monocle plus récent (décision déjà prise).
+
 ## REPRISE DU VENDREDI 27/11/2026 (fin de la séance du jeudi 26/11/2026)
 
 **Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit et suite ; tests locaux ciblés
