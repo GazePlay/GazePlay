@@ -16,6 +16,9 @@ public class SoundPlayerRunnable implements Runnable {
     @Setter
     private transient boolean stopRequested = false;
 
+    /**
+     * @param soundManager the manager whose queue of sounds is played, one after another
+     */
     public SoundPlayerRunnable(final SoundManager soundManager) {
         this.soundManager = soundManager;
     }
@@ -37,6 +40,9 @@ public class SoundPlayerRunnable implements Runnable {
         }
     }
 
+    /**
+     * Plays the sounds requested since the last poll, on the JavaFX thread.
+     */
     private void poll() {
         Platform.runLater(soundManager::playRequestedSounds);
     }

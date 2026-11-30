@@ -81,6 +81,9 @@ public class RoundsDurationReport {
         return Math.sqrt(computeVariance());
     }
 
+    /**
+     * @return the durations of the rounds, in milliseconds, in their order, read only
+     */
     public List<Long> getOriginalDurationsBetweenGoals() {
         return Collections.unmodifiableList(durationBetweenGoals);
     }

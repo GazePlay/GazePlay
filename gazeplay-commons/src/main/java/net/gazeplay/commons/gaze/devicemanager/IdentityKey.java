@@ -12,6 +12,9 @@ final class IdentityKey<T> {
     @NonNull
     private final T value;
 
+    /**
+     * @param value the object compared by identity
+     */
     public IdentityKey(@NonNull T value) {
         this.value = value;
     }

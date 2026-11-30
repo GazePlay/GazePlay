@@ -529,44 +529,79 @@ public class Configuration {
 
     /* Games settings */
 
+    /**
+     * @return the time a question of a game is shown, in milliseconds (QUESTION_LENGTH)
+     */
     public long getQuestionLength() {
         return questionLengthProperty.getValue();
     }
 
+    /**
+     * @return whether a game asks its question again after a wrong answer
+     */
     public Boolean isQuestionReaskedOnFail() {
         return questionReaskedOnFailProperty.getValue();
     }
 
+    /**
+     * @return whether the games play the sound of the "Bravo" screen
+     */
     public Boolean isRewardSoundEnabled() {
         return rewardSoundEnabledProperty.getValue();
     }
 
     /* Settings of the evaluations (GazePlay Eval) */
 
+    /**
+     * @return the former time between two screens of an evaluation, in milliseconds. Read by no code any more; the key
+     * stays in the files.
+     */
     public Integer getTransitionTime() {
         return transitionTimeProperty.getValue();
     }
 
+    /**
+     * @return the delay before a selection is possible on a screen of an evaluation, in milliseconds
+     */
     public Integer getDelayBeforeSelectionTime() {
         return delayBeforeSelectionTimeProperty.getValue();
     }
 
+    /**
+     * @return whether the former evaluations limited the time of a question. Read by no code any more; the key stays
+     * in the files.
+     */
     public Boolean isQuestionTimeEnabled() {
         return questionTimeEnabledProperty.getValue();
     }
 
+    /**
+     * @return the former time limit of a question of an evaluation. Read by no code any more; the key stays in the
+     * files.
+     */
     public Integer getQuestionTime() {
         return questionTimeProperty.getValue();
     }
 
+    /**
+     * @return whether the former evaluations showed their images in columns. Read by no code any more; the key stays
+     * in the files.
+     */
     public Boolean isColumnarImagesEnabled() {
         return columnarImagesEnabledProperty.getValue();
     }
 
+    /**
+     * @return whether the former evaluations played their sounds. Read by no code any more; the key stays in the files.
+     */
     public Boolean isSoundEnabled() {
         return soundEnabledProperty.getValue();
     }
 
+    /**
+     * @return the former feedback of the evaluations after an answer. Read by no code any more; the key stays in the
+     * files.
+     */
     public String getFeedback() {
         return feedbackProperty.getValue();
     }
@@ -587,28 +622,46 @@ public class Configuration {
 
     /* Eye-tracking settings */
 
+    /**
+     * @return the input of the games (EYE_TRACKER): "mouse_control", "tobii" or "tobii_and_mouse"
+     */
     public String getEyeTracker() {
         return eyeTrackerProperty.getValue();
     }
 
+    /**
+     * @return the length of a fixation selecting a target, in milliseconds
+     */
     public Integer getFixationLength() {
         return fixationLengthProperty.getValue();
     }
 
+    /**
+     * @return the delay before new choices of a game can be selected, in milliseconds (GAME_START_DELAY)
+     */
     public int getGameStartDelay() {
         return gameStartDelayProperty.getValue();
     }
 
     /* Graphics settings */
 
+    /**
+     * @return the main color of the menus (CSS_FILE, e.g. "builtin:GREEN"; the key kept its former name)
+     */
     public String getCssFile() {
         return cssFileProperty.getValue();
     }
 
+    /**
+     * @return whether the games show their background images
+     */
     public Boolean isBackgroundEnabled() {
         return backgroundEnabledProperty.getValue();
     }
 
+    /**
+     * @return whether the menus are in the dark theme (else light)
+     */
     public Boolean isDarkThemeEnabled() {
         return darkThemeEnabledProperty.getValue();
     }
@@ -641,26 +694,42 @@ public class Configuration {
         return evalDarkButtonsEnabledProperty.getValue();
     }
 
+    /**
+     * @return the orientation of the cards of the games in the menu (a value of GameButtonOrientation)
+     */
     public String getMenuButtonsOrientation() {
         return menuButtonsOrientationProperty.getValue();
     }
 
     /* Directories settings */
 
+    /**
+     * @return the folder of the music played in the menus and the games
+     */
     public String getMusicDir() {
         return musicDirProperty.getValue();
     }
 
+    /**
+     * @return the former folder of the games "Where is it?" made by the user (now in the folder ou-est-ce of the
+     * GazePlay folder). Read by no code any more; the key stays in the files.
+     */
     public String getWhereIsItDir() {
         return whereIsItDirProperty.getValue();
     }
 
     /* Stats settings */
 
+    /**
+     * @return whether the statistics screen hides its heatmaps
+     */
     public Boolean isHeatMapDisabled() {
         return heatMapDisabledProperty.getValue();
     }
 
+    /**
+     * @return the opacity of the heatmaps over the screenshot of the game, from 0 to 1
+     */
     public Double getHeatMapOpacity() {
         return heatMapOpacityProperty.getValue();
     }
@@ -693,36 +762,60 @@ public class Configuration {
         return areaOfInterestDisabledProperty.getValue();
     }
 
+    /**
+     * @return whether the statistics screen hides the sequence of the fixations
+     */
     public Boolean isFixationSequenceDisabled() {
         return fixationSequenceDisabledProperty.getValue();
     }
 
+    /**
+     * @return whether the games are filmed (off by default)
+     */
     public Boolean isVideoRecordingEnabled() {
         return videoRecordingEnabledProperty.getValue();
     }
 
     /* In game settings */
 
+    /**
+     * @return the volume of the music, from 0 to 1
+     */
     public Double getMusicVolume() {
         return musicVolumeProperty.getValue();
     }
 
+    /**
+     * @return the volume of the sounds of the games, from 0 to 1
+     */
     public Double getEffectsVolume() {
         return effectsVolumeProperty.getValue();
     }
 
+    /**
+     * @return the speed of the moving elements of the games, as a factor of their normal speed
+     */
     public Double getAnimationSpeedRatio() {
         return animationSpeedRatioProperty.getValue();
     }
 
+    /**
+     * @return the size of the elements of the games, in percent of their normal size
+     */
     public Integer getElementSize() {
         return elementSizeProperty.getValue();
     }
 
+    /**
+     * @return the size of the progress indicators of the games, in percent
+     */
     public Integer getProgressBarSize() {
         return progressBarSizeProperty.getValue();
     }
 
+    /**
+     * @return the color of the rings of the fixations (a name of color, or the main color of the menus)
+     */
     public String getProgressBarColor() {
         return progressBarColorProperty.getValue();
     }
@@ -781,22 +874,39 @@ public class Configuration {
 
     /* Menu settings */
 
+    /**
+     * @return the name of the current profile, empty for the default profile
+     */
     public String getUserName() {
         return userNameProperty.getValue();
     }
 
+    /**
+     * @return the path of the picture of the current profile, empty for none
+     */
     public String getUserPicture() {
         return userPictureProperty.getValue();
     }
 
+    /**
+     * @return whether the former window of the news was always shown. Read by no code any more; the key stays in the
+     * files.
+     */
     public Boolean isLatestNewsDisplayForced() {
         return latestNewsDisplayForcedProperty.getValue();
     }
 
+    /**
+     * @return the folder of the shortcuts of the games created from the settings (the Desktop by default)
+     */
     public String getShortcutDir() {
         return shortcutDirProperty.getValue();
     }
 
+    /**
+     * @return the former drawing of the coloring game shown first. Read by no code any more; the key stays in the
+     * files.
+     */
     public String getColorsDefaultImage() {
         return colorsDefaultImageProperty.getValue();
     }
@@ -805,78 +915,126 @@ public class Configuration {
 
     /* Language settings */
 
+    /**
+     * Sets the language of the interface (three letters, e.g. "fra").
+     */
     public void setLanguage(final String language) {
         languageProperty.setValue(language);
     }
 
+    /**
+     * Sets the country of the language (e.g. "FR").
+     */
     public void setCountry(final String country) {
         countryProperty.setValue(country);
     }
 
     /* Eye-tracking settings */
 
+    /**
+     * Sets the input of the games (see {@link #getEyeTracker()}).
+     */
     public void setEyeTracker(final String eyeTracker) {
         eyeTrackerProperty.setValue(eyeTracker);
     }
 
+    /**
+     * Sets the length of a fixation, in milliseconds.
+     */
     public void setFixationLength(final int fixationLength) {
         fixationLengthProperty.setValue(fixationLength);
     }
 
     /* Graphics settings */
 
+    /**
+     * Sets the main color of the menus (see {@link #getCssFile()}).
+     */
     public void setCssFile(final String cssFile) {
         cssFileProperty.setValue(cssFile);
     }
 
+    /**
+     * Sets the theme of the menus. Called by no code (the theme button sets the property).
+     */
     public void setDarkThemeEnabled(final boolean darkThemeEnabled) {
         darkThemeEnabledProperty.setValue(darkThemeEnabled);
     }
 
+    /**
+     * Sets the orientation of the cards of the games in the menu.
+     */
     public void setMenuButtonsOrientation(final String menuButtonsOrientation) {
         menuButtonsOrientationProperty.setValue(menuButtonsOrientation);
     }
 
     /* Directories settings */
 
+    /**
+     * Sets the folder of the music.
+     */
     public void setMusicDir(final String musicDir) {
         musicDirProperty.setValue(musicDir);
     }
 
+    /**
+     * Sets the former folder of the games "Where is it?". Called by no code.
+     */
     public void setWhereIsItDir(final String whereIsItDir) {
         whereIsItDirProperty.setValue(whereIsItDir);
     }
 
     /* Stats settings */
 
+    /**
+     * Sets the opacity of the heatmaps, from 0 to 1.
+     */
     public void setHeatMapOpacity(final double heatMapOpacity) {
         heatMapOpacityProperty.setValue(heatMapOpacity);
     }
 
+    /**
+     * Sets the colors of the heatmaps: web colors separated by commas, from the coldest to the hottest.
+     */
     public void setHeatMapColors(final String heatMapColors) {
         heatMapColorsProperty.setValue(heatMapColors);
     }
 
     /* In game settings */
 
+    /**
+     * Sets the speed of the moving elements of the games. Called by no code (the slider sets the property).
+     */
     public void setAnimationSpeedRatio(double animationSpeedRatio) {
         animationSpeedRatioProperty.setValue(animationSpeedRatio);
     }
 
     /* Menu settings */
 
+    /**
+     * Sets the name of the current profile.
+     */
     public void setUserName(final String newName) {
         userNameProperty.setValue(newName);
     }
 
+    /**
+     * Sets the path of the picture of the current profile.
+     */
     public void setUserPicture(final String newPicture) {
         userPictureProperty.setValue(newPicture);
     }
 
+    /**
+     * Sets the folder of the shortcuts of the games.
+     */
     public void setShortcutDir(final String shortcutDir) {
         shortcutDirProperty.setValue(shortcutDir);
     }
 
+    /**
+     * Sets the former first drawing of the coloring game. Called by no code.
+     */
     public void setColorsDefaultImage(final String colorsDefaultImage) {
         colorsDefaultImageProperty.setValue(colorsDefaultImage);
     }

@@ -30,8 +30,14 @@ public abstract class PropertiesObjectProperty<T> extends ObjectPropertyBase<T> 
         return propertyName;
     }
 
+    /**
+     * Writes the value in the settings under its name.
+     */
     protected abstract void setProperty(String propertyName, T propertyValue);
 
+    /**
+     * @return the value written in the settings under its name, null if there is none
+     */
     protected abstract T getProperty(String propertyName);
 
     @Override

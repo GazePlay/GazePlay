@@ -70,6 +70,9 @@ public abstract class AbstractImageLibrary implements ImageLibrary {
         return list;
     }
 
+    /**
+     * @return {@code limit} different images drawn at random among the first {@code distinctImagesCount} of the library
+     */
     private Set<Image> collectRandom(final int limit, final int distinctImagesCount) {
         return IntStream.generate(() -> randomGenerator.nextInt(distinctImagesCount)).distinct().limit(limit).boxed()
             .peek(i -> log.debug("Picking Image at random index {} in ImageLibrary", i)).map(this::loadImageAtIndex)

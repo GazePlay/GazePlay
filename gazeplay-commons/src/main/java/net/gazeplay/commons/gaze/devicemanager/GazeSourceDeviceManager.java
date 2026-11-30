@@ -14,6 +14,9 @@ public final class GazeSourceDeviceManager extends AbstractGazeDeviceManager {
 
     private final GazeSource source;
 
+    /**
+     * Creates a manager receiving the samples of a gaze source (the Tobii eye tracker), started by {@link #init}.
+     */
     public GazeSourceDeviceManager(final GazeSource source) {
         this.source = source;
     }

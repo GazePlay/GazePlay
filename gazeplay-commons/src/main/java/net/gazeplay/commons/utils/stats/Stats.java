@@ -282,6 +282,9 @@ public class Stats {
         heatMapPixelSize = computeHeatMapPixelSize(gameContextScene);
     }
 
+    /**
+     * @return the targets of the game, for the areas of interest screen
+     */
     public ArrayList<TargetAOI> getTargetAOIList() {
         return this.targetAOIList;
     }
@@ -553,6 +556,9 @@ public class Stats {
         currentRoundStartTime = MenuTime.gameClock();
     }
 
+    /**
+     * @return whether a mouse event is a move (button pressed or not), recorded as a movement and not as a click
+     */
     private static boolean isMouseMovement(final MouseEvent e) {
         return e.getEventType() == MouseEvent.MOUSE_MOVED || e.getEventType() == MouseEvent.MOUSE_DRAGGED;
     }
@@ -624,6 +630,9 @@ public class Stats {
         incrementFixationSequence(positionX, positionY, fixationSequence.get(FixationSequence.GAZE_FIXATION_SEQUENCE));
     }
 
+    /**
+     * Writes an image in a PNG file.
+     */
     static void saveImageAsPng(final BufferedImage bufferedImage, final File outputFile) {
         try {
             ImageIO.write(bufferedImage, "png", outputFile);
@@ -789,6 +798,9 @@ public class Stats {
         saveImageAsPng(bImageMouseAndGaze, mouseAndGaze);
     }
 
+    /**
+     * @return the durations of the rounds
+     */
     public RoundsDurationReport getRoundsDurationReport() { return roundsDurationReport;}
 
     /**
@@ -996,10 +1008,16 @@ public class Stats {
         return text.isEmpty() ? time : time + "_" + text;
     }
 
+    /**
+     * Writes the durations of the rounds, separated by commas (a line of the file info-game.csv).
+     */
     protected void printLengthBetweenGoalsToString(final PrintWriter out) {
         this.roundsDurationReport.printLengthBetweenGoalsToString(out);
     }
 
+    /**
+     * Writes a heatmap in a CSV file, in UTF-8 (see {@link HeatMapGrid#writeCsv}).
+     */
     private static void saveHeatMapAsCsv(final HeatMapGrid grid, final File file) throws IOException {
         try (PrintWriter out = new PrintWriter(file, StandardCharsets.UTF_8)) {
             grid.writeCsv(out);
@@ -1013,6 +1031,9 @@ public class Stats {
         incrementFixationSequence(x, y, clock.getAsLong(), fixationSequence);
     }
 
+    /**
+     * Adds a sample at a time to a sequence of fixations (see {@code FixationSequenceRecorder}).
+     */
     private void incrementFixationSequence(final int x, final int y, final long time, LinkedList<FixationPoint> fixationSequence) {
         FixationSequenceRecorder.add(fixationSequence, time, x, y);
     }
@@ -1069,6 +1090,10 @@ public class Stats {
         }
     }
 
+    /**
+     * @return the content of replayData.json for the round: the game, its variant, its counts and durations, the
+     *   fixations, the raw samples {@code data}, the settings at its start and the delays before a selection
+     */
     private JsonObject buildSavedDataJSON(JsonArray data) {
         // The delays before a selection of the round (23/11/2026): from its start to its stop (or to now), in ms since
         // "gameStartedTime", as the "time" of the samples of "coordinatesAndTimeStamp"
@@ -1084,6 +1109,9 @@ public class Stats {
             fixationSequence, data, settingsAtStart, selectionDelays));
     }
 
+    /**
+     * @return the raw samples of the round, after adding one
+     */
     private JsonArray saveCoordinates(JsonObject coordinates) {
         coordinateData.add(coordinates);
         return coordinateData;
@@ -1133,22 +1161,37 @@ public class Stats {
         currentGameSeed = gameSeed;
     }
 
+    /**
+     * @return the variant of the game played, as saved in the files
+     */
     public String getCurrentGameVariant(){
         return currentGameVariant;
     }
 
+    /**
+     * @return the levels of the rounds
+     */
     public LevelsReport getLevelsReport() {
         return levelsReport;
     }
 
+    /**
+     * @return the levels of the rounds, in their order, read only
+     */
     public List<Long> getLevelsRounds() {
         return this.levelsReport.getOriginalLevelsPerRounds();
     }
 
+    /**
+     * @return the name code of the game played
+     */
     public String getCurrentGameNameCode() {
         return this.currentGameNameCode;
     }
 
+    /**
+     * @return the chi-squared values of the levels of the game
+     */
     public ChiReport getChiReport() {
         return this.chiReport;
     }

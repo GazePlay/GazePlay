@@ -38,6 +38,9 @@ public abstract class AbstractGazeDeviceManager implements GazeDeviceManager {
     private final List<Node> toRemove = new LinkedList<>();
     private final List<Node> toAdd = new LinkedList<>();
 
+    /**
+     * Creates a manager with no node listening to the gaze yet.
+     */
     public AbstractGazeDeviceManager() {
 
     }
@@ -114,6 +117,9 @@ public abstract class AbstractGazeDeviceManager implements GazeDeviceManager {
 
     private GazeInfos gameScene = null;
 
+    /**
+     * Gives the root of the scene of a game, whose statistics record the gaze and the mouse anywhere in it.
+     */
     public void addStats(Stats stats) {
         gameScene = new GazeInfos(stats.gameContextScene.getRoot());
     }
@@ -173,6 +179,10 @@ public abstract class AbstractGazeDeviceManager implements GazeDeviceManager {
         }
     }
 
+    /**
+     * Dispatches a position on the screen, of the gaze or of the mouse according to the name of the event, as a new
+     * sample taken now.
+     */
     void onGazeUpdate(Point2D gazePositionOnScreen, String event) {
         onGazeSample(GazeSample.now(gazePositionOnScreen, GazeSample.Source.fromEventName(event)));
     }
@@ -235,6 +245,9 @@ public abstract class AbstractGazeDeviceManager implements GazeDeviceManager {
         return false;
     }
 
+    /**
+     * Fires a gaze event on a node.
+     */
     private static void fire(final Node node, final GazeEvent event) {
         node.fireEvent(event);
     }

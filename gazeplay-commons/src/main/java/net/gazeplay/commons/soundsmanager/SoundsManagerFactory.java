@@ -13,6 +13,9 @@ public class SoundsManagerFactory {
     private final AtomicReference<SoundManager> currentInstanceReference = new AtomicReference<>();
 
 
+    /**
+     * Creates the factory of the sound managers.
+     */
     public SoundsManagerFactory() {
     }
 
@@ -32,6 +35,9 @@ public class SoundsManagerFactory {
         return soundManager;
     }
 
+    /**
+     * @return a new sound manager, initialized (its thread polling the requested sounds is started)
+     */
     private SoundManager create() {
 
         final SoundManager soundManager = new SoundManager();

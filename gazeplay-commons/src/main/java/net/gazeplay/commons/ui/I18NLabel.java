@@ -13,6 +13,9 @@ public class I18NLabel extends Label implements Translator.LanguageChangeListene
 
     private final Translator translator;
 
+    /**
+     * Creates a label whose text is the translation of the keys, put end to end, updated when the language changes.
+     */
     public I18NLabel(Translator translator, String... textKeys) {
         super();
         this.textKeys = textKeys;

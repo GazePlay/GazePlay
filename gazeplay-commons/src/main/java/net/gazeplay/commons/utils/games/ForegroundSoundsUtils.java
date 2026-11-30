@@ -33,6 +33,10 @@ public class ForegroundSoundsUtils {
         }
     }
 
+    /**
+     * Plays a sound of the resources, or of a file when the resources have none, following the volume of the sounds of
+     * the settings; called with the lock of {@link #playSound} held.
+     */
     private static void playSoundLocked(String resource) {
         log.debug("Try to play " + resource);
         URL url = ClassLoader.getSystemResource(resource);

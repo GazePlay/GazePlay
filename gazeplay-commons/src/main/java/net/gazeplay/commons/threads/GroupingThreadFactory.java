@@ -23,6 +23,9 @@ public class GroupingThreadFactory implements ThreadFactory {
     @Setter
     private Thread.UncaughtExceptionHandler uncaughtExceptionHandler = new LoggingUncaughtExceptionHandler();
 
+    /**
+     * Creates threads in a thread group of this name.
+     */
     public GroupingThreadFactory(final String groupName) {
         super();
         threadGroup = new ThreadGroup(groupName);

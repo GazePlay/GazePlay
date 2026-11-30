@@ -12,6 +12,9 @@ public class I18NText extends Text implements Translator.LanguageChangeListener 
 
     private final Translator translator;
 
+    /**
+     * Creates a text whose content is the translation of the keys, put end to end, updated when the language changes.
+     */
     public I18NText(Translator translator, String... textKeys) {
         super();
         this.textKeys = textKeys;

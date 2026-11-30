@@ -66,6 +66,10 @@ public class ResourceFileManager {
         return result;
     }
 
+    /**
+     * Adds the images of a folder of the classes (running from the sources) and of its subfolders, as resource paths
+     * under {@code folder}.
+     */
     private static void addFolderResources(Path root, String folder, Pattern images, Set<String> result) throws IOException {
         try (Stream<Path> files = Files.walk(root)) {
             files.filter(Files::isRegularFile)
@@ -76,6 +80,9 @@ public class ResourceFileManager {
         }
     }
 
+    /**
+     * Adds the images of a jar that are under {@code folder} or its subfolders, as resource paths.
+     */
     private static void addJarResources(JarFile jar, String folder, Pattern images, Set<String> result) {
         String prefix = folder + "/";
         for (Enumeration<JarEntry> entries = jar.entries(); entries.hasMoreElements(); ) {

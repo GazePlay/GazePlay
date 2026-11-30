@@ -37,6 +37,9 @@ class GazeInfos {
         this.onGaze = on;
     }
 
+    /**
+     * @return the time, the state and the node, for the logs
+     */
     public String toString() {
         return "At " + time + " on " + onGaze + "Node " + node;
     }

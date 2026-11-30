@@ -14,6 +14,9 @@ public class ScreenPositionSupplier implements Supplier<Point2D> {
 
     private final Supplier<Screen> screenSupplier;
 
+    /**
+     * @param screenSupplier the screen whose position is given (the one of the window of GazePlay)
+     */
     public ScreenPositionSupplier(Supplier<Screen> screenSupplier) {
         this.screenSupplier = screenSupplier;
     }

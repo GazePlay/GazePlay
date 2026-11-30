@@ -16,10 +16,16 @@ public class LifeCycle {
      */
     public static class LifeCycleControlException extends RuntimeException {
 
+        /**
+         * Thrown when the life cycle is used out of order (e.g. stopped before being started).
+         */
         public LifeCycleControlException(final String message) {
             super(message);
         }
 
+        /**
+         * Thrown when the life cycle is used out of order, with its cause.
+         */
         public LifeCycleControlException(final String message, final Throwable cause) {
             super(message, cause);
         }

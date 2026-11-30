@@ -20,10 +20,17 @@ public class ResourceImageLibrary extends AbstractImageLibrary {
 
     private final List<String> allFiles;
 
+    /**
+     * Creates the library of the images of a folder of the resources of GazePlay, drawn with a random generator.
+     */
     public ResourceImageLibrary(String resourceDirectory, ReplayablePseudoRandom randomGenerator) {
         this(resourceDirectory, null, randomGenerator);
     }
 
+    /**
+     * Creates the library of the images of a folder of the resources, drawn with a random generator; the images of
+     * {@code defaultImageLibrary} are used when the folder has none.
+     */
     public ResourceImageLibrary(String resourceDirectory, ImageLibrary defaultImageLibrary, ReplayablePseudoRandom randomGenerator) {
         this.allFiles = new ArrayList<>(ResourceFileManager.getResourcePaths(resourceDirectory));
         setFallbackImageLibrary(defaultImageLibrary);

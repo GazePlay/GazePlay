@@ -48,8 +48,14 @@ public abstract class PropertiesStringSetProperty extends SetPropertyBase<String
         return propertyName;
     }
 
+    /**
+     * Writes the values, joined in one text, in the settings under their name.
+     */
     protected abstract void setProperty(String propertyName, String propertyValue);
 
+    /**
+     * @return the values written in the settings under their name, joined in one text, null if there are none
+     */
     protected abstract String getProperty(String propertyName);
 
     /**

@@ -21,6 +21,9 @@ public class DefaultTranslator implements Translator {
 
     private final List<LanguageChangeListener> languageChangeListeners = new CopyOnWriteArrayList<>();
 
+    /**
+     * @param config the settings giving the language, {@code multilinguism} the translations
+     */
     public DefaultTranslator(final Configuration config, final Multilinguism multilinguism) {
         this.config = config;
         this.multilinguism = multilinguism;

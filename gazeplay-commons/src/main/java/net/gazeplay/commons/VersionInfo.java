@@ -28,6 +28,10 @@ public class VersionInfo {
         return locateVersionInfo(applicationName);
     }
 
+    /**
+     * @return the version written in the manifest of the jar (Implementation-Version), when its title names the
+     *   application; empty when running from the classes (no jar)
+     */
     private static Optional<String> locateVersionInfo(final String applicationName) {
         final Package resources = VersionInfo.class.getPackage();
         final String implementationTitle = resources.getImplementationTitle();

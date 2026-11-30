@@ -32,8 +32,14 @@ public abstract class PropertiesBooleanProperty extends BooleanPropertyBase {
         return propertyName;
     }
 
+    /**
+     * Writes the value, as text, in the settings under its name.
+     */
     protected abstract void setProperty(String propertyName, String propertyValue);
 
+    /**
+     * @return the value written in the settings under its name, as text, null if there is none
+     */
     protected abstract String getProperty(String propertyName);
 
     @Override

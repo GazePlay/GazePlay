@@ -13,6 +13,9 @@ public class ScreenDimensionSupplier implements Supplier<Dimension2D> {
 
     private final Supplier<Screen> screenSupplier;
 
+    /**
+     * @param screenSupplier the screen whose size is given (the one of the window of GazePlay)
+     */
     public ScreenDimensionSupplier(Supplier<Screen> screenSupplier) {
         this.screenSupplier = screenSupplier;
     }

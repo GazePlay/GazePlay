@@ -45,6 +45,9 @@ public class GazeEvent extends InputEvent {
     @Getter
     private final double x;
 
+    /**
+     * Vertical position, as {@link #x}.
+     */
     @Getter
     private final double y;
 
@@ -62,18 +65,31 @@ public class GazeEvent extends InputEvent {
         this(GAZE_ENTERED);
     }
 
+    /**
+     * Creates an event of a type, at no time and position.
+     */
     public GazeEvent(final EventType<GazeEvent> et) {
         this(et, 0);
     }
 
+    /**
+     * Creates an event of a type at a time (see {@link #getTime()}), at no position.
+     */
     public GazeEvent(final EventType<GazeEvent> et, final long time) {
         this(et, time, 0, 0);
     }
 
+    /**
+     * Creates an event of a type at a time and a position in the coordinates of its node, without acquisition time.
+     */
     public GazeEvent(final EventType<GazeEvent> et, final long time, final double x, final double y) {
         this(et, time, x, y, 0);
     }
 
+    /**
+     * Creates an event of a type at a time and a position, with the acquisition time of its sample (see
+     * {@link #getSampleTime()}).
+     */
     public GazeEvent(final EventType<GazeEvent> et, final long time, final double x, final double y, final long sampleTime) {
         super(et);
         this.time = time;

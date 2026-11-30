@@ -12,6 +12,10 @@ public class ApplicationConfigBackedBooleanProperty extends PropertiesBooleanPro
 
     private final ApplicationConfig properties;
 
+    /**
+     * @param properties the settings holding the value, under {@code propertyName}; {@code defaultValue} when it is
+     *   missing, {@code propertyChangeListener} told of each change
+     */
     public ApplicationConfigBackedBooleanProperty(final ApplicationConfig properties, final String propertyName, final boolean defaultValue, final PropertyChangeListener propertyChangeListener) {
         super(propertyName, defaultValue, propertyChangeListener);
         this.properties = properties;

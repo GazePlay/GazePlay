@@ -18,6 +18,11 @@ public class ApplicationConfigBackedObjectProperty<T> extends PropertiesObjectPr
 
     private final Function<String, T> unmarshaller;
 
+    /**
+     * @param properties the settings holding the value as text, under {@code propertyName}; {@code defaultValue} when
+     *   it is missing, {@code propertyChangeListener} told of each change; {@code marshaller} and {@code unmarshaller}
+     *   turn the value into its text and back
+     */
     public ApplicationConfigBackedObjectProperty(
         final ApplicationConfig properties,
         final String propertyName,

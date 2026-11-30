@@ -23,6 +23,9 @@ public class LevelsReport {
         this.levelsPerRounds.add(level);
     }
 
+    /**
+     * @return the levels of the rounds, in their order, read only
+     */
     public List<Long> getOriginalLevelsPerRounds() {
         return Collections.unmodifiableList(levelsPerRounds);
     }

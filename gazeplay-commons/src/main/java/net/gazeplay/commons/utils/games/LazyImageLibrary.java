@@ -19,19 +19,33 @@ public class LazyImageLibrary extends AbstractImageLibrary {
 
     private final List<File> allFiles;
 
+    /**
+     * Creates the library of the image files of a folder, drawn with a random generator.
+     */
     public LazyImageLibrary(File directoryFile, ReplayablePseudoRandom randomGenerator) {
         this(ImageUtils.listImageFiles(directoryFile), null, randomGenerator);
     }
 
+    /**
+     * Creates the library of the image files of a folder, drawn with a random generator; the images of {@code
+     * defaultImageLibrary} are used when the folder has none.
+     */
     public LazyImageLibrary(File directoryFile, ImageLibrary defaultImageLibrary, ReplayablePseudoRandom randomGenerator) {
         this(ImageUtils.listImageFiles(directoryFile), defaultImageLibrary, randomGenerator);
     }
 
+    /**
+     * Creates the library of image files given, without fallback nor random generator.
+     */
     public LazyImageLibrary(List<File> allFiles) {
         this.allFiles = allFiles;
         setFallbackImageLibrary(null);
     }
 
+    /**
+     * Creates the library of image files given, drawn with a random generator; the images of {@code
+     * defaultImageLibrary} are used when there are none.
+     */
     public LazyImageLibrary(List<File> allFiles, ImageLibrary defaultImageLibrary, ReplayablePseudoRandom randomGenerator) {
         this.allFiles = allFiles;
         setFallbackImageLibrary(defaultImageLibrary);

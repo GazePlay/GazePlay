@@ -11,6 +11,9 @@ public class I18NButton extends Button implements Translator.LanguageChangeListe
 
     private final Translator translator;
 
+    /**
+     * Creates a button whose text is the translation of the keys, put end to end, updated when the language changes.
+     */
     public I18NButton(Translator translator, String... textKeys) {
         super();
         this.textKeys = textKeys;

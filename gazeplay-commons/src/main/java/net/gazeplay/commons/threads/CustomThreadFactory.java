@@ -16,10 +16,16 @@ public class CustomThreadFactory implements ThreadFactory {
 
     private final ThreadFactory delegate;
 
+    /**
+     * Creates threads named after a prefix and a number, with the default factory of Java.
+     */
     public CustomThreadFactory(final String namePrefix) {
         this(namePrefix, Executors.defaultThreadFactory());
     }
 
+    /**
+     * Creates threads named after a prefix and a number, with another factory (e.g. one grouping them).
+     */
     public CustomThreadFactory(final String namePrefix, final ThreadFactory delegate) {
         this.namePrefix = namePrefix;
         this.delegate = delegate;

@@ -11,6 +11,9 @@ public class I18NTooltip extends Tooltip implements Translator.LanguageChangeLis
 
     private final Translator translator;
 
+    /**
+     * Creates a tooltip whose text is the translation of the keys, put end to end, updated when the language changes.
+     */
     public I18NTooltip(Translator translator, String... textKeys) {
         super();
         this.textKeys = textKeys;

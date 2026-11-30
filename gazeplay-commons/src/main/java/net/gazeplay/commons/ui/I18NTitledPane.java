@@ -11,6 +11,10 @@ public class I18NTitledPane extends TitledPane implements Translator.LanguageCha
 
     private final Translator translator;
 
+    /**
+     * Creates a titled pane whose title is the translation of the keys, put end to end, updated when the language
+     * changes.
+     */
     public I18NTitledPane(Translator translator, String... textKeys) {
         super();
         this.textKeys = textKeys;

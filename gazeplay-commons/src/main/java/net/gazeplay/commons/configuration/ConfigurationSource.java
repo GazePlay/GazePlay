@@ -18,6 +18,9 @@ public class ConfigurationSource {
 
     private static final File defaultProfileConfigFile = new File(GazePlayDirectories.getGazePlayFolder(), "GazePlay.properties");
 
+    /**
+     * @return the settings file of a profile: GazePlay.properties in the folder of the profile
+     */
     private static File getSpecificProfileConfigPath(final String profileId) {
         return new File(GazePlayDirectories.getUserProfileDirectory(profileId), "GazePlay.properties");
     }
@@ -82,6 +85,9 @@ public class ConfigurationSource {
         }
     }
 
+    /**
+     * @return the properties read in a file (ISO 8859-1 with escapes, the format of {@link Properties#load})
+     */
     private static Properties loadProperties(final File propertiesFile) throws IOException {
         try (InputStream inputStream = Files.newInputStream(propertiesFile.toPath())) {
             final Properties properties = new Properties();

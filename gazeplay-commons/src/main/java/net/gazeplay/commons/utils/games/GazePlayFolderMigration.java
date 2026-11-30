@@ -80,6 +80,11 @@ final class GazePlayFolderMigration {
         return resolve(legacy, target, (source, destination) -> Files.move(source, destination));
     }
 
+    /**
+     * @return the GazePlay folder to use, and what was done to find it: the target in Documents, after moving the
+     *   former folder there when there is one (moved whole, else merged or copied, see the class), the former folder
+     *   when the move fails; {@code folderMover} moves a folder (replaced in the tests)
+     */
     static Result resolve(final File legacy, final File target, final FolderMover folderMover) {
         final List<String> messages = new ArrayList<>();
         if (target == null) {
@@ -152,6 +157,9 @@ final class GazePlayFolderMigration {
         return new Result(target, messages);
     }
 
+    /**
+     * Copies a folder and all its content to a destination, keeping the dates of the files.
+     */
     private static void copyTree(final Path source, final Path destination) throws IOException {
         Files.walkFileTree(source, new SimpleFileVisitor<>() {
             @Override
@@ -169,6 +177,9 @@ final class GazePlayFolderMigration {
         });
     }
 
+    /**
+     * Deletes a folder and all its content (the deepest paths first); nothing when it does not exist.
+     */
     private static void deleteTree(final Path root) throws IOException {
         if (!Files.exists(root)) {
             return;
@@ -180,6 +191,11 @@ final class GazePlayFolderMigration {
         }
     }
 
+    /**
+     * Moves the content of the former folder into a target folder that already exists. Nothing is moved when a name is
+     * in both, except the edition file and the logs, whose copy in the target is set aside under a free name; a failed
+     * move is undone, and the former folder stays in use.
+     */
     private static Result merge(final File legacy, final File target, final List<String> messages) {
         final File[] entries = legacy.listFiles();
         if (entries == null) {
@@ -263,10 +279,18 @@ final class GazePlayFolderMigration {
         }
     }
 
+    /**
+     * @return whether a file of the target may be set aside to receive the file of the same name of the former folder:
+     *   the edition file or a log file
+     */
     private static boolean isReplaceable(final String name) {
         return name.equals(EDITION_FILE) || name.startsWith(LOG_FILE);
     }
 
+    /**
+     * @return a name to set a file aside next to it: its name followed by ".before-move", then a number if that one is
+     *   taken
+     */
     private static Path freeName(final Path file) {
         Path candidate = file.resolveSibling(file.getFileName() + SET_ASIDE_SUFFIX);
         for (int i = 2; Files.exists(candidate); i++) {
@@ -275,12 +299,18 @@ final class GazePlayFolderMigration {
         return candidate;
     }
 
+    /**
+     * @return whether two paths are the same folder (ignoring the case under Windows and a final separator)
+     */
     private static boolean isSameLocation(final File first, final File second) {
         final String firstPath = normalize(first.getAbsolutePath());
         final String secondPath = normalize(second.getAbsolutePath());
         return isWindows() ? firstPath.equalsIgnoreCase(secondPath) : firstPath.equals(secondPath);
     }
 
+    /**
+     * @return a path with the separators of the system and without a final separator
+     */
     private static String normalize(final String path) {
         String normalized = File.separatorChar == '\\' ? path.replace('/', '\\') : path;
         while (normalized.length() > 1 && normalized.endsWith(File.separator)) {

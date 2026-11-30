@@ -25,6 +25,10 @@ public class Languages {
 
     private static final String flagsPath = "data/common/flags/";
 
+    /**
+     * @return the languages of the interface, sorted by language then country: English and French (the only ones since
+     *   18/11/2026)
+     */
     private static SortedMap<Locale, LanguageDetails> createLanguagesMap() {
         final SortedMap<Locale, LanguageDetails> result = new TreeMap<>(
             (o1, o2) -> {
@@ -44,6 +48,10 @@ public class Languages {
         result.put(languageDetails.getLocale(), languageDetails);
     }
 
+    /**
+     * @return the details of a language: its locale, its name in that language, whether its translation is complete,
+     *   whether it is written from left to right, and its flags
+     */
     private static LanguageDetails build(final Locale locale, final String language, final boolean stableTranslationAvailable, final boolean leftAligned, final String... flags) {
         return LanguageDetails.builder()
             .locale(locale)
@@ -54,6 +62,9 @@ public class Languages {
             .build();
     }
 
+    /**
+     * @return the resource paths of the images of flags, read only
+     */
     private static List<String> toFlagsLocations(final String[] flags) {
         final List<String> flagsList = new ArrayList<>(flags.length);
         for (final String flag : flags) {

@@ -26,6 +26,9 @@ public class GazeDeviceManagerFactory {
     @Setter
     private Supplier<Point2D> currentScreenPositionSupplier;
 
+    /**
+     * Creates a factory whose screen suppliers are given later (setters).
+     */
     public GazeDeviceManagerFactory() {
     }
 
@@ -49,6 +52,10 @@ public class GazeDeviceManagerFactory {
         return gazeDeviceManager;
     }
 
+    /**
+     * @return a new gaze device manager for the EYE_TRACKER setting: the Tobii eye tracker when the gaze is used, else
+     *   a source giving no sample (mouse only), initialized with the screen suppliers
+     */
     private GazeDeviceManager create() {
         final Configuration config = ActiveConfigurationContext.getInstance();
 

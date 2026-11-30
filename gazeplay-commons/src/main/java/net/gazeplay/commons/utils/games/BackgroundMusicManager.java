@@ -96,6 +96,9 @@ public class BackgroundMusicManager {
     // that the music has been changed (see isChangingProperty from Slider)
     private final ReadOnlyBooleanWrapper isMusicChanging = new ReadOnlyBooleanWrapper(this, "musicChanged", false);
 
+    /**
+     * Creates the manager, with an empty playlist: the current music plays or pauses when the playing state changes.
+     */
     public BackgroundMusicManager() {
         isPlayingProperty.addListener((observable) -> {
 
@@ -404,6 +407,9 @@ public class BackgroundMusicManager {
         executorService.execute(asyncTask);
     }
 
+    /**
+     * Adds a player at the end of the playlist and plays it at once, instead of the current music.
+     */
     private void playAlone(final MediaPlayer localMediaPlayer) {
         log.info("Playing sound {}", localMediaPlayer.getMedia().getSource());
         if (isPlaying()) {
@@ -490,6 +496,9 @@ public class BackgroundMusicManager {
         return outputFile;
     }
 
+    /**
+     * @return a player of a media (replaced by a mock in the tests)
+     */
     MediaPlayer makeMediaPlayer(Media media) {
         return new MediaPlayer(media);
     }

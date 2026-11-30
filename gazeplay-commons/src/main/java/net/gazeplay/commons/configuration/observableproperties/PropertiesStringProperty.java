@@ -30,8 +30,14 @@ public abstract class PropertiesStringProperty extends StringPropertyBase {
         return propertyName;
     }
 
+    /**
+     * Writes the value in the settings under its name.
+     */
     protected abstract void setProperty(String propertyName, String propertyValue);
 
+    /**
+     * @return the value written in the settings under its name, null if there is none
+     */
     protected abstract String getProperty(String propertyName);
 
     @Override

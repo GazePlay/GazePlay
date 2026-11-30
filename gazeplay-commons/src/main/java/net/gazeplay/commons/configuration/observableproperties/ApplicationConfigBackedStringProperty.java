@@ -12,6 +12,10 @@ public class ApplicationConfigBackedStringProperty extends PropertiesStringPrope
 
     private final ApplicationConfig properties;
 
+    /**
+     * @param properties the settings holding the value, under {@code propertyName}; {@code defaultValue} when it is
+     *   missing, {@code propertyChangeListener} told of each change
+     */
     public ApplicationConfigBackedStringProperty(final ApplicationConfig properties, final String propertyName, final String defaultValue, final PropertyChangeListener propertyChangeListener) {
         super(propertyName, defaultValue, propertyChangeListener);
         this.properties = properties;

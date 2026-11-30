@@ -16,6 +16,10 @@ public class ApplicationConfig {
 
     private final Properties properties = new Properties();
 
+    /**
+     * Creates the settings from the properties read in a file (they are copied, unknown keys included, so that saving
+     * them keeps them).
+     */
     public ApplicationConfig(final Properties initialProperties) {
         properties.putAll(initialProperties);
     }
