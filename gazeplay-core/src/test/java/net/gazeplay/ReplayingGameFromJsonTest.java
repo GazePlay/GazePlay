@@ -1,12 +1,18 @@
 package net.gazeplay;
 
+import net.gazeplay.commons.utils.games.GazePlayDirectories;
+import net.gazeplay.ui.menus.HelpDialog;
+import net.gazeplay.ui.scenes.gamemenu.HomeMenuScreen;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReplayingGameFromJsonTest {
 
@@ -33,6 +39,35 @@ class ReplayingGameFromJsonTest {
         final File day = new File("statistics", "2026-10-22");
         assertEquals(new File(day, "2026-10-22-14-23-34-heatmap.csv"), new File(ReplayingGameFromJson.resultFilesPrefix(
             new File(day, "2026-10-22-14-23-34-replayData.json")) + "heatmap.csv"));
+    }
+
+    /**
+     * The choice of the file starts in the folder of the games of the profile (30/11/2026), else in the GazePlay folder.
+     */
+    @Test
+    void shouldStartTheChoiceInTheFolderOfTheGamesOfTheProfile() {
+        final File games = GazePlayDirectories.getUserStatsFolder("Camille-replay");
+        assertEquals(GazePlayDirectories.getGazePlayFolder().isDirectory() ? GazePlayDirectories.getGazePlayFolder()
+            : new File(System.getProperty("user.home")), ReplayingGameFromJson.initialFolder("Camille-replay"));
+        assertTrue(games.mkdirs() || games.isDirectory());
+        try {
+            assertEquals(games, ReplayingGameFromJson.initialFolder("Camille-replay"));
+        } finally {
+            games.delete();
+            games.getParentFile().delete();
+        }
+    }
+
+    /**
+     * The window explaining the replay (30/11/2026) has its text in French and in English.
+     */
+    @Test
+    void shouldExplainTheReplay() {
+        for (final String language : List.of("fra", "eng")) {
+            final List<String> lines = HelpDialog.read(HomeMenuScreen.REPLAY_HELP, language);
+            assertNotNull(lines, language);
+            assertTrue(lines.stream().anyMatch(line -> line.contains("replayData.json")), language);
+        }
     }
 
     /**

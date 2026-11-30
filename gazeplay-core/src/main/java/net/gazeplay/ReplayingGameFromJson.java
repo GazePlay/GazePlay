@@ -277,14 +277,15 @@ public class ReplayingGameFromJson {
     }
 
     /**
-     * Asks the user to choose a replayData.json file.
+     * Asks the user to choose a replayData.json file, starting in the folder of the games of the current profile (it
+     * started in the home folder, with an English title: review of 30/11/2026).
      *
      * @return the chosen file, null when cancelled
      */
     public String getFileName() {
         FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Open Resource File");
-        fileChooser.setInitialDirectory(new File(System.getProperty("user.home")));
+        fileChooser.setTitle(gazePlay.getTranslator().translate("ReplayChooseFile"));
+        fileChooser.setInitialDirectory(initialFolder(ActiveConfigurationContext.getInstance().getUserName()));
         fileChooser.getExtensionFilters().addAll(
             new FileChooser.ExtensionFilter("JSON files", "*.json")
         );
@@ -294,6 +295,21 @@ public class ReplayingGameFromJson {
             selectedFileName = selectedFile.getAbsolutePath();
         }
         return selectedFileName;
+    }
+
+    /**
+     * @param user the profile, empty for the default one
+     * @return the folder of the games of a profile, else the GazePlay folder, else the home folder (the first that
+     *   exists)
+     */
+    static File initialFolder(final String user) {
+        for (final File folder : List.of(GazePlayDirectories.getUserStatsFolder(user == null ? "" : user),
+            GazePlayDirectories.getGazePlayFolder())) {
+            if (folder.isDirectory()) {
+                return folder;
+            }
+        }
+        return new File(System.getProperty("user.home"));
     }
 
     /**

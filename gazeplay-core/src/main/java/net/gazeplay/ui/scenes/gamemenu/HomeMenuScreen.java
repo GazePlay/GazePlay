@@ -31,6 +31,7 @@ import net.gazeplay.commons.utils.games.Utils;
 import net.gazeplay.gameslocator.GamesLocator;
 import net.gazeplay.ui.GameMenuControls;
 import net.gazeplay.ui.GraphicalContext;
+import net.gazeplay.ui.menus.HelpDialog;
 import net.gazeplay.ui.menus.MenuButtons;
 import net.gazeplay.ui.menus.MenuIcon;
 import net.gazeplay.ui.menus.MenuStyle;
@@ -484,10 +485,32 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
     }
 
     /**
+     * Folder of the files of the window explaining the replay, before the language.
+     */
+    public static final String REPLAY_HELP = "data/help/replay-";
+
+    /**
+     * Explains the replay first (what it is, which games, where the files are: maintainer's request of 30/11/2026, the
+     * button asked for a file at once), then its button asks for the file of the game to replay.
+     */
+    private void replayGame(final GazePlay gazePlay, final List<GameSpec> games) {
+        final Translator translator = gazePlay.getTranslator();
+        final List<String> lines = HelpDialog.read(REPLAY_HELP, HelpDialog.language(translator.currentLocale()));
+        if (lines == null) {
+            chooseAndReplayGame(gazePlay, games);
+            return;
+        }
+        final HelpDialog dialog = new HelpDialog(gazePlay.getPrimaryStage(), translator,
+            translator.translate("ReplayTitle"), lines, translator.translate("ReplayChoose"),
+            () -> chooseAndReplayGame(gazePlay, games));
+        dialog.show();
+    }
+
+    /**
      * Asks for a replayData.json file and replays its game, if replayable (see {@code ReplayingGameFromJson});
      * otherwise shows a message over the games.
      */
-    private void replayGame(final GazePlay gazePlay, final List<GameSpec> games) {
+    private void chooseAndReplayGame(final GazePlay gazePlay, final List<GameSpec> games) {
         try {
             ReplayingGameFromJson replayingGame = new ReplayingGameFromJson(gazePlay, gameMenuFactory.getGameMenuController().getGameContextFactory(), games);
             replayingGame.pickJSONFile(replayingGame.getFileName());

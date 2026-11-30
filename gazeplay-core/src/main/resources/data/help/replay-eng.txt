@@ -1,0 +1,12 @@
+# What it is for
+The replay shows a game already played again: the game runs with the movements of the gaze and of the mouse recorded during the game, and their trace on the screen. Useful to see how the person played.
+
+# Which games
+- The games with a green dot at the bottom right of their card can be replayed.
+- Those with a red dot cannot be yet: the replayed game would not be faithful to the game played.
+
+# How to do it
+- Press "Choose the game", then choose the replayData.json file of the game.
+- Each game has its folder: statistics\game\date\time_variant, in the GazePlay folder (Documents\GazePlay_Learning) for the default profile, and in profiles\profile\statistics for another profile. The choice of the file opens in the folder of the current profile.
+- The "Results folder" button of the statistics screen opens the folder of a game directly.
+- The files of former versions of GazePlay (names ending with -replayData.json) can be replayed too.

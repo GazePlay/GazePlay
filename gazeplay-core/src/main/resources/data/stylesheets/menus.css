@@ -373,8 +373,9 @@
     -fx-fill: -gp-teal;
 }
 
+/* Red: the game cannot be replayed (it was grey, too close to the background: review of 30/11/2026) */
 .gp-menu .gp-replay-dot.gp-replay-no {
-    -fx-fill: -gp-border;
+    -fx-fill: -gp-danger;
 }
 
 /* The heart of a card, always shown (maintainer's feedback of 28/10/2026): grey, red for a favorite */

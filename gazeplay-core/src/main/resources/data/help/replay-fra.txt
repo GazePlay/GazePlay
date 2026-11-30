@@ -1,0 +1,12 @@
+# À quoi ça sert
+Le mode Rejouer revoit une partie déjà jouée : le jeu repasse avec les mouvements du regard et de la souris enregistrés pendant la partie, et leur trace à l'écran. Pratique pour revoir comment la personne a joué.
+
+# Quels jeux
+- Les jeux qui ont un point vert en bas à droite de leur carte peuvent être rejoués.
+- Ceux qui ont un point rouge ne peuvent pas encore l'être : le jeu rejoué ne serait pas fidèle à la partie.
+
+# Comment faire
+- Appuie sur « Choisir la partie », puis choisis le fichier replayData.json de la partie.
+- Chaque partie a son dossier : statistics\jeu\date\heure_variante, dans le dossier GazePlay (Documents\GazePlay_Learning) pour le profil par défaut, et dans profiles\profil\statistics pour un autre profil. Le choix du fichier s'ouvre dans le dossier du profil en cours.
+- Le bouton « Dossier des résultats » de l'écran des statistiques ouvre directement le dossier d'une partie.
+- Les fichiers des anciennes versions de GazePlay (nom finissant par -replayData.json) se rejouent aussi.
