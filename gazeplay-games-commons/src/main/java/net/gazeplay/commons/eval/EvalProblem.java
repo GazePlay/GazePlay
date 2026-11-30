@@ -12,10 +12,17 @@ import java.util.List;
  */
 public record EvalProblem(boolean error, String key, List<String> args) {
 
+    /**
+     * @return a problem preventing the evaluation from being played: a translation key and its arguments
+     */
     public static EvalProblem error(String key, Object... args) {
         return new EvalProblem(true, key, toStrings(args));
     }
 
+    /**
+     * @return a problem shown to the examiner that does not prevent playing the evaluation: a translation key and its
+     *   arguments
+     */
     public static EvalProblem warning(String key, Object... args) {
         return new EvalProblem(false, key, toStrings(args));
     }

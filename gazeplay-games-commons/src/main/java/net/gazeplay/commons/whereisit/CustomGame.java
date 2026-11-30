@@ -21,6 +21,9 @@ public final class CustomGame {
 
     private final List<CustomScreen> screens = new ArrayList<>();
 
+    /**
+     * Creates a new game, without name nor screen, not saved yet.
+     */
     public CustomGame() {
     }
 
@@ -32,6 +35,9 @@ public final class CustomGame {
         this.folder = folder;
     }
 
+    /**
+     * Sets the name of the game, without its surrounding spaces (empty for null).
+     */
     public void setName(final String name) {
         this.name = name == null ? "" : name.strip();
     }

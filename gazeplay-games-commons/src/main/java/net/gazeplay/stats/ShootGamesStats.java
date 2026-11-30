@@ -21,11 +21,17 @@ import java.util.LinkedList;
  */
 public class ShootGamesStats extends Stats {
 
+    /**
+     * Statistics of a game being played; a target hit sooner than 100 ms after the previous one is counted apart.
+     */
     public ShootGamesStats(final Scene scene) {
         super(scene);
         setAccidentalShotPreventionPeriod(100);
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public ShootGamesStats(final Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
         setAccidentalShotPreventionPeriod(100);

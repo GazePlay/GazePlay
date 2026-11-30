@@ -62,6 +62,9 @@ public final class CustomGames {
         return list(folder());
     }
 
+    /**
+     * @return the games of a folder (the subfolders holding a readable game file), empty when it does not exist
+     */
     static List<CustomGame> list(final Path games) {
         if (!Files.isDirectory(games)) {
             return List.of();
@@ -89,6 +92,10 @@ public final class CustomGames {
         return load(folder(), folder);
     }
 
+    /**
+     * @return the game saved in a subfolder of the folder of the games, null when the name leaves that folder, or when
+     *   its file is missing or cannot be read
+     */
     static CustomGame load(final Path games, final String folder) {
         if (folder == null || folder.isBlank() || folder.startsWith(".")) {
             return null;
@@ -117,6 +124,10 @@ public final class CustomGames {
         }
     }
 
+    /**
+     * @return a screen read in the game file, its pictures and sound in the folder of the game; a size that does not
+     *   exist is an error
+     */
     private static CustomScreen readScreen(final JsonObject json, final Path gameFolder) {
         final CustomScreen screen = new CustomScreen();
         final int lines = json.get("lines").getAsInt();
@@ -159,6 +170,10 @@ public final class CustomGames {
         save(folder(), game);
     }
 
+    /**
+     * Saves a game in its folder (a new folder named after the game for a new one): written aside first, then put in
+     * place of the previous version, so that a failure leaves the previous version whole.
+     */
     static void save(final Path games, final CustomGame game) throws IOException {
         Files.createDirectories(games);
         final String folder = game.getFolder() != null ? game.getFolder() : newFolder(games, game.getName());
@@ -192,6 +207,10 @@ public final class CustomGames {
         game.getScreens().addAll(saved.getScreens());
     }
 
+    /**
+     * Writes the game file and the copies of its pictures and sounds in a folder (a file used in several places is
+     * copied once).
+     */
     private static void write(final CustomGame game, final Path folder) throws IOException {
         // The same file used in several places is copied once
         final Map<Path, String> copies = new HashMap<>();
@@ -255,6 +274,10 @@ public final class CustomGames {
         delete(folder(), game.getFolder());
     }
 
+    /**
+     * Deletes the folder of a game, and the copies of its pictures and sounds; an error when the folder is not a game
+     * of the folder of the games.
+     */
     static void delete(final Path games, final String folder) throws IOException {
         final Path target = folder == null || folder.isBlank() ? games : games.resolve(folder).normalize();
         if (!games.normalize().equals(target.getParent()) || !Files.isRegularFile(target.resolve(FILE))) {
@@ -286,6 +309,9 @@ public final class CustomGames {
         return shortened.isEmpty() ? otherwise : shortened;
     }
 
+    /**
+     * @return the last name of a path, empty for a root
+     */
     private static String fileName(final Path path) {
         final Path name = path.getFileName();
         return name == null ? "" : name.toString();

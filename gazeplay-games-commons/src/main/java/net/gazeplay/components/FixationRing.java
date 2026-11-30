@@ -31,6 +31,9 @@ public class FixationRing extends Group {
     @Getter
     private boolean running;
 
+    /**
+     * Creates a hidden ring: a light background disc and an arc filling with the fixation, in the colors of the theme.
+     */
     public FixationRing() {
         background = new Circle();
         background.setStyle("-fx-fill: rgba(255, 255, 255, 0.35); -fx-stroke: -gp-border; -fx-stroke-width: 2;");
@@ -58,6 +61,9 @@ public class FixationRing extends Group {
         placeArc();
     }
 
+    /**
+     * Keeps the line of the ring inside its disc, whatever its thickness.
+     */
     private void placeArc() {
         final double radius = Math.max(1, background.getRadius() - progressArc.getStrokeWidth() / 2);
         progressArc.setRadiusX(radius);

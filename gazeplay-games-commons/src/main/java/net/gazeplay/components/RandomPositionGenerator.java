@@ -14,6 +14,9 @@ public abstract class RandomPositionGenerator {
     @Setter
     private ReplayablePseudoRandom randomGenerator = new ReplayablePseudoRandom();
 
+    /**
+     * @param randomGenerator the random generator of the game, so that a replay draws the same positions
+     */
     public RandomPositionGenerator(ReplayablePseudoRandom randomGenerator) { this.randomGenerator = randomGenerator;
     }
 

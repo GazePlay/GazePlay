@@ -82,14 +82,23 @@ public final class EvalReader {
      */
     public record Result(EvalDefinition definition, List<EvalProblem> problems) {
 
+        /**
+         * @return whether a problem prevents playing the evaluation
+         */
         public boolean hasErrors() {
             return problems.stream().anyMatch(EvalProblem::error);
         }
 
+        /**
+         * @return the problems preventing playing the evaluation
+         */
         public List<EvalProblem> errors() {
             return problems.stream().filter(EvalProblem::error).toList();
         }
 
+        /**
+         * @return the problems that do not prevent playing the evaluation
+         */
         public List<EvalProblem> warnings() {
             return problems.stream().filter(problem -> !problem.error()).toList();
         }
@@ -174,6 +183,9 @@ public final class EvalReader {
         return new Result(playable ? definition : null, List.copyOf(problems));
     }
 
+    /**
+     * @return the JSON content of a file, null after adding an error when it cannot be read
+     */
     private static JsonElement parse(Path file, List<EvalProblem> problems) {
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(reader);
@@ -183,6 +195,10 @@ public final class EvalReader {
         }
     }
 
+    /**
+     * @return the screen read in an entry of evalData.json according to its type (transition, instruction or stimuli),
+     *   null after adding an error when it is unknown or wrong
+     */
     private static EvalScreen readScreen(ScreenReader screen) {
         String type = screen.requiredString(TYPE);
         if (type == null) {
@@ -199,6 +215,10 @@ public final class EvalReader {
         };
     }
 
+    /**
+     * @return a transition screen: its time before the next screen, its fixation cross and the fixation it asks for;
+     *   null when a value is wrong
+     */
     private static EvalScreen.Transition readTransition(ScreenReader screen) {
         Double autoAdvance = screen.optionalDuration(AUTO_ADVANCE, AUTO_ADVANCE_TIME);
         boolean cross = screen.requiredBoolean(FIXATION_CROSS);
@@ -209,6 +229,10 @@ public final class EvalReader {
         return new EvalScreen.Transition(autoAdvance, cross, crossFixation);
     }
 
+    /**
+     * @return an instruction screen: its time, its media (an instruction without file loses it, with a warning) and its
+     *   start button; null when a value is wrong
+     */
     private static EvalScreen.Instruction readInstruction(ScreenReader screen) {
         Double autoAdvance = screen.optionalDuration(AUTO_ADVANCE, AUTO_ADVANCE_TIME);
         boolean addMedia = screen.requiredBoolean(ADD_MEDIA);
@@ -234,6 +258,10 @@ public final class EvalReader {
         return new EvalScreen.Instruction(autoAdvance, mediaType, content, startButton);
     }
 
+    /**
+     * @return a grid of images: its size, its time, the fixation selecting a cell, the selections counted and their
+     *   number, and its cells; null when a value is wrong
+     */
     private static EvalScreen.Stimuli readStimuli(ScreenReader screen) {
         int rows = screen.requiredCount(ROWS);
         int columns = screen.requiredCount(COLUMNS);
@@ -358,6 +386,10 @@ public final class EvalReader {
         }
     }
 
+    /**
+     * Adds an error when a media file of a screen is missing from its folder, has a path in its name, or has a format
+     * GazePlay cannot read.
+     */
     private static void checkMedia(EvalDefinition definition, MediaFolder folder, String fileName, int number,
                                    List<EvalProblem> problems) {
         if (!isSafeFileName(fileName) || !Files.isRegularFile(definition.media(folder, fileName))) {
@@ -375,15 +407,24 @@ public final class EvalReader {
             && !fileName.equals(".");
     }
 
+    /**
+     * @return the extension of a file name, in lower case, empty when there is none
+     */
     static String extension(String fileName) {
         int dot = fileName.lastIndexOf('.');
         return dot < 0 ? "" : fileName.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * @return the value, null when it is blank
+     */
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value;
     }
 
+    /**
+     * @return the text of a JSON value, null when it is missing or not a single value
+     */
     private static String string(JsonElement element) {
         if (element == null || !element.isJsonPrimitive()) {
             return null;

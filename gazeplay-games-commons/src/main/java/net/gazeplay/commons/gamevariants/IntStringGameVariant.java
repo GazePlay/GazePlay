@@ -19,11 +19,18 @@ public class IntStringGameVariant implements IGameVariant {
     @Setter
     private int number2;
 
+    /**
+     * @param number the number of the variant, {@code stringValue} its translation key
+     */
     public IntStringGameVariant(int number, String stringValue) {
         this.number = number;
         this.stringValue = stringValue;
     }
 
+    /**
+     * @param number the number of the variant, {@code stringValue} its translation key, {@code number2} its second
+     *   number
+     */
     public IntStringGameVariant(int number, String stringValue, int number2) {
         this.number = number;
         this.number2 = number2;

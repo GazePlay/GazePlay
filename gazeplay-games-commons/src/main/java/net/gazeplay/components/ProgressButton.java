@@ -45,10 +45,17 @@ public class ProgressButton extends StackPane {
     @Getter
     private ImageView image;
 
+    /**
+     * Creates a round button whose image follows its size.
+     */
     public ProgressButton() {
         this(true);
     }
 
+    /**
+     * @param imageResized whether the image of the button follows its size (1.8 times its radius), else the game sizes
+     *   it
+     */
     public ProgressButton(boolean imageResized) {
         super();
         button = new Circle();
@@ -119,6 +126,10 @@ public class ProgressButton extends StackPane {
         return Math.max(0, Math.min(width, height) / 2);
     }
 
+    /**
+     * Sizes the ring for a radius of the button: its disc follows the radius, its line takes 16 % of it (at the
+     * thickness of the settings).
+     */
     private void sizeRing(final double buttonRadius) {
         final double radius = Math.max(4, buttonRadius);
         ringBackground.setRadius(radius);

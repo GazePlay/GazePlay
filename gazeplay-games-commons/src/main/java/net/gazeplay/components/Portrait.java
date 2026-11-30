@@ -26,6 +26,9 @@ public class Portrait extends Circle {
     @Getter
     private final int initialRadius;
 
+    /**
+     * Creates a disc of a radius at a random position, filled with a random image of a library.
+     */
     public Portrait(final int initialRadius, final RandomPositionGenerator randomPositionGenerator, final ImageLibrary imageLibrary) {
         super(initialRadius);
         this.initialRadius = initialRadius;

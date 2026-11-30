@@ -90,6 +90,10 @@ public class GazeRoundButton extends Group {
         addEventFilter(GazeEvent.ANY, this::handle);
     }
 
+    /**
+     * Handles the mouse and the gaze: a click runs the action at once, an entry starts the fixation, an exit stops it;
+     * after a completed fixation, the gaze has to leave the button before the next one.
+     */
     private void handle(final Event e) {
         if (isDisabled()) {
             return;

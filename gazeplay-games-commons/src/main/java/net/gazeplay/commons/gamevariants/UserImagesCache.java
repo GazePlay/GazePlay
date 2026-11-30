@@ -153,6 +153,9 @@ public final class UserImagesCache {
         return total;
     }
 
+    /**
+     * @return the memory an image being decoded will take at most: a square of the largest size, 4 bytes per pixel
+     */
     private long estimate() {
         return (long) Math.ceil(size) * (long) Math.ceil(size) * 4;
     }

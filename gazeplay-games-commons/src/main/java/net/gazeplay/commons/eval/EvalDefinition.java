@@ -31,6 +31,9 @@ public record EvalDefinition(Path folder, String name, ResultFormat resultFormat
             this.folderName = folderName;
         }
 
+        /**
+         * @return the name of the folder of these media in an evaluation
+         */
         public String folderName() {
             return folderName;
         }
@@ -48,10 +51,16 @@ public record EvalDefinition(Path folder, String name, ResultFormat resultFormat
             this.siteValue = siteValue;
         }
 
+        /**
+         * @return whether the results are written in CSV
+         */
         public boolean writesCsv() {
             return this != XLSX;
         }
 
+        /**
+         * @return whether the results are written in XLSX
+         */
         public boolean writesXlsx() {
             return this != CSV;
         }

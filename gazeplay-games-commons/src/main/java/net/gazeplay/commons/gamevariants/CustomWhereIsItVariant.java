@@ -22,6 +22,9 @@ public class CustomWhereIsItVariant implements IGameVariant {
      */
     private final String lives;
 
+    /**
+     * @return whether the game is played with hearts
+     */
     public boolean hasLives() {
         return LivesVariant.WITH.equals(lives);
     }

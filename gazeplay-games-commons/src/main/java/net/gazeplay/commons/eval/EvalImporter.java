@@ -42,6 +42,9 @@ public final class EvalImporter {
     public record Prepared(Path extractedFolder, String name, Path target, boolean replacesExisting,
                            List<EvalProblem> problems) {
 
+        /**
+         * @return whether a problem prevents importing the evaluation
+         */
         public boolean hasErrors() {
             return problems.stream().anyMatch(EvalProblem::error);
         }
@@ -177,6 +180,10 @@ public final class EvalImporter {
         }
     }
 
+    /**
+     * @return whether an entry of the archive is a file added by macOS (__MACOSX folder, "._" files, .DS_Store), left
+     *   out
+     */
     private static boolean isIgnored(String entryName) {
         String fileName = entryName.substring(entryName.lastIndexOf('/', entryName.length() - 2) + 1);
         return entryName.startsWith("__MACOSX/") || fileName.startsWith("._") || fileName.equals(".DS_Store");

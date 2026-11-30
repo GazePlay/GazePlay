@@ -32,6 +32,9 @@ public final class EvalLibrary {
         return names(folder());
     }
 
+    /**
+     * @return the names of the evaluations of a folder (its subfolders), empty when it does not exist
+     */
     static List<String> names(Path evaluationsFolder) {
         if (!Files.isDirectory(evaluationsFolder)) {
             return List.of();

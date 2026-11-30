@@ -48,6 +48,9 @@ public class GazeIndicator extends ProgressIndicator implements IGazeProgressInd
     private boolean isStarted;
     private final IGameContext gameContext;
 
+    /**
+     * Creates a hidden indicator for a game, shown under the gaze of the nodes it listens to.
+     */
     public GazeIndicator(final IGameContext gameContext) {
         super(0);
 
@@ -102,6 +105,9 @@ public class GazeIndicator extends ProgressIndicator implements IGazeProgressInd
         // Hides the indicator on the JavaFX thread: a java.util.Timer used to do it from its own thread
         private final PauseTransition hideDelay;
 
+        /**
+         * @param thisIndicator the indicator hidden {@link #TIME_DISPLAYED_AFTER_FINISHED_MS} after its end
+         */
         public OnFinishIndicatorEvent(final GazeIndicator thisIndicator) {
 
             hideDelay = new PauseTransition(Duration.millis(TIME_DISPLAYED_AFTER_FINISHED_MS));

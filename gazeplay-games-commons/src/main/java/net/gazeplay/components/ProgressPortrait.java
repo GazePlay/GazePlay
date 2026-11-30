@@ -38,6 +38,9 @@ public class ProgressPortrait extends StackPane {
     private ImageView image;
 
 
+    /**
+     * Creates a round portrait of a radius, selected by a fixation.
+     */
     public ProgressPortrait(int radius) {
         super();
         button = new Circle();

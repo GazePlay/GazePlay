@@ -55,6 +55,9 @@ public final class CustomScreen {
 
     private int rightAnswer = NO_ANSWER;
 
+    /**
+     * Creates an empty screen of 2 x 2 pictures.
+     */
     public CustomScreen() {
         setSize(2, 2);
     }
@@ -80,6 +83,9 @@ public final class CustomScreen {
         return lines * columns;
     }
 
+    /**
+     * Sets the grid; the pictures beyond a smaller grid are kept for a larger one.
+     */
     public void setSize(final int lines, final int columns) {
         this.lines = lines;
         this.columns = columns;
@@ -88,6 +94,9 @@ public final class CustomScreen {
         }
     }
 
+    /**
+     * Sets the sentence said with the screen (empty for none).
+     */
     public void setSentence(final String sentence) {
         this.sentence = sentence == null ? "" : sentence;
     }
@@ -99,6 +108,9 @@ public final class CustomScreen {
         return Collections.unmodifiableList(pictures.subList(0, getPlaces()));
     }
 
+    /**
+     * Sets the picture of a place of the grid (line by line, from 0), null to remove it.
+     */
     public void setPicture(final int place, final Path picture) {
         pictures.set(place, picture);
     }
@@ -110,6 +122,9 @@ public final class CustomScreen {
         return rightAnswer < getPlaces() ? rightAnswer : NO_ANSWER;
     }
 
+    /**
+     * Sets the place of the right answer, -1 (or any negative number) for none.
+     */
     public void setRightAnswer(final int rightAnswer) {
         this.rightAnswer = rightAnswer < 0 ? NO_ANSWER : rightAnswer;
     }
@@ -124,6 +139,9 @@ public final class CustomScreen {
         return getRightAnswer() < 0 ? Problem.ANSWER : Problem.NONE;
     }
 
+    /**
+     * @return whether the screen can be played: all its pictures and its right answer are chosen
+     */
     public boolean isComplete() {
         return problem() == Problem.NONE;
     }

@@ -21,6 +21,9 @@ public class SquareDimensionVariantGenerator implements IGameVariantGenerator {
     @Setter
     private String variantChooseText = "Choose size";
 
+    /**
+     * @param minSize the side of the smallest grid proposed, {@code maxSize} the one of the largest
+     */
     public SquareDimensionVariantGenerator(final int minSize, final int maxSize) {
         super();
         this.minSize = minSize;

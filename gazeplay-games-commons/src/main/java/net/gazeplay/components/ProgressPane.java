@@ -30,6 +30,9 @@ public class ProgressPane extends StackPane {
     EventHandler<Event> enterbuttonHandler;
     EventHandler<Event> exitbuttonHandler;
 
+    /**
+     * Creates an empty pane, its content given by the game, selected by a fixation.
+     */
     public ProgressPane() {
         super();
         button = new BorderPane();

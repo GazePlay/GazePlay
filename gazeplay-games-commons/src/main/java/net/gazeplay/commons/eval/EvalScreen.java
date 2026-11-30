@@ -102,6 +102,9 @@ public sealed interface EvalScreen permits EvalScreen.Transition, EvalScreen.Ins
             this.siteValue = siteValue;
         }
 
+        /**
+         * @return the value of this type in evalData.json (the website writes it in French)
+         */
         public String siteValue() {
             return siteValue;
         }
@@ -134,6 +137,9 @@ public sealed interface EvalScreen permits EvalScreen.Transition, EvalScreen.Ins
             this.siteValue = siteValue;
         }
 
+        /**
+         * @return the value of this rule in evalData.json (the website writes it in French)
+         */
         public String siteValue() {
             return siteValue;
         }

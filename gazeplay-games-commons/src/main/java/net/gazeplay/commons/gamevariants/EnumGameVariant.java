@@ -16,11 +16,17 @@ public class EnumGameVariant<K extends Enum<K>> implements IGameVariant {
     private final K enumValue;
     private final Function<K, String> extractLabelCodeFunction;
 
+    /**
+     * @param enumValue the value of the variant, {@code extractLabelCodeFunction} the translation key of its label
+     */
     public EnumGameVariant(K enumValue, Function<K, String> extractLabelCodeFunction) {
         this.enumValue = enumValue;
         this.extractLabelCodeFunction = extractLabelCodeFunction;
     }
 
+    /**
+     * @param enumValue the value of the variant, whose name is the translation key of its label
+     */
     public EnumGameVariant(K enumValue) {
         this.enumValue = enumValue;
         this.extractLabelCodeFunction = Objects::toString;

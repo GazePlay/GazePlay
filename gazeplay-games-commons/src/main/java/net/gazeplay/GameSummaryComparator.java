@@ -19,6 +19,9 @@ public class GameSummaryComparator implements Comparator<GameSummary> {
 
     private final Collator collator;
 
+    /**
+     * @param translator gives the names of the games, compared in the language of the interface
+     */
     public GameSummaryComparator(final Translator translator) {
         this.translator = translator;
         final Locale locale = translator.currentLocale();
@@ -34,6 +37,10 @@ public class GameSummaryComparator implements Comparator<GameSummary> {
         return byName != 0 ? byName : String.valueOf(o1.getNameCode()).compareTo(String.valueOf(o2.getNameCode()));
     }
 
+    /**
+     * @return the name of a game in the language of the interface, its name code when it has no translation, empty for
+     *   none
+     */
     private String name(final GameSummary summary) {
         final String code = summary.getNameCode();
         if (code == null) {

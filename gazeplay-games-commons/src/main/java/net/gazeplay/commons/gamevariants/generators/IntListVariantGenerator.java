@@ -22,6 +22,10 @@ public class IntListVariantGenerator implements IGameVariantGenerator {
     @Getter
     private final int[] values;
 
+    /**
+     * @param variantChooseText the translation key of the title of the window of the variants, {@code values} the
+     *   numbers proposed
+     */
     public IntListVariantGenerator(final String variantChooseText, final int... values) {
         this.variantChooseText = variantChooseText;
         this.values = values;

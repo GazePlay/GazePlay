@@ -43,6 +43,11 @@ public final class GroupedGameVariant implements IGameVariant {
      */
     private final List<String> extras;
 
+    /**
+     * @param group the translation key of the switch at the top, {@code subGroup} the one of the switch at the bottom,
+     *   {@code value} the button chosen (a size or a key), {@code userImagesFolder} the folder of the images of the
+     *   user (null for none), {@code extras} the keys of the other switches
+     */
     public GroupedGameVariant(final String group, final String subGroup, final String value,
                               final String userImagesFolder, final String... extras) {
         this.group = group;

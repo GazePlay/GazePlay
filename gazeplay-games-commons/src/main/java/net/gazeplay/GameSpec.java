@@ -23,6 +23,10 @@ public class GameSpec {
     @NonNull
     private final IGameLauncher gameLauncher;
 
+    /**
+     * Describes a game of the catalog: its summary (name, categories, thumbnail...), the generator of its variants and
+     * the launcher creating it.
+     */
     public GameSpec(
         final GameSummary gameSummary,
         final IGameVariantGenerator gameVariantGenerator,

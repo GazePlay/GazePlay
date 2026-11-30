@@ -34,6 +34,9 @@ public class DiceRoller extends MeshView {
     private final ArrayList<Rotate> rotations;
     private final SoundManager soundManager;
 
+    /**
+     * @return the texture of the dice, loaded once for all the dice
+     */
     private static synchronized Image texture() {
         if (sharedTexture == null) {
             sharedTexture = new Image("data/common/images/dice.png");

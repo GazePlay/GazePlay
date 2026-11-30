@@ -21,18 +21,30 @@ import java.util.LinkedList;
  */
 public class ExplorationGamesStats extends Stats {
 
+    /**
+     * Statistics of a game being played, whose name is given later.
+     */
     public ExplorationGamesStats(final Scene scene) {
         super(scene);
     }
 
+    /**
+     * Statistics of a replayed game, read from its replayData.json.
+     */
     public ExplorationGamesStats(final Scene scene, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
     }
 
+    /**
+     * Statistics of a game being played, saved in the folder of its name.
+     */
     public ExplorationGamesStats(final Scene scene, String name) {
         super(scene, name);
     }
 
+    /**
+     * Statistics of a replayed game of a name, read from its replayData.json.
+     */
     public ExplorationGamesStats(final Scene scene, String name, int nbGoalsReached, int nbGoalsToReach, int nbUnCountedGoalsReached, ArrayList<LinkedList<FixationPoint>> fixationSequence, LifeCycle lifeCycle, RoundsDurationReport roundsDurationReport, SavedStatsInfo savedStatsInfo) {
         super(scene, name, nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, fixationSequence, lifeCycle, roundsDurationReport, savedStatsInfo);
     }
