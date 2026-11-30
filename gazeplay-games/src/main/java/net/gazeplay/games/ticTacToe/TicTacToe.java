@@ -249,6 +249,9 @@ public class TicTacToe implements GameLifeCycle {
         return gridY + (row + 0.5) * cell;
     }
 
+    /**
+     * Lights the box looked at, when it can be played; the others stay white.
+     */
     private void paintBoxes() {
         for (int box = 0; box < 9; box++) {
             final boolean lit = box == looked && phase == Phase.PLAY && board.canPlay(box);
@@ -405,6 +408,9 @@ public class TicTacToe implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the box looked at go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (looked < 0 || !board.canPlay(looked)) {
             return;
@@ -443,6 +449,9 @@ public class TicTacToe implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a box: its fixation stops.
+     */
     void lookAway(final int box) {
         if (looked == box) {
             looked = -1;
@@ -475,6 +484,9 @@ public class TicTacToe implements GameLifeCycle {
         paintBoxes();
     }
 
+    /**
+     * Shows in a box the mark the player would put there.
+     */
     private void showGhost(final int box) {
         ghost.getChildren().setAll(mark(current, 1));
         ghost.setLayoutX(boxX(box));
@@ -503,6 +515,9 @@ public class TicTacToe implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * A mark is drawn: the game ends on a line or a full board, else the other player plays.
+     */
     private void drawn() {
         final int winner = board.winner();
         if (winner != TicTacToeBoard.EMPTY) {
@@ -568,6 +583,9 @@ public class TicTacToe implements GameLifeCycle {
         showHud();
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation when the player won.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -586,10 +604,16 @@ public class TicTacToe implements GameLifeCycle {
         return !opponent.isComputer() || scores[CROSS] > scores[NOUGHT];
     }
 
+    /**
+     * @return the games won by a player
+     */
     int score(final int player) {
         return scores[player];
     }
 
+    /**
+     * Shows at the top whose turn it is and the scores.
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;
@@ -641,6 +665,9 @@ public class TicTacToe implements GameLifeCycle {
         return ghost.isVisible();
     }
 
+    /**
+     * @return whether a box is lit as looked at (for the tests)
+     */
     boolean isLit(final int box) {
         return Color.rgb(255, 238, 170).equals(boxes[box].getFill());
     }
@@ -649,6 +676,9 @@ public class TicTacToe implements GameLifeCycle {
         return boxes[box];
     }
 
+    /**
+     * @return whether the winning line is drawn (for the tests)
+     */
     boolean hasLine() {
         return !lineLayer.getChildren().isEmpty();
     }

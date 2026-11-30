@@ -83,6 +83,10 @@ public final class EvalResultsWriter {
         writeCsv(folder.resolve(SAMPLES_CSV), SAMPLES_HEADER, sampleRows(recorder));
     }
 
+    /**
+     * Writes session.json: the format version, the evaluation, the start, end and length of the session, whether it was
+     * completed, the participant, the context (settings, game area...) and the number of screens shown.
+     */
     static void writeSession(EvalSessionRecorder recorder, Path file) throws IOException {
         Map<String, Object> session = new LinkedHashMap<>();
         session.put("formatVersion", EvalSessionRecorder.FORMAT_VERSION);
@@ -99,6 +103,10 @@ public final class EvalResultsWriter {
         }
     }
 
+    /**
+     * @return the rows of resultats.csv, one per screen shown: its times and why it ended, and for a grid its layout,
+     *   the expected answers, the selections, the correct and wrong ones, and the time of the first selection
+     */
     static List<List<String>> resultRows(EvalSessionRecorder recorder) {
         List<List<String>> rows = new ArrayList<>();
         for (ScreenRecord screen : recorder.getScreens()) {
@@ -137,6 +145,9 @@ public final class EvalResultsWriter {
         return rows;
     }
 
+    /**
+     * @return the rows of evenements.csv, one per event
+     */
     static List<List<String>> eventRows(EvalSessionRecorder recorder) {
         List<List<String>> rows = new ArrayList<>();
         for (Event event : recorder.getEvents()) {
@@ -147,6 +158,9 @@ public final class EvalResultsWriter {
         return rows;
     }
 
+    /**
+     * @return the rows of echantillons.csv, one per position of the gaze or of the mouse
+     */
     static List<List<String>> sampleRows(EvalSessionRecorder recorder) {
         List<List<String>> rows = new ArrayList<>();
         for (Sample sample : recorder.getSamples()) {
@@ -157,14 +171,25 @@ public final class EvalResultsWriter {
         return rows;
     }
 
+    /**
+     * @return a coordinate rounded to the pixel, empty when there is none
+     */
     private static String position(Double value) {
         return value == null ? "" : String.valueOf(Math.round(value));
     }
 
+    /**
+     * @return a time of System.currentTimeMillis() as an ISO date with the offset of the computer, e.g.
+     *   2026-11-05T10:38:02+01:00
+     */
     private static String iso(long time) {
         return DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()));
     }
 
+    /**
+     * Writes a CSV file for Excel in French: UTF-8 with a byte order mark, cells separated by semicolons, Windows line
+     * ends.
+     */
     static void writeCsv(Path file, List<String> header, List<List<String>> rows) throws IOException {
         try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
             writer.write('﻿');
@@ -184,6 +209,9 @@ public final class EvalResultsWriter {
         writer.write("\r\n");
     }
 
+    /**
+     * @return a cell of a CSV file, quoted (quotes doubled) when it holds a semicolon, a quote or a line end
+     */
     static String csvCell(String value) {
         if (value.contains(";") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
             return "\"" + value.replace("\"", "\"\"") + "\"";
@@ -191,6 +219,9 @@ public final class EvalResultsWriter {
         return value;
     }
 
+    /**
+     * Writes resultats.xlsx: a sheet with the session and the participant, then the results and the events.
+     */
     static void writeXlsx(Path file, EvalSessionRecorder recorder, List<List<String>> results,
                           List<List<String>> events) throws IOException {
         try (Workbook workbook = new XSSFWorkbook()) {
@@ -215,6 +246,9 @@ public final class EvalResultsWriter {
         }
     }
 
+    /**
+     * Adds a sheet: its header, then its rows.
+     */
     private static void addSheet(Workbook workbook, String name, List<String> header, List<List<String>> rows) {
         Sheet sheet = workbook.createSheet(name);
         int rowIndex = addRow(sheet, 0, header);

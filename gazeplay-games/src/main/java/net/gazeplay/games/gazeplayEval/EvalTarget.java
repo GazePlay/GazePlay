@@ -136,6 +136,9 @@ final class EvalTarget {
         return Math.max(circleRing ? MIN_CIRCLE_RING_WIDTH : MIN_EDGE_RING_WIDTH, Math.min(width, height) * 0.03);
     }
 
+    /**
+     * An entry of the gaze or of the mouse: recorded, and the fixation starts when the target was looked at by neither.
+     */
     private void onEnter(String source, double x, double y, long sampleTime) {
         if (closed) {
             return;
@@ -149,6 +152,10 @@ final class EvalTarget {
         }
     }
 
+    /**
+     * An exit of the gaze or of the mouse: recorded; the fixation stops when neither looks at the target any more, else
+     * it goes on for the other source.
+     */
     private void onExit(String source, double x, double y, long sampleTime) {
         if (closed || !isInside(source)) {
             return;
@@ -210,6 +217,10 @@ final class EvalTarget {
         }
     }
 
+    /**
+     * Starts the fixation (when the target is active), with its ring; at its end, the target is selected if it is still
+     * looked at.
+     */
     private void startDwell() {
         if (!active || closed || fixationMillis < 0) {
             return;
@@ -228,6 +239,9 @@ final class EvalTarget {
         dwell.playFromStart();
     }
 
+    /**
+     * Stops the fixation and hides its ring.
+     */
     private void stopDwell() {
         if (dwell != null) {
             dwell.stop();

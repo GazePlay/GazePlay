@@ -42,6 +42,9 @@ public class GooseGameLauncher implements IGameLauncher<Stats, IGameVariant> {
         return create(gameContext, gameVariant, stats, gameSeed);
     }
 
+    /**
+     * @return the game of a variant, where each person chooses the color of their Biboule
+     */
     static GooseGame create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                             final double gameSeed) {
         final GooseGame game = createGame(gameContext, gameVariant, stats, gameSeed);

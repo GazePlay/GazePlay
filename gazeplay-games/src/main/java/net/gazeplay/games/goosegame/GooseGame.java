@@ -360,6 +360,9 @@ public class GooseGame implements GameLifeCycle {
         phase = Phase.WAIT;
     }
 
+    /**
+     * Creates the pawns of the players, a Biboule of the color each one chose, on the start square.
+     */
     private void createPawns(final List<Integer> colors) {
         for (int i = 0; i < players.getPawns(); i++) {
             final int color = colors.get(i);
@@ -482,6 +485,9 @@ public class GooseGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze enters a color card (choice of the colors): its fixation starts again from zero.
+     */
     void lookAtCard(final int index) {
         if (lookedCard == index) {
             return;
@@ -491,6 +497,9 @@ public class GooseGame implements GameLifeCycle {
         cardRing.setVisible(false);
     }
 
+    /**
+     * The gaze leaves a color card: its fixation stops.
+     */
     void lookAwayCard(final int index) {
         if (lookedCard == index) {
             lookedCard = -1;
@@ -625,6 +634,9 @@ public class GooseGame implements GameLifeCycle {
         return group;
     }
 
+    /**
+     * The gaze enters or leaves the "Roll" button: the fixation starts again, or stops.
+     */
     void lookAtButton(final boolean looking) {
         lookingAtButton = looking;
         progress = 0;
@@ -634,6 +646,9 @@ public class GooseGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring around the "Roll" button.
+     */
     private void showRing() {
         ring.setSize(buttonRadius * 2.5);
         ring.show(buttonX, buttonY);
@@ -684,6 +699,9 @@ public class GooseGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the fixation on the "Roll" button go on by a time, once the delay before selection is over.
+     */
     private void fixate(final double seconds) {
         if (!lookingAtButton) {
             return;
@@ -803,6 +821,9 @@ public class GooseGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Gives the turn to the next player.
+     */
     private void nextTurn() {
         current = (current + 1) % pawns.size();
         startTurn(true);
@@ -863,11 +884,17 @@ public class GooseGame implements GameLifeCycle {
         return 0;
     }
 
+    /**
+     * @return the square a pawn stops on after a throw, from a square (back from the end when the throw goes beyond it)
+     */
     private static int landing(final int from, final int total) {
         final List<Integer> way = GooseBoard.way(from, total);
         return way.get(way.size() - 1);
     }
 
+    /**
+     * @return whether a square holds the pawn back: the inn, the well or the prison
+     */
     private static boolean isTrap(final GooseBoard.Kind kind) {
         return kind == GooseBoard.Kind.INN || kind == GooseBoard.Kind.WELL || kind == GooseBoard.Kind.PRISON;
     }
@@ -881,6 +908,9 @@ public class GooseGame implements GameLifeCycle {
         startRolling(total);
     }
 
+    /**
+     * Hides the "Roll" button and lets the dice roll for a throw.
+     */
     private void startRolling(final int total) {
         lastThrow = total;
         rollButton.setVisible(false);
@@ -890,6 +920,9 @@ public class GooseGame implements GameLifeCycle {
         elapsed = 0;
     }
 
+    /**
+     * Moves the pawn of the player by a throw, square by square, then applies the square it stops on.
+     */
     private void move(final int steps) {
         final Pawn pawn = pawns.get(current);
         say("GooseMoves", pawn, steps);
@@ -956,6 +989,10 @@ public class GooseGame implements GameLifeCycle {
         showSquaresCount();
     }
 
+    /**
+     * Fills the next pip of the flat dice with the color of the pawn (one per square moved), and updates the count of
+     * the squares.
+     */
     private void fillPip() {
         if (!countingPips || pipsFilled >= pips.size()) {
             return;
@@ -967,6 +1004,9 @@ public class GooseGame implements GameLifeCycle {
         showSquaresCount();
     }
 
+    /**
+     * Shows under the flat dice how many squares of the throw the pawn has moved by.
+     */
     private void showSquaresCount() {
         if (squaresCount == null) {
             return;
@@ -1010,6 +1050,9 @@ public class GooseGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * Makes the moving pawn go on with its jump to the next square, by a time; at the end of each jump, a sound.
+     */
     private void hop(final double seconds) {
         hopTime += seconds * Math.max(0.1, configuration.getAnimationSpeedRatio());
         final double t = Math.min(1, hopTime / hopLength);
@@ -1030,6 +1073,9 @@ public class GooseGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * The move is over: the pawns are placed on their squares, then what follows the move is done.
+     */
     private void arrive() {
         mover = null;
         placePawns();
@@ -1075,6 +1121,9 @@ public class GooseGame implements GameLifeCycle {
         }
     }
 
+    /**
+     * A pawn reached the end: the winner is said, then shown for a while.
+     */
     private void win(final Pawn pawn) {
         winner = pawn;
         if (!players.againstComputer()) {
@@ -1087,6 +1136,9 @@ public class GooseGame implements GameLifeCycle {
         pauseLeft = SHOW;
     }
 
+    /**
+     * Ends the game: the statistics screen, after the win animation when a person won.
+     */
     private void finish() {
         phase = Phase.OVER;
         loop.stop();
@@ -1115,6 +1167,9 @@ public class GooseGame implements GameLifeCycle {
         message.getChildren().setAll(pill);
     }
 
+    /**
+     * @return the name of a pawn: its color, translated
+     */
     String nameOf(final Pawn pawn) {
         return gameContext.getTranslator().translate("Goose" + pawn.color);
     }

@@ -44,6 +44,9 @@ final class Route {
         stretch.forEach(this::add);
     }
 
+    /**
+     * @return the length of the rails, in boxes
+     */
     double length() {
         return length;
     }
@@ -55,6 +58,9 @@ final class Route {
         return boxes.get(boxes.size() - 1);
     }
 
+    /**
+     * Builds the pieces of the rails through the boxes: straight lines, and a quarter of a circle at each corner.
+     */
     private void build() {
         pieces.clear();
         length = 0;
@@ -144,6 +150,9 @@ final class Route {
         return new double[]{x, y, angle(tangent)};
     }
 
+    /**
+     * @return the angle of a direction, in degrees
+     */
     private static double angle(final double[] direction) {
         return Math.toDegrees(Math.atan2(direction[1], direction[0]));
     }

@@ -66,6 +66,10 @@ final class TicTacToeComputer {
         };
     }
 
+    /**
+     * @return the move of the normal level: it blocks a line of the other player (but forgets it sometimes), else takes
+     *   the middle, else a corner, else any box
+     */
     private int careful(final TicTacToeBoard board, final int me, final int other) {
         final List<Integer> free = board.free();
         final List<Integer> blocks = free.stream().filter(box -> board.wins(box, other)).toList();

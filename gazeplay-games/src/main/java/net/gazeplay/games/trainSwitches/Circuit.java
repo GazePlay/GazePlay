@@ -90,11 +90,17 @@ final class Circuit {
         return read;
     }
 
+    /**
+     * @return a box of the grid written "column,line"
+     */
     private static int[] box(final String text) {
         final String[] xy = text.split(",");
         return new int[]{Integer.parseInt(xy[0]), Integer.parseInt(xy[1])};
     }
 
+    /**
+     * Adds a stretch of rails of the file: from the tunnel (T) or a switch, through boxes, to a switch or a station.
+     */
     private void addStretch(final String[] parts) {
         final int[] start;
         if (parts[0].equals("T")) {

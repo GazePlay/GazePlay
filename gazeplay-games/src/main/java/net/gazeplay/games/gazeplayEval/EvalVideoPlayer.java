@@ -117,6 +117,10 @@ final class EvalVideoPlayer {
         return loaded;
     }
 
+    /**
+     * The native libraries of FFmpeg are unpacked in the GazePlay folder (native-cache), not in the home folder of the
+     * user.
+     */
     private static void keepTheNativeFilesInTheGazePlayFolder() {
         if (System.getProperty(NATIVE_CACHE_PROPERTY) == null) {
             System.setProperty(NATIVE_CACHE_PROPERTY,
@@ -128,12 +132,18 @@ final class EvalVideoPlayer {
         return view;
     }
 
+    /**
+     * Starts playing, on a thread of its own.
+     */
     void start() {
         Thread thread = new Thread(this::run, "EvalVideo-" + file.getName());
         thread.setDaemon(true);
         thread.start();
     }
 
+    /**
+     * Pauses the images and the sound; the clock of the video stops.
+     */
     void pause() {
         synchronized (clockLock) {
             if (!paused) {
@@ -147,6 +157,9 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * Goes on after a pause, from where it stopped.
+     */
     void resume() {
         synchronized (clockLock) {
             if (paused) {
@@ -175,6 +188,9 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * Stops playing for good; the thread ends and closes the sound.
+     */
     void dispose() {
         stopped = true;
         synchronized (clockLock) {
@@ -188,6 +204,10 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * Plays the file on the thread of the player: opens it, then plays it until it is disposed of; a failure is
+     * reported on the JavaFX thread.
+     */
     private void run() {
         keepTheNativeFilesInTheGazePlayFolder();
         try (FFmpegFrameGrabber grabber = new FFmpegFrameGrabber(file)) {
@@ -282,6 +302,9 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * Reads the frames, sound and images, at the pace of the clock, until disposed of; once ended, waits for a restart.
+     */
     private void play(FFmpegFrameGrabber grabber) throws Exception {
         startTheClock();
         boolean ended = false;
@@ -325,6 +348,9 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * Writes the sound of a frame to the output (blocking while its buffer is full, which paces the reading).
+     */
     private void playTheSound(Frame frame) {
         SourceDataLine current = line;
         if (current == null || !(frame.samples[0] instanceof ShortBuffer samples)) {
@@ -336,6 +362,9 @@ final class EvalVideoPlayer {
         current.write(bytes, 0, bytes.length);
     }
 
+    /**
+     * Waits for the time of an image, then copies it for the JavaFX thread; an image too late is skipped.
+     */
     private void showTheImage(Frame frame) {
         waitForTheTime(frame.timestamp);
         if (stopped || isRestartRequested() || clockMicros() - frame.timestamp > TOO_LATE_MICROS) {
@@ -361,6 +390,9 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * Draws the last image copied, on the JavaFX thread.
+     */
     private void render() {
         renderScheduled.set(false);
         if (stopped) {
@@ -376,6 +408,9 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * Runs an action on the JavaFX thread, unless the player is disposed of meanwhile.
+     */
     private void onJavaFxThread(Runnable action) {
         Platform.runLater(() -> {
             if (!stopped) {
@@ -384,6 +419,9 @@ final class EvalVideoPlayer {
         });
     }
 
+    /**
+     * Sets the time of the video to 0.
+     */
     private void startTheClock() {
         synchronized (clockLock) {
             long now = System.nanoTime();
@@ -401,6 +439,9 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * Waits until the clock of the video reaches a time, in microseconds, or a restart or a stop.
+     */
     private void waitForTheTime(long micros) {
         while (!stopped && !isRestartRequested() && clockMicros() < micros) {
             try {
@@ -442,6 +483,9 @@ final class EvalVideoPlayer {
         }
     }
 
+    /**
+     * @return whether a restart was requested, the request being taken
+     */
     private boolean takeRestartRequest() {
         synchronized (clockLock) {
             boolean requested = restartRequested;

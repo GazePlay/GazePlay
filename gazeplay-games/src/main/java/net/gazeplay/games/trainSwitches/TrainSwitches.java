@@ -329,10 +329,16 @@ public class TrainSwitches implements GameLifeCycle {
         resumeY = boardY + cell * circuit.getLines() / 2;
     }
 
+    /**
+     * @return the horizontal position on screen of the middle of a column of the grid
+     */
     private double sx(final double x) {
         return boardX + (x + 0.5) * cell;
     }
 
+    /**
+     * @return the vertical position on screen of the middle of a line of the grid
+     */
     private double sy(final double y) {
         return boardY + (y + 0.5) * cell;
     }
@@ -355,6 +361,9 @@ public class TrainSwitches implements GameLifeCycle {
         gazeNodes.add(node);
     }
 
+    /**
+     * Stops following the gaze on a node.
+     */
     private void forget(final Node node) {
         gameContext.getGazeDeviceManager().removeEventFilter(node);
         gazeNodes.remove(node);
@@ -555,6 +564,9 @@ public class TrainSwitches implements GameLifeCycle {
      */
     private static final String BUTTON_STYLE = "-fx-fill: -gp-button; -fx-stroke: rgb(90, 96, 110);";
 
+    /**
+     * Draws the round "Resume" button, shown when a train waits before a switch.
+     */
     private void drawResumeButton() {
         final Circle disc = new Circle(resumeSize / 2);
         disc.setStyle(BUTTON_STYLE);
@@ -628,6 +640,10 @@ public class TrainSwitches implements GameLifeCycle {
         return found;
     }
 
+    /**
+     * @return whether a round button fits there: on the screen under the top bar, away from the hill and from the boxes
+     *   taken by the rails
+     */
     private boolean isFree(final double x, final double y, final double radius, final List<int[]> taken,
                            final double hillX, final double hillY) {
         if (x - radius < 0 || x + radius > width || y - radius < height * 0.11 || y + radius > height) {
@@ -763,6 +779,10 @@ public class TrainSwitches implements GameLifeCycle {
         return READY + 2 * Math.max(0, fixationLength) / 1000;
     }
 
+    /**
+     * @return the speed of the trains, in boxes per second, from the fixation length of the settings (see {@link
+     *   #speedFor})
+     */
     private double speed() {
         return speedFor(configuration.getFixationLength());
     }
@@ -878,6 +898,10 @@ public class TrainSwitches implements GameLifeCycle {
         }
     }
 
+    /**
+     * Stops a train before its next switch (rhythm with pauses): the switch circled, and the "Resume" button next to
+     * it.
+     */
     private void pause(final Train train) {
         paused = train;
         train.pausedFor = train.toJunction;
@@ -971,6 +995,9 @@ public class TrainSwitches implements GameLifeCycle {
         }
     }
 
+    /**
+     * Fades the checks and crosses of the stations by a time, and removes those faded out.
+     */
     private void fadeMarks(final double seconds) {
         for (final Mark mark : new ArrayList<>(marks)) {
             mark.age += seconds;
@@ -1016,6 +1043,10 @@ public class TrainSwitches implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return whether a target can be selected now: a switch while playing, the "Resume" button while a train waits,
+     *   the departure button while a train waits to leave
+     */
     private boolean isEnabled(final Object target) {
         if (phase != Phase.PLAY) {
             return false;
@@ -1044,6 +1075,9 @@ public class TrainSwitches implements GameLifeCycle {
         }
     }
 
+    /**
+     * The gaze leaves a target: its fixation stops.
+     */
     void lookAway(final Object target) {
         if (looked == target) {
             looked = null;
@@ -1052,6 +1086,9 @@ public class TrainSwitches implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows the fixation ring on a target.
+     */
     private void showRing(final Object target) {
         if (target instanceof SwitchView view) {
             ring.setSize(cell * 1.04);
@@ -1077,6 +1114,10 @@ public class TrainSwitches implements GameLifeCycle {
         gameContext.getSoundManager().add(SOUNDS + "click.wav");
     }
 
+    /**
+     * Shows at the top the trains arrived at their right station, and the trains arrived (out of the trains of the
+     * game, when it has an end).
+     */
     private void showHud() {
         hud.getChildren().clear();
         final double fontSize = height * 0.035;
@@ -1137,6 +1178,9 @@ public class TrainSwitches implements GameLifeCycle {
         hud.getChildren().add(lost);
     }
 
+    /**
+     * Ends the game with the win animation, then the statistics screen.
+     */
     private void win() {
         phase = Phase.OVER;
         loop.stop();

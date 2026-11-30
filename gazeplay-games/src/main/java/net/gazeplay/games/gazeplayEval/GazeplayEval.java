@@ -267,6 +267,9 @@ public class GazeplayEval implements GameLifeCycle {
         return new GazeplayEval(gameContext, gameVariant, stats, new ReplayablePseudoRandom(), true);
     }
 
+    /**
+     * Reads the evaluation of the variant (none when no evaluation is imported); a test records nothing.
+     */
     private GazeplayEval(final IGameContext gameContext, final GazeplayEvalGameVariant gameVariant, final Stats stats,
                          final ReplayablePseudoRandom random, final boolean test) {
         this.gameContext = gameContext;
@@ -324,11 +327,17 @@ public class GazeplayEval implements GameLifeCycle {
         begin();
     }
 
+    /**
+     * @return whether a screen of the evaluation shows a video
+     */
     private boolean hasVideos() {
         return definition.screens().stream().anyMatch(screen -> screen instanceof EvalScreen.Instruction instruction
             && instruction.mediaType() == EvalScreen.MediaType.VIDEO);
     }
 
+    /**
+     * Shows the participant form, or starts at once in a test or when the evaluation asks for no field.
+     */
     private void begin() {
         if (test || definition.participantFields().isEmpty()) {
             startWhenVideosReady(new LinkedHashMap<>());
@@ -360,6 +369,9 @@ public class GazeplayEval implements GameLifeCycle {
     // ----------------------------------------------------------------------------------------------------------------
     // Message, form, session
 
+    /**
+     * Shows why nothing can be played: no evaluation imported, or the errors of the evaluation (at most 10).
+     */
     private void showMessage() {
         phase = Phase.MESSAGE;
         StringBuilder message = new StringBuilder(translate(noEvaluation ? "EvalNoEvaluation" : "EvalCannotBePlayed"));
@@ -368,6 +380,9 @@ public class GazeplayEval implements GameLifeCycle {
         gameContext.getChildren().add(centeredCard(message.toString(), unit() * 3.6));
     }
 
+    /**
+     * Shows the participant form, filled by the examiner with the mouse, and its "Start" button.
+     */
     private void showForm() {
         phase = Phase.FORM;
         Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
@@ -429,6 +444,9 @@ public class GazeplayEval implements GameLifeCycle {
         }
     }
 
+    /**
+     * Keeps the answers of the form and starts the session.
+     */
     private void submitForm() {
         if (phase != Phase.FORM) {
             return;
@@ -441,6 +459,10 @@ public class GazeplayEval implements GameLifeCycle {
         startWhenVideosReady(participant);
     }
 
+    /**
+     * Starts the recording of the session, with its context (settings, game area, seed), creates its results folder
+     * (none in a test) and shows the first screen.
+     */
     private void startSession(Map<String, String> participant) {
         Configuration config = gameContext.getConfiguration();
         recorder = new EvalSessionRecorder(definition.name(), System::currentTimeMillis);
@@ -535,6 +557,10 @@ public class GazeplayEval implements GameLifeCycle {
         return safe.replaceAll("[. ]+$", "");
     }
 
+    /**
+     * Ends the session and writes its results, once (nothing in a test); a screen left before its end gets its heatmaps
+     * and its time on the cross.
+     */
     private void finishSession(boolean completed) {
         if (recorder == null || resultsWritten || test) {
             return;
@@ -548,6 +574,9 @@ public class GazeplayEval implements GameLifeCycle {
         writeResults();
     }
 
+    /**
+     * Waits for the screenshots still being written (20 s at most), then writes the result files in the session folder.
+     */
     private void writeResults() {
         resultsWritten = true;
         if (screenshotWriter != null) {
@@ -568,6 +597,9 @@ public class GazeplayEval implements GameLifeCycle {
         }
     }
 
+    /**
+     * Ends the session, shows "Finished" for 2 s, then the statistics screen (none in a test).
+     */
     private void showEnd() {
         phase = Phase.END;
         finishSession(true);
@@ -581,6 +613,10 @@ public class GazeplayEval implements GameLifeCycle {
     // ----------------------------------------------------------------------------------------------------------------
     // Screens
 
+    /**
+     * Shows the current screen (the end after the last one): its content, its time limit if any, and its targets,
+     * active after the delay before selection.
+     */
     private void showScreen() {
         clearScreen();
         if (screenIndex >= definition.screens().size()) {
@@ -630,6 +666,10 @@ public class GazeplayEval implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows a transition: its fixation cross, if any, whose zone is followed; a cross to fixate ends the screen when
+     * fixated.
+     */
     private void showTransition(EvalScreen.Transition transition, int token) {
         if (!transition.fixationCross()) {
             return;
@@ -711,6 +751,9 @@ public class GazeplayEval implements GameLifeCycle {
         crossTime.clear();
     }
 
+    /**
+     * Shows an instruction: its text, image, sound or video, and its start button when it has a fixation time.
+     */
     private void showInstruction(EvalScreen.Instruction instruction, int token) {
         Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         boolean withButton = instruction.startButtonFixationSeconds() != null;
@@ -789,6 +832,10 @@ public class GazeplayEval implements GameLifeCycle {
         }
     }
 
+    /**
+     * Shows a grid: each cell as a target on its image (or a loudspeaker for a sound alone), and the sound of the
+     * screen.
+     */
     private void showStimuli(EvalScreen.Stimuli stimuli, int token) {
         List<Cell> layout = layouts.computeIfAbsent(screenIndex, index -> arrange(stimuli));
         Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
@@ -892,6 +939,10 @@ public class GazeplayEval implements GameLifeCycle {
         return cells;
     }
 
+    /**
+     * A cell selected: recorded, hidden or framed, its sound played; the screen ends once the number of selections
+     * asked is reached.
+     */
     private void onCellSelected(EvalScreen.Stimuli stimuli, EvalTarget target, String source, int token) {
         if (token != screenToken || gridDone) {
             return;
@@ -942,6 +993,9 @@ public class GazeplayEval implements GameLifeCycle {
     // ----------------------------------------------------------------------------------------------------------------
     // Choice after a grid (EVAL_OPTIONS)
 
+    /**
+     * Shows the choice after a grid (modes other than classic): restart the grid or continue.
+     */
     private void showChoice() {
         phase = Phase.OPTIONS;
         int token = ++screenToken;
@@ -961,6 +1015,10 @@ public class GazeplayEval implements GameLifeCycle {
         activateAfterDelay(token);
     }
 
+    /**
+     * Adds a button of the choice: chosen by the examiner with the mouse; a fixation chooses in total autonomy,
+     * proposes with the visual support, is only recorded with the oral support.
+     */
     private void addChoiceButton(Choice choice, String icon, String text, double x, double y, double width,
                                  double height, EvalOptions mode, double fixationMillis, int token) {
         Rectangle button = roundedButton(x, y, width, height);
@@ -984,6 +1042,9 @@ public class GazeplayEval implements GameLifeCycle {
         choiceTargets.put(target, choice);
     }
 
+    /**
+     * Marks the choice proposed by the gaze of the participant (visual support), for the examiner to confirm.
+     */
     private void propose(Choice choice, String source) {
         proposedChoice = choice;
         recorder.event("proposition", source, choice == Choice.RESTART ? "recommencer" : "continuer", null, null, "");
@@ -993,6 +1054,9 @@ public class GazeplayEval implements GameLifeCycle {
             : ROUNDED_BUTTON_STYLE));
     }
 
+    /**
+     * Applies the choice, once: the same grid again, or the next screen.
+     */
     private void choose(Choice choice, String source, int token) {
         if (phase != Phase.OPTIONS || token != screenToken) {
             return;
@@ -1058,6 +1122,9 @@ public class GazeplayEval implements GameLifeCycle {
         return indicatorLayer;
     }
 
+    /**
+     * Activates the targets of the screen after the delay before selection of the settings.
+     */
     private void activateAfterDelay(int token) {
         int delay = gameContext.getConfiguration().getDelayBeforeSelectionTime();
         Runnable activate = () -> {
@@ -1072,6 +1139,10 @@ public class GazeplayEval implements GameLifeCycle {
         }
     }
 
+    /**
+     * Activates or deactivates the targets; never active once the grid is done or while a sound blocks the selection;
+     * while the menu Esc is open, kept for its closing.
+     */
     private void setTargetsActive(boolean active) {
         if (active && (gridDone || soundBlocksSelection)) {
             return;
@@ -1089,6 +1160,10 @@ public class GazeplayEval implements GameLifeCycle {
         }
     }
 
+    /**
+     * Runs an action after a time, if the screen of the token is still shown; the time stops while the menu Esc is
+     * open.
+     */
     private void schedule(double millis, int token, Runnable action) {
         PauseTransition pause = new PauseTransition(Duration.millis(Math.max(1, millis)));
         pause.setOnFinished(e -> {
@@ -1263,6 +1338,9 @@ public class GazeplayEval implements GameLifeCycle {
         return new ImageView(image);
     }
 
+    /**
+     * @return an invisible rectangle, the area of a target
+     */
     private Rectangle transparentArea(double x, double y, double width, double height) {
         Rectangle area = new Rectangle(x, y, width, height);
         area.setFill(Color.TRANSPARENT);
@@ -1428,10 +1506,17 @@ public class GazeplayEval implements GameLifeCycle {
         menuWatcher.play();
     }
 
+    /**
+     * @return whether the positions are recorded: during a screen or the choice after a grid
+     */
     private boolean isRecording() {
         return recorder != null && (phase == Phase.SCREEN || phase == Phase.OPTIONS);
     }
 
+    /**
+     * Records a position of the gaze or of the mouse, in the game area, with the name of the target under it ("-" when
+     * none).
+     */
     private void recordSample(String source, Point2D scenePosition, long time) {
         Point2D position = gameContext.getRoot().sceneToLocal(scenePosition);
         if (position == null) {
@@ -1447,6 +1532,10 @@ public class GazeplayEval implements GameLifeCycle {
         recorder.sample(time, source, position.getX(), position.getY(), under);
     }
 
+    /**
+     * The keys of the examiner: Space for the next screen, P to play the sound again; on the choice, R or Left to
+     * restart, C or Right to continue, Enter for the choice proposed (else continue).
+     */
     private void onKey(KeyEvent event) {
         KeyCode code = event.getCode();
         switch (phase) {
@@ -1597,6 +1686,9 @@ public class GazeplayEval implements GameLifeCycle {
         }
     }
 
+    /**
+     * @return the opacity of the heatmaps of the settings, 0.7 by default
+     */
     private static double heatMapOpacity(Configuration config) {
         Double opacity = config.getHeatMapOpacity();
         return opacity == null ? 0.7 : opacity;
@@ -1613,6 +1705,9 @@ public class GazeplayEval implements GameLifeCycle {
         return colors;
     }
 
+    /**
+     * Clears the screen and removes the listeners of the gaze, the mouse, the keyboard and the menu Esc.
+     */
     private void cleanUp() {
         clearScreen();
         if (menuWatcher != null) {

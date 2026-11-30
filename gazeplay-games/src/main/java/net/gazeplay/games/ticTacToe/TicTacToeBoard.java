@@ -48,6 +48,9 @@ final class TicTacToeBoard {
         count++;
     }
 
+    /**
+     * Empties a box again (search of the computer).
+     */
     void undo(final int box) {
         cells[box] = EMPTY;
         count--;
@@ -57,6 +60,9 @@ final class TicTacToeBoard {
         return count == 9;
     }
 
+    /**
+     * @return the number of marks on the board
+     */
     int count() {
         return count;
     }
