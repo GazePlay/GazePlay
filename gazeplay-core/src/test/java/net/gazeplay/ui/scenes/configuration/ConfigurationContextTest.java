@@ -158,7 +158,7 @@ class ConfigurationContextTest {
             assertFalse(has(sections, "EvalResults"));
             // Heatmaps of the screens: disabled, opacity, colors, in their own card
             assertInstanceOf(CheckBox.class, control(sections, "DisableHeatMap"));
-            assertInstanceOf(ChoiceBox.class, control(sections, "HeatMapOpacity"));
+            assertInstanceOf(HBox.class, control(sections, "HeatMapOpacity"));
             assertInstanceOf(HBox.class, control(sections, "HeatMapColors"));
             assertEquals(List.of("HeatMapSettings"),
                 sections.getLast().groups().stream().map(SettingsPage.Group::titleKey).toList());
@@ -249,7 +249,7 @@ class ConfigurationContextTest {
             // video, each group in its own card
             assertInstanceOf(Button.class, control(sections, "ResultDir"));
             assertInstanceOf(CheckBox.class, control(sections, "DisableHeatMap"));
-            assertInstanceOf(ChoiceBox.class, control(sections, "HeatMapOpacity"));
+            assertInstanceOf(HBox.class, control(sections, "HeatMapOpacity"));
             assertInstanceOf(HBox.class, control(sections, "HeatMapColors"));
             assertInstanceOf(CheckBox.class, control(sections, "EnableAreaOfInterest"));
             assertInstanceOf(CheckBox.class, control(sections, "DisableSequence"));
@@ -623,26 +623,31 @@ class ConfigurationContextTest {
     }
 
     @Test
-    void shouldBuildHeatMapOpacityChoiceBox() throws InterruptedException {
-        Platform.runLater(() -> {
+    void shouldBuildHeatMapOpacitySlider() throws Exception {
+        // asyncFx(...).get(): a failed assertion fails the test (not in Platform.runLater)
+        WaitForAsyncUtils.asyncFx(() -> {
             ConfigurationContext context = new ConfigurationContext(mockGazePlay);
             DoubleProperty heatMapProperty = new SimpleDoubleProperty(1);
 
             when(mockConfig.getHeatMapOpacityProperty()).thenReturn(heatMapProperty);
-            when(mockConfig.getHeatMapOpacity()).thenReturn(heatMapProperty.getValue());
+            when(mockConfig.getHeatMapOpacity()).thenAnswer(invocation -> heatMapProperty.getValue());
             doAnswer(invocation -> {
                 heatMapProperty.set(invocation.getArgument(0));
                 return null;
             }).when(mockConfig).setHeatMapOpacity(anyDouble());
 
-            ChoiceBox<Double> result = context.buildHeatMapOpacityChoiceBox(mockConfig);
+            Slider result = context.buildHeatMapOpacitySlider(mockConfig);
 
-            assertEquals(11, result.getItems().size());
+            assertEquals(0, result.getMin());
+            assertEquals(1, result.getMax());
+            assertEquals(1, result.getValue());
 
-            result.setValue(0.2);
+            // A value between two steps is saved rounded to the step of 5 %
+            result.setValue(0.21);
             assertEquals(0.2, heatMapProperty.getValue());
-        });
-        TestingUtils.waitForRunLater();
+            result.setValue(0.7000000000000001);
+            assertEquals(0.7, heatMapProperty.getValue());
+        }).get();
     }
 
     @Test

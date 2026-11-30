@@ -422,7 +422,8 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         }
         section.group("HeatMapSettings")
             .add("DisableHeatMap", buildCheckBox(config.getHeatMapDisabledProperty()))
-            .add("HeatMapOpacity", buildHeatMapOpacityChoiceBox(config))
+            .add("HeatMapOpacity", GameMenuControls.sliderWithValue(buildHeatMapOpacitySlider(config),
+                GameMenuControls::percent))
             .add("HeatMapColors", buildHeatMapColorHBox(config, translator));
         if (!evaluations) {
             section.group("AOISettings")
@@ -1078,19 +1079,24 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return the choice of the opacity of the heatmaps, from 0 to 1, bound to the HEATMAP_OPACITY setting
+     * @return the slider of the opacity of the heatmaps, from 0 to 1 by steps of 0.05, shown in percent next to it
+     * (maintainer's decision of 30/11/2026, like the size of the elements; it was a list of decimal values) and
+     * bound to the HEATMAP_OPACITY setting, which keeps its decimal value (0.7 for 70 %)
      */
-    ChoiceBox<Double> buildHeatMapOpacityChoiceBox(Configuration config) {
-        ChoiceBox<Double> choiceBox = new ChoiceBox<>();
-        for (double i = 0; i <= 10; i++) {
-            choiceBox.getItems().add(i / 10);
-        }
-        choiceBox.getSelectionModel().select(config.getHeatMapOpacity());
-        choiceBox.setPrefSize(PREF_WIDTH, PREF_HEIGHT);
-
-        choiceBox.getSelectionModel().selectedItemProperty()
-            .addListener((observableValue, oldValue, newValue) -> config.setHeatMapOpacity(newValue));
-        return choiceBox;
+    Slider buildHeatMapOpacitySlider(Configuration config) {
+        final Slider slider = new Slider(0, 1, config.getHeatMapOpacity());
+        slider.setMajorTickUnit(0.1);
+        slider.setMinorTickCount(1);
+        slider.setSnapToTicks(true);
+        slider.setBlockIncrement(0.05);
+        slider.valueProperty().addListener((observable, before, now) -> {
+            // Rounded to the step, so that the file keeps 0.7 and not 0.7000000000000001
+            final double opacity = Math.round(now.doubleValue() * 20) / 20d;
+            if (opacity != config.getHeatMapOpacity()) {
+                config.setHeatMapOpacity(opacity);
+            }
+        });
+        return slider;
     }
 
     /**

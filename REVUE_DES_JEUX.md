@@ -5,6 +5,127 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 (licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `gradle/images/inventaire-images.csv`). Les colonnes
 « Graphisme » et « Gameplay » se remplissent pendant la revue.
 
+## REPRISE DU LUNDI 30/11/2026 (fin de la séance du vendredi 27/11/2026)
+
+**Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit et suite ; tests locaux ciblés
+seulement, build complet et all-games en CI. **Toujours répondre en français**, bilans compris.
+
+**Fait le 27/11/2026** (chaque point validé par le mainteneur, commité et poussé jusqu'à `6572c7c7e`, **CI verte**, run
+46015979848 ; détail par point dans `RETOURS_TESTEUSE.md`) :
+- **Piano** : 40 (pastilles des touches noires), 38 (début de la chanson ou chanson entière), 39 (la personne choisit
+  la chanson, ou au hasard), 41 (l'image de la chanson se balance pendant la récompense).
+- **50** (Bulles) : images décodées une seule fois ; même outil partagé pour les images de l'utilisateur dans tous les
+  jeux (`UserImagesCache`, gazeplay-games-commons).
+- **54** (Course du regard) : étoiles à attraper, voitures évitées récompensées, niveau Très facile.
+- **Jeu de l'oie** : 65 (règles adoucies, dés aidés), 64 (gros pions, halo du tour, plateau des règles simples), 66
+  (choix de la Biboule, pion plus lent, points des dés remplis) ; changements notés dans le guide ; vignette refaite.
+- **69** (Morpion) : récompense à chaque partie gagnée par une personne (`Celebration`, composant commun).
+- **80** (J'ai un Biboule !) : sons, 4 plats et 3 jouets au choix. **81** (devenu « Les cris des animaux ») : sons plus
+  typiques, savane et mer refaites (le commit `1b38da416` était incomplet, complété par `0e0ca27a4`).
+- **87** (Eval) : temps passé sur la croix de fixation des transitions, fixable ou non ; `formatVersion` 2 des résultats
+  Eval (durée de chaque passage dans `evenements.csv`, total par écran `temps_croix`, pas de nouvelle colonne dans
+  `resultats.csv`).
+- **88** (écran « Bravo ») : la Biboule d'origine redessinée, lisse, deux fois plus grande (`bravo-1.png`, `bravo-2.png`,
+  qui alternent toutes les 2 s ; `make_bravo_images.py`), corps avec le relief de l'original, nervures attachées ; le GIF
+  est gardé, non livré, dans `gradle/images/biboule-originale/autres`. **Essai écarté** : cette forme pour les Biboules
+  des jeux (en couleurs, ailes redressées) ; le mainteneur préfère les Biboules d'avant dans les jeux.
+- Correction de traduction (CI rouge) : pas de virgule dans « Joueur {0} : choisis ta Biboule ».
+- CI : deux échecs du job JDK 25 pour un refus de Maven Central (« 429 Too Many Requests ») avant la compilation, verts
+  à la relance ; un cache des dépendances Gradle en CI est possible, sur accord du mainteneur.
+- Installeur Windows construit à la demande en fin de séance (non publié).
+
+**Ordre du jour du lundi 30/11/2026 : tour complet de l'application avant le passage à la 2.0.** Tout vérifier, écran
+par écran, avec le mainteneur :
+1. Lancement, choix du mode (Jeux / Évaluations), profils, menus, réglages (toutes les sections, thèmes, boutons),
+   menu Échap des parties, écran des statistiques (simple, avancé, zones d'intérêt, parcours du regard), rejeu.
+2. Les 61 entrées du catalogue, chacune avec ses variantes (dont Mes images, Avec / Sans cœurs, Sans fin), en souris et
+   avec le Tobii Eye Tracker 5.
+3. GazePlay Eval : import d'une évaluation, passation complète, Tester une évaluation, fichiers de résultats
+   (`formatVersion` 2), aide et pages d'explication.
+4. Installeur Windows : installation réelle, raccourcis, désinstallation.
+5. **Dépendances** (demande du mainteneur du 30/11) : vérifier chacune (`gradle/libs.versions.toml`, plugins Gradle,
+   actions de la CI, JRE embarqué) et noter les mises à jour disponibles ; les appliquer une par une, sur accord
+   (Gradle reste en 9.x, l'API JavaFX en 21 tant qu'il n'y a pas de Monocle plus récent).
+6. **Commentaires du code** (demande du mainteneur du 30/11) : vérifier que les fonctions ont un commentaire
+   (Javadoc des classes et méthodes publiques au moins) ; faire l'état des lieux par module, puis compléter.
+7. **Arborescence du projet** (demande du mainteneur du 30/11) : revoir que chaque fichier est au bon endroit
+   (racine du dépôt, documents `.md`, scripts `gradle/`, ressources, paquets Java des modules) ; proposer les
+   déplacements avant de les faire.
+8. Noter chaque problème trouvé, puis les corriger un par un (même méthode).
+9. En attente (inchangé) : 34, 13, 20, 27, 28 ; 35 et 67 après la réunion. Notes de version 2.0, numéro et publication
+   au feu vert du mainteneur seulement.
+
+### Tour de l'application du 30/11/2026 : constats de Claude (point 1)
+
+Fait sur les captures de `MenuScreenshots` (`./gradlew :gazeplay-core:menuScreenshots -Plabel=tour-30-11`, dossier
+`gazeplay-core/build/menu-screenshots/tour-30-11`, clair et sombre, 800, 1 366 et 1 920 px) et dans le code. Les parties
+elles-mêmes ne sont pas couvertes (pas d'outil de captures des jeux). À mettre en commun avec les retours du mainteneur ;
+rien n'est corrigé.
+
+**Textes et cohérence**
+- T1. Tutoiement et vouvoiement mélangés dans les menus : « Choisissez une variante », « Choisissez un profil », mais
+  « Choisis un Où est-ce ? », « Clique sur une case », « Phrase (si tu veux) » (éditeur d'« Où est-ce ? ») et « ajoute
+  des images pour jouer cette variante » (fenêtre Mes images). Les aides des jeux tutoient (elles s'adressent au joueur).
+- T2. « Multimedia » sans accent (catégorie du menu) : « Multimédia ».
+- T3. Majuscules à l'anglaise : « Utilisateur par Défaut », « Paramètres de la Carte de Chaleur », « Paramètres des Zones
+  d'Intérêt (AOI) », « Plus de Paramètres de Statistiques », « Désactiver la Séquence de fixation », Ninja « Haut Gauche –
+  Bas Droite ».
+- T4. Ninja : « Haut Gauche – Bas Droite » (tiret demi-cadratin) et « Haut Droite - Bas Gauche » (trait d'union).
+- T5. « Générer le raccourcis » : « le raccourci ». Bouton « Ok » du nouveau profil : « OK » (comme ailleurs).
+- T6. Profils : la page dit « profil » (« Choisissez un profil »), les cartes et fenêtres « utilisateur » (« Ajouter un
+  nouvel utilisateur », « Nouvel utilisateur », « supprimer cet utilisateur »). Placeholder « Entrer un nom » (infinitif)
+  à côté de « Choisissez une image » (impératif).
+- T7. Titre de l'aide de la Course des grenouilles : « La course des grenouilles! » sans espace avant « ! » (« Ninja ! »
+  en a une).
+- T8. Boutons en minuscule : « voir dossier » (Dossiers, Statistiques) à côté de « Réinitialiser », « Images… ».
+- T9. Unités : « Durée d'affichage des questions » sans unité, « Délai … (s) », « Durée de la fixation (secondes) ».
+  Opacité de la carte de chaleur affichée « 0.7 » (point, pas virgule).
+- T10. Interrupteurs tantôt positifs, tantôt négatifs dans Statistiques : « Désactiver la carte de chaleur », « Désactiver
+  la Séquence de fixation », mais « Activer les zones d'intérêt », « Activer l'enregistrement vidéo ».
+- T11. Apostrophes droites (« l'évaluation ») et typographiques (« Pas encore d’image ») mélangées.
+- T12. Coloriage est la seule carte du menu avec une description (« Coloriez des images ! »).
+
+**Mise en page**
+- M1. 800 × 600 (plus petite taille prise en charge) : le lecteur de musique couvre la liste des jeux, une seule carte
+  visible.
+- M2. Réglages, Langue : « Créer des raccourcis vers les jeux » n'a rien à faire dans la section Langue (Jeux ou
+  Dossiers) ; menu « Sélectionner u… » coupé ; chemin du dossier des raccourcis coupé par le début.
+- M3. Couleurs de la carte de chaleur : listes de couleurs coupées (« … »), boutons « + » et « - » minuscules ; à
+  800 px, « Réinitialiser » devient « … ».
+- M4. Menu des jeux en vertical : le cœur des favoris recouvre le coin de la vignette (texte du jeu dessous).
+
+**Questions**
+- Q1. Le petit point en bas à droite des cartes de jeux (vert ou gris) : que signifie-t-il ? Aucune légende.
+- Q2. Statistiques : « Temps de jeu actif » (3 min 42 s) et « Temps effectif de jeu » (3 min 04 s) côte à côte, deux
+  noms proches pour deux valeurs différentes.
+- Q3. Version affichée « GazePlay Learning 1.11.10 » : à changer au passage à la 2.0 (feu vert du mainteneur).
+- Q4. Le titre de la musique s'affiche avec son nom de fichier (« songidea(copycat)_0 »).
+- Q5. Mode Évaluations : la fenêtre « Choisissez l'évaluation » vide et la section Évaluations des réglages disent
+  « Aucune évaluation importée » sans dire comment importer (seulement la carte du menu ; `CLAUDE.md` parle aussi d'un
+  import depuis les réglages, qui n'existe plus).
+- Q6. Fenêtre « Nouvel utilisateur » : le bouton « Réinitialiser » (de l'image) n'est pas clair à côté de « Choisissez une
+  image ».
+
+**Décisions du mainteneur du 30/11/2026 sur ces constats** (à faire un par un, chacun vérifié puis commité) :
+- A1. Opacité de la carte de chaleur : curseur en pourcentages (comme la taille et l'épaisseur) ; le fichier garde
+  `HEATMAP_OPACITY=0.7`.
+- A2. « Créer des raccourcis vers les jeux » : rangé dans la bonne section, texte non coupé, bouton « Créer le
+  raccourci », Bureau par défaut (trouvé par Windows : il peut être dans OneDrive).
+- A3. Tutoiement dans la partie Games, vouvoiement dans la partie Eval ; l'écran du choix du mode vouvoie ; les écrans
+  communs (profils, réglages) suivent le mode choisi.
+- A4. Une seule majuscule, en début de libellé, partout dans l'application.
+- A5. « Multimédia » ; « Choisissez un profil utilisateur » (cartes et fenêtres gardent « utilisateur ») ; « Voir
+  dossier » ; « La course des grenouilles ! ».
+- A6. Unités de temps des réglages : « (s) » partout.
+- A7. Couleurs de la carte de chaleur : listes non coupées.
+- A8. Points des cartes du menu : vert si le jeu se rejoue, rouge sinon, avec une info-bulle ; le bouton Rejouer du menu
+  ouvre d'abord une fenêtre qui explique le mode Rejouer, puis le choix du fichier.
+- A9. Écran des statistiques : « Durée de la partie » (ancien « Temps de jeu actif ») et « Temps passé à chercher »
+  (ancien « Temps effectif de jeu »), aide comprise.
+- A10. Lecteur de musique : le vrai titre de la musique.
+- Gardés tels quels : les interrupteurs (sens et libellés), la vidéo éteinte par défaut, l'import des évaluations
+  depuis le menu seulement ; 800 × 600 : issue #1743 ; numéro 2.0 à la toute fin.
+
 ## REPRISE DU VENDREDI 27/11/2026 (fin de la séance du jeudi 26/11/2026)
 
 **Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit et suite ; tests locaux ciblés
