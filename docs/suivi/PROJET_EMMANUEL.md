@@ -3,6 +3,70 @@
 Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, créée le 1/12/2026 depuis `addClaudeCode`
 (commit `284bd0982`).
 
+## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du mardi 1/12/2026)
+
+**Fait le 1/12/2026**, tout est poussé sur `projetEmmanuel` jusqu'à `3b6e017db`, CI verte (run 46675242586) :
+- branche créée depuis `addClaudeCode`, et grand ménage (section 1) ;
+- maquette d'Entraînement validée, puis le jeu Entraînement (section 2) ;
+- retours du mainteneur traités : plantage en quittant, fixation gardée ou reprise, plus de rappel « Espace » à l'écran ;
+- fichiers de sortie d'Entraînement au format de GazePlay Eval, `formatVersion` 1 (section 3).
+
+**Ordre du jour :**
+1. **Maquette de Suivre le chemin**, dans le style d'Entraînement, à faire valider. Elle montrera :
+   - la consigne ;
+   - un exemple de labyrinthe pour chacun des 3 niveaux ;
+   - le garçon ;
+   - les clés de couleur et la porte ;
+   - la mauvaise clé ramassée, puis le retour au départ ;
+   - la fin du niveau.
+   
+   Elle se fait sur une nouvelle planche, ou sur la planche d'Entraînement (Design `TwQfmCHFo7zuAdLT4itUUV`).
+2. Coder Suivre le chemin d'après la maquette validée.
+3. Ses fichiers de sortie, avec les classes communes `net.gazeplay.games.session`.
+4. **Guides et boutons du menu, comme dans le menu de GazePlay Learning Eval** (demande du mainteneur du 1/12/2026) :
+   - **un guide de chaque jeu**, ce qui ajoute à la carte d'Entraînement (puis à celle de Suivre le chemin) un
+     **bouton « Guide »**, sur le modèle de l'aide des évaluations (`HelpDialog`, textes dans `data/help/…`, en
+     français et en anglais) ;
+   - **un bouton qui ouvre le dossier des résultats** (`Documents\GazePlay_Emmanuelesultats`) ;
+   - **un bouton « Comprendre les fichiers de résultats »** qui explique les résultats et les fichiers (`session.json`,
+     `resultats.csv/.xlsx`, `evenements.csv`, `echantillons.csv`, `heatmaps`), à tenir à jour avec le format
+     (section 3) ;
+   - pour cela, revoir la présentation du menu (cartes des jeux et boutons), comme `EvalMenuScreen` sur
+     `addClaudeCode`.
+5. Toujours en attente du mainteneur : les textes des consignes d'Entraînement (placeholders aujourd'hui) et les
+   colonnes de résultats que le client veut garder.
+
+**Suivre le chemin : décisions du mainteneur (1/12/2026)**
+- **3 variantes**, une par niveau, choisies dans le menu (1 le plus simple, 3 le plus dur). Chaque niveau a sa
+  consigne au début et « Bravo, vous avez terminé le niveau x » à la fin. Ensuite, Espace ouvre l'écran des
+  statistiques. Espace sert seulement à l'examinateur, et rien ne l'indique à l'écran.
+- **Le labyrinthe** : le garçon part du centre ; le rubis est protégé par **une seule porte**. Le labyrinthe est plus
+  difficile à chaque niveau.
+- **Les clés** : 1 au niveau 1, 3 au niveau 2, 5 au niveau 3. La porte a la couleur de la bonne clé.
+- **Tiré au hasard à chaque partie** : le labyrinthe, la place des clés et la **bonne clé**. Le plan joué (graine,
+  murs, départ, clés, bonne clé, porte, rubis) est écrit dans `session.json`, pour l'analyse et le rejeu (proposition
+  acceptée).
+- **Le garçon** : on le sélectionne d'abord par fixation, comme la clé d'Entraînement ; il suit ensuite le regard et les
+  murs l'arrêtent. Il faut le **resélectionner après chaque retour au départ**. Il est dessiné simplement, en aplat,
+  sans rien d'enfantin.
+- **Ramasser une clé** : il suffit de passer dessus. Le garçon ne porte qu'une clé, affichée à côté de lui. S'il passe
+  sur une autre clé, il **échange** : l'ancienne retourne à sa place (proposition acceptée).
+- **Les erreurs** :
+  - ramasser une mauvaise clé compte **1 erreur** ;
+  - aller à la porte avec cette clé compte **1 erreur de plus** : un signe visuel bref, puis le garçon **retourne au
+    départ** et **cette clé est retirée du jeu**.
+- **Ni vie, ni limite de temps, ni voix.**
+- **Les couleurs des clés** se distinguent aussi par la clarté (bleu, orange, violet, jaune, noir…), pas seulement rouge
+  et vert.
+- **Les mesures par niveau**, dans les mêmes fichiers qu'Entraînement :
+  - les erreurs ;
+  - les clés ramassées et leur ordre ;
+  - le temps avant la première clé, jusqu'à la porte et jusqu'au rubis ;
+  - les retours au départ ;
+  - la distance parcourue et les contacts avec les murs.
+- **Ce que faisait l'ancien jeu** (branche `emmanuel`, `FollowEmmanuel*`) : un départ dans un carré au centre, le rubis
+  dans un coin tiré au hasard derrière une porte, et les clés autour du centre.
+
 ## Règles du projet (décisions du mainteneur du 1/12/2026)
 
 - **Projet annexe, isolé.** Tout ce qui le concerne reste sur `projetEmmanuel`. Rien n'est reporté sur
@@ -151,7 +215,8 @@ communes aux jeux du projet (`net.gazeplay.games.session` : `SessionRecorder`, `
 `SessionFolder`) et serviront aussi à Suivre le chemin. Une session est écrite à la fin de l'entraînement, ou quand on
 quitte par le menu Échap (marquée « interrompue »).
 
-**Dossier :** `Documents\GazePlay_Emmanuelesultats\<aaaa-mm-jj>\<aaaa-mm-jj>_<hh-mm-ss>_Entrainement\`, nouveau à
+**Dossier :** `Documents\GazePlay_Emmanuel
+esultats\<aaaa-mm-jj>\<aaaa-mm-jj>_<hh-mm-ss>_Entrainement\`, nouveau à
 chaque session (`_2`, `_3`… si deux sessions commencent dans la même seconde). Les statistiques habituelles de GazePlay
 (`statistics\Training\…`, pour l'écran des statistiques et le rejeu) restent écrites à côté.
 
@@ -189,7 +254,7 @@ tout changement de colonnes augmentera `formatVersion` (`SessionRecorder.FORMAT_
 - `SessionFolderTest` (1) : carte de chaleur placée au bon endroit.
 - `TrainingTest`, 2 de plus : session complète écrite ; session quittée écrite comme interrompue.
 
-## 4. Suite prévue
+## 4. Suite prévue (voir aussi la reprise en tête de ce document)
 
 1. ~~La maquette graphique d'Entraînement~~ (validée) et ~~Entraînement~~ (fait, à essayer par le mainteneur ; les
    textes des consignes restent à donner). Rappel de ce qui avait été décidé : les mêmes 3 étapes qu'avant, la clé
