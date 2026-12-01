@@ -102,11 +102,53 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
 - **Le reste de la documentation** : README, `docs/utilisateur` (listes des jeux de GazePlay Learning) et `release.yml`
   (publication manuelle, encore aux noms de GazePlay Learning).
 
-## 2. Suite prévue
+## 2. Maquette et Entraînement (1/12/2026)
 
-1. **La maquette graphique d'Entraînement**, à faire valider : sobre et contrastée, pour des personnes âgées.
-2. **Entraînement**, avec les mêmes 3 étapes qu'avant. Aux étapes 2 et 3, il faut d'abord sélectionner la clé par
-   fixation, comme à l'étape 1.
+- **Maquette validée par le mainteneur** (planche Design « GazePlayEmmanuel — Maquettes Entraînement »). Pour chaque
+  étape : sa consigne, le jeu, sa fin ; puis la fin de tout l'entraînement. Le fond est clair et chaud, avec un seul bleu
+  d'accent ; la clé est en ambre et la serrure en bleu (elle remplace le rubis) ; les murs sont unis. Il y a des points
+  de progression et un « Étape x sur 3 » (le rappel « Espace — examinateur » de la maquette est retiré, voir plus bas).
+- **Le jeu `Training`** (`gazeplay-games`, paquet `net.gazeplay.games.training`) :
+  - Il n'a pas de variante : un clic sur sa carte le lance sur la consigne de l'étape 1.
+  - **Étape 1** : fixer la clé au milieu jusqu'à ce que l'anneau soit plein (durée de fixation des réglages).
+  - **Étapes 2 et 3** : sélectionner d'abord la clé de la même façon. Elle suit ensuite le regard, à
+    300 px/s × la vitesse des réglages, sur un écran de 1280 × 720 mis à l'échelle. Les murs l'arrêtent et elle glisse
+    le long. L'étape finit quand la clé touche la serrure. À l'étape 3, un mur coupe le couloir et il faut passer par
+    le dessous (`TrainingMap`, grille de 32 × 18 cases de 40 px, mêmes tracés qu'en 2024).
+  - **Espace (examinateur seulement)** passe à l'écran suivant, y compris pendant une étape (l'étape est alors passée).
+    Après la fin de tout l'entraînement, Espace ouvre l'écran des statistiques.
+  - **Délai avant sélection** des réglages à chaque étape (`onGameStarted`). Pas d'erreur, pas de limite de temps, pas
+    de voix.
+  - **Statistiques** : un but par étape.
+  - **Thème** : clair ou sombre, selon le thème des jeux.
+  - **Menu Échap** : durée de fixation, vitesse, épaisseur et couleur de l'anneau.
+  - **Textes** dans `multilinguism.csv` (`Training*`), en français au vouvoiement et en anglais. Les consignes sont des
+    placeholders entre crochets, en attendant les textes du mainteneur.
+  - **Police** : Andika, déjà livrée et faite pour être lue facilement (Atkinson Hyperlegible de la maquette n'est pas
+    livrée).
+  - **Vignette** : `data/common/Thumbnails/training.png`, dessinée par `outils/ressources/make_training_thumbnail.py`.
+- **La JVM d'une partie dit aussi « vous »** (`GazePlayFxApp`), y compris dans le menu Échap.
+- **Tests** : `TrainingTest`, 8 tests (ordre des écrans, fixation et délai, sélection puis déplacement, détour de
+  l'étape 3, couloirs, buts, traductions). `smokeTest` et la CI (`package-windows`) relancent un jeu
+  (`--game Training`). `all-games` le lance aussi. Le module `gazeplay-games` a de nouveau des tests.
+
+**Retours du mainteneur après son essai (1/12/2026)**, tous traités :
+- **Plantage en quittant par le menu Échap** depuis la consigne de l'étape 1. La capture de l'écran de jeu n'était prise
+  qu'au début d'un tour, et `Stats.saveStats` plantait sans elle (NullPointerException, la JVM de la partie restait
+  bloquée). La scène est maintenant capturée à ce moment-là. Le correctif vaut pour tout jeu quitté avant son premier
+  tour ; test `StatsTest.shouldSaveStatsOfAGameLeftBeforeItsFirstRound`.
+- **Garder ou non la progression de la fixation sur les clés.** Le réglage existant « Si le regard quitte la cible :
+  reprend de zéro / garde sa progression » (`MOVING_FIXATION_KEPT`) sert aussi aux clés. Son texte ne dit plus « la
+  cible en mouvement ». Il est dans le menu Échap d'Entraînement et dans les réglages (section Jeux). Le jeu compte
+  lui-même la fixation, dans sa boucle, et elle ne progresse pas pendant le délai avant sélection.
+- **Le rappel « Espace — examinateur » est retiré de tous les écrans.** Le participant ne doit pas le voir ; la touche
+  Espace fonctionne toujours. Il reste visible sur la maquette, qui n'a pas été modifiée.
+
+## 3. Suite prévue
+
+1. ~~La maquette graphique d'Entraînement~~ (validée) et ~~Entraînement~~ (fait, à essayer par le mainteneur ; les
+   textes des consignes restent à donner). Rappel de ce qui avait été décidé : les mêmes 3 étapes qu'avant, la clé
+   sélectionnée par fixation aux étapes 2 et 3 comme à l'étape 1.
    - Le jeu se lance directement sur la consigne de l'étape 1. C'est un texte, comme les consignes de GazePlay Eval
      (placeholder en attendant les textes du mainteneur).
    - Chaque étape finit sur « Bravo, vous avez terminé l'étape x ».

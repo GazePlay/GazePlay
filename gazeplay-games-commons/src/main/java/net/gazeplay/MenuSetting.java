@@ -29,9 +29,9 @@ public enum MenuSetting {
     RING_COLOR,
 
     /**
-     * When the gaze leaves a moving target during its fixation: the fixation starts again from zero, or keeps its
-     * progress (20/11/2026). Only for the fixations of moving targets: Ninja, Bubbles, Cream pie with moving targets,
-     * Divisor.
+     * When the gaze leaves a target during its fixation: the fixation starts again from zero, or keeps its progress
+     * (20/11/2026, first for the moving targets of the former games; since 1/12/2026 also the keys of "Entraînement",
+     * GazePlayEmmanuel: the text says "the target", no longer "the moving target").
      */
     MOVING_FIXATION,
 

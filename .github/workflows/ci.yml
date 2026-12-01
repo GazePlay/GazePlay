@@ -89,8 +89,7 @@ jobs:
           path: '**/build/reports/tests/'
 
   # Launches each game of the catalog with its first variant, as the menu does, and checks that it starts without error
-  # (AllGamesLaunchTest). Skipped while the catalog is empty (the games were removed on 1/12/2026, GazePlayEmmanuel,
-  # and are written again one by one)
+  # (AllGamesLaunchTest): the games of GazePlayEmmanuel, written one by one since 1/12/2026
   all-games:
     # Same system as the test job (audio through the ffmpeg of Ubuntu 24.04)
     runs-on: ubuntu-24.04
@@ -153,8 +152,8 @@ jobs:
         shell: pwsh
         run: ./gradlew.bat --stacktrace windowsDistZip
 
-      # The menu only while the catalog is empty (a game comes back here with the games of the project)
-      - name: Launch GazePlayEmmanuel from the distribution (menu)
+      # The menu, then a game (Entraînement, without variant: it starts at once)
+      - name: Launch GazePlayEmmanuel from the distribution (menu, then a game)
         shell: pwsh
         run: |
           $dist = Join-Path $env:RUNNER_TEMP "gazeplay-dist"
@@ -162,4 +161,6 @@ jobs:
           Expand-Archive -Path $zip.FullName -DestinationPath $dist
           $launcher = (Get-ChildItem "$dist/*/bin/gazeplay-emmanuel-windows.bat" | Select-Object -First 1).FullName
           ./.github/scripts/launch-distribution.ps1 -Launcher $launcher -GazeHome (Join-Path $env:RUNNER_TEMP "gazeplay-home") -Arguments "--default-user"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./.github/scripts/launch-distribution.ps1 -Launcher $launcher -GazeHome (Join-Path $env:RUNNER_TEMP "gazeplay-home-game") -Arguments "--default-user --game Training"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

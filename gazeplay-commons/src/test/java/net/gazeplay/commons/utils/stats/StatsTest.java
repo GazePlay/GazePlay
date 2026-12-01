@@ -278,6 +278,31 @@ class StatsTest {
         assertTrue(info.getGazeMetricsFileGaze().isFile());
     }
 
+    /**
+     * A game left by its menu before its first round (Entraînement, from the instruction of step 1, 1/12/2026): no
+     * screenshot was taken yet; the scene is taken then, instead of a crash of the JVM of the game.
+     */
+    @Test
+    void shouldSaveStatsOfAGameLeftBeforeItsFirstRound() throws InterruptedException {
+        when(stats.gameContextScene.getRoot()).thenReturn(new Pane());
+        when(mockScene.snapshot(null)).thenReturn(new WritableImage(40, 30));
+        stats.start();
+
+        CompletableFuture<SavedStatsInfo> saved = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            try {
+                saved.complete(stats.saveStats());
+            } catch (Throwable e) {
+                saved.completeExceptionally(e);
+            }
+        });
+        TestingUtils.waitForRunLater();
+
+        SavedStatsInfo info = saved.join();
+        assertTrue(info.getScreenshotFile().isFile());
+        assertTrue(info.getReplayDataFile().isFile());
+    }
+
     @Test
     void shouldSaveStats() throws InterruptedException {
         // Default configuration of the temporary user.home: heatmap and fixation sequence enabled

@@ -12,12 +12,6 @@ dependencies {
     testImplementation testFixtures(project(':gazeplay-commons'))
 }
 
-// No game yet (they were removed on 1/12/2026, GazePlayEmmanuel, and are written again one by one): only the helper
-// LaunchedGames is in the tests, which must not fail for lack of tests
-tasks.named('test') {
-    failOnNoDiscoveredTests = false
-}
-
 // Captured here: the configuration cache cannot serialize a reference to the build script used when the jar is written
 def runtimeClasspathFiles = configurations.runtimeClasspath
 

@@ -72,6 +72,9 @@ public class GazePlayFxApp extends Application {
 
         // One profile only, the default one (GazePlayEmmanuel, 1/12/2026)
         ActiveConfigurationContext.switchToDefaultUser();
+        // "Vous" everywhere, in the menus and in the JVM of a game (its menu Esc, its messages): the participants are
+        // elderly people
+        translator.setFormalAddress(true);
         final boolean showMenu = !startsAGame(options);
         log.info("showMenu = {}", showMenu);
         if (startsAGame(options)) {

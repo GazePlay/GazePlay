@@ -733,6 +733,11 @@ public class Stats {
         final File colorBandsFile = new File(folder, "colorBands.png");
         final File replayDataFile = new File(folder, REPLAY_DATA_FILE);
 
+        // A game left before its first round (e.g. from the instruction of step 1 of Entraînement, 1/12/2026) has no
+        // screenshot yet: the scene as it is now, rather than a crash of the JVM of the game
+        if (gameScreenShot == null && gameContextScene != null) {
+            gameScreenShot = gameContextScene.snapshot(null);
+        }
         final BufferedImage screenshotImage = SwingFXUtils.fromFXImage(gameScreenShot, null);
         saveImageAsPng(screenshotImage, screenShotFile);
 

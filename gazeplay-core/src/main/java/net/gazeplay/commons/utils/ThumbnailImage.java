@@ -57,6 +57,8 @@ public class ThumbnailImage {
         new AbstractMap.SimpleEntry<>("surviveAgainstRobots", "data/common/Thumbnails/surviveAgainstRobots.png"),
         new AbstractMap.SimpleEntry<>("ticTacToe", "data/common/Thumbnails/ticTacToe.png"),
         new AbstractMap.SimpleEntry<>("towerDefense", "data/common/Thumbnails/TowerDefense.png"),
+        // GazePlayEmmanuel (1/12/2026), made by outils/ressources/make_training_thumbnail.py
+        new AbstractMap.SimpleEntry<>("training", "data/common/Thumbnails/training.png"),
         new AbstractMap.SimpleEntry<>("trainSwitches", "data/common/Thumbnails/trainSwitches.png"),
         new AbstractMap.SimpleEntry<>("findTheOddOneOut", "data/common/Thumbnails/findTheOddOneOut.jpg"),
         new AbstractMap.SimpleEntry<>("whereIsIt", "data/common/Thumbnails/whereIsIt.png"),

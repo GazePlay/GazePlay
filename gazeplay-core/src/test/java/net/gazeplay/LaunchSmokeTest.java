@@ -30,11 +30,11 @@ class LaunchSmokeTest {
 
     private static final long RUNNING_DELAY_SECONDS = 25;
 
-    // The menu only: no game in the catalog since 1/12/2026 (GazePlayEmmanuel), until the games of the project are
-    // written again (a launch of a game comes back with them)
+    // The menu, then a game of GazePlayEmmanuel (Entraînement, without variant: it starts at once)
     @ParameterizedTest
     @ValueSource(strings = {
-        "--default-user"
+        "--default-user",
+        "--default-user --game Training"
     })
     void shouldStartAndKeepRunning(String arguments) throws IOException, InterruptedException {
         // Folder recreated by the smokeTest task at each run: a killed process can keep its files locked for a while
