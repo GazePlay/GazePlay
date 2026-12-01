@@ -57,6 +57,26 @@ tests locaux ciblés seulement, build complet et all-games en CI. **Toujours ré
 - Points en attente : **13, 27, 28 et 34 réglés** (décisions du mainteneur, rien à coder, voir
   `RETOURS_TESTEUSE.md`) ; **20 reste en attente** ; 35 et 67 après la réunion.
 
+**Bilan du mardi 1/12/2026** :
+- Commits du jour : `9872cea67` (attendre la fin du son ou de la vidéo, Eval `formatVersion` 3, aide des modes),
+  `18e6bf6bd` (POI 6.0.0), `1a33e4501` (suivi des retours 13, 20, 27, 28, 34). Les 4 commits du 30/11 au soir aussi
+  poussés. **Tout est poussé jusqu'à `1a33e4501`, aucun commit local.**
+- CI : run 46619245360 (push de `9872cea67`) verte après relance de package-linux (« 429 » du serveur des plugins
+  Gradle) et de package-macos (pas de machine disponible en 15 min) ; run 46652058358 (POI 6 et suivi) **verte du
+  premier coup**, tous les jobs.
+- Questions d'information du mainteneur, **rien de décidé ni de codé** :
+  - *Installeur Linux et macOS* : possible avec `jpackage` (JDK 25), sur le runner de chaque système en CI. Linux :
+    `.deb` (Ubuntu, Debian), `.rpm` ou AppImage, en gardant le `.tar.gz`. macOS : `.dmg` (un par processeur), mais sans
+    compte développeur Apple ni notarisation, macOS bloque l'application téléchargée (« Ouvrir quand même » dans
+    Réglages système), comme déjà le `.tar.gz`. À vérifier : la JVM de chaque partie avec la disposition de `jpackage`
+    (`lib/runtime`, `lib/app`).
+  - *Tobii Eye Tracker 5 sous Linux* : le jar `TobiiStreamEngineForJava-5.0` contient déjà les bibliothèques Linux x64
+    (`libtobii_jni_stream_engine.so`, `libtobii_stream_engine.so`) ; le blocage est côté Tobii (hypothèse forte : pas de
+    service Linux pour l'Eye Tracker 5, pas de Tobii Experience pour le calibrage). Si on veut trancher : essai sans
+    code (appareil branché sur un PC Linux, mode « Tobii seul », lire `gazeplay.log`), et question au support Tobii.
+- Restent : 20, puis 35 et 67 après la réunion avec la testeuse ; notes de version, numéro et publication de la 2.0 au
+  feu vert du mainteneur. **Suite : le mainteneur dit ce qu'on fait ensuite.**
+
 ## REPRISE DU LUNDI 30/11/2026 (fin de la séance du vendredi 27/11/2026)
 
 **Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit et suite ; tests locaux ciblés
