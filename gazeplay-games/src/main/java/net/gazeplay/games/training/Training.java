@@ -34,6 +34,19 @@ import net.gazeplay.components.CssUtil;
 import net.gazeplay.components.FixationRing;
 import net.gazeplay.components.GameStyle;
 
+import lombok.extern.slf4j.Slf4j;
+import net.gazeplay.commons.gaze.EyeTracker;
+import net.gazeplay.commons.utils.games.GazePlayDirectories;
+import net.gazeplay.commons.utils.games.MenuUtils;
+import net.gazeplay.games.session.SessionFolder;
+import net.gazeplay.games.session.SessionRecorder;
+import net.gazeplay.games.session.SessionResultsWriter;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -51,7 +64,14 @@ import java.util.Set;
  * When the gaze leaves the key during its fixation, the ring starts again from zero or keeps its progress, as chosen in
  * the settings ("Si le regard quitte la cible", MOVING_FIXATION_KEPT). No mistake, no time limit, no voice. Everything is drawn on a screen of 1280 × 720 pixels,
  * scaled to the game area; the instructions are placeholders until the texts of the maintainer.
+ * <p>
+ * Each session writes its results as GazePlay Eval did (decision of the maintainer of 1/12/2026, see
+ * {@link SessionResultsWriter}), in Documents\GazePlay_Emmanuel\resultats\&lt;day&gt;\&lt;day&gt;_&lt;time&gt;_Entrainement\: one
+ * row per screen with the measures of the steps ({@link #MEASURES}), every event, every position of the gaze (or of the
+ * mouse, with the mouse alone) with the position of the key, and the heatmap of each screen. A session left before its
+ * end is written too, marked as interrupted.
  */
+@Slf4j
 public class Training implements GameLifeCycle {
 
     /**
@@ -77,6 +97,44 @@ public class Training implements GameLifeCycle {
     static final double LOCK_REACH = 60;
     static final double KEY_REACH_STEP_1 = 150;
     static final double KEY_REACH = 75;
+
+    /**
+     * The name of the game in the results, and in the name of the folder of a session.
+     */
+    static final String RESULTS_NAME = "Entraînement";
+    static final String FOLDER_NAME = "Entrainement";
+
+    /**
+     * The types of the screens in the results.
+     */
+    static final String INSTRUCTION_TYPE = "consigne";
+    static final String STEP_TYPE = "etape";
+    static final String STEP_END_TYPE = "fin_etape";
+    static final String FINAL_TYPE = "fin";
+
+    /**
+     * Why a screen ended, in the results.
+     */
+    static final String END_SUCCEEDED = "réussie";
+    static final String END_SPACE = "espace";
+    static final String END_PASSED = "passée par l'examinateur";
+
+    /**
+     * The measures of the screens, columns of resultats.csv after the common ones; the times in milliseconds from the
+     * start of the screen, the distance in pixels of the screen of 1280 × 720.
+     */
+    static final String SAMPLES = "Échantillons";
+    static final String FIRST_LOOK = "Premier regard sur la clé (ms)";
+    static final String KEY_ENTRIES = "Entrées sur la clé";
+    static final String FIXATION_TIME = "Temps de fixation de la clé (ms)";
+    static final String KEY_SELECTED = "Clé sélectionnée (ms)";
+    static final String KEY_AT_LOCK = "Clé à la serrure (ms)";
+    static final String MOVE_TIME = "Durée du déplacement (ms)";
+    static final String DISTANCE = "Distance parcourue par la clé (px)";
+    static final String WALL_CONTACTS = "Contacts avec les murs";
+    static final String WALL_TIME = "Temps contre les murs (ms)";
+    static final List<String> MEASURES = List.of(SAMPLES, FIRST_LOOK, KEY_ENTRIES, FIXATION_TIME, KEY_SELECTED,
+        KEY_AT_LOCK, MOVE_TIME, DISTANCE, WALL_CONTACTS, WALL_TIME);
 
     /**
      * The colors of the mockups, in the light and the dark themes of the games: the background of the text screens and
@@ -144,6 +202,26 @@ public class Training implements GameLifeCycle {
     private FixationRing ring;
     private Rectangle area;
 
+    // The results of the session
+    @Getter
+    private SessionRecorder recorder;
+    @Getter
+    private SessionFolder sessionFolder;
+    private String inputSource;
+    private double scale;
+    private boolean menuOpen;
+    // The measures of the current step
+    private long firstLook;
+    private int keyEntries;
+    private double fixationTotal;
+    private long selectedAt;
+    private long lockAt;
+    private double distance;
+    private int wallContacts;
+    private boolean againstWall;
+    private double wallTime;
+    private boolean selectionPossible;
+
     private final EventHandler<Event> aimHandler = this::aim;
     private final EventHandler<KeyEvent> keyHandler = this::onKey;
 
@@ -185,7 +263,7 @@ public class Training implements GameLifeCycle {
         background = new Rectangle(0, 0, dimension.getWidth(), dimension.getHeight());
         background.setMouseTransparent(true);
         // The screen of 1280 × 720, scaled to the game area and centered in it
-        final double scale = Math.min(dimension.getWidth() / WIDTH, dimension.getHeight() / HEIGHT);
+        scale = Math.min(dimension.getWidth() / WIDTH, dimension.getHeight() / HEIGHT);
         content = new Group();
         content.setMouseTransparent(true);
         ring = new FixationRing();
@@ -205,8 +283,160 @@ public class Training implements GameLifeCycle {
         gameContext.getPrimaryScene().addEventHandler(KeyEvent.KEY_PRESSED, keyHandler);
         gameContext.getGazeDeviceManager().addStats(stats);
 
+        startSession(dimension);
+        loop.start();
+        loopRunning = true;
         step = 1;
         showInstruction();
+    }
+
+    /**
+     * Starts recording the session: its settings, and its folder of results.
+     */
+    private void startSession(final Dimension2D dimension) {
+        final EyeTracker input = EyeTracker.fromConfigValue(configuration.getEyeTracker());
+        // The gaze only with the eye tracker, the mouse only with the mouse (maintainer's decision of 1/12/2026)
+        inputSource = input.usesGaze() ? SessionRecorder.GAZE : SessionRecorder.MOUSE;
+        recorder = new SessionRecorder(RESULTS_NAME, System::currentTimeMillis);
+        final var context = recorder.getContext();
+        context.put("nomCode", "Training");
+        context.put("application", MenuUtils.versionText());
+        context.put("modeEntree", input.name());
+        context.put("sourceEnregistree", inputSource);
+        context.put("dureeFixationMs", configuration.getFixationLength());
+        context.put("delaiAvantSelectionMs", configuration.getGameStartDelay());
+        context.put("fixationGardeeSiRegardQuitteCle", configuration.isMovingFixationKept());
+        context.put("rapportVitesse", configuration.getAnimationSpeedRatio());
+        context.put("vitesseCleBasePxParSeconde", SPEED);
+        context.put("ecranDeReference", (int) WIDTH + "x" + (int) HEIGHT);
+        context.put("largeurZoneJeu", Math.round(dimension.getWidth()));
+        context.put("hauteurZoneJeu", Math.round(dimension.getHeight()));
+        context.put("echelle", scale);
+        context.put("theme", dark ? "sombre" : "clair");
+        final LocalDateTime start = LocalDateTime.ofInstant(Instant.ofEpochMilli(recorder.getStartTime()),
+            ZoneId.systemDefault());
+        try {
+            sessionFolder = new SessionFolder(GazePlayDirectories.getResultsFolder().toPath(), start, FOLDER_NAME);
+            context.put("dossierResultats", sessionFolder.getFolder().toAbsolutePath().toString());
+            log.info("Session of Entraînement started, results in {}", sessionFolder.getFolder());
+        } catch (IOException e) {
+            log.error("Cannot create the folder of the results of Entraînement", e);
+            sessionFolder = null;
+        }
+    }
+
+    /**
+     * Starts the record of a screen.
+     */
+    private void beginScreen(final String type) {
+        if (recorder == null || recorder.isFinished()) {
+            return;
+        }
+        recorder.beginScreen(type, type.equals(FINAL_TYPE) ? 0 : step);
+        firstLook = -1;
+        keyEntries = 0;
+        fixationTotal = 0;
+        selectedAt = -1;
+        lockAt = -1;
+        distance = 0;
+        wallContacts = 0;
+        againstWall = false;
+        wallTime = 0;
+        selectionPossible = false;
+    }
+
+    /**
+     * Ends the record of the current screen: its measures (those of the key for a step), its heatmap, taken now, before
+     * the next screen replaces it, and why it ended.
+     */
+    private void closeScreen(final String reason) {
+        if (recorder == null || recorder.isFinished()) {
+            return;
+        }
+        final SessionRecorder.ScreenRecord record = recorder.getCurrentScreen();
+        if (record == null || record.getEnd() >= 0) {
+            return;
+        }
+        final List<SessionRecorder.Sample> samples = recorder.samplesOf(record.getScreen());
+        record.measure(SAMPLES, samples.size());
+        if (record.getType().equals(STEP_TYPE)) {
+            if (againstWall) {
+                endWallContact();
+            }
+            record.measure(FIRST_LOOK, firstLook >= 0 ? firstLook - record.getStart() : "");
+            record.measure(KEY_ENTRIES, keyEntries);
+            record.measure(FIXATION_TIME, Math.round(fixationTotal));
+            record.measure(KEY_SELECTED, selectedAt >= 0 ? selectedAt - record.getStart() : "");
+            if (step > 1) {
+                record.measure(KEY_AT_LOCK, lockAt >= 0 ? lockAt - record.getStart() : "");
+                record.measure(MOVE_TIME, lockAt >= 0 && selectedAt >= 0 ? lockAt - selectedAt : "");
+                record.measure(DISTANCE, Math.round(distance));
+                record.measure(WALL_CONTACTS, wallContacts);
+                record.measure(WALL_TIME, Math.round(wallTime));
+            }
+        }
+        if (sessionFolder != null && stage != null) {
+            sessionFolder.saveHeatmaps(gameContext.getRoot().snapshot(null, null), samples,
+                String.format("ecran-%02d-%s%s", record.getScreen(), record.getType(),
+                    record.getStep() > 0 ? "-" + record.getStep() : ""),
+                configuration, scale, stage.getLayoutX(), stage.getLayoutY());
+        }
+        recorder.endScreen(reason);
+    }
+
+    /**
+     * Ends the session and writes its results, once.
+     *
+     * @param completed false when the game is left before the end of the training
+     */
+    private void finishSession(final boolean completed) {
+        if (recorder == null || recorder.isFinished()) {
+            return;
+        }
+        recorder.finish(completed);
+        if (sessionFolder == null) {
+            return;
+        }
+        sessionFolder.close();
+        try {
+            SessionResultsWriter.write(recorder, MEASURES, sessionFolder.getFolder());
+            log.info("Results of Entraînement written in {}", sessionFolder.getFolder());
+        } catch (IOException e) {
+            log.error("Cannot write the results of Entraînement in {}", sessionFolder.getFolder(), e);
+        }
+    }
+
+    /**
+     * @return what is under a position of the screen of 1280 × 720: the key, the lock, the corridor or a wall during a
+     *   step; "-" elsewhere
+     */
+    private String targetAt(final double x, final double y) {
+        if (screen != Screen.STEP) {
+            return "-";
+        }
+        if (Math.hypot(x - keyX, y - keyY) <= (step == 1 ? KEY_REACH_STEP_1 : KEY_REACH)) {
+            return "cle";
+        }
+        if (map == null) {
+            return "-";
+        }
+        if (Math.hypot(x - map.getLockX(), y - map.getLockY()) <= LOCK_REACH) {
+            return "serrure";
+        }
+        return map.isFloor((int) Math.floor(y / TrainingMap.BOX), (int) Math.floor(x / TrainingMap.BOX))
+            ? "couloir" : "mur";
+    }
+
+    /**
+     * Records a position of the gaze or of the mouse (not while the menu of the game is open), with the key during a
+     * step.
+     */
+    private void recordSample(final String source, final double x, final double y) {
+        if (recorder == null || recorder.isFinished() || menuOpen || !source.equals(inputSource)) {
+            return;
+        }
+        final boolean onStep = screen == Screen.STEP;
+        recorder.sample(recorder.elapsed(), source, x, y, targetAt(x, y), onStep ? keyX : null, onStep ? keyY : null);
     }
 
     /**
@@ -226,6 +456,7 @@ public class Training implements GameLifeCycle {
     void showInstruction() {
         screen = Screen.INSTRUCTION;
         clearStep();
+        beginScreen(INSTRUCTION_TYPE);
         background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
         final Group progress = progress(step, true);
         final Group picture = instructionPicture();
@@ -243,6 +474,7 @@ public class Training implements GameLifeCycle {
     void showStep() {
         screen = Screen.STEP;
         clearStep();
+        beginScreen(STEP_TYPE);
         stats.incrementNumberOfGoalsToReach();
         if (step == 1) {
             map = null;
@@ -263,10 +495,6 @@ public class Training implements GameLifeCycle {
         }
         placeKey();
         content.getChildren().add(stepLabel());
-        if (!loopRunning) {
-            loopRunning = true;
-            loop.start();
-        }
         // Nothing can be selected for the delay of the settings (the game area is disabled meanwhile)
         gameContext.onGameStarted();
         stats.notifyNewRoundReady();
@@ -278,6 +506,7 @@ public class Training implements GameLifeCycle {
     void showStepEnd() {
         screen = Screen.STEP_END;
         clearStep();
+        beginScreen(STEP_END_TYPE);
         background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
         final Group check = check(150);
         final Text bravo = text(translator.translate("TrainingBravo"), 80, true, ink);
@@ -294,6 +523,7 @@ public class Training implements GameLifeCycle {
     void showFinal() {
         screen = Screen.FINAL;
         clearStep();
+        beginScreen(FINAL_TYPE);
         background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
         final Group checks = new Group();
         for (int i = 0; i < STEPS; i++) {
@@ -316,6 +546,10 @@ public class Training implements GameLifeCycle {
             return;
         }
         event.consume();
+        if (recorder != null && !recorder.isFinished() && screen != Screen.OVER) {
+            recorder.event("touche", SessionRecorder.KEYBOARD, "espace", null, null,
+                screen == Screen.STEP ? "étape passée" : "écran suivant");
+        }
         next();
     }
 
@@ -323,6 +557,9 @@ public class Training implements GameLifeCycle {
      * Goes to the next screen.
      */
     void next() {
+        if (screen != Screen.OVER) {
+            closeScreen(screen == Screen.STEP ? END_PASSED : END_SPACE);
+        }
         switch (screen) {
             case INSTRUCTION -> showStep();
             case STEP -> showStepEnd();
@@ -337,6 +574,7 @@ public class Training implements GameLifeCycle {
             case FINAL -> {
                 screen = Screen.OVER;
                 clearStep();
+                finishSession(true);
                 gameContext.showRoundStats(stats, this);
             }
             default -> {
@@ -360,6 +598,7 @@ public class Training implements GameLifeCycle {
             }
             x = gaze.getX();
             y = gaze.getY();
+            recordSample(SessionRecorder.GAZE, x, y);
         } else if (event instanceof MouseEvent mouse) {
             if (mouse.getEventType() == MouseEvent.MOUSE_EXITED) {
                 leave();
@@ -371,6 +610,7 @@ public class Training implements GameLifeCycle {
             }
             x = mouse.getX();
             y = mouse.getY();
+            recordSample(SessionRecorder.MOUSE, x, y);
         } else {
             return;
         }
@@ -391,6 +631,7 @@ public class Training implements GameLifeCycle {
         final boolean on = Math.hypot(x - keyX, y - keyY) <= reach;
         if (on && !onKey) {
             onKey = true;
+            keyEntered(x, y);
             if (!ring.isVisible()) {
                 ring.show(keyX, keyY);
                 ring.setProgress(progress());
@@ -408,6 +649,11 @@ public class Training implements GameLifeCycle {
         aimed = false;
         if (onKey) {
             onKey = false;
+            if (recorder != null && !recorder.isFinished()) {
+                recorder.event("sortie_cle", inputSource, "cle", null, null,
+                    configuration.isMovingFixationKept() ? "fixation gardée : " + Math.round(fixation) + " ms"
+                        : "fixation reprise de zéro");
+            }
             if (!configuration.isMovingFixationKept()) {
                 fixation = 0;
                 ring.stop();
@@ -420,8 +666,16 @@ public class Training implements GameLifeCycle {
      * moves while the menu of the game is open.
      */
     void tick(final double seconds) {
-        if (Stats.isConfigMenuOpen() || screen != Screen.STEP || seconds <= 0) {
+        watchMenu();
+        if (menuOpen || screen != Screen.STEP || seconds <= 0) {
             return;
+        }
+        if (!selectionPossible && !gameContext.isSelectionBlocked()) {
+            selectionPossible = true;
+            if (recorder != null && !recorder.isFinished()) {
+                recorder.event("selection_possible", SessionRecorder.SYSTEM, "", null, null,
+                    "fin du délai avant sélection");
+            }
         }
         if (keySelected) {
             move(seconds);
@@ -438,6 +692,7 @@ public class Training implements GameLifeCycle {
             return;
         }
         fixation += seconds * 1000;
+        fixationTotal += seconds * 1000;
         ring.setProgress(progress());
         if (fixation >= configuration.getFixationLength()) {
             keyFixed();
@@ -460,6 +715,10 @@ public class Training implements GameLifeCycle {
         ring.stop();
         if (screen != Screen.STEP) {
             return;
+        }
+        if (recorder != null && !recorder.isFinished()) {
+            selectedAt = recorder.elapsed();
+            recorder.event("cle_selectionnee", inputSource, "cle", keyX, keyY, "");
         }
         if (step == 1) {
             stepDone();
@@ -489,7 +748,10 @@ public class Training implements GameLifeCycle {
             * seconds);
         final double nextX = keyX + dx / distance * length;
         final double nextY = keyY + dy / distance * length;
-        if (map.fits(nextX, nextY, KEY_RADIUS)) {
+        final double beforeX = keyX;
+        final double beforeY = keyY;
+        final boolean free = map.fits(nextX, nextY, KEY_RADIUS);
+        if (free) {
             keyX = nextX;
             keyY = nextY;
         } else if (map.fits(nextX, keyY, KEY_RADIUS)) {
@@ -497,8 +759,14 @@ public class Training implements GameLifeCycle {
         } else if (map.fits(keyX, nextY, KEY_RADIUS)) {
             keyY = nextY;
         }
+        this.distance += Math.hypot(keyX - beforeX, keyY - beforeY);
+        wallContact(!free, seconds);
         placeKey();
         if (Math.hypot(keyX - map.getLockX(), keyY - map.getLockY()) <= LOCK_REACH) {
+            if (recorder != null && !recorder.isFinished()) {
+                lockAt = recorder.elapsed();
+                recorder.event("cle_serrure", inputSource, "serrure", keyX, keyY, "");
+            }
             stepDone();
         }
     }
@@ -508,7 +776,63 @@ public class Training implements GameLifeCycle {
      */
     private void stepDone() {
         stats.incrementNumberOfGoalsReached();
+        closeScreen(END_SUCCEEDED);
         showStepEnd();
+    }
+
+    /**
+     * The gaze enters the key during its fixation: the first look and the entries of the step.
+     */
+    private void keyEntered(final double x, final double y) {
+        if (recorder == null || recorder.isFinished()) {
+            return;
+        }
+        if (firstLook < 0) {
+            firstLook = recorder.elapsed();
+        }
+        keyEntries++;
+        recorder.event("entree_cle", inputSource, "cle", x, y, gameContext.isSelectionBlocked()
+            ? "pendant le délai avant sélection" : "");
+    }
+
+    /**
+     * Follows the contacts of the key with the walls: their number, their time, and an event at the start and at the end
+     * of each.
+     */
+    private void wallContact(final boolean touching, final double seconds) {
+        if (touching) {
+            wallTime += seconds * 1000;
+            if (!againstWall) {
+                againstWall = true;
+                wallContacts++;
+                if (recorder != null && !recorder.isFinished()) {
+                    recorder.event("debut_contact_mur", SessionRecorder.SYSTEM, "mur", keyX, keyY, "");
+                }
+            }
+        } else if (againstWall) {
+            endWallContact();
+        }
+    }
+
+    private void endWallContact() {
+        againstWall = false;
+        if (recorder != null && !recorder.isFinished()) {
+            recorder.event("fin_contact_mur", SessionRecorder.SYSTEM, "mur", keyX, keyY, "");
+        }
+    }
+
+    /**
+     * Records the opening and the closing of the menu of the game (the positions are not recorded meanwhile).
+     */
+    private void watchMenu() {
+        final boolean open = Stats.isConfigMenuOpen();
+        if (open == menuOpen) {
+            return;
+        }
+        menuOpen = open;
+        if (recorder != null && !recorder.isFinished()) {
+            recorder.event(open ? "menu_ouvert" : "menu_ferme", SessionRecorder.SYSTEM, "", null, null, "");
+        }
     }
 
     /**
@@ -521,10 +845,6 @@ public class Training implements GameLifeCycle {
         if (ring != null) {
             ring.stop();
         }
-        if (loopRunning) {
-            loop.stop();
-            loopRunning = false;
-        }
     }
 
     private void placeKey() {
@@ -534,8 +854,15 @@ public class Training implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        // Left before the end (menu Esc): the screen shown and the session are written, marked as interrupted
+        closeScreen("interrompu");
+        finishSession(false);
         screen = Screen.OVER;
         clearStep();
+        if (loopRunning) {
+            loop.stop();
+            loopRunning = false;
+        }
         if (area != null) {
             gameContext.getGazeDeviceManager().removeEventFilter(area);
             area = null;

@@ -144,7 +144,52 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
 - **Le rappel « Espace — examinateur » est retiré de tous les écrans.** Le participant ne doit pas le voir ; la touche
   Espace fonctionne toujours. Il reste visible sur la maquette, qui n'a pas été modifiée.
 
-## 3. Suite prévue
+## 3. Fichiers de sortie d'Entraînement (1/12/2026, `formatVersion` 1)
+
+Ils reprennent la structure de GazePlay Eval (décision du mainteneur), sans formulaire du participant. Les classes sont
+communes aux jeux du projet (`net.gazeplay.games.session` : `SessionRecorder`, `SessionResultsWriter`,
+`SessionFolder`) et serviront aussi à Suivre le chemin. Une session est écrite à la fin de l'entraînement, ou quand on
+quitte par le menu Échap (marquée « interrompue »).
+
+**Dossier :** `Documents\GazePlay_Emmanuelesultats\<aaaa-mm-jj>\<aaaa-mm-jj>_<hh-mm-ss>_Entrainement\`, nouveau à
+chaque session (`_2`, `_3`… si deux sessions commencent dans la même seconde). Les statistiques habituelles de GazePlay
+(`statistics\Training\…`, pour l'écran des statistiques et le rejeu) restent écrites à côté.
+
+**Les fichiers :**
+- **`session.json`** : `formatVersion`, `jeu`, début, fin, `dureeMs`, `terminee`, puis les réglages et l'écran :
+  - `modeEntree` et `sourceEnregistree` (regard ou souris) ;
+  - `dureeFixationMs`, `delaiAvantSelectionMs`, `fixationGardeeSiRegardQuitteCle`, `rapportVitesse`,
+    `vitesseCleBasePxParSeconde` ;
+  - `ecranDeReference` (1280x720), la taille de la zone de jeu, `echelle`, `theme` ;
+  - la version de l'application, le dossier, et le nombre d'écrans affichés.
+- **`resultats.csv` et `resultats.xlsx`** : une ligne par écran (consigne, étape, fin d'étape, fin), avec :
+  - les colonnes communes : écran, type, étape, début, fin, durée, fin de l'écran (`réussie`, `espace`,
+    `passée par l'examinateur`, `interrompu`) ;
+  - le nombre d'échantillons de l'écran ;
+  - pour une étape : premier regard sur la clé, entrées sur la clé, temps de fixation de la clé, clé sélectionnée ;
+  - aux étapes 2 et 3, en plus : clé à la serrure, durée du déplacement, distance parcourue par la clé (px de
+    l'écran de 1280 × 720), contacts avec les murs, temps contre les murs.
+  
+  Les temps sont en ms depuis le début de l'écran. Le fichier Excel contient aussi les feuilles Session et Événements.
+- **`evenements.csv`** : `debut_session` / `fin_session`, `debut_ecran` / `fin_ecran`, `touche` (Espace),
+  `selection_possible` (fin du délai avant sélection), `entree_cle` / `sortie_cle` (avec la fixation gardée ou reprise),
+  `cle_selectionnee`, `debut_contact_mur` / `fin_contact_mur`, `cle_serrure`, `menu_ouvert` / `menu_ferme`.
+- **`echantillons.csv`** : chaque position du regard (de la souris en mode souris), hors menu Échap ouvert. Pour chacune :
+  le temps, l'écran, l'étape, la source, X et Y (écran de 1280 × 720), la cible (`cle`, `serrure`, `couloir`, `mur`,
+  `-`), et la position de la clé pendant une étape.
+- **`heatmaps\`** : pour chaque écran, son image avec la carte de chaleur de la source enregistrée
+  (`ecran-05-etape-2-regard.png`), avec les couleurs et l'opacité des réglages ; l'image seule s'il n'y a eu aucune
+  position.
+
+Les CSV sont en UTF-8 avec BOM et séparés par « ; », pour un tableur français. Le client dira ensuite ce qu'il garde ;
+tout changement de colonnes augmentera `formatVersion` (`SessionRecorder.FORMAT_VERSION`).
+
+**Tests :**
+- `SessionResultsWriterTest` (5) : enregistreur, fichiers, xlsx, CSV, dossiers.
+- `SessionFolderTest` (1) : carte de chaleur placée au bon endroit.
+- `TrainingTest`, 2 de plus : session complète écrite ; session quittée écrite comme interrompue.
+
+## 4. Suite prévue
 
 1. ~~La maquette graphique d'Entraînement~~ (validée) et ~~Entraînement~~ (fait, à essayer par le mainteneur ; les
    textes des consignes restent à donner). Rappel de ce qui avait été décidé : les mêmes 3 étapes qu'avant, la clé
@@ -155,7 +200,7 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
    - On passe chaque écran avec **Espace**, et seulement par l'examinateur.
    - À la fin : « Bravo, vous avez terminé tout l'entraînement », puis l'écran des statistiques.
    - Il n'y a pas d'erreur dans Entraînement (les autres jeux en compteront), pas de limite de temps, pas de voix.
-3. **Les fichiers de sortie, comme ceux de GazePlay Eval**, sans formulaire du participant :
+3. ~~Les fichiers de sortie~~ (faits, section 3, à essayer par le mainteneur) ; ce qui avait été décidé :
    - un dossier par passation, `Documents\GazePlay_Emmanuel\resultats\<date>\<date_heure>_Entrainement\` ;
    - `session.json`, `resultats.csv` et `.xlsx`, `evenements.csv`, `echantillons.csv`, `heatmaps` et la vidéo si elle est
      activée ;

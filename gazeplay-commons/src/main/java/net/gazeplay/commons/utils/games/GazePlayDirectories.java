@@ -154,6 +154,14 @@ public class GazePlayDirectories {
     }
 
     /**
+     * @return the folder of the results of the sessions of the games of GazePlayEmmanuel (1/12/2026): "resultats" in its
+     *   folder, a folder per day in it, then one per session (see {@code net.gazeplay.games.session.SessionFolders})
+     */
+    public static File getResultsFolder() {
+        return new File(getGazePlayFolder(), "resultats");
+    }
+
+    /**
      * @return statistics directory for GazePlay : in the default directory of GazePlay, in a folder called statistics
      */
 

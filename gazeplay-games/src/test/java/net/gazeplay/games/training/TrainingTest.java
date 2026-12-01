@@ -311,6 +311,69 @@ class TrainingTest {
     }
 
     /**
+     * The results of a whole session (1/12/2026): its folder, a row per screen (3 instructions, 3 steps, 3 ends of steps
+     * and the final screen), the measures of a step done, the events of the key and of Space, the positions.
+     */
+    @Test
+    void shouldWriteTheResultsOfTheSession() throws Exception {
+        final Training game = launched();
+        fx(() -> {
+            game.next();
+            return null;
+        });
+        fixTheKey(game);
+        fx(() -> {
+            game.aimAt(5, 5);
+            // From the end of step 1 to the final screen: 7 screens
+            for (int i = 0; i < 7; i++) {
+                game.next();
+            }
+            return null;
+        });
+        assertEquals(Training.Screen.FINAL, game.getScreen());
+        fx(() -> {
+            game.next();
+            return null;
+        });
+        final Path folder = game.getSessionFolder().getFolder();
+        // "_2", "_3"... after it when other sessions started in the same second
+        assertTrue(folder.getFileName().toString().contains("_Entrainement"), folder.toString());
+        final List<String> results = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
+        assertEquals(11, results.size(), String.join("\n", results));
+        assertTrue(results.get(0).contains("Clé sélectionnée (ms)"));
+        assertTrue(results.get(1).startsWith("1;consigne;1;"));
+        assertTrue(results.get(2).startsWith("2;etape;1;") && results.get(2).contains(";réussie;"), results.get(2));
+        assertTrue(results.get(5).contains(";passée par l'examinateur;"), results.get(5));
+        assertTrue(results.get(10).startsWith("10;fin;;"));
+        final String events = Files.readString(folder.resolve("evenements.csv"), StandardCharsets.UTF_8);
+        for (final String event : List.of("entree_cle", "cle_selectionnee", "selection_possible", "fin_session")) {
+            assertTrue(events.contains(";" + event + ";"), event);
+        }
+        assertTrue(Files.isRegularFile(folder.resolve("echantillons.csv")));
+        assertTrue(Files.isRegularFile(folder.resolve("resultats.xlsx")));
+        assertTrue(Files.readString(folder.resolve("session.json"), StandardCharsets.UTF_8)
+            .contains("\"terminee\": true"));
+    }
+
+    /**
+     * Left by the menu before the end: the session is written, interrupted.
+     */
+    @Test
+    void shouldWriteAnInterruptedSessionWhenLeft() throws Exception {
+        final Training game = launched();
+        fx(() -> {
+            game.next();
+            game.dispose();
+            return null;
+        });
+        final Path folder = game.getSessionFolder().getFolder();
+        final List<String> results = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
+        assertTrue(results.get(2).contains(";interrompu;"), results.get(2));
+        assertTrue(Files.readString(folder.resolve("session.json"), StandardCharsets.UTF_8)
+            .contains("\"terminee\": false"));
+    }
+
+    /**
      * Every text of the game is translated in French and in English (formal "vous" in French).
      */
     @Test
