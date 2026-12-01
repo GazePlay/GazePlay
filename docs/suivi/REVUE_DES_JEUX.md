@@ -40,7 +40,7 @@ tests locaux ciblés seulement, build complet et all-games en CI. **Toujours ré
    13, 20, 27, 28 ; 35 et 67 après la réunion.
 5. Notes de version, numéro et publication de la **2.0** : seulement au feu vert du mainteneur.
 
-**Retours du test du 1/12/2026** :
+**Retours du test du 1/12/2026** (test complet du mainteneur avec l'installeur, puis en local : **tout est bon**) :
 - Passation Eval à la souris (« Tests sons et vidéos ») : fichiers `formatVersion` 2 vérifiés, conformes (temps sur la
   croix, événements, échantillons, cartes de chaleur).
 - Réglages « Attendre la fin du son / de la vidéo avant de passer à l'écran suivant » (`EVAL_WAIT_FOR_SOUND_END`,
@@ -50,6 +50,10 @@ tests locaux ciblés seulement, build complet et all-games en CI. **Toujours ré
   réglages ne sert qu'aux boutons Recommencer/Continuer) : codés, testés et commités.
 - Fait vérifié : le temps des écrans s'applique dans les 4 modes (déjà le cas dans l'ancienne branche
   `GazePlayLearning`) ; le mainteneur garde ce comportement.
+- **POI 6.0.0** (à la place de 5.5.1) : code inchangé ; mêmes dépendances livrées, en versions plus récentes
+  (`log4j-api` 2.26.1, alignée sur `log4j-to-slf4j`), aucune obligatoire en plus ; tests d'Eval verts ; vraie passation
+  du 1/12 (10 h 48) : `resultats.xlsx` ouvert sans erreur par OpenOffice, XML valides, 3 feuilles avec autant de lignes
+  que les `.csv`, accents justes, styles et types de contenu identiques à un fichier écrit par POI 5.
 
 ## REPRISE DU LUNDI 30/11/2026 (fin de la séance du vendredi 27/11/2026)
 
@@ -236,7 +240,7 @@ API d'Azul, releases GitHub), le 30/11/2026 vers 17 h. **Mises à jour faites le
 |---|---|---|---|
 | JRE livré (Zulu FX) | 25.0.4.1 | 25.0.5.1 | mise à jour trimestrielle (correctifs de sécurité) |
 | Gradle | 9.8.2 | 9.9.3 | version mineure de la 9 (pas de 10 : décision du mainteneur) |
-| Apache POI (XLSX d'Eval) | 5.5.1 | 6.0.0 | **version majeure** : changements possibles, à essayer à part |
+| Apache POI (XLSX d'Eval) | 5.5.1 | 6.0.0 | **version majeure** : changements possibles, à essayer à part ; **faite le 1/12/2026** (voir les retours du 1/12) |
 | logback-classic | 1.6.5 | 1.6.8 | correctifs |
 | Gson | 2.14.0 | 2.15.0 | mineure |
 | Guava | 33.7.2-jre | 33.8.0-jre | mineure |

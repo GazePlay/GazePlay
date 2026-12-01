@@ -202,7 +202,7 @@ Méthode : pour chaque bibliothèque, recherche des usages dans le code (imports
 | Bibliothèque | Avant | Après | Raison |
 |---|---|---|---|
 | org.json | 20220320 (résolu en 20250107) | 20260814 | CVE-2022-45688, CVE-2023-5072 |
-| Apache POI | 4.0.0 | 5.5.1 (`poi-ooxml-lite`) | CVE-2019-12415, version de 2018. Vérifié par l'aller-retour XLSX de `EvalReportTest` |
+| Apache POI | 4.0.0 | 5.5.1 (`poi-ooxml-lite`), 6.0.0 depuis le 1/12/2026 | CVE-2019-12415, version de 2018. Vérifié par l'aller-retour XLSX de `EvalReportTest` ; la 6.0.0 aussi avec un vrai export d'évaluation (`docs/suivi/REVUE_DES_JEUX.md`, retours du 1/12/2026) |
 | everit-json-schema | 1.12.1 (JitPack) | 1.14.6 (Maven Central, `com.github.erosb`) | Sortie de JitPack |
 | Guava | 31.1 | 33.7.2 | — |
 | Gson | 2.10.1 | 2.14.0 | — |

@@ -37,8 +37,9 @@ picocli = { module = "info.picocli:picocli", version = "4.7.7" }
 json = { module = "org.json:json", version = "20260814" }
 everit-json-schema = { module = "com.github.erosb:everit-json-schema", version = "1.14.6" }
 mslinks = { module = "com.github.vatbub:mslinks", version = "1.0.6.2" }
-# 4.0.0 (2018) had CVE-2019-12415; POI 5 logs through log4j-api, routed to SLF4J by log4j-to-slf4j
-poi-ooxml = { module = "org.apache.poi:poi-ooxml", version = "5.5.1" }
+# 4.0.0 (2018) had CVE-2019-12415; POI logs through log4j-api, routed to SLF4J by log4j-to-slf4j (6.0.0 since
+# 1/12/2026: same dependencies as 5.5.1, newer)
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version = "6.0.0" }
 log4j-to-slf4j = { module = "org.apache.logging.log4j:log4j-to-slf4j", version = "2.26.1" }
 jave-core = { module = "ws.schild:jave-core", version.ref = "jave" }
 # ffmpeg binaries, one per platform of the distributions (each distribution keeps its own, see build.gradle)
