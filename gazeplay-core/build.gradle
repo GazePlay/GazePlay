@@ -89,11 +89,13 @@ def gamesJavaSources = project(':gazeplay-games').layout.projectDirectory.dir('s
 def gamesCatalogFile = generatedResources.map { it.file('games-catalog.txt') }
 
 tasks.register('generateGamesCatalog') {
-    inputs.dir(gamesJavaSources).withPathSensitivity(PathSensitivity.RELATIVE)
+    // A file tree, not inputs.dir: the folder may not exist (no game yet in GazePlayEmmanuel, 1/12/2026, and git keeps
+    // no empty folder); the catalog is then empty
+    inputs.files(fileTree(gamesJavaSources)).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.file(gamesCatalogFile)
     doLast {
         def root = gamesJavaSources.toPath()
-        def classes = java.nio.file.Files.walk(root).withCloseable { paths ->
+        def classes = !java.nio.file.Files.isDirectory(root) ? [] : java.nio.file.Files.walk(root).withCloseable { paths ->
             paths.map { root.relativize(it).toString().replace(File.separator, '/') }
                 .filter { it.endsWith('.java') && it.contains('SpecSource') }
                 .map { it.replace('/', '.').replace('.java', '') }
