@@ -79,9 +79,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -204,6 +206,19 @@ public class GazeplayEval implements GameLifeCycle {
     private WritableImage heatmapBackground;
     private boolean soundBlocksSelection;
     private boolean gridDone;
+    /** The sounds of the current screen started and not yet ended (paused by the menu Esc included), with their file. */
+    private final Map<MediaPlayer, String> playingSounds = new LinkedHashMap<>();
+    /** The files of the videos of the current screen started (or restarted) and not yet ended, paused included. */
+    private final Set<String> playingVideos = new LinkedHashSet<>();
+    /**
+     * The time limit of the screen was reached while a sound or a video played, with the setting of waiting for its end
+     * (1/12/2026): the reason of the end of the screen, which comes at the end of the last media waited for; null
+     * otherwise.
+     */
+    private EndReason endAfterMedia;
+    /** What the screen waits for once its time limit is reached: its sounds, its videos (see {@link #endAfterMedia}). */
+    private boolean waitingForSounds;
+    private boolean waitingForVideos;
 
     // Choice screen
     private final Map<EvalTarget, Choice> choiceTargets = new HashMap<>();
@@ -477,6 +492,8 @@ public class GazeplayEval implements GameLifeCycle {
         context.put("modeEntree", config.getEyeTracker());
         context.put("delaiAvantSelectionMs", config.getDelayBeforeSelectionTime());
         context.put("sonBloqueSelection", config.isEvalSoundBlocksSelection());
+        context.put("attendreFinSon", config.isEvalWaitForSoundEnd());
+        context.put("attendreFinVideo", config.isEvalWaitForVideoEnd());
         context.put("dureeFixationChoixMs", config.getFixationLength());
         context.put("graine", random.getSeed());
         context.put("largeurZoneJeu", Math.round(dimension.getWidth()));
@@ -636,12 +653,53 @@ public class GazeplayEval implements GameLifeCycle {
         if (screen.autoAdvanceSeconds() != null) {
             EndReason reason = screen instanceof EvalScreen.Stimuli ? EndReason.TIME_ELAPSED : EndReason.DELAY_ELAPSED;
             schedule(screen.autoAdvanceSeconds() * 1000, token, () -> {
-                if (!instructionContentUnreadable) {
+                if (instructionContentUnreadable) {
+                    return;
+                }
+                Configuration config = gameContext.getConfiguration();
+                waitingForSounds = config.isEvalWaitForSoundEnd() && !playingSounds.isEmpty();
+                waitingForVideos = config.isEvalWaitForVideoEnd() && !playingVideos.isEmpty();
+                if (waitingForSounds || waitingForVideos) {
+                    waitForMediaEnd(reason);
+                } else {
                     endScreen(reason, token);
                 }
             });
         }
         activateAfterDelay(token);
+    }
+
+    /**
+     * The time limit of the screen is reached while a sound or a video plays, with the setting "Wait for the end of the
+     * sound" or "Wait for the end of the video" (1/12/2026): the media is not cut, nothing can be selected any more, and
+     * the screen ends at the end of the last media waited for ({@link #mediaEnded}). The events "attente_fin_son" and
+     * "attente_fin_video" give the moment of the time limit and the files waited for.
+     */
+    private void waitForMediaEnd(EndReason reason) {
+        endAfterMedia = reason;
+        setTargetsActive(false);
+        if (waitingForSounds) {
+            recorder.event("attente_fin_son", EvalSessionRecorder.SYSTEM, String.join(" | ", playingSounds.values()),
+                null, null, "");
+        }
+        if (waitingForVideos) {
+            recorder.event("attente_fin_video", EvalSessionRecorder.SYSTEM, String.join(" | ", playingVideos), null,
+                null, "");
+        }
+    }
+
+    /**
+     * A sound or a video of the screen of the token has ended (or could not be read): the screen ends if it was only
+     * waiting for the end of its media ({@link #waitForMediaEnd}). Called after the action of the end of the media,
+     * which may have ended the screen already (the last selection of a grid, for example).
+     */
+    private void mediaEnded(int token) {
+        if (token != screenToken || endAfterMedia == null) {
+            return;
+        }
+        if ((!waitingForSounds || playingSounds.isEmpty()) && (!waitingForVideos || playingVideos.isEmpty())) {
+            endScreen(endAfterMedia, token);
+        }
     }
 
     /**
@@ -800,7 +858,11 @@ public class GazeplayEval implements GameLifeCycle {
                     view.layoutBoundsProperty().addListener((observable, before, bounds) -> center.run());
                     center.run();
                     gameContext.getChildren().add(view);
-                    replaySound = video::restart;
+                    replaySound = () -> {
+                        // Played again: a video to wait for again
+                        playingVideos.add(instruction.content());
+                        video.restart();
+                    };
                 }
                 case SOUND -> {
                     double iconSize = Math.min(mediaWidth, mediaHeight) * 0.35;
@@ -1140,11 +1202,11 @@ public class GazeplayEval implements GameLifeCycle {
     }
 
     /**
-     * Activates or deactivates the targets; never active once the grid is done or while a sound blocks the selection;
-     * while the menu Esc is open, kept for its closing.
+     * Activates or deactivates the targets; never active once the grid is done, while a sound blocks the selection or
+     * once the time limit is reached (waiting for the end of a sound); while the menu Esc is open, kept for its closing.
      */
     private void setTargetsActive(boolean active) {
-        if (active && (gridDone || soundBlocksSelection)) {
+        if (active && (gridDone || soundBlocksSelection || endAfterMedia != null)) {
             return;
         }
         if (menuOpen) {
@@ -1202,15 +1264,18 @@ public class GazeplayEval implements GameLifeCycle {
                 player.volumeProperty().bind(soundVolume);
             }
             players.add(player);
+            playingSounds.put(player, fileName);
             player.setOnEndOfMedia(() -> {
                 recorder.event("fin_" + kind, EvalSessionRecorder.SYSTEM, fileName, null, null, "");
                 ended.run();
+                soundEnded(player, token);
             });
             player.setOnError(() -> {
                 recorder.event("erreur_media", EvalSessionRecorder.SYSTEM, fileName, null, null,
                     String.valueOf(player.getError()));
                 reportUnreadableMedia(folder, fileName, token, INSTRUCTION_SOUND.equals(kind));
                 ended.run();
+                soundEnded(player, token);
             });
             recorder.event("debut_" + kind, EvalSessionRecorder.SYSTEM, fileName, null, null, "");
             if (menuOpen) {
@@ -1229,16 +1294,41 @@ public class GazeplayEval implements GameLifeCycle {
     }
 
     /**
+     * A sound of the screen of the token has ended, or could not be read.
+     */
+    private void soundEnded(MediaPlayer player, int token) {
+        if (token == screenToken) {
+            playingSounds.remove(player);
+            mediaEnded(token);
+        }
+    }
+
+    /**
+     * A video of the screen of the token has ended, or could not be read.
+     */
+    private void videoEnded(String fileName, int token) {
+        if (token == screenToken) {
+            playingVideos.remove(fileName);
+            mediaEnded(token);
+        }
+    }
+
+    /**
      * Starts a video of an instruction, with its own player (see {@link EvalVideoPlayer}), and its events.
      */
     private EvalVideoPlayer playVideo(String fileName, double width, double height, int token) {
         EvalVideoPlayer video = new EvalVideoPlayer(definition.media(MediaFolder.VIDEOS, fileName).toFile(), width, height,
-            () -> recorder.event("fin_video", EvalSessionRecorder.SYSTEM, fileName, null, null, ""),
+            () -> {
+                recorder.event("fin_video", EvalSessionRecorder.SYSTEM, fileName, null, null, "");
+                videoEnded(fileName, token);
+            },
             error -> {
                 recorder.event("erreur_media", EvalSessionRecorder.SYSTEM, fileName, null, null, error);
                 reportUnreadableMedia(MediaFolder.VIDEOS, fileName, token, true);
+                videoEnded(fileName, token);
             });
         videos.add(video);
+        playingVideos.add(fileName);
         // The volume of the effects, followed while the video plays (menu Esc, 17/11/2026)
         javafx.beans.property.DoubleProperty effectsVolume = gameContext.getConfiguration().getEffectsVolumeProperty();
         if (effectsVolume != null) {
@@ -1462,6 +1552,11 @@ public class GazeplayEval implements GameLifeCycle {
             player.dispose();
         });
         players.clear();
+        playingSounds.clear();
+        playingVideos.clear();
+        endAfterMedia = null;
+        waitingForSounds = false;
+        waitingForVideos = false;
         pausedPlayers.clear();
         videos.forEach(EvalVideoPlayer::dispose);
         videos.clear();
@@ -1544,7 +1639,8 @@ public class GazeplayEval implements GameLifeCycle {
                     event.consume();
                     recorder.event("touche", EvalSessionRecorder.KEYBOARD, "espace", null, null, "écran suivant");
                     endScreen(EndReason.EXAMINER, screenToken);
-                } else if (code == KeyCode.P && replaySound != null) {
+                } else if (code == KeyCode.P && replaySound != null && endAfterMedia == null) {
+                    // Not once the time limit is reached while waiting for the end of a media: it would go on and on
                     recorder.event("touche", EvalSessionRecorder.KEYBOARD, "P", null, null, "son rejoué");
                     replaySound.run();
                 }

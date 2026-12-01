@@ -50,6 +50,8 @@ public class Configuration {
     private static final String PROPERTY_NAME_DELAY_BEFORE_SELECTION_TIME = "DELAY_BEFORE_SELECTION_TIME";
     private static final String PROPERTY_NAME_EVAL_OPTIONS = "EVAL_OPTIONS";
     private static final String PROPERTY_NAME_EVAL_SOUND_BLOCKS_SELECTION = "EVAL_SOUND_BLOCKS_SELECTION";
+    private static final String PROPERTY_NAME_EVAL_WAIT_FOR_SOUND_END = "EVAL_WAIT_FOR_SOUND_END";
+    private static final String PROPERTY_NAME_EVAL_WAIT_FOR_VIDEO_END = "EVAL_WAIT_FOR_VIDEO_END";
     /* Eye-tracking settings */
     private static final String PROPERTY_NAME_EYE_TRACKER = "EYE_TRACKER";
     private static final String PROPERTY_NAME_FIXATION_LENGTH = "FIXATION_LENGTH";
@@ -106,6 +108,9 @@ public class Configuration {
     private static final int DEFAULT_VALUE_DELAY_BEFORE_SELECTION_TIME = 1000;
     private static final String DEFAULT_VALUE_EVAL_OPTIONS = EvalOptions.Classique.name();
     private static final boolean DEFAULT_VALUE_EVAL_SOUND_BLOCKS_SELECTION = true;
+    // Off by default: the time limit of a screen cuts its sound and its video, as before (1/12/2026)
+    private static final boolean DEFAULT_VALUE_EVAL_WAIT_FOR_SOUND_END = false;
+    private static final boolean DEFAULT_VALUE_EVAL_WAIT_FOR_VIDEO_END = false;
     /* Eye-tracking settings */
     private static final String DEFAULT_VALUE_EYE_TRACKER = EyeTracker.tobii_and_mouse.toString();
     public static final int DEFAULT_VALUE_FIXATION_LENGTH = 2000;
@@ -209,6 +214,10 @@ public class Configuration {
     private final StringProperty evalOptionsProperty;
     @Getter
     private final BooleanProperty evalSoundBlocksSelectionProperty;
+    @Getter
+    private final BooleanProperty evalWaitForSoundEndProperty;
+    @Getter
+    private final BooleanProperty evalWaitForVideoEndProperty;
     /* Eye-tracking settings */
     @Getter
     private final StringProperty eyeTrackerProperty;
@@ -315,6 +324,8 @@ public class Configuration {
         delayBeforeSelectionTimeProperty = new ApplicationConfigBackedIntegerProperty(applicationConfig, PROPERTY_NAME_DELAY_BEFORE_SELECTION_TIME, DEFAULT_VALUE_DELAY_BEFORE_SELECTION_TIME, propertyChangeListener);
         evalOptionsProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_EVAL_OPTIONS, DEFAULT_VALUE_EVAL_OPTIONS, propertyChangeListener);
         evalSoundBlocksSelectionProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_SOUND_BLOCKS_SELECTION, DEFAULT_VALUE_EVAL_SOUND_BLOCKS_SELECTION, propertyChangeListener);
+        evalWaitForSoundEndProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_WAIT_FOR_SOUND_END, DEFAULT_VALUE_EVAL_WAIT_FOR_SOUND_END, propertyChangeListener);
+        evalWaitForVideoEndProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_WAIT_FOR_VIDEO_END, DEFAULT_VALUE_EVAL_WAIT_FOR_VIDEO_END, propertyChangeListener);
 
         /* Eye-tracking settings */
         eyeTrackerProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_EYE_TRACKER, DEFAULT_VALUE_EYE_TRACKER, propertyChangeListener);
@@ -522,6 +533,22 @@ public class Configuration {
      */
     public boolean isEvalSoundBlocksSelection() {
         return evalSoundBlocksSelectionProperty.getValue();
+    }
+
+    /**
+     * @return whether, in an evaluation, a screen whose time limit is reached while a sound plays waits for the end of
+     * the sound before the next screen, instead of cutting it
+     */
+    public boolean isEvalWaitForSoundEnd() {
+        return evalWaitForSoundEndProperty.getValue();
+    }
+
+    /**
+     * @return whether, in an evaluation, a screen whose time limit is reached while a video plays waits for the end of
+     * the video before the next screen, instead of cutting it
+     */
+    public boolean isEvalWaitForVideoEnd() {
+        return evalWaitForVideoEndProperty.getValue();
     }
 
     /* Eye-tracking settings */

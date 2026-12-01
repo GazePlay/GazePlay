@@ -157,6 +157,9 @@ class ConfigurationContextTest {
             assertInstanceOf(ChoiceBox.class, control(sections, "EvalOptions"));
             assertInstanceOf(Spinner.class, control(sections, "EvalDelayBeforeSelection"));
             assertInstanceOf(CheckBox.class, control(sections, "EvalSoundBlocksSelection"));
+            // Waiting for the end of a sound, of a video, at the time limit of a screen (1/12/2026)
+            assertInstanceOf(CheckBox.class, control(sections, "EvalWaitForSoundEnd"));
+            assertInstanceOf(CheckBox.class, control(sections, "EvalWaitForVideoEnd"));
             assertFalse(has(sections, "EvalResults"));
             // Heatmaps of the screens: disabled, opacity, colors, in their own card
             assertInstanceOf(CheckBox.class, control(sections, "DisableHeatMap"));

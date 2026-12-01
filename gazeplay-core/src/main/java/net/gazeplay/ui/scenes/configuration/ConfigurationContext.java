@@ -408,6 +408,8 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
             .add("EvalDelayBeforeSelection", buildSpinner(0, 5,
                 (double) config.getDelayBeforeSelectionTime() / 1000, 0.1, config.getDelayBeforeSelectionTimeProperty()))
             .add("EvalSoundBlocksSelection", buildCheckBox(config.getEvalSoundBlocksSelectionProperty()))
+            .add("EvalWaitForSoundEnd", buildCheckBox(config.getEvalWaitForSoundEndProperty()))
+            .add("EvalWaitForVideoEnd", buildCheckBox(config.getEvalWaitForVideoEndProperty()))
             .build();
     }
 

@@ -15,7 +15,7 @@ Les informations du participant sont écrites en clair dans session.json et resu
 ## À quoi il sert
 Savoir qui a passé quelle évaluation, quand, combien de temps, et avec quels réglages. C'est un fichier texte, qui s'ouvre avec le Bloc-notes.
 ## Ce qu'il contient
-| formatVersion | La version du format des fichiers : 2 depuis le 27/11/2026 (le temps passé sur la croix des écrans de transition, dans evenements.csv). Les fichiers de la version 1 n'ont pas ces informations.
+| formatVersion | La version du format des fichiers : 3 depuis le 1/12/2026 (attendreFinSon, attendreFinVideo, et les événements attente_fin_son et attente_fin_video) ; 2 depuis le 27/11/2026 (le temps passé sur la croix des écrans de transition, dans evenements.csv). Les fichiers de la version 1 n'ont aucune de ces informations, ceux de la version 2 n'ont pas celles de la version 3.
 | application | Le logiciel qui a écrit les fichiers : GazePlay Learning.
 | evaluation | Le nom de l'évaluation.
 | debut, fin | La date et l'heure du début et de la fin.
@@ -30,6 +30,8 @@ Savoir qui a passé quelle évaluation, quand, combien de temps, et avec quels r
 | delaiAvantSelectionMs | Le délai avant de pouvoir sélectionner une image.
 | dureeFixationChoixMs | La durée de fixation des boutons de choix.
 | sonBloqueSelection | true si les sélections sont bloquées pendant un son.
+| attendreFinSon | true si un écran qui arrive à la fin de son temps pendant qu'un son joue attend la fin du son (réglage « Attendre la fin du son avant de passer à l'écran suivant »), false si le temps coupe le son.
+| attendreFinVideo | La même chose pour la vidéo d'une consigne (réglage « Attendre la fin de la vidéo avant de passer à l'écran suivant »).
 | largeurZoneJeu, hauteurZoneJeu | La taille de l'écran de jeu, en pixels.
 | graine | La valeur qui a servi au tirage au hasard de la position des images.
 | dossierEvaluation, dossierResultats | Les dossiers utilisés.
@@ -49,7 +51,7 @@ C'est le fichier principal pour analyser les réponses. Il y a une ligne par éc
 | Écran, Essai | Le numéro de l'écran, et le numéro de l'essai si la grille a été recommencée.
 | Type | instruction (consigne), transition (croix) ou stimuli (grille d'images).
 | Début (ms), Fin (ms) | Quand l'écran a commencé et fini.
-| Durée (ms) | Combien de temps l'écran a duré.
+| Durée (ms) | Combien de temps l'écran a duré. Avec attendreFinSon ou attendreFinVideo à true, elle peut dépasser le temps de l'écran, jusqu'à la fin de son son ou de sa vidéo.
 | Fin de l'écran | validé, temps écoulé, délai écoulé, fixation, passé par l'examinateur, média illisible ou interrompu.
 ## Les colonnes des grilles seulement
 | Lignes, Colonnes | La taille de la grille.
@@ -92,7 +94,8 @@ Pour une analyse fine, par exemple le temps passé sur chaque image ou l'ordre d
 | debut_session, fin_session | Le début et la fin de la passation. Le détail de fin_session dit terminée ou interrompue.
 | debut_ecran, fin_ecran | Le début et la fin d'un écran.
 | debut_video, fin_video | Une vidéo. Une vidéo coupée par la fin de son écran n'a pas de fin_video.
-| debut_son, fin_son, son_case, son_ecran | Les sons.
+| debut_son, fin_son, debut_son_ecran, fin_son_ecran, debut_son_case, fin_son_case | Les sons : d'une consigne (son), d'une grille (son_ecran), d'une case choisie (son_case). Un son coupé par la fin de son écran n'a pas de fin.
+| attente_fin_son, attente_fin_video | Avec attendreFinSon ou attendreFinVideo à true : le temps de l'écran est écoulé pendant qu'un son ou une vidéo joue (le fichier dans Cible). L'écran se termine à la fin du son ou de la vidéo, et rien ne peut être choisi en attendant.
 | erreur_media | Un fichier n'a pas pu être lu, avec la raison en détail.
 | touche | Une touche de l'examinateur.
 | ecran_choix, proposition, choix_option | L'écran Recommencer ou Continuer, dans les modes autres que Classique.

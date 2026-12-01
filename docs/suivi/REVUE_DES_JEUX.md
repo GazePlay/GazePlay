@@ -5,6 +5,52 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 (licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `outils/ressources/inventaire-images.csv`). Les colonnes
 « Graphisme » et « Gameplay » se remplissent pendant la revue.
 
+## REPRISE DU MARDI 1/12/2026 (fin de la séance du lundi 30/11/2026)
+
+**Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit (sur sa demande) et suite ;
+tests locaux ciblés seulement, build complet et all-games en CI. **Toujours répondre en français**, bilans compris.
+
+**Fait le 30/11/2026** (détail dans l'ordre du jour du 30/11 ci-dessous) :
+- **Tour de l'application par Claude** (point 1) : constats T1-T12, M1-M4, Q1-Q6, puis décisions du mainteneur A1 à A11,
+  toutes faites et validées (tutoiement en Jeux / vouvoiement en Eval, majuscules, unités « (secondes) », opacité en %
+  avec un curseur, raccourcis des jeux sur le Bureau, écran de chargement A11 : image de Java puis fenêtre animée, 5 s
+  au moins au démarrage, raccourcis compris, nom de l'évaluation et préparation de FFmpeg pendant son chargement…).
+- **Point 5, dépendances** : toutes à jour sauf POI (Gradle 9.9.3, Zulu 25.0.5.1 FX, API JavaFX 21.0.13.1…), cache
+  Gradle en CI ; poussé `1dcb19e0f`, CI verte.
+- **Point 6, commentaires du code** : tous les modules (classes et méthodes publiques, méthodes privées au nom peu
+  parlant) ; poussé jusqu'à `538506f50`, **CI verte** (run 46515841877, après deux relances pour des refus « 429 » de
+  Maven Central sur le job JDK 25).
+- **Point 7, arborescence** : `docs/` (utilisateur, developpeur, suivi, versions), `outils/` (ressources, logo,
+  documentation), ancienne copie du site retirée, brouillon 1.12.0 et FAQ de 2020 supprimés, listes des jeux refaites
+  par `outils/documentation/make_game_lists.py` (commits `f7187cfce`, `ac8bd2da7`, `8597bb4c5`).
+- **Ménage du code** : 10 réglages inutilisés, logo animé et ses 34 images, 5 textes de traduction (commit `b97dc593e`).
+- **Les 4 derniers commits ne sont pas poussés** (de `f7187cfce` à `b97dc593e`).
+- **Installeur Windows construit en fin de séance depuis `b97dc593e`**, pour le test complet du mainteneur.
+
+**Ordre du jour du mardi 1/12/2026 :**
+1. **Le mainteneur teste tout avec l'installeur** (points 2 à 4 de l'ordre du jour du 30/11) : installation réelle,
+   raccourcis (Bureau), écran de chargement, choix du mode, profils, menus, réglages, les 59 jeux avec leurs variantes
+   (souris et Tobii Eye Tracker 5), menu Échap, statistiques et rejeu, GazePlay Eval (import, passation, Tester une
+   évaluation, fichiers de résultats `formatVersion` 2), désinstallation. À regarder en priorité : ce qui a changé le
+   30/11 (écran de chargement, textes tu/vous, unités, opacité, raccourcis, réglages retirés : les anciennes clés
+   doivent rester dans `GazePlay.properties`).
+2. **Noter chaque retour, puis le corriger un par un** (point 8 : je code, le mainteneur vérifie, commit).
+3. **Pousser** les commits locaux sur accord du mainteneur, et vérifier la CI (relancer un job tombé sur un « 429 »).
+4. Ensuite : **POI 6** (mise à jour à essayer à part, avec un vrai export Excel d'évaluation) ; points en attente 34,
+   13, 20, 27, 28 ; 35 et 67 après la réunion.
+5. Notes de version, numéro et publication de la **2.0** : seulement au feu vert du mainteneur.
+
+**Retours du test du 1/12/2026** :
+- Passation Eval à la souris (« Tests sons et vidéos ») : fichiers `formatVersion` 2 vérifiés, conformes (temps sur la
+  croix, événements, échantillons, cartes de chaleur).
+- Réglages « Attendre la fin du son / de la vidéo avant de passer à l'écran suivant » (`EVAL_WAIT_FOR_SOUND_END`,
+  `EVAL_WAIT_FOR_VIDEO_END`, désactivés par défaut ; `attendreFinSon`, `attendreFinVideo`, `attente_fin_son`,
+  `attente_fin_video` dans les résultats, **Eval `formatVersion` 3**), et aide des évaluations détaillée sur les 4 modes
+  de passation, avec un tableau de ce qui change d'un mode à l'autre (aide sur la durée de fixation corrigée : celle des
+  réglages ne sert qu'aux boutons Recommencer/Continuer) : codés, testés et commités.
+- Fait vérifié : le temps des écrans s'applique dans les 4 modes (déjà le cas dans l'ancienne branche
+  `GazePlayLearning`) ; le mainteneur garde ce comportement.
+
 ## REPRISE DU LUNDI 30/11/2026 (fin de la séance du vendredi 27/11/2026)
 
 **Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit et suite ; tests locaux ciblés

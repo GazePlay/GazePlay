@@ -32,6 +32,8 @@ EvalOptions_Autonomie_Soutien_Visuel,,,,,,,Autonomy with visual support,,Autonom
 EvalOptions_Autonomie_Total,,,,,,,Total autonomy,,Autonomie totale,,,,,,,,,,,,
 EvalDelayBeforeSelection,,,,,,,Delay before a selection is possible on a screen (seconds),,Délai avant de pouvoir sélectionner sur un écran (secondes),,,,,,,,,,,,
 EvalSoundBlocksSelection,,,,,,,The sound of a selected cell blocks the other selections,,Le son d'une case choisie bloque les autres sélections,,,,,,,,,,,,
+EvalWaitForSoundEnd,,,,,,,Wait for the end of the sound before the next screen,,Attendre la fin du son avant de passer à l'écran suivant,,,,,,,,,,,,
+EvalWaitForVideoEnd,,,,,,,Wait for the end of the video before the next screen,,Attendre la fin de la vidéo avant de passer à l'écran suivant,,,,,,,,,,,,
 EvalResults,,,,,,,Results of the evaluations,,Résultats des évaluations,,,,,,,,,,,,
 EvalHelp,,,,,,,Help: how an evaluation works,,Aide : comment se passe une évaluation,,,,,,,,,,,,
 GameHelp,,,,,,,How to play,,Comment jouer,,,,,,,,,,,,

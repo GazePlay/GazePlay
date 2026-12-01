@@ -29,9 +29,14 @@ public final class EvalSessionRecorder {
      *     events); the detail of an exit from the cross gives the length of the visit ("1240 ms"); an event
      *     "temps_croix" per source at the end of a screen with a cross gives the time on it and the visits ("3210 ms en
      *     2 passages"). No column changed.</li>
+     *     <li>3 (1/12/2026, maintainer's request): the settings "attendreFinSon" and "attendreFinVideo" in session.json
+     *     (a screen whose time limit is reached while a sound or a video plays waits for its end, instead of cutting
+     *     it); the events "attente_fin_son" and "attente_fin_video" at the time limit, with the files waited for; with
+     *     one of these settings at true, the length of a screen can exceed its time. No column changed. The files of
+     *     versions 1 and 2 were written as with both settings at false.</li>
      * </ul>
      */
-    public static final int FORMAT_VERSION = 2;
+    public static final int FORMAT_VERSION = 3;
 
     /** Sources of the events. */
     public static final String GAZE = "regard";

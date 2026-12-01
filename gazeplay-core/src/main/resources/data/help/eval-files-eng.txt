@@ -15,7 +15,7 @@ The information about the participant is written in clear text in session.json a
 ## What it is for
 Knowing who took which evaluation, when, for how long, and with which settings. It is a text file, opened with Notepad.
 ## What it holds
-| formatVersion | The version of the format of the files: 2 since 27/11/2026 (the time spent on the cross of the transition screens, in evenements.csv). The files of version 1 do not have this information.
+| formatVersion | The version of the format of the files: 3 since 1/12/2026 (attendreFinSon, attendreFinVideo, and the events attente_fin_son and attente_fin_video); 2 since 27/11/2026 (the time spent on the cross of the transition screens, in evenements.csv). The files of version 1 have none of this information, those of version 2 not that of version 3.
 | application | The software that wrote the files: GazePlay Learning.
 | evaluation | The name of the evaluation.
 | debut, fin | The date and time of the start and of the end.
@@ -30,6 +30,8 @@ Knowing who took which evaluation, when, for how long, and with which settings. 
 | delaiAvantSelectionMs | The delay before a picture can be selected.
 | dureeFixationChoixMs | The fixation length of the choice buttons.
 | sonBloqueSelection | true if selections are blocked during a sound.
+| attendreFinSon | true if a screen that reaches its time while a sound plays waits for the end of the sound (setting "Wait for the end of the sound before the next screen"), false if the time cuts the sound.
+| attendreFinVideo | The same for the video of an instruction (setting "Wait for the end of the video before the next screen").
 | largeurZoneJeu, hauteurZoneJeu | The size of the game screen, in pixels.
 | graine | The value used to draw at random the position of the pictures.
 | dossierEvaluation, dossierResultats | The folders used.
@@ -49,7 +51,7 @@ It is the main file to analyse the answers. There is one row per screen shown. D
 | Écran, Essai | The number of the screen, and the number of the attempt if the grid was done again.
 | Type | instruction, transition (cross) or stimuli (grid of pictures).
 | Début (ms), Fin (ms) | When the screen started and ended.
-| Durée (ms) | How long the screen lasted.
+| Durée (ms) | How long the screen lasted. With attendreFinSon or attendreFinVideo at true, it can be longer than the time of the screen, up to the end of its sound or of its video.
 | Fin de l'écran | How the screen ended: validé (validated), temps écoulé (time elapsed), délai écoulé (delay elapsed), fixation, passé par l'examinateur (skipped by the examiner), média illisible (unreadable media) or interrompu (interrupted).
 ## The columns of the grids only
 | Lignes, Colonnes | The size of the grid (rows, columns).
@@ -92,7 +94,8 @@ For a fine analysis, for example the time spent on each picture or the order of 
 | debut_session, fin_session | The start and the end of the session. The detail of fin_session says terminée (completed) or interrompue (interrupted).
 | debut_ecran, fin_ecran | The start and the end of a screen.
 | debut_video, fin_video | A video. A video cut by the end of its screen has no fin_video.
-| debut_son, fin_son, son_case, son_ecran | The sounds.
+| debut_son, fin_son, debut_son_ecran, fin_son_ecran, debut_son_case, fin_son_case | The sounds: of an instruction (son), of a grid (son_ecran), of a selected cell (son_case). A sound cut by the end of its screen has no end.
+| attente_fin_son, attente_fin_video | With attendreFinSon or attendreFinVideo at true: the time of the screen is up while a sound or a video plays (the file in Cible). The screen ends at the end of the sound or of the video, and nothing can be chosen meanwhile.
 | erreur_media | A file could not be read, with the reason in the detail.
 | touche | A key pressed by the examiner.
 | ecran_choix, proposition, choix_option | The screen Start again or Continue, in the modes other than Classique.

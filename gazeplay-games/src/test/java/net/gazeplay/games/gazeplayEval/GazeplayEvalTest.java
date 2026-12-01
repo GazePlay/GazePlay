@@ -280,7 +280,7 @@ class GazeplayEvalTest {
         List<String> samples = Files.readAllLines(session.resolve("echantillons.csv"), StandardCharsets.UTF_8);
         assertTrue(samples.stream().anyMatch(line -> line.endsWith(";souris;" + Math.round(x) + ";" + Math.round(y)
             + ";croix")), samples.toString());
-        assertTrue(Files.readString(session.resolve("session.json")).contains("\"formatVersion\": 2"));
+        assertTrue(Files.readString(session.resolve("session.json")).contains("\"formatVersion\": 3"));
         Platform.runLater(eval::dispose);
         WaitForAsyncUtils.waitForFxEvents();
     }
@@ -952,6 +952,116 @@ class GazeplayEvalTest {
         verify(gameContext, timeout(10_000)).showRoundStats(stats, eval);
         Platform.runLater(eval::dispose);
         WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    /**
+     * Setting "Wait for the end of the sound" (maintainer's request of 1/12/2026): the time limit of the screen is
+     * reached while its sound plays; the screen ends at the end of the sound, and the wait is in the events.
+     */
+    @Test
+    void shouldWaitForTheEndOfTheSoundAtTheTimeLimitWhenAsked() throws Exception {
+        when(config.isEvalWaitForSoundEnd()).thenReturn(true);
+        List<String> events = playAnInstructionWithASoundLongerThanItsTime();
+
+        int wait = indexOf(events, ";attente_fin_son;systeme;silence.wav;");
+        int soundEnd = indexOf(events, ";fin_son;systeme;silence.wav;");
+        int screenEnd = indexOf(events, ";fin_ecran;");
+        assertTrue(indexOf(events, ";debut_son;") < wait && wait < soundEnd && soundEnd < screenEnd, events.toString());
+        // The limit at 0.3 s, the end of the screen after the sound of 1.2 s
+        assertTrue(time(events.get(wait)) < 1000, events.get(wait));
+        assertTrue(time(events.get(screenEnd)) >= 1000, events.get(screenEnd));
+        assertTrue(events.get(screenEnd).endsWith(";délai écoulé"), events.get(screenEnd));
+        assertTrue(Files.readString(singleSession().resolve("session.json")).contains("\"attendreFinSon\": true"));
+    }
+
+    /**
+     * Without the setting, as before: the time limit of the screen cuts its sound.
+     */
+    @Test
+    void shouldCutTheSoundAtTheTimeLimitByDefault() throws Exception {
+        List<String> events = playAnInstructionWithASoundLongerThanItsTime();
+
+        assertTrue(events.stream().noneMatch(line -> line.contains(";attente_fin_son;")), events.toString());
+        assertTrue(events.stream().noneMatch(line -> line.contains(";fin_son;")), events.toString());
+        assertTrue(time(events.get(indexOf(events, ";fin_ecran;"))) < 1000, events.toString());
+        assertTrue(Files.readString(singleSession().resolve("session.json")).contains("\"attendreFinSon\": false"));
+    }
+
+    /**
+     * Setting "Wait for the end of the video" (maintainer's request of 1/12/2026): the time limit of the screen is
+     * reached while its video plays; the screen ends at the end of the video (format 3).
+     */
+    @Test
+    void shouldWaitForTheEndOfTheVideoAtTheTimeLimitWhenAsked() throws Exception {
+        when(config.isEvalWaitForVideoEnd()).thenReturn(true);
+        createEvaluation("[]", """
+            [{"Type": "instruction", "Mettre un temps avant passage à l'écran suivant": true, "Combien de temps": 0.1,
+              "Ajouter un media": true, "Type de media": "Video", "Nom du fichier": "gris.mp4",
+              "Mettre un temps de fixation": false, "Combien de temps de fixation": 0}]
+            """);
+        Path videos = EvalLibrary.evaluationFolder(evaluationName).resolve("videos");
+        Files.createDirectories(videos);
+        EvalVideoPlayerTest.writeVideo(videos.resolve("gris.mp4").toFile(), 64, 48);
+        GazeplayEval eval = new GazeplayEval(gameContext, new GazeplayEvalGameVariant(evaluationName), stats);
+
+        Platform.runLater(eval::launch);
+
+        verify(gameContext, timeout(30_000)).showRoundStats(stats, eval);
+        Platform.runLater(eval::dispose);
+        WaitForAsyncUtils.waitForFxEvents();
+        Path session = singleSession();
+        List<String> events = Files.readAllLines(session.resolve("evenements.csv"), StandardCharsets.UTF_8);
+        int wait = indexOf(events, ";attente_fin_video;systeme;gris.mp4;");
+        int videoEnd = indexOf(events, ";fin_video;systeme;gris.mp4;");
+        int screenEnd = indexOf(events, ";fin_ecran;");
+        assertTrue(indexOf(events, ";debut_video;") < wait && wait < videoEnd && videoEnd < screenEnd, events.toString());
+        assertTrue(events.stream().noneMatch(line -> line.contains(";attente_fin_son;")), events.toString());
+        String json = Files.readString(session.resolve("session.json"));
+        assertTrue(json.contains("\"attendreFinVideo\": true") && json.contains("\"attendreFinSon\": false"), json);
+        assertTrue(json.contains("\"formatVersion\": 3"), json);
+    }
+
+    /**
+     * Plays an instruction of 0.3 s with a sound of 1.2 s to its end.
+     *
+     * @return the lines of evenements.csv
+     */
+    private List<String> playAnInstructionWithASoundLongerThanItsTime() throws Exception {
+        createEvaluation("[]", """
+            [{"Type": "instruction", "Mettre un temps avant passage à l'écran suivant": true, "Combien de temps": 0.3,
+              "Ajouter un media": true, "Type de media": "Son", "Nom du fichier": "silence.wav",
+              "Mettre un temps de fixation": false, "Combien de temps de fixation": 0}]
+            """);
+        Path audio = EvalLibrary.evaluationFolder(evaluationName).resolve("audio");
+        Files.createDirectories(audio);
+        silence(audio.resolve("silence.wav"), 1.2);
+        GazeplayEval eval = new GazeplayEval(gameContext, new GazeplayEvalGameVariant(evaluationName), stats);
+
+        Platform.runLater(eval::launch);
+
+        verify(gameContext, timeout(15_000)).showRoundStats(stats, eval);
+        Platform.runLater(eval::dispose);
+        WaitForAsyncUtils.waitForFxEvents();
+        return Files.readAllLines(singleSession().resolve("evenements.csv"), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Writes a silent WAV sound (16 bits, mono, 44.1 kHz).
+     */
+    private static void silence(Path file, double seconds) throws IOException {
+        javax.sound.sampled.AudioFormat format = new javax.sound.sampled.AudioFormat(44_100, 16, 1, true, false);
+        int frames = (int) (44_100 * seconds);
+        try (javax.sound.sampled.AudioInputStream stream = new javax.sound.sampled.AudioInputStream(
+            new java.io.ByteArrayInputStream(new byte[frames * 2]), format, frames)) {
+            javax.sound.sampled.AudioSystem.write(stream, javax.sound.sampled.AudioFileFormat.Type.WAVE, file.toFile());
+        }
+    }
+
+    /**
+     * @return the time (ms) of a line of evenements.csv
+     */
+    private static long time(String line) {
+        return Long.parseLong(line.substring(0, line.indexOf(';')));
     }
 
     private void lookAtTheRectangles() {

@@ -458,7 +458,14 @@ et sélection **en pause** pendant que le menu de l'engrenage est ouvert, avec l
 **Réglages** (nouvelles clés, valeurs par défaut sans effet sur les autres jeux) : `EVAL_OPTIONS` (défaut
 `Classique`), `EVAL_SOUND_BLOCKS_SELECTION` (défaut vrai : le son d'une case choisie bloque les autres sélections ;
 clé propre à Eval, car `SOUND_ENABLED` est aussi lu par Simon). `DELAY_BEFORE_SELECTION_TIME` (défaut 1 s, lu par
-Eval seulement) est maintenant modifiable dans les réglages.
+Eval seulement) est maintenant modifiable dans les réglages. Depuis le 1/12/2026 (demande du mainteneur) :
+`EVAL_WAIT_FOR_SOUND_END` et `EVAL_WAIT_FOR_VIDEO_END` (défaut faux, comportement d'avant), « Attendre la fin du son
+(de la vidéo) avant de passer à l'écran suivant » : un écran qui atteint son temps pendant qu'un son joue (consigne,
+grille, case choisie) ou que la vidéo d'une consigne joue attend la fin du média, sans plus rien sélectionner ni rejouer
+avec P ; réglages indépendants. **Résultats Eval `formatVersion` 3** : `attendreFinSon` et `attendreFinVideo` dans
+`session.json`, événements `attente_fin_son` et `attente_fin_video` au moment du temps atteint (fichiers attendus dans
+la cible) ; aucune colonne changée ; la durée d'un écran peut dépasser son temps quand un réglage est actif. Les
+fichiers v1 et v2 correspondent aux deux réglages à faux.
 
 ### 12.4 Résultats d'une passation (format version 1)
 
