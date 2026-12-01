@@ -54,6 +54,8 @@ tests locaux ciblés seulement, build complet et all-games en CI. **Toujours ré
   (`log4j-api` 2.26.1, alignée sur `log4j-to-slf4j`), aucune obligatoire en plus ; tests d'Eval verts ; vraie passation
   du 1/12 (10 h 48) : `resultats.xlsx` ouvert sans erreur par OpenOffice, XML valides, 3 feuilles avec autant de lignes
   que les `.csv`, accents justes, styles et types de contenu identiques à un fichier écrit par POI 5.
+- Points en attente : **13, 27, 28 et 34 réglés** (décisions du mainteneur, rien à coder, voir
+  `RETOURS_TESTEUSE.md`) ; **20 reste en attente** ; 35 et 67 après la réunion.
 
 ## REPRISE DU LUNDI 30/11/2026 (fin de la séance du vendredi 27/11/2026)
 

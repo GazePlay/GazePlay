@@ -57,10 +57,16 @@ régénéré (1 080 sons, tous libres et de source connue ; deux générations d
 
 | N° | Retour de la testeuse | Pourquoi c'est en attente | Ce qu'il faut pour avancer |
 |---|---|---|---|
-| 13 | Voix trop rapides, sans intonation | Les voix ont toutes été refaites le 20/11, après ses essais | Qu'elle écoute les nouvelles voix ; si besoin, un réglage Normal / Lent (voix lentes générées avec Piper) |
 | 20 | Point par point : le son et la secousse d'une erreur peuvent pousser à la refaire exprès | Question pédagogique | Réunion avec Amélie. Pistes : A rien changer, B ne rien montrer, C option dans les variantes, D option générale pour tous les jeux qui réagissent aux erreurs |
-| 27 | Passages de l'aide Eval difficiles à comprendre | La mise en page est faite, mais on ne sait pas quels passages la gênent | Qu'elle indique les passages à reformuler |
-| 28 | Eval : la croix de fixation n'apparaît pas dans `echantillons.csv` (« - ») | Le mainteneur trouve bizarre de la mettre dans la colonne des zones, qui ne liste que des cibles choisissables | En parler avec elle. Piste : une colonne à part (`sur_la_croix`). **Demande du mainteneur du 25/11 : point 87** ; **réglé par le point 87 (27/11)** : la croix est une zone suivie, `croix` dans la colonne Cible |
+
+**Réglés le 1/12/2026** (décisions du mainteneur, rien à coder de plus) :
+
+| N° | Retour de la testeuse | Fin |
+|---|---|---|
+| 13 | Voix trop rapides, sans intonation | Les voix refaites le 20/11 conviennent : pas de réglage Normal / Lent |
+| 27 | Passages de l'aide Eval difficiles à comprendre | La nouvelle mise en page (`6091c97b6`) suffit : pas de reformulation |
+| 28 | Eval : la croix de fixation n'apparaît pas dans `echantillons.csv` (« - ») | Réglé par le point 87 (27/11) : la croix est une zone suivie, `croix` dans la colonne Cible |
+| 34 | Page des jeux : catégories par compétence, jeux rangés par difficulté | Clos : la page des jeux reste telle quelle |
 
 ## Refusés ou laissés tels quels (décisions du mainteneur)
 
@@ -156,7 +162,6 @@ Relevés le 24/11/2026 dans le même document de la testeuse (sections « Retour
 
 | N° | Jeu | Retour | Remarque |
 |---|---|---|---|
-| 34 | Page des jeux | Catégories par compétence (découverte du regard, fixation, exploration…), jeux rangés par difficulté | **Mis de côté** (mainteneur, 24/11 : « à débattre ») |
 | 35 | Où est… | Délai trop long entre la consigne et les réponses | **À débattre à la prochaine réunion** (mainteneur, 26/11) : avec le réglage « Durée d'affichage des questions » (Jeux, 5 s par défaut, de 0,5 à 20 s), il trouve cela rapide. Pistes : images dès la fin de la voix, images avec la consigne, durée par défaut plus courte, voix redite à l'apparition des images |
 | 38 | Piano | Version courte (début de la chanson, puis la chanson en récompense) | **Décidé le 26/11** (maquette validée) : interrupteur « Début de la chanson / Chanson entière », début en premier ; débuts : Au clair de la lune 11 notes, Ah ! vous dirai-je maman 14, L'Ode à la joie 15, Joyeux anniversaire 6 ; récompense : la chanson entière rejouée en rythme ; statistiques inchangées. **Codé le 27/11** (`PianoLength`, interrupteur sous « Chansons / Libre » ; « La chanson entière : n notes » sous l’image pendant la récompense), à essayer |
 | 39 | Piano | Choisir la chanson | **Décidé le 26/11** (maquette validée) : interrupteur « La personne choisit / Au hasard », choisir en premier ; écran « Choisis ta chanson » au début et après chaque chanson : 5 cartes par fixation (anneau au bord des cartes) au-dessus du clavier grisé, 4 chansons avec leur image et « Au hasard » (dé) ; la fin (1, 3, 5, sans fin) compte les chansons jouées. **Codé le 27/11** (`PianoChoice` ; cartes choisies après le délai des réglages, puis ce délai encore avant de jouer ; le clavier des chansons plus bas et plus petit, comme sur la maquette, celui du mode Libre inchangé), à essayer |
