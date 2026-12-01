@@ -46,12 +46,8 @@ public class Configuration {
     private static final String PROPERTY_NAME_REWARD_SOUND_ENABLED = "REWARD_SOUND_ENABLED";
     // LIMITER_TIME_ENABLED, LIMITER_TIME, LIMITER_SCORE_ENABLED and LIMITER_SCORE (time and score limiters) removed on
     // 16/11/2026: ApplicationConfig keeps the unknown keys, an older file is read and saved with them, unused
-    /* Settings of the evaluations (GazePlay Eval) */
-    private static final String PROPERTY_NAME_DELAY_BEFORE_SELECTION_TIME = "DELAY_BEFORE_SELECTION_TIME";
-    private static final String PROPERTY_NAME_EVAL_OPTIONS = "EVAL_OPTIONS";
-    private static final String PROPERTY_NAME_EVAL_SOUND_BLOCKS_SELECTION = "EVAL_SOUND_BLOCKS_SELECTION";
-    private static final String PROPERTY_NAME_EVAL_WAIT_FOR_SOUND_END = "EVAL_WAIT_FOR_SOUND_END";
-    private static final String PROPERTY_NAME_EVAL_WAIT_FOR_VIDEO_END = "EVAL_WAIT_FOR_VIDEO_END";
+    // The settings of the evaluations (GazePlay Eval: EVAL_*, DELAY_BEFORE_SELECTION_TIME) removed on 1/12/2026
+    // with GazePlay Eval (GazePlayEmmanuel): kept in the files as they are, unused
     /* Eye-tracking settings */
     private static final String PROPERTY_NAME_EYE_TRACKER = "EYE_TRACKER";
     private static final String PROPERTY_NAME_FIXATION_LENGTH = "FIXATION_LENGTH";
@@ -66,8 +62,6 @@ public class Configuration {
     // background of their theme); kept in the files as it is
     private static final String PROPERTY_NAME_DARK_BUTTONS_ENABLED = "DARK_BUTTONS_ENABLED";
     private static final String PROPERTY_NAME_GAME_DARK_THEME_ENABLED = "GAME_DARK_THEME_ENABLED";
-    private static final String PROPERTY_NAME_EVAL_DARK_THEME_ENABLED = "EVAL_DARK_THEME_ENABLED";
-    private static final String PROPERTY_NAME_EVAL_DARK_BUTTONS_ENABLED = "EVAL_DARK_BUTTONS_ENABLED";
     /* Directories settings */
     // FILE_DIR, the files folder of a profile, no longer read (3/11/2026: the images of the user are in one folder,
     // GazePlayDirectories.getImagesDirectory); kept in the files as it is
@@ -104,15 +98,9 @@ public class Configuration {
     private static final long DEFAULT_VALUE_QUESTION_LENGTH = 5000;
     private static final boolean DEFAULT_VALUE_QUESTION_REASKED_ON_FAIL = true;
     private static final boolean DEFAULT_VALUE_REWARD_SOUND_ENABLED = true;
-    /* Settings of the evaluations (GazePlay Eval) */
-    private static final int DEFAULT_VALUE_DELAY_BEFORE_SELECTION_TIME = 1000;
-    private static final String DEFAULT_VALUE_EVAL_OPTIONS = EvalOptions.Classique.name();
-    private static final boolean DEFAULT_VALUE_EVAL_SOUND_BLOCKS_SELECTION = true;
-    // Off by default: the time limit of a screen cuts its sound and its video, as before (1/12/2026)
-    private static final boolean DEFAULT_VALUE_EVAL_WAIT_FOR_SOUND_END = false;
-    private static final boolean DEFAULT_VALUE_EVAL_WAIT_FOR_VIDEO_END = false;
     /* Eye-tracking settings */
-    private static final String DEFAULT_VALUE_EYE_TRACKER = EyeTracker.tobii_and_mouse.toString();
+    // The eye tracker by default: the sessions are taken with it, the mouse is for a quick try (1/12/2026)
+    private static final String DEFAULT_VALUE_EYE_TRACKER = EyeTracker.tobii.toString();
     public static final int DEFAULT_VALUE_FIXATION_LENGTH = 2000;
     private static final int DEFAULT_VALUE_GAME_START_DELAY = 1000;
     /* Graphics settings */
@@ -130,13 +118,6 @@ public class Configuration {
      * 24/11/2026): chosen in the settings and in the menu Esc of a game; light by default.
      */
     private static final boolean DEFAULT_VALUE_GAME_DARK_THEME_ENABLED = false;
-    /**
-     * The theme and the buttons of the evaluations (GazePlay Eval and Eval Test), apart from those of the games
-     * (maintainer's decision of 24/11/2026): chosen in the settings of the mode Evaluations only, never during an
-     * evaluation (its menu Esc offers nothing more, so as not to disturb the results); light by default.
-     */
-    private static final boolean DEFAULT_VALUE_EVAL_DARK_THEME_ENABLED = false;
-    private static final boolean DEFAULT_VALUE_EVAL_DARK_BUTTONS_ENABLED = false;
     /* Directories settings */
     public static final String DEFAULT_VALUE_MUSIC_DIR = "";
     /* Stats settings */
@@ -207,17 +188,6 @@ public class Configuration {
     private final BooleanProperty questionReaskedOnFailProperty;
     @Getter
     private final BooleanProperty rewardSoundEnabledProperty;
-    /* Settings of the evaluations (GazePlay Eval) */
-    @Getter
-    private final IntegerProperty delayBeforeSelectionTimeProperty;
-    @Getter
-    private final StringProperty evalOptionsProperty;
-    @Getter
-    private final BooleanProperty evalSoundBlocksSelectionProperty;
-    @Getter
-    private final BooleanProperty evalWaitForSoundEndProperty;
-    @Getter
-    private final BooleanProperty evalWaitForVideoEndProperty;
     /* Eye-tracking settings */
     @Getter
     private final StringProperty eyeTrackerProperty;
@@ -239,10 +209,6 @@ public class Configuration {
     private final BooleanProperty darkButtonsEnabledProperty;
     @Getter
     private final BooleanProperty gameDarkThemeEnabledProperty;
-    @Getter
-    private final BooleanProperty evalDarkThemeEnabledProperty;
-    @Getter
-    private final BooleanProperty evalDarkButtonsEnabledProperty;
     @Getter
     private final StringProperty menuButtonsOrientationProperty;
     /* Directories settings */
@@ -320,13 +286,6 @@ public class Configuration {
         rewardSoundEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_REWARD_SOUND_ENABLED, DEFAULT_VALUE_REWARD_SOUND_ENABLED, propertyChangeListener);
         tileColorsProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_TILE_COLORS, DEFAULT_VALUE_TILE_COLORS, propertyChangeListener);
 
-        /* Settings of the evaluations (GazePlay Eval) */
-        delayBeforeSelectionTimeProperty = new ApplicationConfigBackedIntegerProperty(applicationConfig, PROPERTY_NAME_DELAY_BEFORE_SELECTION_TIME, DEFAULT_VALUE_DELAY_BEFORE_SELECTION_TIME, propertyChangeListener);
-        evalOptionsProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_EVAL_OPTIONS, DEFAULT_VALUE_EVAL_OPTIONS, propertyChangeListener);
-        evalSoundBlocksSelectionProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_SOUND_BLOCKS_SELECTION, DEFAULT_VALUE_EVAL_SOUND_BLOCKS_SELECTION, propertyChangeListener);
-        evalWaitForSoundEndProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_WAIT_FOR_SOUND_END, DEFAULT_VALUE_EVAL_WAIT_FOR_SOUND_END, propertyChangeListener);
-        evalWaitForVideoEndProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_WAIT_FOR_VIDEO_END, DEFAULT_VALUE_EVAL_WAIT_FOR_VIDEO_END, propertyChangeListener);
-
         /* Eye-tracking settings */
         eyeTrackerProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_EYE_TRACKER, DEFAULT_VALUE_EYE_TRACKER, propertyChangeListener);
         fixationLengthProperty = new ApplicationConfigBackedIntegerProperty(applicationConfig, PROPERTY_NAME_FIXATION_LENGTH, DEFAULT_VALUE_FIXATION_LENGTH, propertyChangeListener);
@@ -339,8 +298,6 @@ public class Configuration {
         menuButtonsOrientationProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_MENU_BUTTONS_ORIENTATION, DEFAULT_VALUE_MENU_BUTTONS_ORIENTATION, propertyChangeListener);
         darkButtonsEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_DARK_BUTTONS_ENABLED, DEFAULT_VALUE_DARK_BUTTONS_ENABLED, propertyChangeListener);
         gameDarkThemeEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_GAME_DARK_THEME_ENABLED, DEFAULT_VALUE_GAME_DARK_THEME_ENABLED, propertyChangeListener);
-        evalDarkThemeEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_DARK_THEME_ENABLED, DEFAULT_VALUE_EVAL_DARK_THEME_ENABLED, propertyChangeListener);
-        evalDarkButtonsEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_DARK_BUTTONS_ENABLED, DEFAULT_VALUE_EVAL_DARK_BUTTONS_ENABLED, propertyChangeListener);
 
         /* Directories settings */
         musicDirProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_MUSIC_DIR, DEFAULT_VALUE_MUSIC_DIR, propertyChangeListener);
@@ -373,7 +330,9 @@ public class Configuration {
         favoriteGamesProperty = new ApplicationConfigBackedStringSetProperty(applicationConfig, PROPERTY_NAME_FAVORITE_GAMES, Sets.newLinkedHashSet(), propertyChangeListener);
         hiddenCategoriesProperty = new ApplicationConfigBackedStringSetProperty(applicationConfig, PROPERTY_NAME_HIDDEN_CATEGORIES, Sets.newLinkedHashSet(), propertyChangeListener);
 
-        if (eyeTrackerProperty.getValue().equals("tobii_eyeX_4C")) {
+        // The gaze and the mouse together no longer exist (GazePlayEmmanuel, 1/12/2026): the gaze only
+        if (eyeTrackerProperty.getValue().equals("tobii_eyeX_4C")
+            || eyeTrackerProperty.getValue().equals(EyeTracker.FORMER_TOBII_AND_MOUSE)) {
             eyeTrackerProperty.setValue("tobii");
         }
         // EyeTribe was removed (October 2026): the mouse, as without eye tracker
@@ -512,49 +471,10 @@ public class Configuration {
         return rewardSoundEnabledProperty.getValue();
     }
 
-    /* Settings of the evaluations (GazePlay Eval) */
-
-    /**
-     * @return the delay before a selection is possible on a screen of an evaluation, in milliseconds
-     */
-    public Integer getDelayBeforeSelectionTime() {
-        return delayBeforeSelectionTimeProperty.getValue();
-    }
-
-    /**
-     * @return how the evaluations are taken (EVAL_OPTIONS); the classic mode for an unknown value
-     */
-    public EvalOptions getEvalOptions() {
-        return EvalOptions.fromConfigValue(evalOptionsProperty.getValue());
-    }
-
-    /**
-     * @return whether, in an evaluation, the sound of a selected cell blocks the other selections until its end
-     */
-    public boolean isEvalSoundBlocksSelection() {
-        return evalSoundBlocksSelectionProperty.getValue();
-    }
-
-    /**
-     * @return whether, in an evaluation, a screen whose time limit is reached while a sound plays waits for the end of
-     * the sound before the next screen, instead of cutting it
-     */
-    public boolean isEvalWaitForSoundEnd() {
-        return evalWaitForSoundEndProperty.getValue();
-    }
-
-    /**
-     * @return whether, in an evaluation, a screen whose time limit is reached while a video plays waits for the end of
-     * the video before the next screen, instead of cutting it
-     */
-    public boolean isEvalWaitForVideoEnd() {
-        return evalWaitForVideoEndProperty.getValue();
-    }
-
     /* Eye-tracking settings */
 
     /**
-     * @return the input of the games (EYE_TRACKER): "mouse_control", "tobii" or "tobii_and_mouse"
+     * @return the input of the games (EYE_TRACKER): "mouse_control" or "tobii"
      */
     public String getEyeTracker() {
         return eyeTrackerProperty.getValue();
@@ -609,20 +529,6 @@ public class Configuration {
      */
     public Boolean isGameDarkThemeEnabled() {
         return gameDarkThemeEnabledProperty.getValue();
-    }
-
-    /**
-     * @return whether the evaluations are in the dark theme (else light), apart from the games and the menus
-     */
-    public Boolean isEvalDarkThemeEnabled() {
-        return evalDarkThemeEnabledProperty.getValue();
-    }
-
-    /**
-     * @return whether the buttons of the evaluations are dark (else light), whatever their theme
-     */
-    public Boolean isEvalDarkButtonsEnabled() {
-        return evalDarkButtonsEnabledProperty.getValue();
     }
 
     /**

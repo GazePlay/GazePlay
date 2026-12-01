@@ -16,7 +16,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Window;
 import lombok.extern.slf4j.Slf4j;
-import net.gazeplay.AppMode;
 import net.gazeplay.GazePlay;
 import net.gazeplay.TestingUtils;
 import net.gazeplay.commons.configuration.ActiveConfigurationContext;
@@ -118,70 +117,12 @@ class ConfigurationContextTest {
     }
 
     @Test
-    void shouldBuildTheSectionsOfTheEvaluations() throws Exception {
-        when(mockGazePlay.getMode()).thenReturn(AppMode.EVALUATIONS);
-        // asyncFx(...).get(): a failed assertion fails the test (not in Platform.runLater)
-        WaitForAsyncUtils.asyncFx(() -> {
-            ConfigurationContext context = new ConfigurationContext(mockGazePlay);
-
-            List<SettingsPage.Section> sections = context.buildSections(mockTranslator);
-
-            // Only the settings used by the evaluations: no shortcut, no games, folders, AOI nor more statistics
-            assertEquals(List.of("SettingsLanguage", "GameMenuSound", "SettingsEyeTracker", "SettingsAppearance",
-                "SettingsEvaluations", "SettingsStatistics"),
-                sections.stream().map(SettingsPage.Section::titleKey).toList());
-            assertInstanceOf(MenuButton.class, control(sections, "Lang"));
-            // Sound: the volume of the sounds and videos only, as in the menu Esc of an evaluation (18/11/2026); the
-            // speed, the size and the ring do not act on the evaluations
-            assertInstanceOf(HBox.class, control(sections, "GameMenuVolume"));
-            for (String gamesOnly : List.of("GameMenuMusicVolume", "GameMenuSpeed", "GameMenuSize",
-                "GameMenuRingThickness", "GameMenuRingColor", "VoiceGender")) {
-                assertFalse(has(sections, gamesOnly), gamesOnly);
-            }
-            // Eye tracker, fixation length
-            assertInstanceOf(ChoiceBox.class, control(sections, "EyeTracker"));
-            assertInstanceOf(Spinner.class, control(sections, "FixationLength"));
-            // Appearance: main color, theme and buttons of the evaluations (24/11/2026), no background color nor
-            // theme and buttons of the games (the dark theme of the menus has its button on every page)
-            assertInstanceOf(ComboBox.class, control(sections, "AccentColor"));
-            assertInstanceOf(ChoiceBox.class, control(sections, "EvalTheme"));
-            assertInstanceOf(ChoiceBox.class, control(sections, "EvalButtons"));
-            assertFalse(has(sections, "BackgroundColor"));
-            assertFalse(has(sections, "DarkTh"));
-            // Evaluations: imported evaluations, way of taking them, delay before selection, sound blocking the
-            // selection. No quit key (the menu leaves an evaluation); the import and the results folder are on
-            // the menu of the evaluations only (maintainer's request of 29/10/2026)
-            assertFalse(has(sections, "QuitKey"));
-            VBox imported = assertInstanceOf(VBox.class, control(sections, "EvalImported"));
-            assertTrue(imported.getChildren().stream().noneMatch(Button.class::isInstance));
-            assertInstanceOf(ChoiceBox.class, control(sections, "EvalOptions"));
-            assertInstanceOf(Spinner.class, control(sections, "EvalDelayBeforeSelection"));
-            assertInstanceOf(CheckBox.class, control(sections, "EvalSoundBlocksSelection"));
-            // Waiting for the end of a sound, of a video, at the time limit of a screen (1/12/2026)
-            assertInstanceOf(CheckBox.class, control(sections, "EvalWaitForSoundEnd"));
-            assertInstanceOf(CheckBox.class, control(sections, "EvalWaitForVideoEnd"));
-            assertFalse(has(sections, "EvalResults"));
-            // Heatmaps of the screens: disabled, opacity, colors, in their own card
-            assertInstanceOf(CheckBox.class, control(sections, "DisableHeatMap"));
-            assertInstanceOf(HBox.class, control(sections, "HeatMapOpacity"));
-            assertInstanceOf(FlowPane.class, control(sections, "HeatMapColors"));
-            assertEquals(List.of("HeatMapSettings"),
-                sections.getLast().groups().stream().map(SettingsPage.Group::titleKey).toList());
-            for (String gamesOnly : List.of("CreateShortcut", "QuestionLength", "MenuOrientation", "GameTheme", "GameButtons",
-                ConfigurationContext.USER_IMAGES_KEY, ConfigurationContext.USER_COLORING_KEY,
-                ConfigurationContext.DRAWINGS_KEY, "ResultDir", "EnableAreaOfInterest", "EnableVideoRecording")) {
-                assertFalse(has(sections, gamesOnly), gamesOnly);
-            }
-        }).get();
-    }
-
-    @Test
     void shouldBuildTheSectionsOfTheGames() throws Exception {
         // asyncFx(...).get(): a failed assertion fails the test (not in Platform.runLater)
         WaitForAsyncUtils.asyncFx(() -> {
             ConfigurationContext context = new ConfigurationContext(mockGazePlay);
 
-            // Layout of the "Games" mode (the mode of a mocked GazePlay is null: the games), without the evaluations
+            // The only layout since 1/12/2026 (GazePlayEmmanuel: no evaluations)
             List<SettingsPage.Section> sections = context.buildSections(mockTranslator);
 
             assertEquals(List.of("SettingsLanguage", "SettingsGames", "GameMenuSound", "SettingsEyeTracker",
@@ -239,15 +180,16 @@ class ConfigurationContextTest {
             assertInstanceOf(ChoiceBox.class, control(sections, "GameButtons"));
             assertFalse(has(sections, "EvalTheme"));
             assertFalse(has(sections, "EvalButtons"));
+            assertFalse(has(sections, "EvalOptions"));
             assertInstanceOf(ChoiceBox.class, control(sections, "MenuOrientation"));
             assertInstanceOf(CheckBox.class, control(sections, "BackgroundEnabled"));
             assertFalse(has(sections, "DarkTh"));
-            // Folders: the images of the user (one folder for all the games), the drawings to color, music, where is
-            // it; no more files folder nor settings by game
-            assertInstanceOf(Button.class, control(sections, ConfigurationContext.USER_IMAGES_KEY));
-            assertInstanceOf(Button.class, control(sections, ConfigurationContext.USER_COLORING_KEY));
-            // The drawings kept in "Gribouille" (12/11/2026): a button opening their folder
-            assertInstanceOf(Button.class, control(sections, ConfigurationContext.DRAWINGS_KEY));
+            // Folders: the music only (the images of the user, the drawings and "Where is it?" were removed with the
+            // games, 1/12/2026)
+            for (String removed : List.of("UserImagesFolder", "UserColoringFolder", "DrawingsFolder",
+                "ColoringPrintEnabled", "ColoringSaveEnabled")) {
+                assertFalse(has(sections, removed), removed);
+            }
             assertFalse(has(sections, "FileDir"));
             assertFalse(has(sections, "Coloring"));
             assertInstanceOf(HBox.class, control(sections, "MusicFolder"));
@@ -493,18 +435,18 @@ class ConfigurationContextTest {
         when(mockConfig.getEyeTrackerProperty()).thenReturn(eyeTrackerProperty);
         writeInto(eyeTrackerProperty).when(mockConfig).setEyeTracker(anyString());
 
-        when(mockTranslator.translate("InputTobiiAndMouse")).thenReturn("Tobii and mouse");
+        when(mockTranslator.translate("InputTobiiOnly")).thenReturn("Tobii only");
 
         ChoiceBox<EyeTracker> result = ConfigurationContext.buildEyeTrackerConfigChooser(mockConfig, mockTranslator);
 
-        // Mouse only, Tobii only, both (EyeTribe was removed)
-        assertEquals(3, result.getItems().size());
+        // Mouse or Tobii, never both (GazePlayEmmanuel, 1/12/2026)
+        assertEquals(2, result.getItems().size());
         assertEquals(EyeTracker.mouse_control, result.getValue());
 
-        result.setValue(EyeTracker.tobii_and_mouse);
+        result.setValue(EyeTracker.tobii);
 
-        assertEquals("tobii_and_mouse", eyeTrackerProperty.getValue());
-        assertEquals("Tobii and mouse", result.getConverter().toString(EyeTracker.tobii_and_mouse));
+        assertEquals("tobii", eyeTrackerProperty.getValue());
+        assertEquals("Tobii only", result.getConverter().toString(EyeTracker.tobii));
     }
 
     @Test

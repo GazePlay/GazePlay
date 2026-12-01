@@ -1,6 +1,5 @@
 package net.gazeplay.commons.gamevariants;
 
-import net.gazeplay.commons.eval.EvalLibrary;
 import net.gazeplay.commons.ui.Translator;
 
 /**
@@ -21,18 +20,13 @@ public interface IGameVariant {
     String toString();
 
     /**
-     * Reads a variant from its persistent form. An unknown type is the name of an imported evaluation (GazePlay Eval,
-     * former persistent form) when a folder of that name exists in the evaluations folder.
+     * Reads a variant from its persistent form.
      *
      * @return the variant, null when it cannot be read
      */
     static IGameVariant toGameVariant(String gameVariantTotext) {
         String[] split = gameVariantTotext.split(":");
         switch (split[0]) {
-            case GazeplayEvalGameVariant.TYPE:
-                return new GazeplayEvalGameVariant(gameVariantTotext.substring(GazeplayEvalGameVariant.TYPE.length() + 1));
-            case CustomWhereIsItVariant.TYPE:
-                return CustomWhereIsItVariant.read(split);
             case "StringGameVariant":
                 return new StringGameVariant(split[1], split[2]);
             case "IntGameVariant":
@@ -62,9 +56,6 @@ public interface IGameVariant {
                     return null;
                 }
             default:
-                if (EvalLibrary.names().contains(gameVariantTotext)) {
-                    return new GazeplayEvalGameVariant(gameVariantTotext);
-                }
                 return null;
         }
     }

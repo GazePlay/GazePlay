@@ -105,7 +105,7 @@ public final class StartupSplash {
             final Rectangle bounds = splash.getBounds();
             final SplashView view = new SplashView();
             final Stage stage = new Stage(StageStyle.UNDECORATED);
-            stage.setTitle("GazePlay Learning");
+            stage.setTitle("GazePlayEmmanuel");
             stage.getIcons().add(new Image("data/common/images/gazeplayicon.png"));
             // The background of the image from the first frame: no white flash before the screen is drawn
             stage.setScene(new Scene(view, SplashView.WIDTH, SplashView.HEIGHT, SplashView.BACKGROUND));

@@ -34,7 +34,7 @@ public final class GroupedGameVariant implements IGameVariant {
     private final String value;
 
     /**
-     * The folder of the images of the user this variant plays with (see {@link UserImagesVariant}), null if none.
+     * The folder of the images of the user this variant plays with, null if none (no game uses it since 1/12/2026).
      */
     private final String userImagesFolder;
 

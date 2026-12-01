@@ -48,8 +48,7 @@ import java.util.stream.Collectors;
 /**
  * The menu of the games (look of the menus, menus.css, docs/suivi/REFONTE_GRAPHIQUE.md 4.3):
  * <ul>
- *     <li>a top bar: the logo, the search bar, then the profile (a click goes back to the profiles), replay, settings,
- *     full screen and quit;</li>
+ *     <li>a top bar: the logo, the search bar, then settings, replay, full screen, theme and quit;</li>
  *     <li>the categories as switches (chips), saved in the HIDDEN_CATEGORIES setting, after a "Favorites" switch
  *     showing only the favorite games;</li>
  *     <li>the cards of the games; arrows above and below scroll the list while the pointer is on them;</li>
@@ -134,9 +133,8 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
         final Translator translator = gazePlay.getTranslator();
         final Configuration config = ActiveConfigurationContext.getInstance();
 
-        // The evaluations have their own menu (mode "Evaluations"); a replay may concern any entry of the catalog
         final List<GameSpec> allGames = gamesLocator.listGames(translator);
-        final List<GameSpec> games = AppMode.GAMES.filter(allGames);
+        final List<GameSpec> games = allGames;
 
         searchBar = buildSearchBar(config, translator);
         final Node gamePickerChoicePane = createGamePickerChoicePane(games, config, translator);
@@ -182,7 +180,7 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return the top bar: logo, search bar, profile, replay, settings, full screen, quit
+     * @return the top bar: logo, search bar, settings, replay, full screen, theme, quit
      */
     private HBox createTopBar(final GazePlay gazePlay, final Translator translator, final List<GameSpec> allGames,
                               final Node logo) {
@@ -206,20 +204,18 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
         final Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        // Filled round buttons in color, like quit, with their tooltip (maintainer's feedback of 28/10/2026); the
-        // logout goes back to the profiles, the current profile being shown at the bottom right
+        // Filled round buttons in color, like quit, with their tooltip (maintainer's feedback of 28/10/2026); no logout
+        // button: one profile only (GazePlayEmmanuel, 1/12/2026)
         final Button replayButton = MenuStyle.roundButton(MenuIcon.REPLAY, "teal", translator.translate("Replay"),
             () -> replayGame(gazePlay, allGames));
         final Button settingsButton = MenuStyle.roundButton(MenuIcon.SETTINGS, "sky", translator.translate("Options"),
             gazePlay::onDisplayConfigurationManagement);
         final Button fullScreenButton = MenuButtons.fullScreenButton(gazePlay, translator);
-        final Button logoutButton = MenuStyle.roundButton(MenuIcon.LOGOUT, "accent", translator.translate("Logout"),
-            gazePlay::goToUserPage);
         final Button exitButton = MenuButtons.confirmedQuitButton(gazePlay, translator);
 
-        // Settings first, as in the menu of the evaluations (maintainer's feedback of 28/10/2026)
+        // Settings first (maintainer's feedback of 28/10/2026)
         final HBox topBar = new HBox(logo, search, spacer, settingsButton, replayButton, fullScreenButton,
-            MenuButtons.themeButton(gazePlay, translator), logoutButton, exitButton);
+            MenuButtons.themeButton(gazePlay, translator), exitButton);
         topBar.getStyleClass().add("gp-top-bar");
         return topBar;
     }

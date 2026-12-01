@@ -58,7 +58,10 @@ class AllGamesLaunchTest {
         List<GameSpec> gameSpecs = loadCatalog().stream()
             .filter(gameSpec -> only.isEmpty() || only.equals(gameSpec.getGameSummary().getNameCode()))
             .toList();
-        assertFalse(gameSpecs.isEmpty(), "Empty game catalog, or no game " + only);
+        // No game in the catalog since 1/12/2026 (GazePlayEmmanuel), until the games of the project are written again:
+        // nothing to launch then, the test is skipped; a game asked for (allGames.only) must exist
+        org.junit.jupiter.api.Assumptions.assumeFalse(only.isEmpty() && gameSpecs.isEmpty(), "Empty game catalog");
+        assertFalse(gameSpecs.isEmpty(), "No game " + only);
 
         ExecutorService executor = Executors.newFixedThreadPool(PARALLEL_LAUNCHES);
         try {

@@ -15,21 +15,18 @@ import net.gazeplay.commons.utils.stats.Stats;
 import net.gazeplay.components.CssUtil;
 import net.gazeplay.gameslocator.GamesLocator;
 import net.gazeplay.ui.scenes.configuration.ConfigurationContext;
-import net.gazeplay.ui.scenes.evalmenu.EvalMenuScreen;
 import net.gazeplay.ui.scenes.gamemenu.HomeMenuScreen;
 import net.gazeplay.ui.scenes.ingame.GameContext;
-import net.gazeplay.ui.scenes.modeselect.ModeSelectionContext;
 import net.gazeplay.ui.scenes.stats.AreaOfInterest;
 import net.gazeplay.ui.scenes.stats.ScanpathView;
 import net.gazeplay.ui.scenes.stats.StatsContext;
-import net.gazeplay.ui.scenes.userselect.UserProfileContext;
 import java.util.function.Supplier;
 
 /**
- * The application seen by its screens: the window, its scene, and the navigation between the screens (mode selection,
- * user selection, menu, settings, game, statistics, areas of interest, scan path). Each screen is put on the same scene
- * with its setUpOnStage method. The mode of the session ({@link AppMode}: games or evaluations) chooses the menu and the
- * settings shown.
+ * The application seen by its screens: the window, its scene, and the navigation between the screens (menu, settings,
+ * game, statistics, areas of interest, scan path). Each screen is put on the same scene with its setUpOnStage method.
+ * GazePlayEmmanuel (1/12/2026) has no choice of mode (games or evaluations) and no profile page: the menu of the games
+ * comes at startup, with the default profile.
  */
 @Slf4j
 public class GazePlay {
@@ -41,12 +38,6 @@ public class GazePlay {
         HomeMenuScreen newHomeMenuScreen();
 
         ConfigurationContext newConfigurationContext();
-
-        UserProfileContext newUserProfileContext();
-
-        ModeSelectionContext newModeSelectionContext();
-
-        EvalMenuScreen newEvalMenuScreen();
     }
 
     @Setter
@@ -72,16 +63,8 @@ public class GazePlay {
 
     private final Screens screens;
 
-    /**
-     * The mode of the session: the games until another one is chosen (e.g. started with --user or --default-user).
-     */
-    @Getter
-    private AppMode mode = AppMode.GAMES;
-
     HomeMenuScreen homeMenuScreen;
-    EvalMenuScreen evalMenuScreen;
     ConfigurationContext configurationContext;
-    UserProfileContext userProfileScreen;
 
     Boolean loadedHomePage = false;
     Boolean loadedSettingsPage = false;
@@ -108,40 +91,31 @@ public class GazePlay {
     }
 
     /**
-     * Shows the menu of the mode (the games or the evaluations); the background music of the menu comes back.
+     * Shows the menu of the games; the background music of the menu comes back.
      */
     public void onReturnToMenu() {
         this.loadHomePage();
-        if (mode == AppMode.EVALUATIONS) {
-            evalMenuScreen.setUpOnStage(primaryScene);
-        } else {
-            homeMenuScreen.setUpOnStage(primaryScene);
-        }
+        homeMenuScreen.setUpOnStage(primaryScene);
         BackgroundMusicManager.getInstance().onEndGame();
     }
 
     /**
-     * Shows the page choosing the mode (games or evaluations), at startup and from the profile page.
+     * Shows the menu of the games at startup, with the default profile, its language and its theme. The texts say
+     * "vous": the participants are elderly people (GazePlayEmmanuel, 1/12/2026).
      */
-    public void goToModePage() {
-        // The choice of the mode says "vous", as GazePlay Eval (maintainer's decision of 30/11/2026)
+    public void goToMenu() {
+        ActiveConfigurationContext.switchToDefaultUser();
+        final Configuration config = ActiveConfigurationContext.getInstance();
         translator.setFormalAddress(true);
-        ModeSelectionContext modeSelectionContext = screens.newModeSelectionContext();
-        modeSelectionContext.setUpOnStage(primaryScene);
+        translator.notifyLanguageChanged();
+        CssUtil.setPreferredStylesheets(config, getPrimaryScene());
+        BackgroundMusicManager.onConfigurationChanged();
+        this.keptMenuState = null;
+        this.loadedHomePage = false;
+        this.loadedSettingsPage = false;
+        onReturnToMenu();
         // After the loading screen of Java, kept at least 5 s at startup (point A11)
         StartupSplash.whenReady(primaryStage::show);
-    }
-
-    /**
-     * Chooses the mode of the session, then shows the profile page. The menus and the settings page are built again for
-     * this mode.
-     */
-    public void chooseMode(AppMode mode) {
-        log.info("Mode = {}", mode);
-        this.mode = mode;
-        // The screens shared by the two modes (profiles, quit) say "tu" in the games and "vous" in the evaluations
-        translator.setFormalAddress(mode == AppMode.EVALUATIONS);
-        goToUserPage();
     }
 
     /**
@@ -182,31 +156,6 @@ public class GazePlay {
     }
 
     /**
-     * Goes back to the user selection page: the default profile becomes the active one again, with its language and
-     * theme.
-     */
-    public void goToUserPage() {
-        ActiveConfigurationContext.switchToDefaultUser();
-
-        Configuration config = ActiveConfigurationContext.getInstance();
-
-        translator.notifyLanguageChanged();
-
-        CssUtil.setPreferredStylesheets(config, getPrimaryScene());
-
-        BackgroundMusicManager.onConfigurationChanged();
-
-        // Another profile: its menu starts empty
-        this.keptMenuState = null;
-        this.loadedHomePage = false;
-        this.loadedSettingsPage = false;
-
-        userProfileScreen = screens.newUserProfileContext();
-        userProfileScreen.setUpOnStage(primaryScene);
-        StartupSplash.whenReady(primaryStage::show);
-    }
-
-    /**
      * Quits GazePlay (exit buttons of the menus).
      */
     public void quit() {
@@ -244,7 +193,7 @@ public class GazePlay {
     }
 
     /**
-     * Creates the menu of the mode (and the settings page) at the first call; creates the "music" folder with the
+     * Creates the menu of the games (and the settings page) at the first call; creates the "music" folder with the
      * default music if needed.
      */
     public void loadHomePage() {
@@ -252,13 +201,9 @@ public class GazePlay {
             this.loadedHomePage = true;
             BackgroundMusicManager.getInstance().checkDefaultMusic();
             this.loadSettingsPage();
-            if (mode == AppMode.EVALUATIONS) {
-                evalMenuScreen = screens.newEvalMenuScreen();
-            } else {
-                homeMenuScreen = screens.newHomeMenuScreen();
-                if (keptMenuState != null) {
-                    homeMenuScreen.restore(keptMenuState);
-                }
+            homeMenuScreen = screens.newHomeMenuScreen();
+            if (keptMenuState != null) {
+                homeMenuScreen.restore(keptMenuState);
             }
             keptMenuState = null;
         }
@@ -266,7 +211,7 @@ public class GazePlay {
 
     /**
      * Keeps the search, the "Favorites" switch and the scrolling of the menu of the games for the menu built again
-     * (after a game, or a change of the orientation of the cards); not after a change of profile.
+     * (after a game, or a change of the orientation of the cards).
      */
     private void keepMenuState() {
         if (homeMenuScreen != null && loadedHomePage) {
@@ -286,20 +231,15 @@ public class GazePlay {
         // The music of the menu follows the volume chosen in the game: read again, the setting does not notify the
         // players bound to it; set to its own value, it does (all the players of the playlist follow, none playing too)
         config.getMusicVolumeProperty().set(config.getMusicVolume());
-        final boolean menuShown = primaryScene != null && (homeMenuScreen != null
-            && primaryScene.getRoot() == homeMenuScreen.getRoot()
-            || evalMenuScreen != null && primaryScene.getRoot() == evalMenuScreen.getRoot());
+        final boolean menuShown = primaryScene != null && homeMenuScreen != null
+            && primaryScene.getRoot() == homeMenuScreen.getRoot();
         keepMenuState();
         this.loadedHomePage = false;
         this.loadedSettingsPage = false;
         if (menuShown) {
             // Not onReturnToMenu: the music of the menu already came back when the menu was shown after the start
             this.loadHomePage();
-            if (mode == AppMode.EVALUATIONS) {
-                evalMenuScreen.setUpOnStage(primaryScene);
-            } else {
-                homeMenuScreen.setUpOnStage(primaryScene);
-            }
+            homeMenuScreen.setUpOnStage(primaryScene);
         }
     }
 

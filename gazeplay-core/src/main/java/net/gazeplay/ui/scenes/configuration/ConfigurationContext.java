@@ -29,12 +29,10 @@ import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import net.gazeplay.AppMode;
 import net.gazeplay.GameSpec;
 import net.gazeplay.GazePlay;
 import net.gazeplay.ui.SystemFileManager;
 import net.gazeplay.commons.configuration.*;
-import net.gazeplay.commons.gamevariants.UserImagesVariant;
 import net.gazeplay.commons.gaze.EyeTracker;
 import net.gazeplay.commons.themes.BuiltInUiTheme;
 import net.gazeplay.commons.ui.*;
@@ -63,8 +61,8 @@ import java.util.*;
 
 /**
  * The settings page (look of the menus, docs/suivi/REFONTE_GRAPHIQUE.md 4.5): a top bar with the return to the menu and the
- * title; the sections on the left (language, games, eye tracker, appearance, folders, evaluations, statistics: those
- * of the mode of the session); the settings of the chosen section on the right, in cards (see {@link SettingsPage}).
+ * title; the sections on the left (language, games, eye tracker, appearance, folders, statistics);
+ * the settings of the chosen section on the right, in cards (see {@link SettingsPage}).
  * Each control is bound to its property of {@link Configuration}, so that a change is saved at once. Arabic is laid
  * out from right to left.
  */
@@ -168,12 +166,10 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return the sections of the settings of the mode of the session, in the order of the former single page: in the
-     *   "Evaluations" mode, only the settings used by the evaluations (language, eye tracker, appearance, evaluations,
-     *   heatmaps); in the "Games" mode, all the others, without the evaluations
+     * @return the sections of the settings, in the order of the former single page (no section of the evaluations
+     *   since 1/12/2026, GazePlayEmmanuel)
      */
     List<SettingsPage.Section> buildSections(Translator translator) {
-        final boolean evaluations = getGazePlay().getMode() == AppMode.EVALUATIONS;
         Configuration config = ActiveConfigurationContext.getInstance();
 
         if ((config.getUserName()) != null && !config.getUserName().equals("")) {
@@ -185,34 +181,26 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         config = ActiveConfigurationContext.getInstance();
 
         final List<SettingsPage.Section> sections = new ArrayList<>();
-        sections.add(languageSection(config, translator, evaluations));
-        if (!evaluations) {
-            sections.add(gamesSection(config));
-        }
-        sections.add(soundSection(config, evaluations));
+        sections.add(languageSection(config, translator));
+        sections.add(gamesSection(config));
+        sections.add(soundSection(config));
         sections.add(eyeTrackerSection(config, translator));
-        sections.add(appearanceSection(config, translator, evaluations));
-        if (evaluations) {
-            sections.add(evaluationsSection(config, translator));
-        } else {
-            sections.add(foldersSection(config, translator));
-        }
-        sections.add(statisticsSection(config, translator, evaluations));
+        sections.add(appearanceSection(config, translator));
+        sections.add(foldersSection(config, translator));
+        sections.add(statisticsSection(config, translator));
         return sections;
     }
 
     /**
-     * @return the language, and the voice of the games (games only)
+     * @return the language, and the voice of the games
      */
-    private SettingsPage.Section languageSection(Configuration config, Translator translator, boolean evaluations) {
-        final SettingsPage.SectionBuilder section = new SettingsPage.SectionBuilder("SettingsLanguage", MenuIcon.LANGUAGE)
-            .add("Lang", buildLanguageChooser(config, this));
-        if (!evaluations) {
-            // The voice saying the questions of the games, under the language (maintainer's request of 18/11/2026);
-            // not in the menu Esc of a game
-            section.add("VoiceGender", buildVoiceChooser(config, translator));
-        }
-        return section.build();
+    private SettingsPage.Section languageSection(Configuration config, Translator translator) {
+        // The voice saying the questions of the games, under the language (maintainer's request of 18/11/2026); not in
+        // the menu Esc of a game
+        return new SettingsPage.SectionBuilder("SettingsLanguage", MenuIcon.LANGUAGE)
+            .add("Lang", buildLanguageChooser(config, this))
+            .add("VoiceGender", buildVoiceChooser(config, translator))
+            .build();
     }
 
     /**
@@ -228,11 +216,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
             .add("GameStartDelay", buildSpinner(0, 5, (double) config.getGameStartDelay() / 1000,
                 0.1, config.getGameStartDelayProperty()))
             .add("ReaskQuestionOnFail", buildCheckBox(config.getQuestionReaskedOnFailProperty()))
-            .add("EnableRewardSound", buildCheckBox(config.getRewardSoundEnabledProperty()))
-            // The buttons "Print" and "Keep my drawing" of the coloring game, to hide (tester's feedback of 24/11/2026,
-            // points 74 and 75)
-            .add(COLORING_PRINT_KEY, buildCheckBox(config.getColoringPrintEnabledProperty()))
-            .add(COLORING_SAVE_KEY, buildCheckBox(config.getColoringSaveEnabledProperty()));
+            .add("EnableRewardSound", buildCheckBox(config.getRewardSoundEnabledProperty()));
         if (Utils.isWindows()) {
             section.add("CreateShortcut", buildGameShortcutMaker(config, this));
         }
@@ -255,21 +239,16 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     /**
      * @return the sound of the menu Esc of a game, the same controls (GameMenuControls; maintainer's request of
      * 18/11/2026: the volumes of the settings were different from those of the menu Esc): the music with its buttons,
-     * its volume and the volume of the sounds for the games; the volume of the sounds and videos for the evaluations
+     * its volume and the volume of the sounds for the games
      */
-    private SettingsPage.Section soundSection(Configuration config, boolean evaluations) {
-        final SettingsPage.SectionBuilder section = new SettingsPage.SectionBuilder("GameMenuSound", MenuIcon.SOUND);
-        if (evaluations) {
-            section.add("GameMenuVolume", GameMenuControls.sliderWithValue(
-                GameMenuControls.effectsVolumeSlider(config), GameMenuControls::percent));
-        } else {
-            section.add("GameMenuMusic", GameMenuControls.musicPlayer(getGazePlay().getTranslator()))
-                .add("GameMenuMusicVolume", GameMenuControls.sliderWithValue(
-                    GameMenuControls.musicVolumeSlider(config), GameMenuControls::percent))
-                .add("GameMenuEffectsVolume", GameMenuControls.sliderWithValue(
-                    GameMenuControls.effectsVolumeSlider(config), GameMenuControls::percent));
-        }
-        return section.build();
+    private SettingsPage.Section soundSection(Configuration config) {
+        return new SettingsPage.SectionBuilder("GameMenuSound", MenuIcon.SOUND)
+            .add("GameMenuMusic", GameMenuControls.musicPlayer(getGazePlay().getTranslator()))
+            .add("GameMenuMusicVolume", GameMenuControls.sliderWithValue(
+                GameMenuControls.musicVolumeSlider(config), GameMenuControls::percent))
+            .add("GameMenuEffectsVolume", GameMenuControls.sliderWithValue(
+                GameMenuControls.effectsVolumeSlider(config), GameMenuControls::percent))
+            .build();
     }
 
     /**
@@ -320,122 +299,49 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
      * @return the theme, the colors and the orientation of the cards of the menu (the dark theme is switched by its
      * button on every page, see {@link MenuButtons#themeButton})
      */
-    private SettingsPage.Section appearanceSection(Configuration config, Translator translator, boolean evaluations) {
+    private SettingsPage.Section appearanceSection(Configuration config, Translator translator) {
         mainColorChooser = buildMainColorChooser(config, this, translator);
-        final SettingsPage.SectionBuilder section = new SettingsPage.SectionBuilder("SettingsAppearance",
-            MenuIcon.APPEARANCE)
-            .add("AccentColor", mainColorChooser);
-        if (evaluations) {
-            // The theme and the buttons of the evaluations, apart from those of the games (24/11/2026): changed here
-            // only, never during an evaluation (its menu Esc offers nothing more, so as not to disturb the results)
-            section.add("EvalTheme", lightOrDarkChooser(config.getEvalDarkThemeEnabledProperty(), translator,
-                    "GameThemeLight", "GameThemeDark"))
-                .add("EvalButtons", lightOrDarkChooser(config.getEvalDarkButtonsEnabledProperty(), translator,
-                    "GameButtonsLight", "GameButtonsDark"));
-        } else {
-            // The theme and the buttons of the games, light or dark, apart from the theme of the menus (24/11/2026);
-            // GazePlay Eval keeps its own until its turn
-            section.add("GameTheme", buildGameThemeChooser(config, translator))
-                .add("GameButtons", buildButtonsChooser(config, translator));
-            final ChoiceBox<GameButtonOrientation> orientation = buildGameButtonOrientationChooser(config, translator);
-            // The menu is built again when it is shown next: the new orientation is seen without restarting
-            orientation.valueProperty().addListener((observable, oldValue, newValue) -> getGazePlay().refreshMenu());
-            section.add("MenuOrientation", orientation)
-                .add("BackgroundEnabled", buildCheckBox(config.getBackgroundEnabledProperty()));
-        }
-        return section.build();
+        // The theme and the buttons of the games, light or dark, apart from the theme of the menus (24/11/2026)
+        final ChoiceBox<GameButtonOrientation> orientation = buildGameButtonOrientationChooser(config, translator);
+        // The menu is built again when it is shown next: the new orientation is seen without restarting
+        orientation.valueProperty().addListener((observable, oldValue, newValue) -> getGazePlay().refreshMenu());
+        return new SettingsPage.SectionBuilder("SettingsAppearance", MenuIcon.APPEARANCE)
+            .add("AccentColor", mainColorChooser)
+            .add("GameTheme", buildGameThemeChooser(config, translator))
+            .add("GameButtons", buildButtonsChooser(config, translator))
+            .add("MenuOrientation", orientation)
+            .add("BackgroundEnabled", buildCheckBox(config.getBackgroundEnabledProperty()))
+            .build();
     }
 
     /**
-     * @return the folders of the images and of the music (the one of "Where is it?" is made by its own window,
-     *   25/11/2026)
+     * @return the folder of the music (the images of the user, the drawings and "Where is it?" were removed with the
+     *   games on 1/12/2026, GazePlayEmmanuel)
      */
     private SettingsPage.Section foldersSection(Configuration config, Translator translator) {
-        // The images of the user, shared by all the games, then the drawings to color (maintainer's decision of
-        // 3/11/2026: they replace the files folder and its subfolders by game)
         return new SettingsPage.SectionBuilder("SettingsFolders", MenuIcon.FOLDER)
-            .add(USER_IMAGES_KEY, buildUserImagesButton(translator, USER_IMAGES_KEY, UserImagesVariant.IMAGES))
-            .add(USER_COLORING_KEY, buildUserImagesButton(translator, USER_COLORING_KEY, UserImagesVariant.COLORING))
-            // The drawings kept in "Gribouille" (12/11/2026) and in the coloring game (26/11/2026)
-            .add(DRAWINGS_KEY, buildOpenFolderButton(translator, GazePlayDirectories::getDrawingsDirectory))
             .add("MusicFolder", buildDirectoryChooser(config, this, translator, DirectoryType.MUSIC))
             .build();
     }
 
     /**
-     * Settings of the images of the user and of the drawings to color.
-     */
-    static final String USER_IMAGES_KEY = "UserImagesFolder";
-
-    static final String USER_COLORING_KEY = "UserColoringFolder";
-
-    static final String DRAWINGS_KEY = "DrawingsFolder";
-
-    static final String COLORING_PRINT_KEY = "ColoringPrintEnabled";
-
-    static final String COLORING_SAVE_KEY = "ColoringSaveEnabled";
-
-    /**
-     * @return the button opening a folder of GazePlay in the file manager of the system
-     */
-    private Node buildOpenFolderButton(final Translator translator, final java.util.function.Supplier<File> folder) {
-        final Button button = new Button(translator.translate("SeeFolder"));
-        button.setOnAction(event -> SystemFileManager.openFolder(folder.get()));
-        return button;
-    }
-
-    /**
-     * @return the button opening the window of the images of the user (or of the drawings to color)
-     */
-    private Node buildUserImagesButton(final Translator translator, final String titleKey, final String folder) {
-        final Button button = new Button(translator.translate("ManageImages"));
-        button.setOnAction(event -> {
-            final Parent root = getGazePlay().getPrimaryScene().getRoot();
-            root.setEffect(new GaussianBlur());
-            new UserImagesDialog(getGazePlay().getPrimaryStage(), root, translator, folder,
-                translator.translate(titleKey), null).show();
-        });
-        return button;
-    }
-
-    /**
-     * @return the evaluations of GazePlay Eval
-     */
-    private SettingsPage.Section evaluationsSection(Configuration config, Translator translator) {
-        return new SettingsPage.SectionBuilder("SettingsEvaluations", MenuIcon.EVALUATIONS)
-            .add("EvalImported", EvalSettings.buildLibrary(translator, getGazePlay().getPrimaryStage()))
-            .add("EvalOptions", EvalSettings.buildOptionsChooser(config, translator))
-            .add("EvalDelayBeforeSelection", buildSpinner(0, 5,
-                (double) config.getDelayBeforeSelectionTime() / 1000, 0.1, config.getDelayBeforeSelectionTimeProperty()))
-            .add("EvalSoundBlocksSelection", buildCheckBox(config.getEvalSoundBlocksSelectionProperty()))
-            .add("EvalWaitForSoundEnd", buildCheckBox(config.getEvalWaitForSoundEndProperty()))
-            .add("EvalWaitForVideoEnd", buildCheckBox(config.getEvalWaitForVideoEndProperty()))
-            .build();
-    }
-
-    /**
      * @return the statistics: the results folder, then the heatmaps, the areas of interest and the other recordings in
-     * their own cards (the evaluations use only the heatmaps)
+     * their own cards
      */
-    private SettingsPage.Section statisticsSection(Configuration config, Translator translator, boolean evaluations) {
-        final SettingsPage.SectionBuilder section = new SettingsPage.SectionBuilder("SettingsStatistics",
-            MenuIcon.STATISTICS);
-        if (!evaluations) {
-            section.add("ResultDir", buildResultFolder(config, this, translator));
-        }
-        section.group("HeatMapSettings")
+    private SettingsPage.Section statisticsSection(Configuration config, Translator translator) {
+        return new SettingsPage.SectionBuilder("SettingsStatistics", MenuIcon.STATISTICS)
+            .add("ResultDir", buildResultFolder(config, this, translator))
+            .group("HeatMapSettings")
             .add("DisableHeatMap", buildCheckBox(config.getHeatMapDisabledProperty()))
             .add("HeatMapOpacity", GameMenuControls.sliderWithValue(buildHeatMapOpacitySlider(config),
                 GameMenuControls::percent))
-            .add("HeatMapColors", buildHeatMapColorHBox(config, translator));
-        if (!evaluations) {
-            section.group("AOISettings")
-                .add("EnableAreaOfInterest", buildCheckBox(config.getAreaOfInterestDisabledProperty()))
-                .group("MoreStatsSettings")
-                .add("DisableSequence", buildCheckBox(config.getFixationSequenceDisabledProperty()))
-                .add("EnableVideoRecording", buildCheckBox(config.getVideoRecordingEnabledProperty()));
-        }
-        return section.build();
+            .add("HeatMapColors", buildHeatMapColorHBox(config, translator))
+            .group("AOISettings")
+            .add("EnableAreaOfInterest", buildCheckBox(config.getAreaOfInterestDisabledProperty()))
+            .group("MoreStatsSettings")
+            .add("DisableSequence", buildCheckBox(config.getFixationSequenceDisabledProperty()))
+            .add("EnableVideoRecording", buildCheckBox(config.getVideoRecordingEnabledProperty()))
+            .build();
     }
 
     /**
@@ -695,7 +601,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         final GamesLocator gamesLocator = getGazePlay().getGamesLocator();
         if (gamesLocator != null) {
             // Shortcuts to the games only (decision of the maintainer: no shortcut to an evaluation)
-            for (GameSpec game : AppMode.GAMES.filter(gamesLocator.listGames(translator))) {
+            for (GameSpec game : gamesLocator.listGames(translator)) {
                 final MenuItem gameShortcutItem = new MenuItem(translator.translate(game.getGameSummary().getNameCode()));
                 gameShortcutItem.setOnAction(event -> {
                     currentSelectedGame = game;
@@ -907,13 +813,13 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return the choice of the input of the games (mouse only, Tobii only, both), bound to the EYE_TRACKER setting
+     * @return the choice of the input of the games (mouse or Tobii, never both), bound to the EYE_TRACKER setting
      */
     static ChoiceBox<EyeTracker> buildEyeTrackerConfigChooser(Configuration configuration, Translator translator) {
         ChoiceBox<EyeTracker> choiceBox = new ChoiceBox<>();
 
         choiceBox.getItems().addAll(EyeTracker.values());
-        // Readable names instead of the values of the setting: mouse only, gaze only, or both
+        // Readable names instead of the values of the setting: mouse or gaze
         choiceBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(EyeTracker eyeTracker) {
@@ -923,7 +829,6 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
                 return switch (eyeTracker) {
                     case mouse_control -> translator.translate("InputMouseOnly");
                     case tobii -> translator.translate("InputTobiiOnly");
-                    case tobii_and_mouse -> translator.translate("InputTobiiAndMouse");
                 };
             }
 

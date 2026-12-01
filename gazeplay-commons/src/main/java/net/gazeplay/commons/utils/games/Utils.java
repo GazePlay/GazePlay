@@ -9,8 +9,7 @@ import java.io.InputStream;
 import java.util.Enumeration;
 
 /**
- * A few system facilities. The images of the user are in {@link GazePlayDirectories#getImagesDirectory()} (the "files"
- * folder of each profile, with its subfolders, was removed on 3/11/2026).
+ * A few system facilities.
  * <p>
  * Created by schwab on 23/12/2016.
  */

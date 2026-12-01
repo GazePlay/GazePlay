@@ -178,7 +178,7 @@ public class GazePlayLauncher {
     private static void printStartupInfo() {
         final String versionInfo = VersionInfo.findVersionInfo();
 
-        log().info("GazePlay Learning");
+        log().info("GazePlayEmmanuel");
         log().info("Version : " + versionInfo);
         Utils.logSystemProperties();
         log().info("Max Memory: " + Runtime.getRuntime().maxMemory());

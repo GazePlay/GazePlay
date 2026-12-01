@@ -1,4 +1,28 @@
-# CLAUDE.md — GazePlay Learning (anciennement GazePlay)
+# CLAUDE.md — GazePlayEmmanuel (branche `projetEmmanuel`)
+
+## BRANCHE `projetEmmanuel` : PROJET ANNEXE GAZEPLAYEMMANUEL (à lire d'abord)
+
+- **Cette branche porte un projet annexe, GazePlayEmmanuel**, créé le 1/12/2026 depuis `addClaudeCode` (`284bd0982`).
+  Son suivi est dans **`docs/suivi/PROJET_EMMANUEL.md`** : décisions, ménage, suite.
+- **Isolation stricte (décision du mainteneur).** On ne travaille ici que sur le projet Emmanuel. Rien n'est reporté
+  sur `addClaudeCode` (la vraie version de GazePlay, GazePlay Learning) : pas de fusion, pas de cherry-pick, dans un
+  sens comme dans l'autre. Un push se fait sur `projetEmmanuel` seulement, et sur demande.
+- **Ce qui diffère de GazePlay Learning**, décrit plus bas, qui reste la base héritée :
+  - **Nom visible.** GazePlayEmmanuel (`gazeplay-emmanuel-*`), installeur `AppId=GazePlayEmmanuel` installé à côté de
+    GazePlay Learning.
+  - **Dossier.** `Documents\GazePlay_Emmanuel`, sans aucun déplacement de dossier.
+  - **Retirés.** Les jeux (refaits un à un, en commençant par Entraînement puis Suivre le chemin), GazePlay Eval,
+    l'écran Jeux/Évaluations, la page des profils (profil par défaut seul), Linux, macOS, ARM et la version sans JRE
+    (Windows x64 seulement).
+  - **Entrée.** Deux modes seulement, la souris ou l'oculomètre (par défaut). Avec l'oculomètre, le pointeur reste
+    toujours caché sur l'écran de jeu.
+  - **Public.** Des personnes âgées : rien d'enfantin, vouvoiement.
+- Les sections suivantes décrivent GazePlay Learning tel qu'hérité le 1/12/2026. Ce qui y parle des jeux, de GazePlay
+  Eval, des modes, des profils ou des autres plateformes ne vaut plus ici.
+
+---
+
+# Base héritée : GazePlay Learning (anciennement GazePlay)
 
 Contexte de travail pour Claude Code. Mis à jour le 27/11/2026 (branche `addClaudeCode` : thèmes des jeux et des
 évaluations, « Couleur de fond » retirée ; le 20/11 : formats de résultats réduits à v1 et v6). L'audit d'origine (20/10/2026, commit `4a035dd4f`) a été corrigé ici partout où le code a changé ;

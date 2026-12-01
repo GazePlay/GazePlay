@@ -1,5 +1,6 @@
 package net.gazeplay.gameslocator;
 
+import net.gazeplay.GameSpec;
 import net.gazeplay.GameSpecSource;
 import org.junit.jupiter.api.Test;
 
@@ -11,12 +12,27 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GameSpecSourceInstantiatorTest {
 
+    /**
+     * Two sources of the test itself: the games of the catalog were removed on 1/12/2026 (GazePlayEmmanuel), before
+     * the games of the project are written again.
+     */
+    public static class FirstSource implements GameSpecSource {
+        @Override
+        public GameSpec getGameSpec() {
+            return null;
+        }
+    }
+
+    public static class SecondSource implements GameSpecSource {
+        @Override
+        public GameSpec getGameSpec() {
+            return null;
+        }
+    }
+
     @Test
-    void shouldInstantiateFromListOfSources() throws ClassNotFoundException {
-        List<Class> classList = new ArrayList<>(List.of(
-            Class.forName("net.gazeplay.games.bubbles.BubblesGameSpecSource"),
-            Class.forName("net.gazeplay.games.order.OrderGameSpecSource")
-        ));
+    void shouldInstantiateFromListOfSources() {
+        List<Class> classList = new ArrayList<>(List.of(FirstSource.class, SecondSource.class));
 
         GameSpecSourceInstantiator instantiator = new GameSpecSourceInstantiator();
         List<GameSpecSource> result = instantiator.instantiateGameSpecSources(classList);

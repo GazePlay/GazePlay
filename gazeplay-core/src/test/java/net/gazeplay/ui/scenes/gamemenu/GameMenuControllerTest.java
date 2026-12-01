@@ -19,8 +19,6 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import java.util.List;
 
 import net.gazeplay.commons.gamevariants.DimensionGameVariant;
-import net.gazeplay.commons.gamevariants.GazeplayEvalGameVariant;
-import net.gazeplay.commons.gamevariants.GroupedGameVariant;
 import net.gazeplay.commons.gamevariants.IGameVariant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -80,15 +78,12 @@ class GameMenuControllerTest {
     }
 
     /**
-     * The window of the variants for several variants, and for a single one playing with the images of the user
-     * (Opinions, 2/11/2026: it says when there is no image and does not start the game without); a single other
-     * variant goes to the help or starts at once.
+     * The window of the variants for several variants only; a single variant goes to the help or starts at once (the
+     * images of the user were removed with the games, 1/12/2026).
      */
     @Test
-    void shouldShowTheVariantsOfASingleVariantPlayingWithTheImagesOfTheUser() {
-        IGameVariant mine = new GroupedGameVariant("G", "S", "MyImages", "Opinions");
+    void shouldShowTheVariantsOfSeveralVariantsOnly() {
         IGameVariant other = new DimensionGameVariant(2, 2);
-        assertTrue(GameMenuController.showsTheVariants(List.of(mine)));
         assertTrue(GameMenuController.showsTheVariants(List.of(other, new DimensionGameVariant(3, 3))));
         assertFalse(GameMenuController.showsTheVariants(List.of(other)));
         assertFalse(GameMenuController.showsTheVariants(List.of()));
@@ -124,21 +119,5 @@ class GameMenuControllerTest {
         assertEquals(ProcessBuilder.Redirect.INHERIT, withConsole.redirectOutput());
         assertEquals(ProcessBuilder.Redirect.INHERIT, withConsole.redirectError());
         assertEquals(ProcessBuilder.Redirect.INHERIT, withConsole.redirectInput());
-    }
-
-
-    /**
-     * The loading screen names the game, or the evaluation, starting (point A11 of 30/11/2026).
-     */
-    @Test
-    void shouldNameTheGameOrTheEvaluationOnTheLoadingScreen() {
-        Translator translator = org.mockito.Mockito.mock(Translator.class);
-        when(translator.translate("TrainSwitches")).thenReturn("Aiguillages");
-        assertEquals("Aiguillages", GameMenuController.loadingTitle(translator, "TrainSwitches", null));
-        assertEquals("Tests sons et vidéos", GameMenuController.loadingTitle(translator, "GazePlayEval",
-            new GazeplayEvalGameVariant("Tests sons et vidéos")));
-        assertTrue(GameMenuController.isEvaluation("GazePlayEval"));
-        assertTrue(GameMenuController.isEvaluation("GazePlayEvalTest"));
-        assertFalse(GameMenuController.isEvaluation("TrainSwitches"));
     }
 }

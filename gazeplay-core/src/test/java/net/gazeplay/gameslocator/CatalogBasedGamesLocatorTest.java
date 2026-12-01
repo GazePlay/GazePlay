@@ -1,16 +1,16 @@
 package net.gazeplay.gameslocator;
 
+import net.gazeplay.GameSpecSource;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The catalog of the games lists GazePlay Eval with the other games (the BERA edition, which listed the former
- * evaluations instead, was removed in October 2026), and GazePlay Eval Test (added on 28/10/2026 at the request of
- * the maintainer: the evaluation without form nor results), not the former test of the BERA evaluations.
+ * The catalog of the games: the *SpecSource classes of gazeplay-games, generated at the build. Empty since the games
+ * were removed on 1/12/2026 (GazePlayEmmanuel), until the games of the project are written again; GazePlay Eval is no
+ * longer in it.
  */
 class CatalogBasedGamesLocatorTest {
 
@@ -18,9 +18,7 @@ class CatalogBasedGamesLocatorTest {
     void shouldListTheGamesOfTheCatalog() {
         List<Class> games = new CatalogBasedGamesLocator().findGameSpecSourceClasses();
 
-        assertTrue(games.size() > 2);
-        assertEquals(List.of("GazeplayEvalGameSpecSource", "GazeplayEvalTestGameSpecSource"), games.stream()
-            .filter(game -> game.getName().contains("gazeplayEval")).map(Class::getSimpleName).sorted().toList(),
-            games.toString());
+        assertTrue(games.stream().noneMatch(game -> game.getName().contains("gazeplayEval")), games.toString());
+        games.forEach(game -> assertTrue(GameSpecSource.class.isAssignableFrom(game), game.getName()));
     }
 }

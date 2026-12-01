@@ -2,9 +2,8 @@ import java.security.DigestInputStream
 import java.security.MessageDigest
 
 // Java runtimes bundled with the distributions: Azul Zulu 25 (LTS, supported until 2033) with JavaFX. The code is
-// compiled for Java 25 against JavaFX libs.versions.javafx (21.x, the oldest API it supports, see docs/developpeur/BUILD.md): the no-JRE
-// distribution runs with Java 25 and JavaFX 21 or newer. Check lib/javafx.properties of a runtime for its JavaFX.
-// 64 bits only (Windows x64, Linux x64, Linux aarch64, macOS x64 and aarch64): the 32 bits builds were dropped in October 2026.
+// compiled for Java 25 against JavaFX libs.versions.javafx (21.x, the oldest API it supports, see docs/developpeur/BUILD.md).
+// Check lib/javafx.properties of a runtime for its JavaFX. Windows x64 only (GazePlayEmmanuel, 1/12/2026).
 ext.jreSource = 'https://cdn.azul.com/zulu/bin'
 ext.zuluVersion = '25.38.201'
 ext.jreVersion = '25.0.5.1'
@@ -19,10 +18,6 @@ ext.downloadLocation = new File(System.getProperty('user.home'), '.m2/repository
 // a version change can no longer reuse a previous download.
 ext.downloadChecksums = [
     'zulu25.38.201-ca-fx-jre25.0.5.1-win_x64.zip'          : '9d166109c293bc26a8cfd2f9a0d7014c4f70d75ff0da8896c48448a4bbf7e0c9',
-    'zulu25.38.201-ca-fx-jre25.0.5.1-linux_x64.tar.gz'     : 'd622ea92dacee3a919590df55f961fa8894e443502cf33e7a30575489bb9f82d',
-    'zulu25.38.201-ca-fx-jre25.0.5.1-macosx_x64.tar.gz'    : '95001330c54582cdcf501aeedb6f272fd470a8d353b72759f5aad2d195287bb6',
-    'zulu25.38.201-ca-fx-jre25.0.5.1-macosx_aarch64.tar.gz': 'e6ebf87eb766eb3a571979b71ee575db9eae7d8ef7923cd5b3045842aa0759af',
-    'zulu25.38.201-ca-fx-jre25.0.5.1-linux_aarch64.tar.gz' : 'ccdbab2ac4f692a0c51fa460cb9b39b30143f2505eb551dc137d6a21c597fabb',
 ]
 
 ext.verifyChecksum = { File file ->
@@ -45,11 +40,8 @@ ext.verifyChecksum = { File file ->
     }
 }
 
-apply from: "${rootDir}/gradle/jre/linux.gradle"
-apply from: "${rootDir}/gradle/jre/macos.gradle"
 apply from: "${rootDir}/gradle/jre/windows.gradle"
-apply from: "${rootDir}/gradle/jre/arm.gradle"
 
 task('downloadAndExtractJREs', group: 'custom jre') {
-    dependsOn downloadAndExtractLinuxJREwithLibavPlugin, downloadAndExtractWindowsJRE, downloadAndExtractMacosJRE, downloadAndExtractMacosAarch64JRE, downloadAndExtractARMJREwithLibavPlugin
+    dependsOn downloadAndExtractWindowsJRE
 }

@@ -11,11 +11,10 @@ dependencies {
         // commons-logging API provided by jcl-over-slf4j (duplicate classes otherwise)
         exclude group: 'commons-logging'
     }
+    // Windows x64 for the distribution; Linux x64 for the tests of the CI only (left out of the distribution, see
+    // build.gradle). No macOS nor ARM since 1/12/2026 (GazePlayEmmanuel: Windows only)
     runtimeOnly libs.jave.nativebin.win64
     runtimeOnly libs.jave.nativebin.linux64
-    runtimeOnly libs.jave.nativebin.osx64
-    runtimeOnly libs.jave.nativebin.osxm1
-    runtimeOnly libs.jave.nativebin.linux.arm64
     implementation libs.commons.io
     implementation libs.json
     implementation(libs.everit.json.schema) {

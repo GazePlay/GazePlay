@@ -27,10 +27,10 @@ public class CssUtil {
     static final String MENUS_STYLESHEET = "data/stylesheets/menus.css";
 
     /**
-     * What a JVM shows, and so its theme and its buttons (maintainer's decisions of 24/11/2026): the menus (theme of the
-     * menus), a game (theme and buttons of the games) or an evaluation (theme and buttons of the evaluations).
+     * What a JVM shows, and so its theme (maintainer's decisions of 24/11/2026): the menus (theme of the menus) or a game
+     * (theme of the games). GazePlay Eval and its own theme were removed on 1/12/2026 (GazePlayEmmanuel).
      */
-    public enum Process { MENUS, GAME, EVALUATION }
+    public enum Process { MENUS, GAME }
 
     private static volatile Process process = Process.MENUS;
 
@@ -39,14 +39,6 @@ public class CssUtil {
      */
     public static void useTheThemeOfTheGames() {
         process = Process.GAME;
-    }
-
-    /**
-     * Makes this JVM take the theme and the buttons of the evaluations (GazePlay Eval and Eval Test), before its first
-     * scene.
-     */
-    public static void useTheThemeOfTheEvaluations() {
-        process = Process.EVALUATION;
     }
 
     /**
@@ -64,7 +56,7 @@ public class CssUtil {
     }
 
     /**
-     * @return whether this JVM shows a game or an evaluation (not the menus): its own theme can be changed on its
+     * @return whether this JVM shows a game (not the menus): its own theme can be changed on its
      * screens (menu Esc of a game, statistics screen)
      */
     public static boolean usesTheThemeOfTheGames() {
@@ -72,35 +64,31 @@ public class CssUtil {
     }
 
     /**
-     * @return the setting of the theme of this JVM (true for dark): of the games, of the evaluations, or of the menus
+     * @return the setting of the theme of this JVM (true for dark): of the games, or of the menus
      */
     public static javafx.beans.property.BooleanProperty darkThemeProperty(final Configuration config) {
         return switch (process) {
             case GAME -> config.getGameDarkThemeEnabledProperty();
-            case EVALUATION -> config.getEvalDarkThemeEnabledProperty();
             case MENUS -> config.getDarkThemeEnabledProperty();
         };
     }
 
     /**
      * @return whether the scenes of this JVM are in the dark theme: the theme of the games in the JVM of a game, of the
-     * evaluations in that of an evaluation, of the menus elsewhere
+     * menus elsewhere
      */
     public static boolean isDarkTheme(final Configuration config) {
         return Boolean.TRUE.equals(switch (process) {
             case GAME -> config.isGameDarkThemeEnabled();
-            case EVALUATION -> config.isEvalDarkThemeEnabled();
             case MENUS -> config.isDarkThemeEnabled();
         });
     }
 
     /**
-     * @return whether the buttons of this JVM are dark: those of the evaluations in the JVM of an evaluation, of the
-     * games elsewhere
+     * @return whether the buttons of the games are dark
      */
     public static boolean isDarkButtons(final Configuration config) {
-        return Boolean.TRUE.equals(process == Process.EVALUATION ? config.isEvalDarkButtonsEnabled()
-            : config.isDarkButtonsEnabled());
+        return Boolean.TRUE.equals(config.isDarkButtonsEnabled());
     }
 
     /**

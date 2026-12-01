@@ -30,7 +30,6 @@ import net.gazeplay.components.CssUtil;
 import net.gazeplay.ui.menus.MenuDialog;
 import net.gazeplay.ui.menus.MenuIcon;
 import net.gazeplay.ui.menus.MenuStyle;
-import net.gazeplay.ui.scenes.configuration.UserImagesDialog;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -104,30 +103,6 @@ public class GameVariantDialog extends Stage {
      */
     @Getter
     private Button startButton;
-
-    /**
-     * The folder of the images of the user of each variant button playing with them (see {@link UserImagesVariant}).
-     */
-    private final Map<Button, String> userImageFolders = new HashMap<>();
-
-    /**
-     * Reviewed games (2/11/2026, maintainer's request): above "Start", shown when the variant chosen plays with the
-     * images of the user and there is none yet: the message saying so and a button adding images; "Start" stays
-     * disabled until there is one.
-     */
-    @Getter
-    private VBox userImagesBox;
-
-    @Getter
-    private Label userImagesMessage;
-
-    @Getter
-    private Button addImagesButton;
-
-    /**
-     * Height added to the window for the message about the images of the user.
-     */
-    private static final double USER_IMAGES_ROW_HEIGHT = 90;
 
     /**
      * @param primaryStage the window over which it opens, {@code gameSpec} the game whose variants are proposed, {@code
@@ -371,12 +346,7 @@ public class GameVariantDialog extends Stage {
 
             EventHandler<Event> event = mouseEvent -> {
                 close();
-                final String userImages = UserImagesVariant.folderOf(variant);
-                if (userImages != null && UserImagesVariant.images(userImages).isEmpty()) {
-                    userImagesErrorHandling(gazePlay, gameMenuController, gameSpec, root, variant, userImages);
-                } else {
-                    gameMenuController.chooseAndStartNewGameProcess(gazePlay, gameSpec, variant);
-                }
+                gameMenuController.chooseAndStartNewGameProcess(gazePlay, gameSpec, variant);
             };
             // A click, Enter or Space: starts the game, or chooses the variant (reviewed games)
             register(button, variant, () -> event.handle(null));
@@ -388,7 +358,7 @@ public class GameVariantDialog extends Stage {
             startButton.getStyleClass().addAll("gp-button", "gp-button-primary");
             startButton.setDefaultButton(true);
             startButton.setOnAction(e -> {
-                if (selectedButton != null && !lacksUserImages(selectedButton)) {
+                if (selectedButton != null) {
                     launches.get(selectedButton).run();
                 }
             });
@@ -402,24 +372,7 @@ public class GameVariantDialog extends Stage {
             balance.prefWidthProperty().bind(helpButton.widthProperty());
             bottom.setLeft(balance);
             bottom.setPadding(new Insets(8, 16, 0, 16));
-
-            // The message when the variant chosen has no image of the user yet, and the button adding them
-            userImagesMessage = new Label(translator.translate("NoUserImages"));
-            userImagesMessage.getStyleClass().add("gp-dialog-prompt");
-            userImagesMessage.setStyle("-fx-text-fill: -gp-danger;");
-            userImagesMessage.setWrapText(true);
-            userImagesMessage.setTextAlignment(TextAlignment.CENTER);
-            userImagesMessage.setMinHeight(Region.USE_PREF_SIZE);
-            addImagesButton = new Button(translator.translate("AddImages"), MenuIcon.ADD.create(22));
-            addImagesButton.getStyleClass().addAll("gp-button", "gp-button-secondary");
-            addImagesButton.setOnAction(e -> openUserImages(gazePlay, gameSpec));
-            userImagesBox = new VBox(8, userImagesMessage, addImagesButton);
-            userImagesBox.setAlignment(Pos.CENTER);
-            userImagesBox.setPadding(new Insets(12, 16, 0, 16));
-            sceneContentPane.setBottom(new VBox(userImagesBox, bottom));
-            if (!userImageFolders.isEmpty()) {
-                extraHeight += USER_IMAGES_ROW_HEIGHT;
-            }
+            sceneContentPane.setBottom(bottom);
 
             // The variant at the same place stays chosen when a switch shows other variants
             choicePanelScroller.contentProperty().addListener((observable, oldPane, newPane) -> {
@@ -450,10 +403,6 @@ public class GameVariantDialog extends Stage {
      */
     private void register(final Button button, final IGameVariant variant, final Runnable launch) {
         launches.put(button, launch);
-        final String userImages = UserImagesVariant.folderOf(variant);
-        if (userImages != null) {
-            userImageFolders.put(button, userImages);
-        }
         button.setOnAction(e -> {
             if (reviewed) {
                 select(button);
@@ -472,48 +421,6 @@ public class GameVariantDialog extends Stage {
         }
         selectedButton = button;
         button.getStyleClass().add("gp-variant-selected");
-        updateUserImages();
-    }
-
-    /**
-     * @return whether the variant of a button plays with the images of the user and there is none yet
-     */
-    private boolean lacksUserImages(final Button button) {
-        final String folder = userImageFolders.get(button);
-        return folder != null && UserImagesVariant.images(folder).isEmpty();
-    }
-
-    /**
-     * Shows the message about the images of the user if the variant chosen has none yet, and disables "Start" until
-     * there is one.
-     */
-    void updateUserImages() {
-        if (startButton == null || userImagesBox == null) {
-            return;
-        }
-        final boolean lacking = selectedButton != null && lacksUserImages(selectedButton);
-        userImagesBox.setVisible(lacking);
-        userImagesBox.setManaged(lacking);
-        startButton.setDisable(lacking);
-    }
-
-    /**
-     * Opens the window of the images of the user of the variant chosen, over this one; when it closes, the message
-     * and "Start" are updated.
-     */
-    private void openUserImages(final GazePlay gazePlay, final GameSpec gameSpec) {
-        final String folder = selectedButton == null ? null : userImageFolders.get(selectedButton);
-        if (folder == null) {
-            return;
-        }
-        final Parent ownRoot = getScene().getRoot();
-        ownRoot.setEffect(new BoxBlur());
-        ownRoot.setDisable(true);
-        final UserImagesDialog dialog = new UserImagesDialog(this, ownRoot, gazePlay.getTranslator(), folder,
-            gazePlay.getTranslator().translate(gameSpec.getGameSummary().getNameCode()), this::updateUserImages);
-        dialog.addEventHandler(WindowEvent.WINDOW_HIDDEN, event -> updateUserImages());
-        dialog.show();
-        dialog.toFront();
     }
 
     /**
@@ -565,12 +472,7 @@ public class GameVariantDialog extends Stage {
             final Button button = variantButton(variant.getLabel(translator), primaryStage);
             register(button, variant, () -> {
                 close();
-                final String userImages = UserImagesVariant.folderOf(variant);
-                if (userImages != null && UserImagesVariant.images(userImages).isEmpty()) {
-                    userImagesErrorHandling(gazePlay, gameMenuController, gameSpec, root, variant, userImages);
-                } else {
-                    gameMenuController.chooseAndStartNewGameProcess(gazePlay, gameSpec, variant);
-                }
+                gameMenuController.chooseAndStartNewGameProcess(gazePlay, gameSpec, variant);
             });
             panes.computeIfAbsent(String.join("|", values), key -> createFlowPane()).getChildren().add(button);
         }
@@ -737,21 +639,6 @@ public class GameVariantDialog extends Stage {
         button.setMaxWidth(primaryStage.getWidth() / 8);
         button.setMaxHeight(primaryStage.getHeight() / 8);
         return button;
-    }
-
-    /**
-     * Asks for the images of the user of a variant playing with them, when it has none, before starting it.
-     */
-    private void userImagesErrorHandling(GazePlay gazePlay, GameMenuController gameMenuController, GameSpec gameSpec,
-                                         Parent root, IGameVariant variant, String folder) {
-        // The menu stays blurred and disabled behind this window, until it closes
-        root.setEffect(new BoxBlur());
-        root.setDisable(true);
-        final UserImagesDialog dialog = new UserImagesDialog(gazePlay.getPrimaryStage(), root, gazePlay.getTranslator(),
-            folder, gazePlay.getTranslator().translate(gameSpec.getGameSummary().getNameCode()),
-            () -> gameMenuController.chooseAndStartNewGameProcess(gazePlay, gameSpec, variant));
-        dialog.show();
-        dialog.toFront();
     }
 
     /**

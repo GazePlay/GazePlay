@@ -19,23 +19,19 @@ import net.gazeplay.commons.gamevariants.IGameVariant;
 import net.gazeplay.commons.gamevariants.generators.NoVariantGenerator;
 import net.gazeplay.commons.random.ReplayablePseudoRandom;
 import net.gazeplay.commons.ui.Translator;
-import net.gazeplay.commons.utils.games.GazePlayDirectories;
 import net.gazeplay.components.CssUtil;
 import net.gazeplay.gameslocator.GamesLocator;
 import net.gazeplay.ui.scenes.gamemenu.GameMenuController;
 import net.gazeplay.ui.scenes.gamemenu.GameVariantDialog;
-import net.gazeplay.ui.scenes.userselect.User;
-import net.gazeplay.ui.scenes.userselect.UserProfileContext;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
 /**
- * The JavaFX application. Without options it shows the choice of the mode (games or evaluations), then the user
- * selection page; the command line options (see {@link MainCommand}) can select the profile (the menu of the games is
- * then shown, as before the modes), start a game directly (with its variant, or show its variants), or replay a
- * replayData.json file. A game started from the menu runs in its own JVM, started this way.
+ * The JavaFX application of GazePlayEmmanuel. Without a game in the command line it shows the menu of the games, with
+ * the default profile, the only one (no profile page since 1/12/2026); the command line options (see
+ * {@link MainCommand}) can start a game directly (with its variant, or show its variants), or replay a replayData.json
+ * file. --user and --default-user are still accepted, and both give the default profile. A game started from the menu runs in its own JVM, started this way.
  */
 @Slf4j
 public class GazePlayFxApp extends Application {
@@ -74,44 +70,13 @@ public class GazePlayFxApp extends Application {
 
         boolean displayStageAtTheEnd = true;
 
-        boolean showUserSelectPage = true;
-        if (options != null) {
-            final UserSelectionOptions userSelectionOptions = options.getUserSelectionOptions();
-            if (userSelectionOptions != null) {
-                if (userSelectionOptions.getUserid() != null) {
-                    showUserSelectPage = false;
-
-                    final User user = new User(userSelectionOptions.getUserid());
-
-                    if (!UserProfileContext.findAllUsersProfiles().contains(user.getName())) {
-
-                        ActiveConfigurationContext.switchToUser(user.getName());
-                        final Configuration conf = ActiveConfigurationContext.getInstance();
-                        final File userDirectory = GazePlayDirectories.getUserProfileDirectory(user.getName());
-                        final boolean userDirectoryCreated = userDirectory.mkdirs();
-                        log.debug("userDirectoryCreated = {}", userDirectoryCreated);
-
-                        conf.setUserName(user.getName());
-
-                    } else {
-                        ActiveConfigurationContext.switchToUser(userSelectionOptions.getUserid());
-                    }
-
-
-                }
-                if (userSelectionOptions.isDefaultUser()) {
-                    showUserSelectPage = false;
-                    ActiveConfigurationContext.switchToDefaultUser();
-                }
-            }
-        }
-        log.info("showUserSelectPage = {}", showUserSelectPage);
-        if (takesTheThemeOfTheGames(options)) {
+        // One profile only, the default one (GazePlayEmmanuel, 1/12/2026)
+        ActiveConfigurationContext.switchToDefaultUser();
+        final boolean showMenu = !startsAGame(options);
+        log.info("showMenu = {}", showMenu);
+        if (startsAGame(options)) {
             // The theme and the buttons of the games, apart from those of the menus (24/11/2026), before the first scene
             CssUtil.useTheThemeOfTheGames();
-        } else if (startsAnEvaluation(options)) {
-            // Those of the evaluations, apart from those of the games (24/11/2026)
-            CssUtil.useTheThemeOfTheEvaluations();
         }
 
         final Scene primaryScene;
@@ -138,9 +103,8 @@ public class GazePlayFxApp extends Application {
         gazePlay.setPrimaryScene(primaryScene);
         gazePlay.setPrimaryStage(primaryStage);
 
-        if (showUserSelectPage) {
-            // The choice of the mode (games or evaluations), then the profile page
-            gazePlay.goToModePage();
+        if (showMenu) {
+            gazePlay.goToMenu();
         } else {
             log.info("options = {}", options);
             final GameSelectionOptions gameSelectionOptions = options.getGameSelectionOptions();
@@ -250,7 +214,7 @@ public class GazePlayFxApp extends Application {
 
     /**
      * @return whether a game has no variant to choose: as in the menu ({@code GameMenuController.onGameSelection}), it
-     * is then started without variant (e.g. GazePlay Eval with no imported evaluation), instead of an empty choice
+     * is then started without variant, instead of an empty choice
      */
     static boolean hasNoVariant(final GameSpec gameSpec) {
         return gameSpec.getGameVariantGenerator() instanceof NoVariantGenerator
@@ -284,7 +248,7 @@ public class GazePlayFxApp extends Application {
      * Sets the title and the icon of the window.
      */
     private void configurePrimaryStage(final Stage primaryStage) {
-        primaryStage.setTitle("GazePlay Learning");
+        primaryStage.setTitle("GazePlayEmmanuel");
         // No "Press Esc to exit full screen" message in the middle of the screen when the full screen starts (seen
         // by the participant at the start of an evaluation)
         primaryStage.setFullScreenExitHint("");
@@ -309,34 +273,6 @@ public class GazePlayFxApp extends Application {
         }
         final GameSelectionOptions game = options.getGameSelectionOptions();
         return game.getGameNameCode() != null || game.isRandomGame();
-    }
-
-    /**
-     * The evaluations (GazePlay Eval and Eval Test): their own theme and buttons (maintainer's decision of 24/11/2026).
-     */
-    static final java.util.Set<String> EVALUATIONS = java.util.Set.of("GazePlayEval", "GazePlayEvalTest");
-
-    /**
-     * @return whether this JVM is that of an evaluation: it takes the theme and the buttons of the evaluations
-     */
-    static boolean startsAnEvaluation(final ReusableOptions options) {
-        if (!startsAGame(options)) {
-            return false;
-        }
-        final String game = options.getGameSelectionOptions().getGameNameCode();
-        return game != null && EVALUATIONS.contains(game);
-    }
-
-    /**
-     * @return whether this JVM is that of a game other than an evaluation: it takes the theme of the games
-     */
-    static boolean takesTheThemeOfTheGames(final ReusableOptions options) {
-        if (!startsAGame(options)) {
-            return false;
-        }
-        // A game drawn at random (--random) has no name here: never an evaluation (Set.of refuses null)
-        final String game = options.getGameSelectionOptions().getGameNameCode();
-        return game == null || !EVALUATIONS.contains(game);
     }
 
     /**

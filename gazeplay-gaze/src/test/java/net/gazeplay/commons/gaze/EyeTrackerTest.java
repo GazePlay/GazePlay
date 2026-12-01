@@ -9,8 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EyeTrackerTest {
 
     /**
-     * Which inputs play the games: the mouse only, the gaze only, or both (decision of the maintainer, October 2026:
-     * with "tobii", the mouse used to fill the progress indicators too).
+     * Which input plays the games: the mouse or the gaze, never both (GazePlayEmmanuel, 1/12/2026).
      */
     @Test
     void shouldTellWhichInputsPlayTheGames() {
@@ -19,15 +18,14 @@ class EyeTrackerTest {
 
         assertFalse(EyeTracker.tobii.acceptsMouse());
         assertTrue(EyeTracker.tobii.usesGaze());
-
-        assertTrue(EyeTracker.tobii_and_mouse.acceptsMouse());
-        assertTrue(EyeTracker.tobii_and_mouse.usesGaze());
+        assertEquals(2, EyeTracker.values().length);
     }
 
     @Test
     void shouldReadAnUnknownSettingAsTheMouse() {
         assertEquals(EyeTracker.tobii, EyeTracker.fromConfigValue("tobii"));
-        assertEquals(EyeTracker.tobii_and_mouse, EyeTracker.fromConfigValue("tobii_and_mouse"));
+        // The former gaze and mouse together: the gaze only
+        assertEquals(EyeTracker.tobii, EyeTracker.fromConfigValue("tobii_and_mouse"));
         assertEquals(EyeTracker.mouse_control, EyeTracker.fromConfigValue("eyetribe"));
         assertEquals(EyeTracker.mouse_control, EyeTracker.fromConfigValue(null));
     }

@@ -108,7 +108,7 @@ public class ReplayingGameFromJson {
                 }
             }
             return new String[]{"EggGame", "GroupedGameVariant:EggGame:EggMyImages:EggSteps" + steps + ":"
-                + net.gazeplay.commons.gamevariants.UserImagesVariant.IMAGES};
+                + "images"};
         }
         if (FORMER_HORSES_SIMPLIFIED.equals(nameCode)) {
             return new String[]{"Horses", "EnumGameVariant:net.gazeplay.games.horses.HorsesVariant:SIMPLIFIED_PLAYERS_2"};

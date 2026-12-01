@@ -1,0 +1,123 @@
+# Projet Emmanuel (GazePlayEmmanuel)
+
+Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, créée le 1/12/2026 depuis `addClaudeCode`
+(commit `284bd0982`).
+
+## Règles du projet (décisions du mainteneur du 1/12/2026)
+
+- **Projet annexe, isolé.** Tout ce qui le concerne reste sur `projetEmmanuel`. Rien n'est reporté sur
+  `addClaudeCode`, qui porte la vraie version de GazePlay (GazePlay Learning 2.0) : pas de fusion, pas de
+  cherry-pick, dans un sens comme dans l'autre.
+- **But.** Refaire le projet de la branche `emmanuel` (15 commits de 2024, voir plus bas) sur la version modernisée de
+  GazePlay.
+- **Public.** Des personnes âgées : rien d'enfantin (pas de Biboule), et des textes au vouvoiement.
+- **Méthode.** Celle de GazePlay Learning :
+  - un point à la fois ;
+  - le mainteneur vérifie ;
+  - commit et push seulement sur sa demande ;
+  - en local, seulement les tests ciblés ; le build complet est fait par la CI.
+
+## Ce que faisait la branche `emmanuel` (2024)
+
+- **Une édition `--emmanuel` de GazePlay.** Le script `gazeplay-emmanuel-windows.bat` l'activait, et GazePlay
+  l'enregistrait dans `argsGazeplay.txt`. Le catalogue `emmanuel-catalog.txt` était fait à part, et il y avait un
+  installeur à part (`setupEmmanuel.iss.skel`).
+- **Un module `gazeplay-emmanuel`.** Il contenait des copies modifiées de jeux : Suivre le chemin (`FollowEmmanuel`,
+  niveaux 1 à 3), Où est le drapeau ?, Entraînement (`TrainingEmmanuel`), Trouvez l'intrus et Embouteillage (retiré du
+  catalogue en juillet 2024).
+- **Des règles en image.** Une image PNG plein écran, puis la touche Entrée pour commencer ; le regard n'était pris en
+  compte qu'au bout de 3 s.
+- **Les résultats.** `SaveData` écrivait un `.xlsx` par partie dans `C:\Users\<nom>\Documents\Gazeplay\Emmanuel\<jeu>\`.
+  Il contenait la durée, le nombre de tableaux, les erreurs, et les « mouvements » à la souris et à l'oculomètre. Ces
+  mouvements étaient en fait le nombre de points de fixation de `Stats`.
+- **Entraînement.**
+  - Étape 1 : fixer une clé au centre jusqu'à ce que l'anneau soit plein.
+  - Étape 2 : la clé suit le regard dans un couloir droit, jusqu'au rubis.
+  - Étape 3 : pareil, avec un détour en U autour d'un mur.
+
+## 1. Le grand ménage (1/12/2026)
+
+**Retiré :**
+
+- **Tous les jeux** de `gazeplay-games`, avec leurs images, leurs sons (les voix Piper comprises), leurs tests et leurs
+  aides. Le module reste, vide : les jeux du projet y seront écrits. Ses tests ne doivent pas échouer faute de tests
+  (`failOnNoDiscoveredTests = false`, en attendant).
+- **GazePlay Eval.** Le lecteur, l'import, les menus des évaluations, les réglages `EVAL_*` et
+  `DELAY_BEFORE_SELECTION_TIME` (gardés dans les fichiers, plus lus), le thème et les boutons des évaluations, les aides
+  `eval-*`, et JavaCV/FFmpeg (qui ne servaient qu'aux vidéos d'Eval).
+- **Ce qui ne servait qu'aux jeux.** « Où est-ce ? » (fenêtres et dossier `ou-est-ce`), les images de l'utilisateur
+  (`images`, `coloriages`, `dessins`, `UserImagesVariant`, `UserImagesDialog`), les dés, les portraits, et les réglages
+  du Coloriage.
+- **L'écran « Jeux / Évaluations »** (`AppMode`, `ModeSelectionContext`) et **la page des profils** (`UserProfileContext`).
+  Il n'y a plus que le profil par défaut ; `--user` et `--default-user` sont toujours acceptés et donnent tous les deux
+  ce profil. Le bouton « Déconnexion » du menu est retiré.
+- **Les distributions Linux x64, ARM, macOS (Intel et Apple Silicon) et sans JRE.** Leurs scripts, le téléchargement de
+  leurs runtimes, les binaires FFmpeg de JAVE pour macOS et ARM, et les jobs `package-linux` et `package-macos` de la
+  CI.
+
+**Changé :**
+
+- **Le nom visible : GazePlayEmmanuel.** Il apparaît dans le titre de la fenêtre, la version du menu, l'archive
+  `gazeplay-emmanuel-windows-x64-*.zip`, le script `gazeplay-emmanuel-windows.bat` et l'installeur.
+- **L'installeur a son propre `AppId=GazePlayEmmanuel`** et s'installe dans `Program Files\GazePlayEmmanuel`. Il ne
+  propose de désinstaller qu'une ancienne version de GazePlayEmmanuel : GazePlay Learning et l'ancien GazePlay ne sont
+  jamais touchés.
+- **Le dossier des données : `Documents\GazePlay_Emmanuel`.** Il contient les réglages, les journaux et les statistiques.
+  Rien n'y est jamais déplacé : l'ancien `~/GazePlay` reste à GazePlay et à GazePlay Learning, et le déplacement fait
+  par GazePlay Learning (`GazePlayFolderMigration`) est retiré.
+- **Le démarrage.** Après l'écran de chargement, le menu des jeux s'ouvre directement (`GazePlay.goToMenu`), au
+  vouvoiement.
+- **Deux modes d'entrée seulement : la souris ou l'oculomètre, jamais les deux.**
+  - L'oculomètre est le mode par défaut.
+  - L'ancienne valeur `tobii_and_mouse` est lue comme l'oculomètre.
+  - Avec l'oculomètre, le pointeur de la souris reste toujours caché sur l'écran de jeu, même quand la souris bouge. Il
+    redevient visible dans le menu Échap, l'écran des statistiques et les menus (`GameCursor`).
+- **La CI.** La compilation, SpotBugs et les tests restent sous Linux : ils ne dépendent pas du système. La distribution
+  Windows est construite et lancée (le menu seulement, tant qu'il n'y a pas de jeu). Le job `all-games` est ignoré tant
+  que le catalogue est vide.
+
+**Gardé :** tous les réglages qui ont encore un sens, notamment :
+
+- le délai avant de pouvoir sélectionner (`GAME_START_DELAY`) et la durée de fixation ;
+- les thèmes du menu et des jeux, et les boutons clairs ou sombres ;
+- les volumes, l'anneau (épaisseur et couleur), la vitesse et la taille des éléments ;
+- les cartes de chaleur, les zones d'intérêt, la vidéo ;
+- le menu Échap des parties, l'écran des statistiques et le rejeu.
+
+**Vérifié en local :**
+
+- la compilation et SpotBugs ;
+- les tests ciblés de ce qui a changé, dans les modules gaze, commons, games-commons, games et core (179 tests dans core,
+  tous verts après correction) ;
+- le `smokeTest` : lancement réel, menu sans erreur, dossier `GazePlay_Emmanuel`, ancien `~/GazePlay` laissé tel quel.
+
+**Restes à revoir plus tard** (rien de visible ou de cassé pour l'instant) :
+
+- **Ce qui est enfantin ou à refaire, à reprendre avec la maquette graphique** : la Biboule de l'écran de chargement
+  (`SplashView`, `LoadingContext`, image `splash.png`) et le logo « GazePlay Learning » (`gazeplay-learning-top-logo.png`,
+  icône).
+- **Le code propre aux anciens jeux qui reste dans le code commun** : les cas particuliers de `GameVariantDialog`
+  (Horses, Memory, Dés…), la liste des jeux rejouables de `ReplayingGameFromJson`, les scores d'Eval de `Stats`, et des
+  textes de `multilinguism.csv` qui ne sont plus utilisés.
+- **Le reste de la documentation** : README, `docs/utilisateur` (listes des jeux de GazePlay Learning) et `release.yml`
+  (publication manuelle, encore aux noms de GazePlay Learning).
+
+## 2. Suite prévue
+
+1. **La maquette graphique d'Entraînement**, à faire valider : sobre et contrastée, pour des personnes âgées.
+2. **Entraînement**, avec les mêmes 3 étapes qu'avant. Aux étapes 2 et 3, il faut d'abord sélectionner la clé par
+   fixation, comme à l'étape 1.
+   - Le jeu se lance directement sur la consigne de l'étape 1. C'est un texte, comme les consignes de GazePlay Eval
+     (placeholder en attendant les textes du mainteneur).
+   - Chaque étape finit sur « Bravo, vous avez terminé l'étape x ».
+   - On passe chaque écran avec **Espace**, et seulement par l'examinateur.
+   - À la fin : « Bravo, vous avez terminé tout l'entraînement », puis l'écran des statistiques.
+   - Il n'y a pas d'erreur dans Entraînement (les autres jeux en compteront), pas de limite de temps, pas de voix.
+3. **Les fichiers de sortie, comme ceux de GazePlay Eval**, sans formulaire du participant :
+   - un dossier par passation, `Documents\GazePlay_Emmanuel\resultats\<date>\<date_heure>_Entrainement\` ;
+   - `session.json`, `resultats.csv` et `.xlsx`, `evenements.csv`, `echantillons.csv`, `heatmaps` et la vidéo si elle est
+     activée ;
+   - `formatVersion` 1. En passation, seul le regard compte ; en mode souris, les fichiers sont écrits avec la souris
+     comme source.
+   - Le client dira ensuite ce qu'il garde.
+4. **Suivre le chemin.**

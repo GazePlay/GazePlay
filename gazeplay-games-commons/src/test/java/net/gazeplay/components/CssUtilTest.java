@@ -93,29 +93,6 @@ class CssUtilTest {
     }
 
     /**
-     * The theme and the buttons of the evaluations, apart from those of the games and of the menus (24/11/2026).
-     */
-    @Test
-    void shouldTakeTheThemeAndTheButtonsOfTheEvaluationsInTheJvmOfAnEvaluation() throws Exception {
-        Configuration config = config("builtin:GREEN", false);
-        when(config.isGameDarkThemeEnabled()).thenReturn(false);
-        when(config.isEvalDarkThemeEnabled()).thenReturn(true);
-        when(config.isDarkButtonsEnabled()).thenReturn(false);
-        when(config.isEvalDarkButtonsEnabled()).thenReturn(true);
-        try {
-            CssUtil.useTheThemeOfTheEvaluations();
-            assertEquals(true, CssUtil.isDarkTheme(config));
-            assertEquals(true, CssUtil.isDarkButtons(config));
-            assertEquals(Color.web("#2A221C"), colorOf(config, "-gp-button"));
-            CssUtil.useTheThemeOfTheGames();
-            assertEquals(false, CssUtil.isDarkTheme(config));
-            assertEquals(false, CssUtil.isDarkButtons(config));
-        } finally {
-            CssUtil.useTheThemeOfTheMenus();
-        }
-    }
-
-    /**
      * @return the color of a region filled with -gp-accent, once the stylesheets of the settings are applied
      */
     private static Color accentOf(String cssFile, boolean dark) throws Exception {

@@ -7,8 +7,9 @@ import java.util.Locale;
 import java.util.Properties;
 
 /**
- * Locations of the files of GazePlay: the GazePlay folder (Documents\GazePlay_Learning) and its subfolders, for the
- * default profile and for each user profile (profiles/&lt;user&gt;/...).
+ * Locations of the files of GazePlayEmmanuel: its folder (Documents\GazePlay_Emmanuel) and its subfolders, for the
+ * default profile, the only one since 1/12/2026 (the methods of the other profiles, profiles/&lt;user&gt;/..., are
+ * kept but unused).
  */
 public class GazePlayDirectories {
 
@@ -20,14 +21,14 @@ public class GazePlayDirectories {
     public static final String GAZEPLAY_FOLDER_PROPERTY = "gazeplay.folder";
 
     /**
-     * Name of the GazePlay folder in Documents (decision of the maintainer). Different from "Gazeplay", the folder of
-     * Documents where old versions wrote their edition file, which is left as it is.
+     * Name of the folder of GazePlayEmmanuel in Documents (decision of the maintainer of 1/12/2026): apart from the
+     * folder of GazePlay Learning (GazePlay_Learning), so that both can be installed on the same computer without
+     * sharing their settings nor their results.
      */
-    public static final String DOCUMENTS_FOLDER_NAME = "GazePlay_Learning";
+    public static final String DOCUMENTS_FOLDER_NAME = "GazePlay_Emmanuel";
 
     /**
-     * System property replacing the Documents folder, for the tests (move of the GazePlay folder, results of GazePlay
-     * Eval): the one of Windows does not depend on user.home.
+     * System property replacing the Documents folder, for the tests: the one of Windows does not depend on user.home.
      */
     public static final String DOCUMENTS_FOLDER_PROPERTY = "gazeplay.documents";
 
@@ -35,11 +36,10 @@ public class GazePlayDirectories {
 
     private static File resolvedGazePlayFolder;
 
-    private static List<String> resolutionMessages = List.of();
-
     /**
-     * @return Directory for GazePlay: a folder called GazePlay_Learning in the Documents folder of the user. It used to
-     *   be ~/GazePlay: a folder found there is moved at the first call (see {@link GazePlayFolderMigration})
+     * @return the folder of GazePlayEmmanuel: GazePlay_Emmanuel in the Documents folder of the user, in the home
+     *   directory if there is no Documents folder. Nothing is ever moved into it: the former ~/GazePlay belongs to
+     *   GazePlay and GazePlay Learning (the move of GazePlay Learning, GazePlayFolderMigration, removed on 1/12/2026)
      */
     public static File getGazePlayFolder() {
         final String folder = System.getProperty(GAZEPLAY_FOLDER_PROPERTY);
@@ -48,35 +48,26 @@ public class GazePlayDirectories {
         }
         synchronized (LOCK) {
             if (resolvedGazePlayFolder == null) {
-                final GazePlayFolderMigration.Result result =
-                    GazePlayFolderMigration.resolve(getLegacyGazePlayFolder(), getDocumentsGazePlayFolder());
-                resolvedGazePlayFolder = result.folder();
-                resolutionMessages = List.copyOf(result.messages());
+                final File documents = getDocumentsGazePlayFolder();
+                resolvedGazePlayFolder = documents != null ? documents
+                    : new File(System.getProperty("user.home"), DOCUMENTS_FOLDER_NAME);
             }
             return resolvedGazePlayFolder;
         }
     }
 
     /**
-     * Finds the GazePlay folder, moving it from its former location if needed, and gives it to the logging
-     * configuration and to the JVMs of the games ({@link #GAZEPLAY_FOLDER_PROPERTY}). To be called before anything is
-     * logged: the log file is in that folder.
+     * Finds the folder of GazePlayEmmanuel and gives it to the logging configuration and to the JVMs of the games
+     * ({@link #GAZEPLAY_FOLDER_PROPERTY}). To be called before anything is logged: the log file is in that folder.
      *
-     * @return what was done to find the folder, to be logged
+     * @return what was done to find the folder, to be logged (nothing since the move was removed)
      */
     public static List<String> initGazePlayFolder() {
         final File folder = getGazePlayFolder();
         synchronized (LOCK) {
             System.setProperty(GAZEPLAY_FOLDER_PROPERTY, folder.getAbsolutePath());
-            return resolutionMessages;
+            return List.of();
         }
-    }
-
-    /**
-     * @return the former location of the GazePlay folder, in the home directory
-     */
-    public static File getLegacyGazePlayFolder() {
-        return new File(System.getProperty("user.home"), "GazePlay");
     }
 
     /**
@@ -86,21 +77,6 @@ public class GazePlayDirectories {
         final File documents = getDocumentsFolder();
         return documents == null ? null : new File(documents, DOCUMENTS_FOLDER_NAME);
     }
-
-    /**
-     * @return the folder of the results of the evaluations of GazePlay Eval: GazePlayLearning_Eval in the Documents
-     *   folder of the user (decision of the maintainer), in the home directory if there is no Documents folder
-     */
-    public static File getEvaluationResultsFolder() {
-        final File documents = getDocumentsFolder();
-        return new File(documents == null ? new File(System.getProperty("user.home")) : documents,
-            EVALUATION_RESULTS_FOLDER_NAME);
-    }
-
-    /**
-     * Name of the folder of the results of the evaluations, in Documents.
-     */
-    public static final String EVALUATION_RESULTS_FOLDER_NAME = "GazePlayLearning_Eval";
 
     /**
      * @return the Documents folder of the user (the one known to Windows, also when it is moved, else ~/Documents),
@@ -123,72 +99,6 @@ public class GazePlayDirectories {
             documents = new File(System.getProperty("user.home"), "Documents");
         }
         return documents.isDirectory() ? documents : null;
-    }
-
-    /**
-     * Rewrites the paths of settings that were in the former location of the GazePlay folder, now moved.
-     */
-    public static void relocateMovedPaths(final Properties properties) {
-        GazePlayFolderMigration.relocatePaths(properties, getLegacyGazePlayFolder(), getGazePlayFolder());
-    }
-
-    /**
-     * Name of the folder of the images of the user, in the GazePlay folder.
-     */
-    public static final String IMAGES_FOLDER = "images";
-
-    /**
-     * Name of the folder of the drawings to color of the user (Coloring), in the GazePlay folder.
-     */
-    public static final String COLORING_FOLDER = "coloriages";
-
-    /**
-     * @return the folder of the images of the user, one for all the games and all the profiles, as the evaluations
-     * (maintainer's decision of 3/11/2026: the user gives an image once for all the games; it replaces the "files"
-     * folder of each profile, with its subfolders by game or by kind, e.g. images/portraits); created if missing
-     */
-    public static File getImagesDirectory() {
-        return createdFolder(new File(getGazePlayFolder(), IMAGES_FOLDER));
-    }
-
-    /**
-     * @return the folder of the drawings to color of the user (black outlines on white, cut into zones: not the
-     * photos of the images folder; maintainer's decision of 3/11/2026); created if missing
-     */
-    public static File getColoringDirectory() {
-        return createdFolder(new File(getGazePlayFolder(), COLORING_FOLDER));
-    }
-
-    /**
-     * Name of the folder of the drawings made in "Gribouille" and kept by the user, in the GazePlay folder.
-     */
-    public static final String DRAWINGS_FOLDER = "dessins";
-
-    /**
-     * @return the folder of the drawings kept in "Gribouille" (maintainer's decision of 12/11/2026), next to the images
-     * of the user; created if missing
-     */
-    public static File getDrawingsDirectory() {
-        return createdFolder(new File(getGazePlayFolder(), DRAWINGS_FOLDER));
-    }
-
-    /**
-     * @return the folder of the games made by the user for "Where is it?" (25/11/2026), shared by all the profiles as
-     * the evaluations
-     */
-    public static File getWhereIsItFolder() {
-        return new File(getGazePlayFolder(), "ou-est-ce");
-    }
-
-    /**
-     * Creates a folder if missing (no log: this class is used by the launcher before the logs are set up; a folder
-     * that cannot be created shows as empty).
-     */
-    private static File createdFolder(final File folder) {
-        if (!folder.isDirectory()) {
-            folder.mkdirs();
-        }
-        return folder;
     }
 
     /**
@@ -249,13 +159,6 @@ public class GazePlayDirectories {
 
     public static File getStatsFolder() {
         return new File(getGazePlayFolder(), "statistics");
-    }
-
-    /**
-     * @return the folder of the evaluations imported from the GazePlay Eval website, shared by all the profiles
-     */
-    public static File getEvaluationsFolder() {
-        return new File(getGazePlayFolder(), "evaluations");
     }
 
     /**

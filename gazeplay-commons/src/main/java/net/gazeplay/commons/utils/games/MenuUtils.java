@@ -14,11 +14,11 @@ import java.util.Optional;
 public class MenuUtils {
 
     /**
-     * @return the name and version of the application, e.g. "GazePlay Learning 1.11.10"
+     * @return the name and version of the application, e.g. "GazePlayEmmanuel 1.11.10"
      */
     public static String versionText() {
         Optional<String> versionNumber = VersionInfo.findVersionInfo(VersionInfo.artifactId);
-        return versionNumber.map(value -> "GazePlay Learning " + value).orElse("GazePlay Learning unreleased version");
+        return versionNumber.map(value -> "GazePlayEmmanuel " + value).orElse("GazePlayEmmanuel unreleased version");
     }
 
     /**

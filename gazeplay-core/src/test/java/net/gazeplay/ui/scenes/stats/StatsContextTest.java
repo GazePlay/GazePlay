@@ -90,7 +90,7 @@ class StatsContextTest {
         when(mockStats.getFixationSequence()).thenReturn(new ArrayList<>(List.of(new LinkedList<>(),
             new LinkedList<>())));
         config = mock(Configuration.class);
-        when(config.getEyeTracker()).thenReturn(EyeTracker.tobii_and_mouse.name());
+        when(config.getEyeTracker()).thenReturn(EyeTracker.tobii.name());
         when(config.isFixationSequenceDisabled()).thenReturn(false);
         when(config.isAreaOfInterestDisabled()).thenReturn(true);
         when(config.getUserName()).thenReturn("Léa");
@@ -477,7 +477,6 @@ class StatsContextTest {
     void shouldOfferOnlyTheImagesOfTheInputsUsed() {
         assertEquals(List.of("Mouse"), StatsContext.metricsShown(EyeTracker.mouse_control));
         assertEquals(List.of("Gaze"), StatsContext.metricsShown(EyeTracker.tobii));
-        assertEquals(List.of("Mouse", "Gaze", "MouseAndGaze"), StatsContext.metricsShown(EyeTracker.tobii_and_mouse));
     }
 
     @Test

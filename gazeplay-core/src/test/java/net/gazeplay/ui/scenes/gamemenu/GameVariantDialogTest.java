@@ -73,7 +73,7 @@ class GameVariantDialogTest {
         Set<IGameVariant> variants = new LinkedHashSet<>(List.of(first, second));
         when(generator.getVariants()).thenReturn(variants);
         when(generator.getVariantChooseText()).thenReturn("Choose");
-        gameSpec = new GameSpec(GameSummary.builder().nameCode("WhereIsTheNumber").gameThumbnail("whereIsTheNumber")
+        gameSpec = new GameSpec(GameSummary.builder().nameCode("ReviewedGame").gameThumbnail("whereIsTheNumber")
             .build(), generator, mock(IGameLauncher.class));
     }
 
@@ -88,7 +88,7 @@ class GameVariantDialogTest {
         List<Button> buttons = WaitForAsyncUtils.asyncFx(() -> dialog.getScene().getRoot().lookupAll(".gp-variant")
             .stream().map(Button.class::cast).toList()).get();
         assertEquals(2, buttons.size());
-        // A reviewed game (Where Is The Number): the variant is chosen, then started by "Start"
+        // A reviewed game (ReviewedGame, with a help in the test resources): the variant is chosen, then started by "Start"
         WaitForAsyncUtils.asyncFx(() -> buttons.get(1).fire()).get();
         verifyNoInteractions(gameMenuController);
         assertTrue(dialog.isShowing());
@@ -119,7 +119,7 @@ class GameVariantDialogTest {
     @Test
     void shouldOpenTheHelpOfAReviewedGame() throws Exception {
         GameVariantDialog dialog = openDialog(new BorderPane());
-        assertNotNull(dialog.getHelpButton(), "Where Is The Number has a help");
+        assertNotNull(dialog.getHelpButton(), "ReviewedGame has a help");
 
         net.gazeplay.ui.menus.HelpDialog help = WaitForAsyncUtils.asyncFx(() -> {
             dialog.getHelpButton().fire();
@@ -139,45 +139,6 @@ class GameVariantDialogTest {
         GameVariantDialog withoutHelp = openDialog(new BorderPane());
         assertNull(withoutHelp.getHelpButton());
         WaitForAsyncUtils.asyncFx(withoutHelp::close).get();
-    }
-
-    /**
-     * Values named as those of HorsesVariant (gazeplay-games), on the normal board or on the simplified one.
-     */
-    enum Board { PLAYERS_2, SIMPLIFIED_PLAYERS_2 }
-
-    /**
-     * Horses: the variants of the normal board, and under them the switches choosing the simplified board (which used to
-     * be a game of its own, maintainer's request of 30/10/2026).
-     */
-    @Test
-    void shouldChooseTheBoardOfHorsesUnderTheVariants() throws Exception {
-        IGameVariant normal = new EnumGameVariant<>(Board.PLAYERS_2);
-        IGameVariant simplified = new EnumGameVariant<>(Board.SIMPLIFIED_PLAYERS_2);
-        IGameVariantGenerator generator = mock(IGameVariantGenerator.class);
-        when(generator.getVariants()).thenReturn(new LinkedHashSet<>(List.of(normal, simplified)));
-        gameSpec = new GameSpec(GameSummary.builder().nameCode("Horses").gameThumbnail("horses").build(), generator,
-            mock(IGameLauncher.class));
-        GameVariantDialog dialog = openDialog(new BorderPane());
-
-        List<RadioButton> boards = WaitForAsyncUtils.asyncFx(() -> dialog.getScene().getRoot()
-            .lookupAll(".radio-button").stream().map(RadioButton.class::cast).toList()).get();
-        assertEquals(List.of("HorsesBoardNormal", "HorsesBoardSimplified"),
-            boards.stream().map(RadioButton::getText).toList());
-        // Under the variants: in the same column, after the list of the variants
-        VBox column = (VBox) boards.get(0).getParent().getParent();
-        assertInstanceOf(ScrollPane.class, column.getChildren().get(0));
-        assertEquals(1, column.getChildren().indexOf(boards.get(0).getParent()));
-
-        WaitForAsyncUtils.asyncFx(() -> boards.get(1).fire()).get();
-        List<Button> shown = WaitForAsyncUtils.asyncFx(() -> ((ScrollPane) column.getChildren().get(0)).getContent()
-            .lookupAll(".gp-variant").stream().map(Button.class::cast).toList()).get();
-        assertEquals(1, shown.size());
-        // The variant at the same place is chosen when the switch shows other variants
-        assertSame(shown.get(0), dialog.getSelectedButton());
-        WaitForAsyncUtils.asyncFx(() -> dialog.getStartButton().fire()).get();
-
-        verify(gameMenuController).chooseAndStartNewGameProcess(gazePlay, gameSpec, simplified);
     }
 
     /**
@@ -232,7 +193,7 @@ class GameVariantDialogTest {
         IGameVariantGenerator generator = mock(IGameVariantGenerator.class);
         when(generator.getVariants()).thenReturn(new LinkedHashSet<>(List.of(lettersHidden, lettersVisible,
             digitsHidden)));
-        gameSpec = new GameSpec(GameSummary.builder().nameCode("Memory").gameThumbnail("memory").build(), generator,
+        gameSpec = new GameSpec(GameSummary.builder().nameCode("ReviewedGame").gameThumbnail("memory").build(), generator,
             mock(IGameLauncher.class));
         GameVariantDialog dialog = openDialog(new BorderPane());
 
@@ -262,7 +223,7 @@ class GameVariantDialogTest {
         IGameVariant last = new GroupedGameVariant("Fruits", "Slow", "Random", null, "Fixation", "Endless");
         IGameVariantGenerator generator = mock(IGameVariantGenerator.class);
         when(generator.getVariants()).thenReturn(new LinkedHashSet<>(List.of(first, other, wanted, last)));
-        gameSpec = new GameSpec(GameSummary.builder().nameCode("Ninja").gameThumbnail("ninja").build(), generator,
+        gameSpec = new GameSpec(GameSummary.builder().nameCode("ReviewedGame").gameThumbnail("ninja").build(), generator,
             mock(IGameLauncher.class));
         GameVariantDialog dialog = openDialog(new BorderPane());
 
@@ -294,7 +255,7 @@ class GameVariantDialogTest {
         IGameVariantGenerator generator = mock(IGameVariantGenerator.class);
         when(generator.getVariants()).thenReturn(new LinkedHashSet<>(List.of(countFive, countEndless, countLives,
             throwTwo)));
-        gameSpec = new GameSpec(GameSummary.builder().nameCode("Dice").gameThumbnail("dice").build(), generator,
+        gameSpec = new GameSpec(GameSummary.builder().nameCode("ReviewedGame").gameThumbnail("dice").build(), generator,
             mock(IGameLauncher.class));
         GameVariantDialog dialog = openDialog(new BorderPane());
 
@@ -328,7 +289,7 @@ class GameVariantDialogTest {
         IGameVariant easyShown = new GroupedGameVariant("SpotDifference", "RingShown", "Easy", null);
         IGameVariantGenerator generator = mock(IGameVariantGenerator.class);
         when(generator.getVariants()).thenReturn(new LinkedHashSet<>(List.of(easyHidden, easyShown)));
-        gameSpec = new GameSpec(GameSummary.builder().nameCode("SpotDifference").gameThumbnail("spotthedifference")
+        gameSpec = new GameSpec(GameSummary.builder().nameCode("ReviewedGame").gameThumbnail("spotthedifference")
             .build(), generator, mock(IGameLauncher.class));
         GameVariantDialog dialog = openDialog(new BorderPane());
 
@@ -341,59 +302,6 @@ class GameVariantDialogTest {
         WaitForAsyncUtils.asyncFx(() -> switches.get(1).fire()).get();
         WaitForAsyncUtils.asyncFx(() -> dialog.getStartButton().fire()).get();
         verify(gameMenuController).chooseAndStartNewGameProcess(gazePlay, gameSpec, easyShown);
-    }
-
-    /**
-     * A variant playing with the images of the user, which has none yet (2/11/2026, maintainer's request): the message
-     * in the window of the variants, "Start" disabled; the window of the images opens from it, and once there is an
-     * image, "Start" starts the game. A variant without images of the user shows no message.
-     */
-    @Test
-    void shouldAskForImagesBeforeStartingAVariantPlayingWithThem() throws Exception {
-        final String folder = "VariantDialogTest";
-        final java.io.File directory = net.gazeplay.commons.gamevariants.UserImagesVariant.directory(folder);
-        final java.io.File[] previous = directory.listFiles();
-        org.junit.jupiter.api.Assumptions.assumeTrue(previous == null || previous.length == 0);
-        IGameVariant mine = new GroupedGameVariant("Images", "Mine", "MyImages", folder);
-        IGameVariant others = new GroupedGameVariant("Images", "Mine", "Others", null);
-        IGameVariantGenerator generator = mock(IGameVariantGenerator.class);
-        when(generator.getVariants()).thenReturn(new LinkedHashSet<>(List.of(mine, others)));
-        gameSpec = new GameSpec(GameSummary.builder().nameCode("Opinions").gameThumbnail("opinions").build(),
-            generator, mock(IGameLauncher.class));
-        GameVariantDialog dialog = openDialog(new BorderPane());
-        final java.io.File image = new java.io.File(directory, "a.png");
-        try {
-            assertTrue(dialog.getUserImagesBox().isVisible());
-            assertEquals("NoUserImages", dialog.getUserImagesMessage().getText());
-            assertTrue(dialog.getStartButton().isDisable());
-            WaitForAsyncUtils.asyncFx(() -> dialog.getStartButton().fire()).get();
-            verifyNoInteractions(gameMenuController);
-
-            List<Button> buttons = WaitForAsyncUtils.asyncFx(() -> dialog.getScene().getRoot()
-                .lookupAll(".gp-variant").stream().map(Button.class::cast).toList()).get();
-            WaitForAsyncUtils.asyncFx(() -> buttons.get(1).fire()).get();
-            assertFalse(dialog.getUserImagesBox().isVisible());
-            assertFalse(dialog.getStartButton().isDisable());
-            WaitForAsyncUtils.asyncFx(() -> buttons.get(0).fire()).get();
-            assertTrue(dialog.getStartButton().isDisable());
-
-            net.gazeplay.ui.scenes.configuration.UserImagesDialog images = WaitForAsyncUtils.asyncFx(() -> {
-                dialog.getAddImagesButton().fire();
-                return javafx.stage.Window.getWindows().stream()
-                    .filter(net.gazeplay.ui.scenes.configuration.UserImagesDialog.class::isInstance)
-                    .map(net.gazeplay.ui.scenes.configuration.UserImagesDialog.class::cast).findFirst().orElseThrow();
-            }).get();
-            javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(20, 20,
-                java.awt.image.BufferedImage.TYPE_INT_RGB), "png", image);
-            WaitForAsyncUtils.asyncFx(images::close).get();
-            assertFalse(dialog.getUserImagesBox().isVisible());
-            assertFalse(dialog.getStartButton().isDisable());
-            assertFalse(dialog.getScene().getRoot().isDisable());
-            WaitForAsyncUtils.asyncFx(() -> dialog.getStartButton().fire()).get();
-            verify(gameMenuController).chooseAndStartNewGameProcess(gazePlay, gameSpec, mine);
-        } finally {
-            java.nio.file.Files.deleteIfExists(image.toPath());
-        }
     }
 
     /**

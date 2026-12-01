@@ -13,9 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.gazeplay.*;
 import net.gazeplay.commons.configuration.ActiveConfigurationContext;
 import net.gazeplay.commons.configuration.Configuration;
-import net.gazeplay.commons.gamevariants.GazeplayEvalGameVariant;
 import net.gazeplay.commons.gamevariants.IGameVariant;
-import net.gazeplay.commons.gamevariants.UserImagesVariant;
 import net.gazeplay.commons.ui.Translator;
 import net.gazeplay.commons.utils.games.BackgroundMusicManager;
 import net.gazeplay.commons.utils.games.GazePlayDirectories;
@@ -23,7 +21,6 @@ import net.gazeplay.commons.utils.stats.Stats;
 import net.gazeplay.ui.menus.HelpDialog;
 import net.gazeplay.ui.scenes.ingame.GameContext;
 import net.gazeplay.ui.scenes.loading.LoadingContext;
-import net.gazeplay.ui.scenes.whereisit.WhereIsItGamesDialog;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -48,9 +45,7 @@ public class GameMenuController {
     }
 
     /**
-     * Starts a game chosen in the menu: shows its variants when it has several, or a single one playing with the
-     * images of the user (see {@link #showsTheVariants}), or the games of the user for "Where is it?"; otherwise shows
-     * its help with a button
+     * Starts a game chosen in the menu: shows its variants when it has several; otherwise shows its help with a button
      * starting it, when it has a help (see {@link GameHelp}), or starts it directly.
      */
     public void onGameSelection(
@@ -60,15 +55,6 @@ public class GameMenuController {
         String gameName
     ) {
         final String nameCode = gameSpec.getGameSummary().getNameCode();
-        if (WhereIsItGamesDialog.NAME_CODE.equals(nameCode)) {
-            // The games made by the user, instead of variants (25/11/2026, point 86)
-            root.setEffect(new BoxBlur());
-            root.setDisable(true);
-            final WhereIsItGamesDialog games = new WhereIsItGamesDialog(gazePlay, this, gameSpec, root);
-            games.show();
-            games.toFront();
-            return;
-        }
         Collection<IGameVariant> variants = gameSpec.getGameVariantGenerator().getVariants();
         if (showsTheVariants(variants)) {
             root.setEffect(new BoxBlur());
@@ -100,13 +86,10 @@ public class GameMenuController {
     }
 
     /**
-     * @return whether the window of the variants is shown: several variants, or a single one playing with the images
-     * of the user (Opinions, 2/11/2026: the window says when there is no image yet and does not start the game until
-     * there is one; the help alone used to start it without images)
+     * @return whether the window of the variants is shown: several variants
      */
     static boolean showsTheVariants(final Collection<IGameVariant> variants) {
-        return variants.size() > 1
-            || (variants.size() == 1 && UserImagesVariant.folderOf(variants.iterator().next()) != null);
+        return variants.size() > 1;
     }
 
     /**
@@ -118,11 +101,9 @@ public class GameMenuController {
         IGameVariant gameVariant
     ) {
         gazePlay.getPrimaryScene().setCursor(Cursor.WAIT);
-        // The name of the game on the loading screen, the one of the evaluation for GazePlay Eval (point A11 of
-        // 30/11/2026)
+        // The name of the game on the loading screen (point A11 of 30/11/2026)
         final String nameCode = selectedGameSpec.getGameSummary().getNameCode();
-        gazePlay.getPrimaryScene().setRoot(new LoadingContext(gazePlay,
-            loadingTitle(gazePlay.getTranslator(), nameCode, gameVariant), isEvaluation(nameCode)));
+        gazePlay.getPrimaryScene().setRoot(new LoadingContext(gazePlay, gazePlay.getTranslator().translate(nameCode)));
         ProcessBuilder builder;
 
         int height = 0;
@@ -169,24 +150,6 @@ public class GameMenuController {
         } catch (Exception e) {
             log.error("Cannot start the game process", e);
         }
-    }
-
-    /**
-     * @return the title of the loading screen of a game: the name of the evaluation for GazePlay Eval, the name of the
-     *   game otherwise
-     */
-    static String loadingTitle(Translator translator, String nameCode, IGameVariant variant) {
-        if (variant instanceof GazeplayEvalGameVariant evaluation) {
-            return evaluation.getLabel(translator);
-        }
-        return translator.translate(nameCode);
-    }
-
-    /**
-     * @return whether a game of the catalog is GazePlay Eval or GazePlay Eval Test
-     */
-    static boolean isEvaluation(String nameCode) {
-        return nameCode != null && nameCode.startsWith("GazePlayEval");
     }
 
     /**

@@ -70,7 +70,6 @@ class GameContextFactoryInputModeTest {
 
     @Test
     void shouldLetTheMouseThroughOtherwise() {
-        assertEquals(List.of("MOUSE_MOVED", "MOUSE_PRESSED"), mouseEventsReceivedWith(EyeTracker.tobii_and_mouse));
         assertEquals(List.of("MOUSE_MOVED", "MOUSE_PRESSED"), mouseEventsReceivedWith(EyeTracker.mouse_control));
     }
 }

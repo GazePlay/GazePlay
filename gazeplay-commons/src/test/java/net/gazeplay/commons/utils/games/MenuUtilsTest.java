@@ -12,8 +12,8 @@ class MenuUtilsTest {
     void shouldGiveTheVersion() {
         // The version comes from the jar manifest, which is present or not depending on how the tests are launched
         String expectedVersion = VersionInfo.findVersionInfo(VersionInfo.artifactId)
-            .map(version -> "GazePlay Learning " + version)
-            .orElse("GazePlay Learning unreleased version");
+            .map(version -> "GazePlayEmmanuel " + version)
+            .orElse("GazePlayEmmanuel unreleased version");
 
         assertEquals(expectedVersion, MenuUtils.versionText());
     }

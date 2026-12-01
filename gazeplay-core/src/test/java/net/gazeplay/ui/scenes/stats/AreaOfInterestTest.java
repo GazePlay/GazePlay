@@ -98,8 +98,6 @@ class AreaOfInterestTest {
     void shouldOfferTheSourcesOfTheInputs() {
         assertEquals(List.of(AreaOfInterest.Source.MOUSE), AreaOfInterest.sourcesShown(EyeTracker.mouse_control));
         assertEquals(List.of(AreaOfInterest.Source.GAZE), AreaOfInterest.sourcesShown(EyeTracker.tobii));
-        assertEquals(List.of(AreaOfInterest.Source.GAZE, AreaOfInterest.Source.MOUSE),
-            AreaOfInterest.sourcesShown(EyeTracker.tobii_and_mouse));
     }
 
     @Test

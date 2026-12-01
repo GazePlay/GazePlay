@@ -82,19 +82,13 @@ class GameMenuViewTest {
     }
 
     /**
-     * An evaluation: only the volume, Resume and Quit (decision of the maintainer of 13/11/2026).
+     * A game without game settings (the former kind of GazePlay Eval, kept for the games of GazePlayEmmanuel that need
+     * it): only the volume, Resume and Quit (decision of the maintainer of 13/11/2026).
      */
     @Test
     void shouldOfferOnlyTheVolumeResumeAndQuitToAnEvaluation() {
-        // In the JVM of an evaluation: nothing more, neither its theme nor its buttons (maintainer's decision of
-        // 24/11/2026: they are changed in the settings of the main menu, so as not to disturb the results)
-        net.gazeplay.components.CssUtil.useTheThemeOfTheEvaluations();
-        final GameMenuView view;
-        try {
-            view = new GameMenuView(translator, Locale.FRENCH, config, null, GameMenuView.Kind.EVALUATION, () -> { });
-        } finally {
-            net.gazeplay.components.CssUtil.useTheThemeOfTheMenus();
-        }
+        final GameMenuView view = new GameMenuView(translator, Locale.FRENCH, config, null,
+            GameMenuView.Kind.EVALUATION, () -> { });
 
         final List<String> texts = texts(view.getCard());
         for (final String themeOrButtons : List.of("GameTheme", "GameButtons", "EvalTheme", "EvalButtons")) {

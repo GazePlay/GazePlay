@@ -36,10 +36,10 @@ licenseReport {
     configurations = ['runtimeClasspath']
 }
 
-// Name of the product in the files delivered (archives, launch scripts, installer): GazePlay Learning (decision of the
-// maintainer, October 2026). The Gradle projects, the Java packages and the files of the GazePlay folder keep their
-// names
-ext.distributionName = 'gazeplay-learning'
+// Name of the product in the files delivered (archive, launch script, installer): GazePlayEmmanuel (branch
+// projetEmmanuel, decision of the maintainer of 1/12/2026). The Gradle projects, the Java packages and the files of the
+// GazePlay folder keep their names
+ext.distributionName = 'gazeplay-emmanuel'
 
 apply from: "${rootDir}/gradle/package.gradle"
 apply from: "${rootDir}/gradle/installer.gradle"
@@ -142,13 +142,12 @@ subprojects {
         // Same JVM options as GazePlay (see GazePlayLauncher.jvmOptions)
         jvmArgs '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow'
 
-        // Hermetic tests: never read, write or move the real GazePlay folder (Documents/GazePlay_Learning, formerly
-        // ~/GazePlay). A fresh home is created for each run. The GazePlay folder is given (gazeplay.folder): the
+        // Hermetic tests: never read nor write the real folder of GazePlayEmmanuel (Documents/GazePlay_Emmanuel). A fresh home is created for each run. The GazePlay folder is given (gazeplay.folder): the
         // Documents folder found by Windows does not depend on user.home
         def testHome = layout.buildDirectory.dir("test-home/${name}").get().asFile
         systemProperty 'user.home', testHome.absolutePath
         systemProperty 'gazeplay.folder', new File(testHome, 'GazePlay').absolutePath
-        // Same for the Documents folder, where GazePlay Eval writes its results (GazePlayLearning_Eval)
+        // Same for the Documents folder, where the folder of GazePlayEmmanuel is looked for
         systemProperty 'gazeplay.documents', new File(testHome, 'Documents').absolutePath
         // And for the Desktop, default folder of the shortcuts of the games
         systemProperty 'gazeplay.desktop', new File(testHome, 'Desktop').absolutePath
@@ -193,25 +192,17 @@ dependencies {
 
 }
 
-// JAVE (AOI videos) ships ffmpeg for 6 platforms, about 20 MB each: each distribution keeps only the binary of its
-// platform (JAVE selects it from os.name/os.arch at runtime). The macOS runtime is x64: osx64, not osxm1.
+// JAVE (AOI videos) ships ffmpeg for 6 platforms, about 20 MB each: the distribution keeps only the binary of Windows
+// x64 (JAVE selects it from os.name/os.arch at runtime)
 def onlyJaveNativeBinary = { String platform ->
     return { FileTreeElement element ->
         element.name.startsWith('jave-nativebin-') && !element.name.startsWith("jave-nativebin-${platform}-")
     }
 }
 
-// JavaCV (videos of GazePlay Eval) has its native files in one jar per platform, 20 to 30 MB each: same principle
-def onlyJavaCvNativeFiles = { String platform ->
-    return { FileTreeElement element ->
-        element.name ==~ /(javacpp|ffmpeg)-.*-(windows-x86_64|linux-x86_64|linux-arm64|macosx-x86_64|macosx-arm64)\.jar/ &&
-            !element.name.endsWith("-${platform}.jar")
-    }
-}
-
-// The distributions with a runtime use its JavaFX modules (Zulu FX, newer than the JavaFX API compiled against), which
-// take precedence over the JavaFX jars on the classpath: those jars are left out. The no-JRE distribution keeps them.
-// Matched by version, so that the runtime's own lib/jre/lib/javafx-swt.jar is kept.
+// The distribution uses the JavaFX modules of its runtime (Zulu FX, newer than the JavaFX API compiled against), which
+// take precedence over the JavaFX jars on the classpath: those jars are left out. Matched by version, so that the
+// runtime's own lib/jre/lib/javafx-swt.jar is kept.
 def compileTimeJavaFxJars = "**/javafx-*-${libs.versions.javafx.get()}-*.jar"
 
 // Only the license report: build/reports also holds the test reports and the Gradle problems report, which made the
@@ -223,25 +214,15 @@ def licenseReportContents = copySpec {
     }
 }
 
+// Windows x64 only (GazePlayEmmanuel, 1/12/2026): no Linux, ARM, macOS nor no-JRE distribution
 distributions {
     main {
         distributionBaseName = distributionName
         contents {
-            // The loading screen shown by Java while GazePlay starts (option -splash of the launch scripts, of the
+            // The loading screen shown by Java while GazePlay starts (option -splash of the launch script, of the
             // shortcuts of the installer and of the shortcuts of the games), made by outils/ressources/make_splash.py
             from("gazeplay-dist/src/main/splash/splash.png") {
                 into 'lib'
-            }
-        }
-    }
-
-    noJRE {
-        setDistributionBaseName "${distributionName}-no-jre"
-        contents {
-            with distributions.main.contents
-            with licenseReportContents
-            from("build/bin") {
-                into 'bin'
             }
         }
     }
@@ -251,10 +232,9 @@ distributions {
         contents {
             with distributions.main.contents
             exclude onlyJaveNativeBinary('win64')
-            exclude onlyJavaCvNativeFiles('windows-x86_64')
             exclude compileTimeJavaFxJars
             with licenseReportContents
-            from("build/bin/gazeplay-learning-windows.bat") {
+            from("build/bin/gazeplay-emmanuel-windows.bat") {
                 into 'bin'
             }
             from("build/jre/windows-x64") {
@@ -262,142 +242,9 @@ distributions {
             }
         }
     }
-
-    linux {
-        setDistributionBaseName "${distributionName}-linux-x64"
-        contents {
-            with distributions.main.contents
-            exclude onlyJaveNativeBinary('linux64')
-            exclude onlyJavaCvNativeFiles('linux-x86_64')
-            exclude compileTimeJavaFxJars
-            with licenseReportContents
-            from("build/bin/gazeplay-learning-linux.sh") {
-                into 'bin'
-            }
-            from("build/jre/linux-x64") {
-                into 'lib/jre'
-            }
-        }
-    }
-
-    arm {
-        setDistributionBaseName "${distributionName}-arm"
-        contents {
-            with distributions.main.contents
-            exclude onlyJaveNativeBinary('linux-arm64')
-            exclude onlyJavaCvNativeFiles('linux-arm64')
-            exclude compileTimeJavaFxJars
-            with licenseReportContents
-            from("build/bin/gazeplay-learning-arm.sh") {
-                into 'bin'
-            }
-            from("build/jre/arm") {
-                into 'lib/jre'
-            }
-        }
-    }
-
-    macos {
-        setDistributionBaseName "${distributionName}-macos"
-        contents {
-            with distributions.main.contents
-            exclude onlyJaveNativeBinary('osx64')
-            exclude onlyJavaCvNativeFiles('macosx-x86_64')
-            exclude compileTimeJavaFxJars
-            with licenseReportContents
-            from("build/bin/gazeplay-learning-macos.sh") {
-                into 'bin'
-            }
-            from("build/jre/macos") {
-                into 'lib/jre'
-            }
-        }
-    }
-
-    // Apple Silicon: same launch scripts, native runtime and ffmpeg (the x64 one needs Rosetta 2)
-    macosAarch64 {
-        setDistributionBaseName "${distributionName}-macos-aarch64"
-        contents {
-            with distributions.main.contents
-            exclude onlyJaveNativeBinary('osxm1')
-            exclude onlyJavaCvNativeFiles('macosx-arm64')
-            exclude compileTimeJavaFxJars
-            with licenseReportContents
-            from("build/bin/gazeplay-learning-macos.sh") {
-                into 'bin'
-            }
-            from("build/jre/macos-aarch64") {
-                into 'lib/jre'
-            }
-        }
-    }
 }
-
-task('downloadAndExtractLinuxDependecies').dependsOn('downloadAndExtractLinuxJREwithLibavPlugin')
-task('downloadAndExtractARMDependecies').dependsOn('downloadAndExtractARMJREwithLibavPlugin')
 
 windowsDistZip.dependsOn(downloadAndExtractWindowsJRE)
-linuxDistTar.dependsOn(downloadAndExtractLinuxDependecies)
-macosDistTar.dependsOn(downloadAndExtractMacosJRE)
-macosAarch64DistTar.dependsOn(downloadAndExtractMacosAarch64JRE)
-
-tasks.named('armDistZip') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-    dependsOn tasks.named('extractARMJRE')
-    dependsOn tasks.named('unzipDistribution')
-}
-
-tasks.named('armDistTar') {
-    dependsOn tasks.named('downloadAndExtractARMDependecies')
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-}
-
-tasks.named('noJREDistTar') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-}
-
-tasks.named('noJREDistZip') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-}
-
-tasks.named('linuxDistZip') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-    dependsOn tasks.named('extractLinuxJRE')
-    dependsOn tasks.named('unzipDistribution')
-}
-
-tasks.named('linuxDistTar') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-}
-
-tasks.named('macosDistZip') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-    dependsOn tasks.named('extractMacosJRE')
-    dependsOn tasks.named('unzipDistribution')
-}
-
-tasks.named('macosDistTar') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-}
-
-tasks.named('macosAarch64DistZip') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-    dependsOn tasks.named('downloadAndExtractMacosAarch64JRE')
-}
-
-tasks.named('macosAarch64DistTar') {
-    dependsOn tasks.named('generateLicenseReport')
-    dependsOn tasks.named('scriptsForRelease')
-}
 
 tasks.named('windowsDistZip') {
     dependsOn tasks.named('generateLicenseReport')

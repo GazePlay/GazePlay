@@ -11,7 +11,6 @@ import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 import lombok.extern.slf4j.Slf4j;
 import net.gazeplay.GazePlay;
 import net.gazeplay.IGameContext;
@@ -20,7 +19,6 @@ import net.gazeplay.commons.configuration.Configuration;
 import net.gazeplay.commons.gaze.EyeTracker;
 import net.gazeplay.commons.gaze.devicemanager.GazeDeviceManager;
 import net.gazeplay.commons.gaze.devicemanager.GazeDeviceManagerFactory;
-import net.gazeplay.commons.gaze.devicemanager.GazeEvent;
 import net.gazeplay.commons.soundsmanager.SoundsManagerFactory;
 import net.gazeplay.commons.ui.I18NButton;
 import net.gazeplay.commons.ui.Translator;
@@ -31,7 +29,6 @@ import net.gazeplay.components.CssUtil;
 import net.gazeplay.ui.menus.MenuStyle;
 
 import java.util.Objects;
-import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 
@@ -40,17 +37,6 @@ import java.util.function.Supplier;
  */
 @Slf4j
 public class GameContextFactory implements Supplier<GameContext> {
-
-    /**
-     * With the gaze only, how long the mouse stays still before its pointer is hidden again.
-     */
-    private static final Duration CURSOR_IDLE_TIME = Duration.seconds(2);
-
-    /**
-     * With both inputs, how long the mouse keeps the lead after it moved, on top of the length of a fixation: something can
-     * be selected with a still mouse.
-     */
-    private static final long MOUSE_LEAD_AFTER_FIXATION_MILLIS = 2000;
 
     private final GazePlay gazePlay;
 
@@ -151,8 +137,7 @@ public class GameContextFactory implements Supplier<GameContext> {
         final GazeDeviceManager gazeDeviceManager = gazeDeviceManagerFactory.get();
 
         final Scene scene = gazePlay.getPrimaryScene();
-        final GameCursor cursor = gameCursor(scene, EyeTracker.fromConfigValue(config.getEyeTracker()),
-            () -> config.getFixationLength() + MOUSE_LEAD_AFTER_FIXATION_MILLIS);
+        final GameCursor cursor = gameCursor(scene, EyeTracker.fromConfigValue(config.getEyeTracker()));
 
         final GameMenuPanel menu = new GameMenuPanel(menuLayer, menuOverlay, open -> {
             setMenuOpen(open, gazeDeviceManager);
@@ -165,8 +150,7 @@ public class GameContextFactory implements Supplier<GameContext> {
             connectMenuToScene(scene, root, menu, menuLayer);
         }
         if (cursor != null) {
-            followTheScreenAndTheGaze(scene, root, cursor);
-            keepTheHiddenMouseOutOfTheGame(gamingRoot, cursor);
+            followTheScreen(scene, root, cursor);
         }
 
         setMenuOpen(false, gazeDeviceManager);
@@ -213,45 +197,25 @@ public class GameContextFactory implements Supplier<GameContext> {
     }
 
     /**
-     * @param mouseLeadMillis with both inputs, how long the mouse keeps the lead after it moved
-     * @return what manages the pointer of the mouse; null with the mouse alone, where it is always visible, or without
-     *   scene
+     * @return what hides the pointer of the mouse with the eye tracker; null with the mouse alone, where it is always
+     *   visible, or without scene
      */
-    static GameCursor gameCursor(final Scene scene, final EyeTracker eyeTracker, final LongSupplier mouseLeadMillis) {
+    static GameCursor gameCursor(final Scene scene, final EyeTracker eyeTracker) {
         if (scene == null || !eyeTracker.usesGaze()) {
             return null;
         }
-        return eyeTracker.acceptsMouse() ? GameCursor.forLastInput(scene, mouseLeadMillis)
-            : GameCursor.forGazeOnly(scene, CURSOR_IDLE_TIME);
+        return new GameCursor(scene);
     }
 
     /**
-     * The pointer is managed only on this game screen: the statistics screen, on the same scene, is used with the mouse.
-     * The positions of the gaze come as one event each on the root of the game (see {@link Stats}).
+     * The pointer is hidden only on this game screen: the statistics screen, on the same scene, is used with the mouse.
      */
-    static void followTheScreenAndTheGaze(final Scene scene, final Pane root, final GameCursor cursor) {
+    static void followTheScreen(final Scene scene, final Pane root, final GameCursor cursor) {
         scene.rootProperty().addListener((observable, oldRoot, newRoot) -> {
             if (newRoot == root) {
                 cursor.start();
             } else {
                 cursor.stop();
-            }
-        });
-        root.addEventFilter(GazeEvent.ANY, event -> {
-            if (event.getTarget() == root && event.getEventType() != GazeEvent.GAZE_EXITED) {
-                cursor.gazeUsed();
-            }
-        });
-    }
-
-    /**
-     * With both inputs, a hidden mouse does not play: something passing under it must not start a fixation (remark of the
-     * maintainer, 5/11/2026). The statistics, recorded on the root of the scene, still get its movements.
-     */
-    static void keepTheHiddenMouseOutOfTheGame(final Pane gamingRoot, final GameCursor cursor) {
-        gamingRoot.addEventFilter(MouseEvent.ANY, event -> {
-            if (cursor.isMouseOutOfTheGame()) {
-                event.consume();
             }
         });
     }

@@ -1,12 +1,8 @@
 import org.apache.tools.ant.filters.ReplaceTokens
 
+// Windows x64 only (GazePlayEmmanuel, 1/12/2026)
 task('packageAllDists').dependsOn(
-        'linuxDistTar',
-        'windowsDistZip',
-        'macosDistTar',
-        'macosAarch64DistTar',
-        'armDistTar',
-        'assembleNoJREDist'
+        'windowsDistZip'
 )
 
 task packageApp(dependsOn: ['packageAllDists',
@@ -17,7 +13,7 @@ task packageApp(dependsOn: ['packageAllDists',
 }
 
 // Sync, not Copy: scripts renamed or removed must not stay in build/bin, which the distributions ship (the scripts of
-// GazePlay were shipped next to those of GazePlay Learning in the version without runtime)
+// GazePlay were once shipped next to those of GazePlay Learning)
 task scriptsForRelease(type: Sync, group: 'distribution') {
     from "${rootDir}/gazeplay-dist/src/main/bin"
     into "${rootDir}/build/bin"

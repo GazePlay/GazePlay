@@ -52,8 +52,6 @@ class ScanpathViewTest {
     void shouldOfferWhatTheInputsRecorded() {
         assertEquals(List.of(ScanpathView.Shown.MOUSE), ScanpathView.shownChoices(EyeTracker.mouse_control));
         assertEquals(List.of(ScanpathView.Shown.GAZE), ScanpathView.shownChoices(EyeTracker.tobii));
-        assertEquals(List.of(ScanpathView.Shown.GAZE, ScanpathView.Shown.MOUSE, ScanpathView.Shown.BOTH),
-            ScanpathView.shownChoices(EyeTracker.tobii_and_mouse));
     }
 
     /**

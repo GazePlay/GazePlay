@@ -30,10 +30,11 @@ class LaunchSmokeTest {
 
     private static final long RUNNING_DELAY_SECONDS = 25;
 
+    // The menu only: no game in the catalog since 1/12/2026 (GazePlayEmmanuel), until the games of the project are
+    // written again (a launch of a game comes back with them)
     @ParameterizedTest
     @ValueSource(strings = {
-        "--default-user",
-        "--default-user --game WhereIsTheShape --variant DimensionDifficultyGameVariant:2:2:Easy"
+        "--default-user"
     })
     void shouldStartAndKeepRunning(String arguments) throws IOException, InterruptedException {
         // Folder recreated by the smokeTest task at each run: a killed process can keep its files locked for a while
@@ -51,13 +52,13 @@ class LaunchSmokeTest {
     }
 
     /**
-     * The GazePlay folder of a former version (~/GazePlay) is moved to Documents/GazePlay_Learning at the start, before
-     * anything is logged: the log is written in the new folder only, and the former folder is gone. The Documents
+     * GazePlayEmmanuel has its own folder, Documents/GazePlay_Emmanuel, and never takes the folder of a former GazePlay
+     * (~/GazePlay, which GazePlay Learning moves to Documents/GazePlay_Learning): it is left as it is. The Documents
      * folder is a test one (gazeplay.documents): the one of Windows does not depend on user.home.
      */
     @Test
-    void shouldMoveTheFormerGazePlayFolderToDocuments() throws IOException, InterruptedException {
-        File home = new File(System.getProperty("smoke.home"), "folder-move");
+    void shouldUseItsOwnFolderAndLeaveTheFormerGazePlayFolder() throws IOException, InterruptedException {
+        File home = new File(System.getProperty("smoke.home"), "own-folder");
         File legacy = new File(home, "GazePlay");
         File results = new File(legacy, "statistics/WhereIsTheShape/2026-10-22");
         assertTrue(results.mkdirs(), "Cannot create " + results);
@@ -69,13 +70,12 @@ class LaunchSmokeTest {
             true, List.of("-D" + GazePlayDirectories.DOCUMENTS_FOLDER_PROPERTY + "=" + documents.getAbsolutePath()));
 
         File target = new File(documents, GazePlayDirectories.DOCUMENTS_FOLDER_NAME);
+        assertEquals("GazePlay_Emmanuel", target.getName());
         assertFalse(result.exited(), "GazePlay stopped with exit code " + result.exitValue() + ":\n" + result.log());
-        assertTrue(result.log().contains("GazePlay folder moved from"), "No move:\n" + result.log());
-        assertFalse(legacy.exists(), "The former folder is still there:\n" + result.log());
-        assertEquals("results", Files.readString(
-            new File(target, "statistics/WhereIsTheShape/2026-10-22/info-game.csv").toPath(), StandardCharsets.UTF_8));
-        assertTrue(new File(target, "GazePlay.properties").isFile(), "Settings not moved");
-        assertTrue(new File(target, "gazeplay.log").isFile(), "No log in the new folder");
+        assertEquals("results", Files.readString(new File(results, "info-game.csv").toPath(), StandardCharsets.UTF_8),
+            "The former folder was touched:\n" + result.log());
+        assertFalse(new File(target, "statistics/WhereIsTheShape").exists(), "Former results taken");
+        assertTrue(new File(target, "gazeplay.log").isFile(), "No log in the folder of GazePlayEmmanuel");
         List<String> unexpected = result.unexpectedErrors();
         assertTrue(unexpected.isEmpty(), "Unexpected errors:\n" + String.join("\n", unexpected));
     }
