@@ -282,7 +282,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         value.setMinWidth(64);
         value.setAlignment(Pos.CENTER_RIGHT);
         final Slider slider = GameMenuControls.styled(make.apply(value));
-        final HBox row = new HBox(12, slider, value);
+        final HBox row = GameMenuControls.withStepButtons(new HBox(12, slider, value), slider);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPrefWidth(300);
         return row;

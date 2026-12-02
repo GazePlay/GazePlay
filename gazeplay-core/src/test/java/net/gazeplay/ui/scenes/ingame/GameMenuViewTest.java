@@ -144,7 +144,7 @@ class GameMenuViewTest {
         final GameMenuView view = new GameMenuView(translator, Locale.FRENCH, config, null, GameMenuView.Kind.GAME,
             () -> { });
         final javafx.scene.control.Slider fixation = (javafx.scene.control.Slider)
-            ((javafx.scene.layout.HBox) view.getFixationRow()).getChildren().get(1);
+            ((javafx.scene.layout.HBox) view.getFixationRow()).getChildren().get(2);
 
         fixation.setValue(1500);
 
@@ -231,8 +231,8 @@ class GameMenuViewTest {
             final javafx.scene.layout.HBox fixationRow = (javafx.scene.layout.HBox) view.getFixationRow();
             final javafx.scene.layout.HBox speedRow = (javafx.scene.layout.HBox)
                 ((javafx.scene.layout.VBox) fixationRow.getParent()).getChildren().get(2);
-            ((javafx.scene.control.Slider) fixationRow.getChildren().get(1)).setValue(1500);
-            ((javafx.scene.control.Slider) speedRow.getChildren().get(1)).setValue(3);
+            ((javafx.scene.control.Slider) fixationRow.getChildren().get(2)).setValue(1500);
+            ((javafx.scene.control.Slider) speedRow.getChildren().get(2)).setValue(3);
             assertEquals(4, config.getAnimationSpeedRatio(), 1e-9);
 
             click(fixationRow.getChildren().get(0));

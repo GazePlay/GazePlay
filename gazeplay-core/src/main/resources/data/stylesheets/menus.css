@@ -1746,6 +1746,32 @@
     -fx-border-radius: 999;
 }
 
+/* The buttons - and + on each side of a slider (tester's feedback of 2/12/2026): small rounds, the sign in the main
+   color, greyed at the end of the slider */
+.gp-menu .gp-game-menu-step {
+    -fx-background-color: -gp-surface;
+    -fx-background-radius: 999;
+    -fx-border-color: -gp-border;
+    -fx-border-width: 2;
+    -fx-border-radius: 999;
+    -fx-pref-width: 30;
+    -fx-pref-height: 30;
+    -fx-padding: 0;
+    -fx-font-family: "Fredoka SemiBold";
+    -fx-font-size: 14pt;
+    -fx-text-fill: -gp-accent;
+    -fx-cursor: hand;
+}
+
+.gp-menu .gp-game-menu-step:hover {
+    -fx-background-color: -gp-surface-hover;
+    -fx-border-color: -gp-accent;
+}
+
+.gp-menu .gp-game-menu-step:disabled {
+    -fx-opacity: 0.35;
+}
+
 /* A choice between two values (the fixation of the moving targets, 20/11/2026): two rounded segments in a rounded
    frame, the chosen one filled with the main color */
 .gp-menu .gp-game-menu-segmented {

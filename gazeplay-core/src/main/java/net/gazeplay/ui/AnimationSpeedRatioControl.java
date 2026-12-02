@@ -88,6 +88,9 @@ public class AnimationSpeedRatioControl {
         // missed × 10 and × 1 (18/11/2026)
         slider.setSnapToTicks(false);
         slider.setBlockIncrement(1d);
+        // Its buttons - and + by its own steps (2/12/2026): × 0.5 above × 1, × 0.1 below
+        GameMenuControls.withStepper(slider, (value, direction) ->
+            snap(slider, value + direction * (value + direction * 1e-9 > 0 ? FASTER_STEP : SLOWER_STEP)));
         slider.setValue(speedRatioToSliderValue(initialSpeedRatioValue));
         slider.valueProperty().addListener((observable, before, now) -> {
             final double stepped = snap(slider, now.doubleValue());
