@@ -939,16 +939,23 @@ public class SurviveAgainstRobots implements GameLifeCycle {
             this.dirY = dirY;
             this.fromPlayer = fromPlayer;
             radius = height * (fromPlayer ? 0.012 : 0.014);
-            final Circle ball = new Circle(radius);
+            // Seen on every background (tester's feedback of 2/12/2026: hard to see on the clouds): a little bigger than
+            // the radius of the collisions, which stays the same; a dark outline for the light backgrounds, a white
+            // border around it for the darker ones. The sparkles of the Biboule a deeper gold, the shots of the robots a
+            // brighter red, not taken for the red flowers of the garden.
+            final double drawn = height * (fromPlayer ? 0.015 : 0.017);
+            final double outline = Math.max(3, drawn * 0.35);
+            final Circle ball = new Circle(drawn);
             if (fromPlayer) {
-                ball.setFill(Color.rgb(255, 245, 160));
-                ball.setStroke(Color.rgb(240, 190, 90));
+                ball.setFill(Color.rgb(255, 205, 30));
+                ball.setStroke(Color.rgb(70, 45, 10));
             } else {
-                ball.setFill(Color.rgb(240, 80, 80));
-                ball.setStroke(Color.rgb(150, 30, 40));
+                ball.setFill(Color.rgb(230, 30, 45));
+                ball.setStroke(Color.rgb(60, 0, 20));
             }
-            ball.setStrokeWidth(Math.max(2, radius * 0.3));
-            node = ball;
+            ball.setStrokeWidth(outline);
+            final Circle border = new Circle(drawn + outline / 2 + Math.max(2, height * 0.0035), Color.WHITE);
+            node = new Group(border, ball);
             node.setMouseTransparent(true);
             place();
         }
