@@ -1,5 +1,9 @@
 package net.gazeplay.ui;
 
+import javafx.beans.InvalidationListener;
+import javafx.beans.WeakInvalidationListener;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -111,12 +115,16 @@ public final class GameMenuControls {
         title.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(title, Priority.ALWAYS);
         // (The properties may be missing on a manager replaced by a mock in the tests)
+        // The music manager lives as long as the application, the menu of the games is built again after each game:
+        // its listeners are held weakly by the manager and strongly by the row, so they go with the former menu
+        // (maintainer's report of 2/12/2026: every former menu was kept, until the menu ran out of memory)
+        final ChangeListener<Boolean> musicChanged = (observable, before, changing) -> {
+            if (!changing) {
+                title.setText(musicTitle(music));
+            }
+        };
         if (music.getIsMusicChanging() != null) {
-            music.getIsMusicChanging().addListener((observable, before, changing) -> {
-                if (!changing) {
-                    title.setText(musicTitle(music));
-                }
-            });
+            music.getIsMusicChanging().addListener(new WeakChangeListener<>(musicChanged));
         }
         final Button previous = MenuStyle.iconButton(MenuIcon.SKIP_PREVIOUS, text(translator, "GameMenuPrevious"),
             music::previous);
@@ -128,16 +136,19 @@ public final class GameMenuControls {
                     music.play();
                 }
             });
+        final InvalidationListener playingChanged = (observable) -> {
+            playPause.setGraphic((music.isPlaying() ? MenuIcon.PAUSE : MenuIcon.PLAY).create(32));
+            playPause.getTooltip().setText(text(translator, music.isPlaying() ? "GameMenuPause" : "GameMenuPlay"));
+            playPause.setAccessibleText(playPause.getTooltip().getText());
+        };
         if (music.getIsPlayingProperty() != null) {
-            music.getIsPlayingProperty().addListener((observable) -> {
-                playPause.setGraphic((music.isPlaying() ? MenuIcon.PAUSE : MenuIcon.PLAY).create(32));
-                playPause.getTooltip().setText(text(translator, music.isPlaying() ? "GameMenuPause" : "GameMenuPlay"));
-                playPause.setAccessibleText(playPause.getTooltip().getText());
-            });
+            music.getIsPlayingProperty().addListener(new WeakInvalidationListener(playingChanged));
         }
         final Button next = MenuStyle.iconButton(MenuIcon.SKIP_NEXT, text(translator, "GameMenuNext"), music::next);
         final HBox row = new HBox(8, title, previous, playPause, next);
         row.setAlignment(Pos.CENTER_LEFT);
+        row.getProperties().put(ChangeListener.class, musicChanged);
+        row.getProperties().put(InvalidationListener.class, playingChanged);
         return row;
     }
 
