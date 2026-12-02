@@ -11,23 +11,23 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
 - retours du mainteneur traités : plantage en quittant, fixation gardée ou reprise, plus de rappel « Espace » à l'écran ;
 - fichiers de sortie d'Entraînement au format de GazePlay Eval, `formatVersion` 1 (section 3).
 
+**Fait le 2/12/2026**, non commité :
+- maquette de Suivre le chemin validée (planche Design `SnngiV8jfakDFCBtfAVQRn`) ;
+- Suivre le chemin codé d'après elle, avec ses fichiers de sortie (section 4) ; testé, lancé dans sa propre JVM ;
+- retours du mainteneur : trace en pointillés retirée, garçon plus réaliste (version A de la planche), garçon plus petit
+  dans les chemins, « Niveau 1/2/3 » sans parenthèses et nom du niveau dans les statistiques ;
+- cartes de chaleur aussi sur fond blanc, pour tous les jeux (section 3).
+
 **Ordre du jour :**
-1. **Maquette de Suivre le chemin**, dans le style d'Entraînement, à faire valider. Elle montrera :
-   - la consigne ;
-   - un exemple de labyrinthe pour chacun des 3 niveaux ;
-   - le garçon ;
-   - les clés de couleur et la porte ;
-   - la mauvaise clé ramassée, puis le retour au départ ;
-   - la fin du niveau.
-   
-   Elle se fait sur une nouvelle planche, ou sur la planche d'Entraînement (Design `TwQfmCHFo7zuAdLT4itUUV`).
-2. Coder Suivre le chemin d'après la maquette validée.
-3. Ses fichiers de sortie, avec les classes communes `net.gazeplay.games.session`.
+1. ~~Maquette de Suivre le chemin~~ (validée le 2/12/2026).
+2. ~~Coder Suivre le chemin~~ (fait le 2/12/2026, section 4) : **à essayer par le mainteneur**, en particulier la
+   taille des cases du niveau 3 avec l'oculomètre ; puis commit.
+3. ~~Ses fichiers de sortie~~ (faits avec le jeu, section 4).
 4. **Guides et boutons du menu, comme dans le menu de GazePlay Learning Eval** (demande du mainteneur du 1/12/2026) :
    - **un guide de chaque jeu**, ce qui ajoute à la carte d'Entraînement (puis à celle de Suivre le chemin) un
      **bouton « Guide »**, sur le modèle de l'aide des évaluations (`HelpDialog`, textes dans `data/help/…`, en
      français et en anglais) ;
-   - **un bouton qui ouvre le dossier des résultats** (`Documents\GazePlay_Emmanuelesultats`) ;
+   - **un bouton qui ouvre le dossier des résultats** (`Documents\GazePlay_Emmanuel\resultats`) ;
    - **un bouton « Comprendre les fichiers de résultats »** qui explique les résultats et les fichiers (`session.json`,
      `resultats.csv/.xlsx`, `evenements.csv`, `echantillons.csv`, `heatmaps`), à tenir à jour avec le format
      (section 3) ;
@@ -64,6 +64,12 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
   - le temps avant la première clé, jusqu'à la porte et jusqu'au rubis ;
   - les retours au départ ;
   - la distance parcourue et les contacts avec les murs.
+- **Maquette validée le 2/12/2026** (planche Design `SnngiV8jfakDFCBtfAVQRn`, « GazePlayEmmanuel — Maquettes Suivre
+  le chemin », 10 écrans). Réponses du mainteneur aux questions de la planche :
+  - « Niveau x » reste affiché en haut à gauche pendant le jeu ;
+  - une clé ramassée ne laisse aucune trace à sa place ;
+  - l'erreur à la porte se montre par un rond rouge avec une croix ;
+  - la taille des cases du niveau 3 (68 pixels sur l'écran de 1280 × 720) sera jugée à l'essai.
 - **Ce que faisait l'ancien jeu** (branche `emmanuel`, `FollowEmmanuel*`) : un départ dans un carré au centre, le rubis
   dans un coin tiré au hasard derrière une porte, et les clés autour du centre.
 
@@ -215,8 +221,7 @@ communes aux jeux du projet (`net.gazeplay.games.session` : `SessionRecorder`, `
 `SessionFolder`) et serviront aussi à Suivre le chemin. Une session est écrite à la fin de l'entraînement, ou quand on
 quitte par le menu Échap (marquée « interrompue »).
 
-**Dossier :** `Documents\GazePlay_Emmanuel
-esultats\<aaaa-mm-jj>\<aaaa-mm-jj>_<hh-mm-ss>_Entrainement\`, nouveau à
+**Dossier :** `Documents\GazePlay_Emmanuel\resultats\<aaaa-mm-jj>\<aaaa-mm-jj>_<hh-mm-ss>_Entrainement\`, nouveau à
 chaque session (`_2`, `_3`… si deux sessions commencent dans la même seconde). Les statistiques habituelles de GazePlay
 (`statistics\Training\…`, pour l'écran des statistiques et le rejeu) restent écrites à côté.
 
@@ -255,7 +260,91 @@ tout changement de colonnes augmentera `formatVersion` (`SessionRecorder.FORMAT_
 - `SessionFolderTest` (1) : carte de chaleur placée au bon endroit.
 - `TrainingTest`, 2 de plus : session complète écrite ; session quittée écrite comme interrompue.
 
-## 4. Suite prévue (voir aussi la reprise en tête de ce document)
+## 4. Suivre le chemin (2/12/2026)
+
+D'après les décisions du 1/12/2026 et la maquette validée le 2/12/2026 (en tête de ce document). Paquet
+`net.gazeplay.games.follow`, nom de code `Follow` (nom « Suivre le chemin » déjà traduit), vignette `follow.png`
+redessinée (`outils/ressources/make_follow_thumbnail.py` ; l'ancienne montrait Biboule). Les clés de traduction de
+l'ancien jeu (`FollowCoins`, `FollowEasy`, `FollowEnd1`…) sont retirées.
+
+**Le jeu :**
+- **3 variantes** (`FollowLevel`) : « Niveau 1 », « Niveau 2 », « Niveau 3 » (sans parenthèses, 2/12/2026), aussi sur l'écran des statistiques
+  (`LabelledEnum` : le libellé relu depuis le texte de la variante y était « [untranslated!] LEVEL_1 »).
+  Elles diffèrent ainsi :
+  - le niveau 1 a 9 × 5 cases de 118 px, 6 boucles (plusieurs chemins) et 1 clé ;
+  - le niveau 2 a 13 × 7 cases de 88 px, 3 boucles et 3 clés ;
+  - le niveau 3 a 17 × 9 cases de 68 px, sans boucle (un seul chemin), et 5 clés.
+- **Labyrinthe tiré d'une graine** (`FollowMaze`). C'est un labyrinthe parfait, creusé depuis la case du centre (le
+  départ, dans un carré plus foncé). Le rubis est dans un coin en cul-de-sac, derrière la porte, seul passage vers lui.
+  Les boucles ne touchent jamais au rubis. Les clés sont :
+  - à un tiers au moins du plus long chemin, jamais à côté du départ ;
+  - au bout d'impasses quand il y en a assez ;
+  - aussi écartées que possible.
+
+  Les couleurs (jaune, orange, bleue, violette, noire, de clartés différentes) et la bonne clé sont tirées aussi. La
+  graine est gardée dans `replayData.json` (`setGameSeed`) : le rejeu retrouve le même labyrinthe.
+- **Le garçon** :
+  - on le sélectionne par fixation, avec l'anneau des réglages. Le regard le prend à 60 px au moins de son centre,
+    plus près dans les grandes cases ;
+  - il suit ensuite le regard à 300 px/s (rapport de vitesse des réglages), et les murs l'arrêtent : il avance
+    jusqu'au contact, puis glisse le long du mur ;
+  - il porte une clé à côté de lui. En passant sur une autre clé, il les échange, et la première retourne à sa place ;
+  - pas de trace derrière lui (la trace en pointillés de la maquette est retirée, demande du mainteneur du
+    2/12/2026) ;
+  - son dessin, plus réaliste (demande du 2/12/2026), est la version A de la planche (écran 11), choisie par le
+    mainteneur : proportions naturelles, pull vert et jean. Il fait 0,48 case de haut, dans un disque de 0,54 case ; contre les murs, son rayon est 0,3 case (réduit le
+    2/12/2026 : il passait de justesse dans les chemins). Aucune image libre réaliste
+    n'a été trouvée (freesvg, Openverse) : il est dessiné pour le projet, avec les mêmes tracés dans le jeu
+    (`FollowDrawings.boy`), sur la planche et dans la vignette.
+- **La porte** : avec la bonne clé, elle s'ouvre (contour en pointillés) et la clé reste dedans. Sans clé, c'est un
+  mur.
+- **Les erreurs** :
+  - ramasser une mauvaise clé compte 1 erreur ;
+  - toucher la porte avec une mauvaise clé compte 1 erreur de plus. Un rond rouge avec une croix reste 1 s sur la
+    porte, puis le garçon retourne au départ, sans clé et à sélectionner de nouveau. Cette clé est retirée du jeu ;
+  - les erreurs sont aussi comptées dans les statistiques de GazePlay (`incrementNumberOfMistakes`).
+- **La fin du niveau** : le rubis atteint compte un but. Le garçon reste 1 s près du rubis, puis vient « Bravo !
+  Vous avez terminé le niveau x. », et Espace mène aux statistiques. Espace passe aussi le niveau. Rien ne l'indique
+  à l'écran.
+- Thème sombre des jeux pris en charge (murs clairs sur sol foncé). Le menu Échap a les mêmes réglages qu'Entraînement.
+
+**Fichiers de sortie** (mêmes classes et même `formatVersion` 1 qu'Entraînement, section 3) :
+- **Dossier** : `Documents\GazePlay_Emmanuel\resultats\<date>\<date_heure>_SuivreLeChemin_Niveau<n>\`.
+- **`session.json`** : en plus des réglages, `niveau` et **`labyrinthe`**, le plan joué :
+  - `graine`, `colonnes`, `lignes`, `tailleCasePx`, `gauchePx`, `hautPx` ;
+  - `depart`, `rubis`, `devantLaPorte` ;
+  - `bonneCle`, et `cles` (couleur, case, bonne ou non) ;
+  - `passages` : chaque passage entre deux cases `[colonne, ligne, colonne, ligne]`, numérotées depuis 0 en haut à
+    gauche.
+- **`resultats.csv`/`.xlsx`** : 3 lignes (consigne, niveau, fin du niveau). La colonne « Étape » porte le numéro du
+  niveau. Mesures du niveau, temps en ms depuis le début du niveau :
+  - premier regard sur le garçon, entrées sur le garçon, temps de fixation du garçon ;
+  - garçon sélectionné (première fois), sélections du garçon ;
+  - erreurs, mauvaises clés ramassées, mauvaise clé à la porte ;
+  - clés ramassées dans l'ordre (« violette > orange ») ;
+  - première clé, porte ouverte, rubis atteint ;
+  - retours au départ, distance parcourue (px de l'écran de 1280 × 720) ;
+  - contacts avec les murs, temps contre les murs.
+
+  Le niveau finit par `réussi`, `passé par l'examinateur` ou `interrompu`.
+- **`evenements.csv`** : avec la position du garçon :
+  - `entree_garcon` / `sortie_garcon`, `garcon_selectionne` ;
+  - `cle_ramassee` (bonne ou mauvaise), `cle_rendue` (échange), `erreur` ;
+  - `porte_ouverte`, `porte_mauvaise_cle`, `cle_retiree`, `retour_depart`, `rubis_atteint` ;
+  - les contacts avec les murs, Espace, le menu et le délai, comme Entraînement.
+- **`echantillons.csv`** : la cible sous le regard (`garcon`, `cle_<couleur>`, `porte`, `rubis`, `couloir`, `mur`,
+  `-`), et la position du garçon dans « Objet X/Y ».
+
+**Tests** :
+- `FollowMazeTest` (4) : même graine, même labyrinthe ; 40 labyrinthes par niveau, tous jouables (toutes les cases
+  atteintes, rubis derrière la seule porte, clés bien placées, garçon bloqué par la porte fermée) ; un seul chemin au
+  niveau 3 ; murs et couloirs.
+- `FollowThePathTest` (11) : ordre des écrans, pas de sélection pendant le délai, niveau joué avec la bonne clé, porte
+  fermée sans clé, mauvaise clé (2 erreurs, retour, clé retirée), échange des clés, rien sur Espace à l'écran,
+  résultats complets et interrompus, graine, traductions.
+- `allGamesTest -PallGamesOnly=Follow` : le jeu se lance dans sa JVM avec la variante du niveau 1.
+
+## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 
 1. ~~La maquette graphique d'Entraînement~~ (validée) et ~~Entraînement~~ (fait, à essayer par le mainteneur ; les
    textes des consignes restent à donner). Rappel de ce qui avait été décidé : les mêmes 3 étapes qu'avant, la clé
@@ -273,4 +362,4 @@ tout changement de colonnes augmentera `formatVersion` (`SessionRecorder.FORMAT_
    - `formatVersion` 1. En passation, seul le regard compte ; en mode souris, les fichiers sont écrits avec la souris
      comme source.
    - Le client dira ensuite ce qu'il garde.
-4. **Suivre le chemin.**
+4. ~~Suivre le chemin~~ (fait le 2/12/2026, section 4, à essayer par le mainteneur).

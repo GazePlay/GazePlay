@@ -31,4 +31,25 @@ class EnumGameVariantTest {
         assertEquals("translation", gameVariant.getLabel(translator));
         verify(translator, times(1)).translate("TEST1");
     }
+
+    /**
+     * Read again from its text (statistics screen, replay), a variant of an enum that gives its labels keeps them.
+     */
+    @Test
+    void shouldKeepTheLabelOfALabelledEnumReadFromItsText() {
+        final EnumGameVariant<TestLabelledEnum> written = new EnumGameVariant<>(TestLabelledEnum.FIRST,
+            TestLabelledEnum::getLabelCode);
+        final IGameVariant read = IGameVariant.toGameVariant(written.toString());
+        read.getLabel(translator);
+        verify(translator).translate("TestLabelFirst");
+    }
+}
+
+enum TestLabelledEnum implements LabelledEnum {
+    FIRST;
+
+    @Override
+    public String getLabelCode() {
+        return "TestLabelFirst";
+    }
 }

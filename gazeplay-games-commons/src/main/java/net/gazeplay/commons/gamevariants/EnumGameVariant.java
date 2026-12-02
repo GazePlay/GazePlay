@@ -25,11 +25,13 @@ public class EnumGameVariant<K extends Enum<K>> implements IGameVariant {
     }
 
     /**
-     * @param enumValue the value of the variant, whose name is the translation key of its label
+     * @param enumValue the value of the variant, whose translation key of its label is given by the value itself
+     *   ({@link LabelledEnum}), else is its name
      */
     public EnumGameVariant(K enumValue) {
         this.enumValue = enumValue;
-        this.extractLabelCodeFunction = Objects::toString;
+        this.extractLabelCodeFunction = value -> value instanceof LabelledEnum labelled ? labelled.getLabelCode()
+            : Objects.toString(value);
     }
 
     @Override
