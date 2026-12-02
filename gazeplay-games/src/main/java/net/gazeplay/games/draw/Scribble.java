@@ -54,7 +54,7 @@ import java.util.stream.IntStream;
  * The gaze (or the mouse, without clicking) draws on a sheet, or on a blackboard; the pen lifts when the gaze leaves
  * the sheet, for example to look at the tool bar beside it, or when the eye tracker loses it for a moment. The line
  * follows every gaze point, smoothed so that the trembling of the eye tracker does not show. A fixation on a button of
- * the tool bar chooses a color (or, in the rainbow mode, the colors change by themselves along the line), the eraser,
+ * the tool bar chooses a color (or the rainbow, whose colors change by themselves along the line), the eraser,
  * one of three widths, a new sheet, or keeps the drawing as a picture in the folder "dessins" of GazePlay. No end: the
  * game is left by its menu.
  * <p>
@@ -96,9 +96,14 @@ public class Scribble implements GameLifeCycle {
      */
     static final double ASK = 5;
     /**
-     * The height of the tool bar, in rows of buttons: 7 rows, half a row of space, the row of the new sheet alone.
+     * @return the height of the tool bar, in rows of buttons: the rows of the grid (two buttons a row: the colors and
+     *   the rainbow, the eraser, "Undo" by fixation, the widths, keeping the drawing), half a row of space, the row of
+     *   the new sheet alone; 8.5 rows for the free line, 9.5 by fixation
      */
-    static final double TOOL_ROWS = 8.5;
+    static double toolRows(final ScribbleTrace trace) {
+        final int buttons = COLORS.length + 1 + 1 + (trace == ScribbleTrace.FIXATION ? 1 : 0) + WIDTHS.length + 1;
+        return (buttons + 1) / 2 + 1.5;
+    }
     /**
      * Line by fixation (point 48): how far the pen may move (part of the height of the screen) and still be a fixation.
      */
@@ -123,8 +128,6 @@ public class Scribble implements GameLifeCycle {
     private final Configuration configuration;
     private final Stats stats;
     @Getter
-    private final ScribbleMode mode;
-    @Getter
     private final ScribbleBackground background;
     @Getter
     private final ScribbleTrace trace;
@@ -140,6 +143,12 @@ public class Scribble implements GameLifeCycle {
     private Color color;
     @Getter
     private boolean eraser;
+    /**
+     * Whether the rainbow is chosen (tester's feedback of 2/12/2026: a color of the palette, in place of the rainbow
+     * mode): its colors change by themselves along the line.
+     */
+    @Getter
+    private boolean rainbow;
     @Getter
     private int widthIndex = 1;
     /**
@@ -250,13 +259,12 @@ public class Scribble implements GameLifeCycle {
     /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
-    Scribble(final IGameContext gameContext, final Stats stats, final ScribbleMode mode, final ScribbleTrace trace,
+    Scribble(final IGameContext gameContext, final Stats stats, final ScribbleTrace trace,
              final ScribbleBackground background, final boolean penShown, final double gameSeed) {
         this.gameContext = gameContext;
         this.penShown = penShown;
         this.configuration = gameContext.getConfiguration();
         this.stats = stats;
-        this.mode = mode;
         this.trace = trace;
         this.background = background;
         mousePen.gaze = false;
@@ -279,7 +287,7 @@ public class Scribble implements GameLifeCycle {
 
         // The tool bar at the right, two buttons a row; the sheet in the rest of the screen
         final double margin = height * 0.03;
-        final double cell = (height - 2 * margin) / TOOL_ROWS;
+        final double cell = (height - 2 * margin) / toolRows(trace);
         final double toolsWidth = cell * 2;
         // Whole pixels: the picture kept has the size of the sheet
         canvas = new Canvas(Math.floor(width - toolsWidth - 3 * margin), Math.floor(height - 2 * margin));
@@ -349,8 +357,8 @@ public class Scribble implements GameLifeCycle {
     }
 
     /**
-     * The buttons of the tool bar, in a grid of two columns: the colors (palette mode) or the rainbow pencil (rainbow
-     * mode), the eraser and the three widths, keeping the drawing; then, apart under half a row of space, the new
+     * The buttons of the tool bar, in a grid of two columns: the colors and the rainbow, the eraser ("Undo" beside it
+     * by fixation) and the three widths, keeping the drawing; then, apart under half a row of space, the new
      * sheet alone in the middle of its row (point 45), whose ✔ and ✖ take its row while the question is asked.
      */
     private void buildTools(final double x0, final double top, final double cell) {
@@ -361,14 +369,11 @@ public class Scribble implements GameLifeCycle {
         record Spec(Tool.Kind kind, Color color, int widthIndex) {
         }
         final List<Spec> grid = new ArrayList<>();
-        if (mode == ScribbleMode.PALETTE) {
-            for (final Color base : COLORS) {
-                grid.add(new Spec(Tool.Kind.COLOR, base == null ? background.getInk() : base, 0));
-            }
-        } else {
-            // Without colors, nothing left the eraser (tester's feedback of 23/11/2026, point 44)
-            grid.add(new Spec(Tool.Kind.RAINBOW, null, 0));
+        for (final Color base : COLORS) {
+            grid.add(new Spec(Tool.Kind.COLOR, base == null ? background.getInk() : base, 0));
         }
+        // The rainbow after the colors (tester's feedback of 2/12/2026: before, a mode of its own)
+        grid.add(new Spec(Tool.Kind.RAINBOW, null, 0));
         grid.add(new Spec(Tool.Kind.ERASER, null, 0));
         // By fixation, "Undo" beside the eraser (tester's feedback of 2/12/2026; not in the free line)
         if (trace == ScribbleTrace.FIXATION) {
@@ -379,8 +384,7 @@ public class Scribble implements GameLifeCycle {
         }
         grid.add(new Spec(Tool.Kind.SAVE, null, 0));
         final int rows = (grid.size() + 1) / 2;
-        // Centered in the height (the rainbow mode has fewer rows)
-        final double y0 = top + (TOOL_ROWS - (rows + 1.5)) * cell / 2;
+        final double y0 = top + (toolRows(trace) - (rows + 1.5)) * cell / 2;
         for (int slot = 0; slot < grid.size(); slot++) {
             final Spec spec = grid.get(slot);
             // Alone on its row, the last button is in its middle
@@ -432,14 +436,14 @@ public class Scribble implements GameLifeCycle {
     private void paintTools() {
         // The dots of the widths show what is drawn: the color chosen, or the rainbow (tester's feedback of
         // 23/11/2026, point 47); with the eraser, the color it will go back to
-        final Paint dotPaint = mode == ScribbleMode.RAINBOW ? RAINBOW : color;
+        final Paint dotPaint = rainbow ? RAINBOW : color;
         for (final Tool tool : tools) {
             if (tool.dot != null) {
                 tool.dot.setFill(dotPaint);
             }
             final boolean chosen = switch (tool.kind) {
-                case COLOR -> !eraser && tool.color.equals(color);
-                case RAINBOW -> !eraser;
+                case COLOR -> !eraser && !rainbow && tool.color.equals(color);
+                case RAINBOW -> !eraser && rainbow;
                 case ERASER -> eraser;
                 case WIDTH -> tool.widthIndex == widthIndex;
                 default -> false;
@@ -578,7 +582,7 @@ public class Scribble implements GameLifeCycle {
         final boolean shown = fixing != null && fixing.onSheet && !fixing.down && !eraser;
         liftedPencil.setVisible(shown);
         if (shown) {
-            liftedPencil.setStroke(mode == ScribbleMode.RAINBOW ? RAINBOW : color);
+            liftedPencil.setStroke(rainbow ? RAINBOW : color);
             liftedPencil.setCenterX(canvas.getLayoutX() + fixing.x);
             liftedPencil.setCenterY(canvas.getLayoutY() + fixing.y);
         }
@@ -666,13 +670,13 @@ public class Scribble implements GameLifeCycle {
 
     /**
      * Shows the pen drawn when the variant shows it and the eraser is not chosen, of the ink chosen (the rainbow in the
-     * rainbow mode): a pencil on the sheet, a stick of chalk on the blackboard (maintainer's choice of 2/12/2026, as the
+     * rainbow): a pencil on the sheet, a stick of chalk on the blackboard (maintainer's choice of 2/12/2026, as the
      * sponge there).
      */
     private void updatePencil() {
         pencil.setVisible(penShown && !eraser);
         if (pencil.isVisible()) {
-            final Paint ink = mode == ScribbleMode.RAINBOW ? RAINBOW : color;
+            final Paint ink = rainbow ? RAINBOW : color;
             pencil.getChildren().setAll(background == ScribbleBackground.BOARD
                 ? chalkPicture(height * CHALK_LENGTH, ink) : pencilPicture(height * PENCIL_LENGTH, ink));
         }
@@ -841,14 +845,14 @@ public class Scribble implements GameLifeCycle {
     }
 
     /**
-     * @return the ink now: the paper for the eraser, the color chosen, or in the rainbow mode a hue going round along
+     * @return the ink now: the paper for the eraser, the color chosen, or with the rainbow a hue going round along
      * the line
      */
     private Color ink(final double distance) {
         if (eraser) {
             return background.getPaper();
         }
-        if (mode == ScribbleMode.RAINBOW) {
+        if (rainbow) {
             hue = (hue + distance * 0.35) % 360;
             return Color.hsb(hue, 0.72, background == ScribbleBackground.BOARD ? 1 : 0.92);
         }
@@ -961,8 +965,12 @@ public class Scribble implements GameLifeCycle {
             case COLOR -> {
                 color = tool.color;
                 eraser = false;
+                rainbow = false;
             }
-            case RAINBOW -> eraser = false;
+            case RAINBOW -> {
+                eraser = false;
+                rainbow = true;
+            }
             case ERASER -> eraser = true;
             case WIDTH -> widthIndex = tool.widthIndex;
             case NEW_SHEET -> ask();

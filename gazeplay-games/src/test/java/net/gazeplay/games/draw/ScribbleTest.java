@@ -70,20 +70,33 @@ class ScribbleTest {
         return WaitForAsyncUtils.asyncFx(action).get();
     }
 
-    private Scribble launched(final ScribbleMode mode, final ScribbleBackground background) throws Exception {
-        return launched(mode, ScribbleTrace.FREE, background);
+    private Scribble launched(final ScribbleBackground background) throws Exception {
+        return launched(ScribbleTrace.FREE, background);
     }
 
-    private Scribble launched(final ScribbleMode mode, final ScribbleTrace trace, final ScribbleBackground background)
-        throws Exception {
-        return launched(mode, trace, background, true);
+    /**
+     * @return a game on this background, the rainbow of the palette chosen or not
+     */
+    private Scribble launched(final ScribbleBackground background, final boolean rainbow) throws Exception {
+        final Scribble game = launched(background);
+        if (rainbow) {
+            fx(() -> {
+                game.use(tool(game, Scribble.Tool.Kind.RAINBOW));
+                return null;
+            });
+        }
+        return game;
     }
 
-    private Scribble launched(final ScribbleMode mode, final ScribbleTrace trace, final ScribbleBackground background,
+    private Scribble launched(final ScribbleTrace trace, final ScribbleBackground background) throws Exception {
+        return launched(trace, background, true);
+    }
+
+    private Scribble launched(final ScribbleTrace trace, final ScribbleBackground background,
                               final boolean penShown) throws Exception {
         return fx(() -> {
             gameArea.getChildren().clear();
-            final Scribble game = new Scribble(gameContext, stats, mode, trace, background, penShown, 3);
+            final Scribble game = new Scribble(gameContext, stats, trace, background, penShown, 3);
             game.setManual();
             launchedGames.add(game).launch();
             game.step(0.02);
@@ -110,7 +123,7 @@ class ScribbleTest {
     @Test
     void shouldDrawNothingDuringTheStartDelay() throws Exception {
         when(configuration.getGameStartDelay()).thenReturn(1000);
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleBackground.SHEET);
         fx(() -> {
             assertEquals(Scribble.Phase.WAIT, game.getPhase());
             game.draw(game.getGazePen(), 100, 100, Scribble.GAZE_SMOOTHING);
@@ -127,7 +140,7 @@ class ScribbleTest {
 
     @Test
     void shouldDrawASmoothedLineWithTheInk() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleBackground.SHEET);
         fx(() -> {
             final Scribble.Pen pen = game.getGazePen();
             game.draw(pen, 100, 200, Scribble.GAZE_SMOOTHING);
@@ -144,7 +157,7 @@ class ScribbleTest {
 
     @Test
     void shouldLiftThePenWhenTheSourceIsSilent() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleBackground.SHEET);
         fx(() -> {
             final Scribble.Pen pen = game.getGazePen();
             game.draw(pen, 100, 200, Scribble.GAZE_SMOOTHING);
@@ -159,7 +172,7 @@ class ScribbleTest {
 
     @Test
     void shouldKeepTheGazeAndTheMouseApart() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleBackground.SHEET);
         fx(() -> {
             game.draw(game.getGazePen(), 100, 100, Scribble.GAZE_SMOOTHING);
             game.draw(game.getMousePen(), 600, 600, Scribble.MOUSE_SMOOTHING);
@@ -172,7 +185,7 @@ class ScribbleTest {
 
     @Test
     void shouldChooseAToolAfterTheFixation() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleBackground.SHEET);
         fx(() -> {
             final Scribble.Tool red = game.getTools().stream()
                 .filter(tool -> tool.getKind() == Scribble.Tool.Kind.COLOR)
@@ -201,7 +214,7 @@ class ScribbleTest {
 
     @Test
     void shouldEraseWithThePaper() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.BOARD);
+        final Scribble game = launched(ScribbleBackground.BOARD);
         fx(() -> {
             line(game, game.getGazePen(), Scribble.GAZE_SMOOTHING);
             assertEquals(ScribbleBackground.BOARD.getInk(), pixel(game, 300, 200));
@@ -220,8 +233,8 @@ class ScribbleTest {
      */
     @Test
     void shouldShowTheEraserUnderThePen() throws Exception {
-        for (final ScribbleMode mode : ScribbleMode.values()) {
-            final Scribble game = launched(mode, ScribbleBackground.SHEET);
+        for (final boolean rainbow : new boolean[] {false, true}) {
+            final Scribble game = launched(ScribbleBackground.SHEET, rainbow);
             fx(() -> {
                 assertFalse(game.getRubber().isVisible());
                 line(game, game.getGazePen(), Scribble.GAZE_SMOOTHING);
@@ -259,7 +272,7 @@ class ScribbleTest {
         }
         // On the blackboard, a sponge (tester's feedback of 2/12/2026, in place of the board brush): a shadow, the yellow
         // block, its holes
-        final Scribble board = launched(ScribbleMode.PALETTE, ScribbleBackground.BOARD);
+        final Scribble board = launched(ScribbleBackground.BOARD);
         fx(() -> {
             board.use(tool(board, Scribble.Tool.Kind.ERASER));
             assertTrue(board.getRubber().isVisible());
@@ -274,12 +287,12 @@ class ScribbleTest {
     }
 
     /**
-     * Tester's feedback of 23/11/2026, point 47: the dots of the widths take the color chosen (the rainbow in the
-     * rainbow mode), and keep it with the eraser.
+     * Tester's feedback of 23/11/2026, point 47: the dots of the widths take the color chosen (the rainbow when it is
+     * chosen), and keep it with the eraser.
      */
     @Test
     void shouldPaintTheDotsOfTheWidthsWithTheColorChosen() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.BOARD);
+        final Scribble game = launched(ScribbleBackground.BOARD);
         fx(() -> {
             final java.util.List<Scribble.Tool> widths = game.getTools().stream()
                 .filter(tool -> tool.getKind() == Scribble.Tool.Kind.WIDTH).toList();
@@ -297,7 +310,7 @@ class ScribbleTest {
             assertNull(tool(game, Scribble.Tool.Kind.SAVE).getDot());
             return null;
         });
-        final Scribble rainbow = launched(ScribbleMode.RAINBOW, ScribbleBackground.SHEET);
+        final Scribble rainbow = launched(ScribbleBackground.SHEET, true);
         fx(() -> {
             assertInstanceOf(javafx.scene.paint.LinearGradient.class,
                 tool(rainbow, Scribble.Tool.Kind.WIDTH).getDot().getFill());
@@ -305,11 +318,21 @@ class ScribbleTest {
         });
     }
 
+    /**
+     * Tester's feedback of 2/12/2026 (D5): no rainbow mode, the rainbow is a color of the palette, after the others; its
+     * colors change along the line.
+     */
     @Test
-    void shouldChangeTheColorAlongTheLineInTheRainbowMode() throws Exception {
-        final Scribble game = launched(ScribbleMode.RAINBOW, ScribbleBackground.SHEET);
+    void shouldChangeTheColorAlongTheLineWithTheRainbow() throws Exception {
+        final Scribble game = launched(ScribbleBackground.SHEET, true);
         fx(() -> {
-            assertTrue(game.getTools().stream().noneMatch(tool -> tool.getKind() == Scribble.Tool.Kind.COLOR));
+            final java.util.List<Scribble.Tool.Kind> kinds = game.getTools().stream().map(Scribble.Tool::getKind)
+                .toList();
+            assertEquals(kinds.lastIndexOf(Scribble.Tool.Kind.COLOR) + 1, kinds.indexOf(Scribble.Tool.Kind.RAINBOW));
+            assertTrue(game.isRainbow());
+            assertTrue(tool(game, Scribble.Tool.Kind.RAINBOW).isChosen());
+            assertTrue(game.getTools().stream().filter(tool -> tool.getKind() == Scribble.Tool.Kind.COLOR)
+                .noneMatch(Scribble.Tool::isChosen));
             final Scribble.Pen pen = game.getGazePen();
             for (int x = 100; x <= 900; x += 10) {
                 game.draw(pen, x, 200, 1);
@@ -320,11 +343,11 @@ class ScribbleTest {
     }
 
     /**
-     * Tester's feedback of 23/11/2026, point 44: in the rainbow mode, nothing left the eraser.
+     * Tester's feedback of 23/11/2026, point 44: nothing left the eraser for the rainbow; then a color leaves it too.
      */
     @Test
     void shouldGoBackFromTheEraserToTheRainbowPencil() throws Exception {
-        final Scribble game = launched(ScribbleMode.RAINBOW, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleBackground.SHEET, true);
         fx(() -> {
             final Scribble.Tool rainbow = tool(game, Scribble.Tool.Kind.RAINBOW);
             final Scribble.Tool eraser = tool(game, Scribble.Tool.Kind.ERASER);
@@ -340,16 +363,20 @@ class ScribbleTest {
             assertFalse(eraser.isChosen());
             line(game, game.getGazePen(), Scribble.GAZE_SMOOTHING);
             assertNotEquals(ScribbleBackground.SHEET.getPaper(), pixel(game, 300, 200));
+            // A color: the rainbow no longer chosen
+            final Scribble.Tool red = game.getTools().stream()
+                .filter(tool -> tool.getKind() == Scribble.Tool.Kind.COLOR).skip(1).findFirst().orElseThrow();
+            game.use(red);
+            assertFalse(game.isRainbow());
+            assertTrue(red.isChosen());
+            assertFalse(rainbow.isChosen());
             return null;
         });
-        // In the palette mode, a color leaves the eraser: no rainbow pencil
-        final Scribble palette = launched(ScribbleMode.PALETTE, ScribbleBackground.SHEET);
-        assertTrue(palette.getTools().stream().noneMatch(tool -> tool.getKind() == Scribble.Tool.Kind.RAINBOW));
     }
 
     @Test
     void shouldCountEachSheetDrawnOnce() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleBackground.SHEET);
         fx(() -> {
             verify(stats, times(1)).incrementNumberOfGoalsToReach();
             game.newSheet();
@@ -372,8 +399,8 @@ class ScribbleTest {
      */
     @Test
     void shouldAskBeforeErasingTheDrawing() throws Exception {
-        for (final ScribbleMode mode : ScribbleMode.values()) {
-            final Scribble game = launched(mode, ScribbleBackground.SHEET);
+        for (final boolean rainbow : new boolean[] {false, true}) {
+            final Scribble game = launched(ScribbleBackground.SHEET, rainbow);
             fx(() -> {
                 final Scribble.Tool newSheet = tool(game, Scribble.Tool.Kind.NEW_SHEET);
                 final Scribble.Tool confirm = tool(game, Scribble.Tool.Kind.CONFIRM);
@@ -454,7 +481,7 @@ class ScribbleTest {
 
     @Test
     void shouldKeepTheDrawingAsAPictureInTheDrawingsFolder() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.BOARD);
+        final Scribble game = launched(ScribbleBackground.BOARD);
         final File saved = fx(() -> {
             line(game, game.getGazePen(), Scribble.GAZE_SMOOTHING);
             game.use(tool(game, Scribble.Tool.Kind.SAVE));
@@ -491,7 +518,7 @@ class ScribbleTest {
 
     @Test
     void shouldStopAndLeaveTheGameArea() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleBackground.SHEET);
         fx(() -> {
             assertFalse(gameArea.getChildren().isEmpty());
             game.dispose();
@@ -510,7 +537,7 @@ class ScribbleTest {
      */
     @Test
     void shouldStartAndEndTheLineByFixation() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleTrace.FIXATION, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleTrace.FIXATION, ScribbleBackground.SHEET);
         fx(() -> {
             final Scribble.Pen gaze = game.getGazePen();
             line(game, gaze, Scribble.GAZE_SMOOTHING);
@@ -580,7 +607,7 @@ class ScribbleTest {
      */
     @Test
     void shouldShowThePenFollowingTheLineWhenChosen() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleTrace.FREE, ScribbleBackground.SHEET, true);
+        final Scribble game = launched(ScribbleTrace.FREE, ScribbleBackground.SHEET, true);
         fx(() -> {
             assertTrue(game.getPencil().isVisible());
             line(game, game.getGazePen(), Scribble.GAZE_SMOOTHING);
@@ -595,7 +622,7 @@ class ScribbleTest {
             return null;
         });
         // On the blackboard, a stick of chalk of the ink (maintainer's choice of 2/12/2026): its shadow, the stick, a streak
-        final Scribble board = launched(ScribbleMode.PALETTE, ScribbleTrace.FREE, ScribbleBackground.BOARD, true);
+        final Scribble board = launched(ScribbleTrace.FREE, ScribbleBackground.BOARD, true);
         fx(() -> {
             assertTrue(board.getPencil().isVisible());
             final javafx.scene.Group picture = (javafx.scene.Group) board.getPencil().getChildren().get(0);
@@ -604,7 +631,7 @@ class ScribbleTest {
                 ((javafx.scene.shape.Rectangle) picture.getChildren().get(1)).getFill());
             return null;
         });
-        final Scribble without = launched(ScribbleMode.PALETTE, ScribbleTrace.FIXATION, ScribbleBackground.BOARD,
+        final Scribble without = launched(ScribbleTrace.FIXATION, ScribbleBackground.BOARD,
             false);
         fx(() -> {
             line(without, without.getGazePen(), Scribble.GAZE_SMOOTHING);
@@ -619,7 +646,7 @@ class ScribbleTest {
      */
     @Test
     void shouldUndoTheLastLinesDrawnByFixation() throws Exception {
-        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleTrace.FIXATION, ScribbleBackground.SHEET);
+        final Scribble game = launched(ScribbleTrace.FIXATION, ScribbleBackground.SHEET);
         fx(() -> {
             final Scribble.Pen gaze = game.getGazePen();
             assertNotNull(game.getUndoTool());
@@ -647,7 +674,7 @@ class ScribbleTest {
             assertEquals(ScribbleBackground.SHEET.getPaper(), pixel(game, 450, 200));
             return null;
         });
-        final Scribble free = launched(ScribbleMode.PALETTE, ScribbleTrace.FREE, ScribbleBackground.SHEET);
+        final Scribble free = launched(ScribbleTrace.FREE, ScribbleBackground.SHEET);
         fx(() -> {
             assertNull(free.getUndoTool());
             assertTrue(free.getTools().stream().noneMatch(tool -> tool.getKind() == Scribble.Tool.Kind.UNDO));
@@ -673,19 +700,38 @@ class ScribbleTest {
         assertFalse(pen.isDown());
     }
 
+    /**
+     * D5: with the rainbow in the palette, "Undo" adds a row by fixation; the tool bar still fits in the screen, beside
+     * the sheet, its buttons apart.
+     */
+    @Test
+    void shouldFitTheToolBarInTheScreen() throws Exception {
+        assertEquals(8.5, Scribble.toolRows(ScribbleTrace.FREE));
+        assertEquals(9.5, Scribble.toolRows(ScribbleTrace.FIXATION));
+        for (final ScribbleTrace trace : ScribbleTrace.values()) {
+            final Scribble game = launched(trace, ScribbleBackground.SHEET);
+            fx(() -> {
+                final double sheetRight = game.getCanvas().getLayoutX() + game.getCanvas().getWidth();
+                for (final Scribble.Tool tool : game.getTools()) {
+                    final javafx.geometry.Bounds bounds = tool.getNode().getBoundsInParent();
+                    assertTrue(bounds.getMinY() >= 0 && bounds.getMaxY() <= 900, trace + " " + tool.getKind());
+                    assertTrue(bounds.getMinX() > sheetRight && bounds.getMaxX() <= 1600, trace + " " + tool.getKind());
+                }
+                return null;
+            });
+        }
+    }
+
     @Test
     void shouldReadTheVariants() {
         final Set<IGameVariant> variants = new ScribbleGameVariantGenerator().getVariants();
-        assertEquals(16, variants.size());
+        assertEquals(8, variants.size());
         final Scribble board = ScribbleGameLauncher.create(gameContext,
-            new GroupedGameVariant("ScribbleRainbow", "ScribbleFixationLine", "ScribbleBoard", null,
-                "ScribblePenHidden"), stats, 1);
-        assertEquals(ScribbleMode.RAINBOW, board.getMode());
+            new GroupedGameVariant("ScribbleFixationLine", "ScribblePenHidden", "ScribbleBoard", null), stats, 1);
         assertEquals(ScribbleTrace.FIXATION, board.getTrace());
         assertEquals(ScribbleBackground.BOARD, board.getBackground());
         assertFalse(board.isPenShown());
         final Scribble other = ScribbleGameLauncher.create(gameContext, null, stats, 1);
-        assertEquals(ScribbleMode.PALETTE, other.getMode());
         assertEquals(ScribbleTrace.FREE, other.getTrace());
         assertEquals(ScribbleBackground.SHEET, other.getBackground());
         assertTrue(other.isPenShown());

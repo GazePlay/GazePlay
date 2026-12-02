@@ -47,11 +47,10 @@ public class ScribbleGameLauncher implements IGameLauncher<Stats, IGameVariant> 
     static Scribble create(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                            final double gameSeed) {
         if (gameVariant instanceof GroupedGameVariant grouped) {
-            return new Scribble(gameContext, stats, ScribbleMode.of(grouped.getGroup()),
-                ScribbleTrace.of(grouped.getSubGroup()), ScribbleBackground.of(grouped.getValue()),
-                !grouped.getExtras().contains(ScribbleGameVariantGenerator.PEN_HIDDEN), gameSeed);
+            return new Scribble(gameContext, stats, ScribbleTrace.of(grouped.getGroup()),
+                ScribbleBackground.of(grouped.getValue()),
+                !ScribbleGameVariantGenerator.PEN_HIDDEN.equals(grouped.getSubGroup()), gameSeed);
         }
-        return new Scribble(gameContext, stats, ScribbleMode.PALETTE, ScribbleTrace.FREE, ScribbleBackground.SHEET,
-            true, gameSeed);
+        return new Scribble(gameContext, stats, ScribbleTrace.FREE, ScribbleBackground.SHEET, true, gameSeed);
     }
 }
