@@ -41,9 +41,9 @@ import java.util.Map;
  * <li>Against the computer: after the choice, "Rock... paper... scissors!" while both fists swing, then both signs are
  * shown; the winning hand grows, a message tells who won the round. The first to win 2, 3 or 5 rounds wins ("Bravo" for
  * the player; the statistics at once if the computer wins), or never.</li>
- * <li>Learning the rule: the sign of the computer is shown; choose the one that beats it. A wrong choice tells why (the
- * paper wraps the rock...) and its card is greyed; try again. The game ends after 5 or 10 right answers ("Bravo"), or
- * never.</li>
+ * <li>Learning the rule: the sign of the computer is shown (each sign once in three rounds, in a shuffled order); choose
+ * the one that beats it. A wrong choice tells why (the paper wraps the rock...) and its card is greyed; try again. The
+ * game ends after 5 or 10 right answers ("Bravo"), or never.</li>
  * </ul>
  * Everything but the hands is drawn by the game. One loop, in real seconds: the fixations last the length of the
  * settings (read at each step), nothing can be chosen before the delay of the settings nor while the round is shown,
@@ -95,6 +95,11 @@ public class RockPaperScissorsGame implements GameLifeCycle {
     private HandSign playerSign;
     @Getter
     private HandSign computerSign;
+
+    /**
+     * Learning the rule: the signs of the computer still to come in this shuffled round of three.
+     */
+    private final java.util.ArrayDeque<HandSign> learningSigns = new java.util.ArrayDeque<>();
     private boolean firstTry;
     private final List<HandSign> greyed = new ArrayList<>();
     private boolean won;
@@ -212,13 +217,12 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         computerSlot = new Group();
         computerSlot.setLayoutX(width * 0.7);
         computerSlot.setLayoutY(slotY);
-        final Text playerName = label(gameContext.getTranslator().translate("RpsYou"), height * 0.035);
-        playerName.setLayoutX(width * 0.3 - playerName.getLayoutBounds().getWidth() / 2);
-        // Above a hand grown to 1.25 (half of it: 0.63)
-        playerName.setLayoutY(slotY - handSize * 0.8);
-        final Text computerName = label(gameContext.getTranslator().translate("RpsComputer"), height * 0.035);
-        computerName.setLayoutX(width * 0.7 - computerName.getLayoutBounds().getWidth() / 2);
-        computerName.setLayoutY(slotY - handSize * 0.8);
+        // On rounded labels, larger (tester's feedback of 2/12/2026, D16: they were hard to read), above a hand grown to
+        // 1.25 (half of it: 0.63)
+        final Group playerName = nameAbove(gameContext.getTranslator().translate("RpsYou"), width * 0.3,
+            slotY - handSize * 0.68);
+        final Group computerName = nameAbove(gameContext.getTranslator().translate("RpsComputer"), width * 0.7,
+            slotY - handSize * 0.68);
         message = new Group();
         message.setMouseTransparent(true);
         ring = new FixationRing();
@@ -232,6 +236,7 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         playerWins = 0;
         computerWins = 0;
         rightAnswers = 0;
+        learningSigns.clear();
         elapsed = 0;
         waiting = configuration.getGameStartDelay() / 1000.0;
         phase = Phase.WAIT;
@@ -247,6 +252,36 @@ public class RockPaperScissorsGame implements GameLifeCycle {
     /**
      * @return a text in the title font, centered vertically, which lets the gaze through
      */
+    /**
+     * @return the name of a hand on a rounded label, centered on {@code x}, its bottom at {@code bottom}
+     */
+    private Group nameAbove(final String content, final double x, final double bottom) {
+        final Group name = GameStyle.pill(content, height * 0.045);
+        name.setMouseTransparent(true);
+        name.setLayoutX(x - name.getBoundsInLocal().getWidth() / 2);
+        name.setLayoutY(bottom - name.getBoundsInLocal().getHeight());
+        return name;
+    }
+
+    /**
+     * Learning the rule: the next sign of the computer, drawn from the three signs in a shuffled order, each once in
+     * three rounds, never the same twice in a row (tester's feedback of 2/12/2026, D16: drawn at random, a sign could
+     * come back again and again, another never).
+     */
+    HandSign nextLearningSign() {
+        if (learningSigns.isEmpty()) {
+            final List<HandSign> shuffled = new ArrayList<>(List.of(HandSign.values()));
+            for (int i = shuffled.size() - 1; i > 0; i--) {
+                java.util.Collections.swap(shuffled, i, random.nextInt(i + 1));
+            }
+            if (shuffled.getFirst() == computerSign) {
+                java.util.Collections.swap(shuffled, 0, 1 + random.nextInt(shuffled.size() - 1));
+            }
+            learningSigns.addAll(shuffled);
+        }
+        return learningSigns.removeFirst();
+    }
+
     private Text label(final String content, final double size) {
         final Text text = new Text(content);
         text.setFont(GameStyle.titleFont(size));
@@ -463,7 +498,7 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         stats.incrementNumberOfGoalsToReach();
         showSlot(playerSlot, null, 1);
         if (mode == RockPaperScissorsMode.LEARN) {
-            computerSign = HandSign.values()[random.nextInt(3)];
+            computerSign = nextLearningSign();
             showSlot(computerSlot, computerSign, 1);
             say(gameContext.getTranslator().translate("RpsQuestion"), height * 0.04);
         } else {

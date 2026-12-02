@@ -355,6 +355,33 @@ class RockPaperScissorsTest {
         verify(stats, times(5)).incrementNumberOfGoalsReached();
     }
 
+    /**
+     * Tester's feedback of 2/12/2026 (D16): when learning the rule, the computer shows its three signs in a shuffled
+     * order, each once in three rounds, never the same twice in a row; the order changes from a game to another.
+     */
+    @Test
+    void shouldShowEachSignOnceInThreeRoundsWhenLearningTheRule() throws Exception {
+        final Set<java.util.List<HandSign>> orders = new java.util.HashSet<>();
+        for (int seed = 1; seed <= 6; seed++) {
+            final RockPaperScissorsGame game = playing(RockPaperScissorsMode.LEARN, RockPaperScissorsEnd.ENDLESS, seed);
+            final java.util.List<HandSign> shown = new java.util.ArrayList<>();
+            for (int round = 0; round < 12; round++) {
+                shown.add(game.getComputerSign());
+                choose(game, game.getComputerSign().winner());
+                next(game);
+            }
+            for (int start = 0; start < shown.size(); start += 3) {
+                assertEquals(java.util.EnumSet.allOf(HandSign.class),
+                    java.util.EnumSet.copyOf(shown.subList(start, start + 3)), "seed " + seed + ": " + shown);
+            }
+            for (int i = 1; i < shown.size(); i++) {
+                assertNotEquals(shown.get(i - 1), shown.get(i), "seed " + seed + ": " + shown);
+            }
+            orders.add(shown.subList(0, 3));
+        }
+        assertTrue(orders.size() > 1, "always the same order");
+    }
+
     @Test
     void shouldPutTheThreeCardsSideBySideInsideTheScreen() throws Exception {
         final RockPaperScissorsGame game = playing(RockPaperScissorsMode.VERSUS, RockPaperScissorsEnd.ENDLESS, 1);
