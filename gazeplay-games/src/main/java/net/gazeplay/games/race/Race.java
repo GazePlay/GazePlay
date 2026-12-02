@@ -1,13 +1,13 @@
 package net.gazeplay.games.race;
 
 import javafx.animation.Animation;
+import javafx.animation.AnimationTimer;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
-import javafx.animation.TranslateTransition;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.geometry.Dimension2D;
@@ -74,6 +74,24 @@ public class Race extends Parent implements GameLifeCycle {
 
     private static final Duration HOP = Duration.millis(380);
 
+    /**
+     * Speed of a flying bug, in heights of the game area per second: drawn between these two at each new heading.
+     */
+    static final double BUG_MIN_SPEED = 0.10;
+    static final double BUG_MAX_SPEED = 0.18;
+
+    /**
+     * Time between two headings of a bug, in seconds: drawn between these two.
+     */
+    static final double BUG_MIN_HEADING = 2.5;
+    static final double BUG_MAX_HEADING = 5;
+
+    /**
+     * Radius of a bug for the bounces, as a fraction of its size: that of the ring of its fixation, so that two rings
+     * never overlap (tester's feedback of 2/12/2026: the bugs went over each other, the gaze lost the one it followed).
+     */
+    static final double BUG_RADIUS = 0.62;
+
     private final IGameContext gameContext;
     private final Stats stats;
     private final RaceVariant variant;
@@ -109,6 +127,10 @@ public class Race extends Parent implements GameLifeCycle {
     private boolean raceOver;
 
     private Dimension2D dimension;
+    /**
+     * Moves the flying bugs at each frame (2/12/2026: in place of a transition for each bug, which could not bounce).
+     */
+    private AnimationTimer sky;
     private ImageView catcher;
     private Group scorePill;
 
@@ -183,10 +205,15 @@ public class Race extends Parent implements GameLifeCycle {
                 scheduleHop(racer);
             }
         }
+        startSky();
     }
 
     @Override
     public void dispose() {
+        if (sky != null) {
+            sky.stop();
+            sky = null;
+        }
         animations.forEach(Animation::stop);
         animations.clear();
         for (final Bug bug : bugs) {
@@ -358,8 +385,14 @@ public class Race extends Parent implements GameLifeCycle {
      */
     private void addBug() {
         final Bug bug = new Bug(bugImages[random.nextInt(bugImages.length)], flashImage, bugSize());
-        bug.setLayoutX(randomBugX());
-        bug.setLayoutY(randomBugY());
+        // A free place of the sky, away from the other bugs when one is found
+        for (int attempt = 0; attempt < 40; attempt++) {
+            bug.setLayoutX(randomBugX());
+            bug.setLayoutY(randomBugY());
+            if (bugs.stream().noneMatch(other -> !other.caught && touching(bug, other))) {
+                break;
+            }
+        }
         if (catchWay == RaceCatch.AT_ONCE) {
             bug.addEventHandler(MouseEvent.MOUSE_ENTERED, e -> catchBug(bug));
             bug.addEventHandler(GazeEvent.GAZE_ENTERED, e -> catchBug(bug));
@@ -375,7 +408,7 @@ public class Race extends Parent implements GameLifeCycle {
         // Behind the frog of the bank and the score
         getChildren().add(getChildren().indexOf(catcher), bug);
         stats.incrementNumberOfGoalsToReach();
-        fly(bug);
+        newHeading(bug);
     }
 
     /**
@@ -393,23 +426,138 @@ public class Race extends Parent implements GameLifeCycle {
     }
 
     /**
-     * Moves a bug to another random place of the sky, then again, until it is caught.
+     * A new direction and speed for a bug, drawn at random, kept until its next heading.
      */
-    private void fly(final Bug bug) {
-        final double seconds = 3 + random.nextDouble() * 3;
-        final TranslateTransition flight = new TranslateTransition(Duration.seconds(seconds), bug);
-        flight.setToX(randomBugX() - bug.getLayoutX());
-        flight.setToY(randomBugY() - bug.getLayoutY());
-        flight.setInterpolator(Interpolator.EASE_BOTH);
-        flight.rateProperty().bind(gameContext.getAnimationSpeedRatioSource().getSpeedRatioProperty());
-        flight.setOnFinished(e -> {
-            animations.remove(flight);
-            if (!bug.caught) {
-                fly(bug);
+    private void newHeading(final Bug bug) {
+        final double angle = random.nextDouble() * 2 * Math.PI;
+        final double speed = dimension.getHeight()
+            * (BUG_MIN_SPEED + random.nextDouble() * (BUG_MAX_SPEED - BUG_MIN_SPEED));
+        bug.vx = Math.cos(angle) * speed;
+        bug.vy = Math.sin(angle) * speed;
+        bug.headingLeft = BUG_MIN_HEADING + random.nextDouble() * (BUG_MAX_HEADING - BUG_MIN_HEADING);
+    }
+
+    /**
+     * Starts the frames of the sky.
+     */
+    private void startSky() {
+        sky = new AnimationTimer() {
+            private long last = -1;
+
+            @Override
+            public void handle(final long now) {
+                final double seconds = last < 0 ? 0 : Math.min(0.05, (now - last) / 1e9);
+                last = now;
+                stepSky(seconds * gameContext.getAnimationSpeedRatioSource().getSpeedRatioProperty().get());
             }
-        });
-        bug.flight = flight;
-        play(flight);
+        };
+        sky.start();
+    }
+
+    /**
+     * Moves the flying bugs for a time: each one goes straight on, takes a new heading from time to time, bounces off
+     * the edges of the sky and off the other bugs (tester's feedback of 2/12/2026: they went over each other). Equal
+     * bugs: at a bounce, they exchange their speeds along the line between their centers, and are moved apart.
+     *
+     * @param seconds the time, already multiplied by the speed of the animations of the settings
+     */
+    void stepSky(final double seconds) {
+        final List<Bug> flying = bugs.stream().filter(bug -> !bug.caught).toList();
+        final double radius = bugRadius();
+        final double minX = dimension.getWidth() * 0.04 + radius;
+        final double maxX = dimension.getWidth() * 0.96 - radius;
+        final double minY = dimension.getHeight() * 0.1 + radius;
+        final double maxY = dimension.getHeight() * 0.46 - radius;
+        for (final Bug bug : flying) {
+            bug.headingLeft -= seconds;
+            if (bug.headingLeft <= 0) {
+                newHeading(bug);
+            }
+            double x = centerX(bug) + bug.vx * seconds;
+            double y = centerY(bug) + bug.vy * seconds;
+            if (x < minX || x > maxX) {
+                x = Math.max(minX, Math.min(maxX, x));
+                bug.vx = x == minX ? Math.abs(bug.vx) : -Math.abs(bug.vx);
+            }
+            if (y < minY || y > maxY) {
+                y = Math.max(minY, Math.min(maxY, y));
+                bug.vy = y == minY ? Math.abs(bug.vy) : -Math.abs(bug.vy);
+            }
+            moveCenter(bug, x, y);
+        }
+        for (int i = 0; i < flying.size(); i++) {
+            for (int j = i + 1; j < flying.size(); j++) {
+                bounce(flying.get(i), flying.get(j), radius, minX, maxX, minY, maxY);
+            }
+        }
+    }
+
+    /**
+     * Two bugs touching: moved apart along the line between their centers, and, when they come closer, their speeds
+     * along that line exchanged.
+     */
+    private void bounce(final Bug a, final Bug b, final double radius, final double minX, final double maxX,
+                        final double minY, final double maxY) {
+        double dx = centerX(b) - centerX(a);
+        double dy = centerY(b) - centerY(a);
+        double distance = Math.hypot(dx, dy);
+        if (distance >= 2 * radius) {
+            return;
+        }
+        if (distance < 1e-6) {
+            dx = 1;
+            dy = 0;
+            distance = 1;
+        }
+        final double nx = dx / distance;
+        final double ny = dy / distance;
+        final double push = (2 * radius - distance) / 2;
+        moveCenter(a, clamp(centerX(a) - nx * push, minX, maxX), clamp(centerY(a) - ny * push, minY, maxY));
+        moveCenter(b, clamp(centerX(b) + nx * push, minX, maxX), clamp(centerY(b) + ny * push, minY, maxY));
+        final double closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        if (closing > 0) {
+            a.vx -= closing * nx;
+            a.vy -= closing * ny;
+            b.vx += closing * nx;
+            b.vy += closing * ny;
+        }
+    }
+
+    private static double clamp(final double value, final double min, final double max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    /**
+     * @return the radius of a bug for the bounces, that of the ring of its fixation
+     */
+    double bugRadius() {
+        return bugSize() * BUG_RADIUS;
+    }
+
+    /**
+     * @return whether two bugs are closer than twice their radius
+     */
+    boolean touching(final Bug a, final Bug b) {
+        return Math.hypot(centerX(a) - centerX(b), centerY(a) - centerY(b)) < 2 * bugRadius();
+    }
+
+    /**
+     * @return the horizontal center of a bug, that of its ring (in the middle of its pane, 1.4 times its size wide)
+     */
+    double centerX(final Bug bug) {
+        return bug.getLayoutX() + bug.getTranslateX() + bugSize() * 0.7;
+    }
+
+    /**
+     * @return the vertical center of a bug
+     */
+    double centerY(final Bug bug) {
+        return bug.getLayoutY() + bug.getTranslateY() + bugSize() * 0.5;
+    }
+
+    private void moveCenter(final Bug bug, final double x, final double y) {
+        bug.setLayoutX(x - bug.getTranslateX() - bugSize() * 0.7);
+        bug.setLayoutY(y - bug.getTranslateY() - bugSize() * 0.5);
     }
 
     /**
@@ -454,8 +602,6 @@ public class Race extends Parent implements GameLifeCycle {
         }
         bug.stopFixation();
         bug.caught = true;
-        bug.flight.stop();
-        animations.remove(bug.flight);
         gameContext.getGazeDeviceManager().removeEventFilter(bug);
         stats.incrementNumberOfGoalsReached();
         caught++;
@@ -629,7 +775,12 @@ public class Race extends Parent implements GameLifeCycle {
      */
     static final class Bug extends StackPane {
         final ImageView flash;
-        TranslateTransition flight;
+        /**
+         * Speed of the flight, in pixels per second, and the time before the next heading.
+         */
+        double vx;
+        double vy;
+        double headingLeft;
         boolean caught;
         /**
          * The fixation catching it (26/11/2026), and its ring going round the bug.

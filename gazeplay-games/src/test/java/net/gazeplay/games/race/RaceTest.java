@@ -254,6 +254,68 @@ class RaceTest {
     }
 
     /**
+     * Tester's feedback of 2/12/2026 (D7): the flying bugs no longer go over each other. During 20 s of flight, their
+     * rings never overlap (a frame of bounce allowed: less than a tenth of their radius) and they stay in the sky.
+     */
+    @Test
+    void shouldKeepTheFlyingBugsApart() throws Exception {
+        Race race = launchedRace(RaceVariant.NORMAL);
+        WaitForAsyncUtils.asyncFx(() -> {
+            final double radius = race.bugRadius();
+            for (int frame = 0; frame < 20 * 60; frame++) {
+                race.stepSky(1.0 / 60);
+                for (int i = 0; i < race.getBugs().size(); i++) {
+                    final Race.Bug a = race.getBugs().get(i);
+                    assertTrue(race.centerY(a) >= 768 * 0.1 + radius - 1e-6
+                        && race.centerY(a) <= 768 * 0.46 - radius + 1e-6, "in the sky");
+                    for (int j = i + 1; j < race.getBugs().size(); j++) {
+                        final Race.Bug b = race.getBugs().get(j);
+                        final double distance = Math.hypot(race.centerX(a) - race.centerX(b),
+                            race.centerY(a) - race.centerY(b));
+                        assertTrue(distance > 2 * radius - radius * 0.1,
+                            "frame " + frame + ": bugs " + i + " and " + j + " at " + distance);
+                    }
+                }
+            }
+            return null;
+        }).get();
+    }
+
+    /**
+     * Two bugs flying at each other bounce back.
+     */
+    @Test
+    void shouldMakeTwoBugsBounce() throws Exception {
+        Race race = launchedRace(RaceVariant.NORMAL);
+        WaitForAsyncUtils.asyncFx(() -> {
+            final Race.Bug a = race.getBugs().get(0);
+            final Race.Bug b = race.getBugs().get(1);
+            // The others far away, out of the way
+            for (final Race.Bug other : race.getBugs().subList(2, race.getBugs().size())) {
+                other.caught = true;
+            }
+            final double radius = race.bugRadius();
+            final double y = 768 * 0.28;
+            a.setLayoutX(500 - radius * 1.05 - race.centerX(a) + a.getLayoutX());
+            a.setLayoutY(y - race.centerY(a) + a.getLayoutY());
+            b.setLayoutX(500 + radius * 1.05 - race.centerX(b) + b.getLayoutX());
+            b.setLayoutY(y - race.centerY(b) + b.getLayoutY());
+            a.vx = 100;
+            a.vy = 0;
+            b.vx = -100;
+            b.vy = 0;
+            a.headingLeft = 10;
+            b.headingLeft = 10;
+            for (int frame = 0; frame < 30; frame++) {
+                race.stepSky(1.0 / 60);
+            }
+            assertTrue(a.vx < 0 && b.vx > 0, "back the way they came");
+            assertTrue(race.centerX(b) - race.centerX(a) >= 2 * radius - 1e-6);
+            return null;
+        }).get();
+    }
+
+    /**
      * At the end of the game, the bugs no longer listen to the gaze and nothing is left.
      */
     @Test
