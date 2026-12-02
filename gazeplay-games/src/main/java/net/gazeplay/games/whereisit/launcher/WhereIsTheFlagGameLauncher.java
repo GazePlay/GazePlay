@@ -7,6 +7,7 @@ import net.gazeplay.IGameLauncher;
 import net.gazeplay.commons.gamevariants.IGameVariant;
 import net.gazeplay.commons.utils.stats.Stats;
 import net.gazeplay.games.whereisit.WhereIsIt;
+import net.gazeplay.games.whereisit.WhereIsItExample;
 import net.gazeplay.games.whereisit.WhereIsItVariants;
 import net.gazeplay.games.whereisit.WhereIsItGameType;
 import net.gazeplay.games.whereisit.WhereIsItStats;
@@ -45,7 +46,8 @@ public class WhereIsTheFlagGameLauncher implements IGameLauncher<Stats, IGameVar
         };
         return new WhereIsIt(gameType, WhereIsItVariants.lines(gameVariant),
             WhereIsItVariants.columns(gameVariant), gameContext, stats,
-            WhereIsItVariants.end(gameVariant), WhereIsItVariants.withLives(gameVariant));
+            WhereIsItVariants.end(gameVariant), WhereIsItVariants.withLives(gameVariant))
+            .withExample(WhereIsItExample.of(gameVariant));
     }
 
     @Override
@@ -60,6 +62,7 @@ public class WhereIsTheFlagGameLauncher implements IGameLauncher<Stats, IGameVar
         };
         return new WhereIsIt(gameType, WhereIsItVariants.lines(gameVariant),
             WhereIsItVariants.columns(gameVariant), gameContext, stats,
-            WhereIsItVariants.end(gameVariant), WhereIsItVariants.withLives(gameVariant), gameSeed);
+            WhereIsItVariants.end(gameVariant), WhereIsItVariants.withLives(gameVariant), gameSeed)
+            .withExample(WhereIsItExample.of(gameVariant));
     }
 }

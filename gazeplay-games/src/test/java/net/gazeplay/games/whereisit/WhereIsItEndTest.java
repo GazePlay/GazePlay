@@ -97,10 +97,11 @@ class WhereIsItEndTest {
 
     /**
      * Tester's feedback of 23/11/2026, point 36: the example of the question, a switch of the shape, the color and the
-     * number (before the hearts, learning first), not of the other games; a variant without it has no example.
+     * number (before the hearts, learning first), and of the flag since 2/12/2026 (D1), not of the other games; a
+     * variant without it has no example.
      */
     @Test
-    void shouldGiveTheExampleSwitchToTheShapeTheColorAndTheNumber() {
+    void shouldGiveTheExampleSwitchToTheShapeTheColorTheNumberAndTheFlag() {
         final List<GroupedGameVariant> shapes = new WhereIsTheShapeGameVariantGenerator().getVariants().stream()
             .map(GroupedGameVariant.class::cast).toList();
         assertEquals(List.of("WhereIsItLearning", "WhereIsItTraining", "WhereIsItMastery"),
@@ -109,6 +110,14 @@ class WhereIsItEndTest {
         assertTrue(shapes.stream().allMatch(variant -> variant.getExtras().get(1).startsWith("Lives")));
         assertTrue(new WhereIsTheColorGameVariantGenerator().getVariants().contains(IGameVariant.toGameVariant(
             "GroupedGameVariant:Easy:WhereIsItEnd5:2x2:-:WhereIsItTraining:LivesWith")));
+        // The flag too (tester's feedback of 2/12/2026, D1)
+        assertTrue(new net.gazeplay.games.whereisit.gamevariantgenerator.WhereIsTheFlagGameVariantGenerator()
+            .getVariants().contains(IGameVariant.toGameVariant(
+                "GroupedGameVariant:Europe:WhereIsItEnd5:2x2:-:WhereIsItLearning:LivesWith")));
+        final WhereIsIt flag = (WhereIsIt) new net.gazeplay.games.whereisit.launcher.WhereIsTheFlagGameLauncher()
+            .createNewGame(gameContext, IGameVariant.toGameVariant(
+                "GroupedGameVariant:Europe:WhereIsItEnd5:2x2:-:WhereIsItTraining:LivesWith"), stats);
+        assertEquals(WhereIsItExample.TRAINING, flag.getExample());
         // Not the letter (maintainer, 26/11/2026: the question already shows the letter), nor the animals
         assertTrue(new WhereIsTheLetterGameVariantGenerator().getVariants().stream()
             .map(GroupedGameVariant.class::cast).allMatch(variant -> variant.getExtras().size() == 1));

@@ -10,12 +10,13 @@ import java.util.Set;
 
 /**
  * Gives the variants of the game "WhereIsTheFlag" proposed in the menu: each theme and size of grid with each end (5,
- * 10 or 15 screens, or without end, 16/11/2026; see {@link WhereIsItVariants}).
+ * 10 or 15 screens, or without end, 16/11/2026; see {@link WhereIsItVariants}), and each way of the example of the
+ * question (learning, training, mastery: tester's feedback of 2/12/2026, as "Where is the shape?").
  */
 public class WhereIsTheFlagGameVariantGenerator implements IGameVariantGenerator {
     @Override
     public Set<IGameVariant> getVariants() {
-        return WhereIsItVariants.withEnds(Lists.newArrayList(
+        return WhereIsItVariants.withEndsAndExamples(Lists.newArrayList(
             new DimensionDifficultyGameVariant(1, 2, "MostFamous"),
             new DimensionDifficultyGameVariant(2, 2, "MostFamous"),
             new DimensionDifficultyGameVariant(2, 3, "MostFamous"),

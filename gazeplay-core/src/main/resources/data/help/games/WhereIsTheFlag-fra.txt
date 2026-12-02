@@ -19,4 +19,5 @@ Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
 - En bas, les pays : Plus connus, Afrique, Amérique, Asie, Europe ou Tous (tous les drapeaux).
 - La taille de la grille : 2, 4, 6 ou 9 images. Plus il y a d'images, plus c'est difficile.
 - En bas, la fin de la partie : 5, 10 ou 15 écrans, ou sans fin.
+- En bas, l'exemple : Apprentissage (le drapeau de la bonne réponse est montré à droite de la question, et reste à côté d'elle pendant que tu choisis), Entraînement (le drapeau est montré à droite de la question, puis disparaît une fois les images affichées) ou Maîtrise (la question seule, sans exemple).
 - En bas, les cœurs : Avec cœurs (3 cœurs) ou Sans cœurs.

@@ -8,7 +8,7 @@ import net.gazeplay.commons.gamevariants.IGameVariant;
 /**
  * How the question of "Where is the shape?", "the color?" and "the number?" shows an example (tester's feedback of
  * 23/11/2026, point 36; maintainer's choices of 26/11/2026: her three names, the games whose pictures are simple but
- * not the letter, which the question already shows): the picture of the right answer at the right of the sentence
+ * not the letter, which the question already shows; the flag too since 2/12/2026): the picture of the right answer at the right of the sentence
  * while the question is asked, then with it in the band, kept while choosing (learning) or gone once the pictures are
  * shown (training), or no example (mastery, the game of before).
  * The easiest first, chosen when the window of the variants opens (maintainer's rule of 20/11/2026).
