@@ -243,8 +243,9 @@ chaque session (`_2`, `_3`… si deux sessions commencent dans la même seconde)
   le temps, l'écran, l'étape, la source, X et Y (écran de 1280 × 720), la cible (`cle`, `serrure`, `couloir`, `mur`,
   `-`), et la position de la clé pendant une étape.
 - **`heatmaps\`** : pour chaque écran, son image avec la carte de chaleur de la source enregistrée
-  (`ecran-05-etape-2-regard.png`), avec les couleurs et l'opacité des réglages ; l'image seule s'il n'y a eu aucune
-  position.
+  (`ecran-05-etape-2-regard.png`), et la même carte sur fond blanc (`ecran-05-etape-2-regard-fond-blanc.png`, demande du
+  mainteneur du 2/12/2026, pour tous les jeux : `SessionFolder`), avec les couleurs et l'opacité des réglages ; l'image
+  seule s'il n'y a eu aucune position.
 
 Les CSV sont en UTF-8 avec BOM et séparés par « ; », pour un tableur français. Le client dira ensuite ce qu'il garde ;
 tout changement de colonnes augmentera `formatVersion` (`SessionRecorder.FORMAT_VERSION`).

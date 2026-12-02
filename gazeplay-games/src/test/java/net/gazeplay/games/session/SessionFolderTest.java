@@ -57,6 +57,8 @@ class SessionFolderTest {
         final Path gaze = heatmaps.resolve("ecran-02-etape-1-regard.png");
         assertTrue(Files.isRegularFile(gaze));
         assertFalse(Files.exists(heatmaps.resolve("ecran-02-etape-1-souris.png")), "no position of the mouse");
+        assertFalse(Files.exists(heatmaps.resolve("ecran-02-etape-1-souris-fond-blanc.png")));
+        assertFalse(Files.exists(heatmaps.resolve("ecran-01-consigne-1-fond-blanc.png")), "no heatmap, no white one");
         assertTrue(Files.isRegularFile(heatmaps.resolve("ecran-01-consigne-1.png")), "the image alone");
         final BufferedImage image = ImageIO.read(gaze.toFile());
         assertEquals(800, image.getWidth());
@@ -64,5 +66,10 @@ class SessionFolderTest {
         // The heat at 1000 × 0.625 = 625, 200 × 0.625 = 125; nothing far from it, at the left
         assertNotEquals(0, image.getRGB(625, 125) & 0xFFFFFF);
         assertEquals(0, image.getRGB(100, 400) & 0xFFFFFF);
+        // The same heatmap on a white background: white far from it, the heat at the same place
+        final BufferedImage white = ImageIO.read(heatmaps.resolve("ecran-02-etape-1-regard-fond-blanc.png").toFile());
+        assertEquals(800, white.getWidth());
+        assertEquals(0xFFFFFF, white.getRGB(100, 400) & 0xFFFFFF);
+        assertNotEquals(0xFFFFFF, white.getRGB(625, 125) & 0xFFFFFF);
     }
 }

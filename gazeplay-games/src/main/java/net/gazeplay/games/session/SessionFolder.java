@@ -30,14 +30,18 @@ import java.util.concurrent.TimeUnit;
  * The folder of a session of a game of GazePlayEmmanuel and its heatmaps, as for GazePlay Eval (decision of the
  * maintainer of 1/12/2026): Documents\GazePlay_Emmanuel\resultats\&lt;day&gt;\&lt;day&gt;_&lt;time&gt;_&lt;game&gt;\, a new folder
  * for each session; in it the files of {@link SessionResultsWriter} and a folder "heatmaps" with, for each screen, its
- * image with the heatmap of the positions recorded on it (colors and opacity of the settings, legend on the right). The
- * images are taken on the JavaFX thread and written in the background.
+ * image with the heatmap of the positions recorded on it, and the same heatmap on a white background (decision of the
+ * maintainer of 2/12/2026, for every game of GazePlayEmmanuel); colors and opacity of the settings, legend on the right.
+ * The images are taken on the JavaFX thread and written in the background.
  */
 @Slf4j
 public final class SessionFolder {
 
     /** Folder of the heatmaps of the screens, in the folder of the session. */
     public static final String HEATMAPS_FOLDER = "heatmaps";
+
+    /** End of the name of a heatmap on a white background: {@code <prefix>-regard-fond-blanc.png}. */
+    public static final String WHITE_BACKGROUND = "-fond-blanc";
 
     /** Columns of the heatmaps, as those of GazePlay (format version 6). */
     static final int HEAT_MAP_COLUMNS = 400;
@@ -93,8 +97,9 @@ public final class SessionFolder {
 
     /**
      * Writes the heatmaps of a screen in the background: for each source with positions, the image of the screen with
-     * its heatmap ({@code <prefix>-regard.png}, {@code <prefix>-souris.png}); the image alone when no position was
-     * recorded. The positions are in pixels of the screen of reference, placed on the image by the scale and the offset
+     * its heatmap ({@code <prefix>-regard.png}, {@code <prefix>-souris.png}), and the heatmap alone on a white background
+     * ({@code <prefix>-regard-fond-blanc.png}, {@code <prefix>-souris-fond-blanc.png}); the image alone when no position
+     * was recorded. The positions are in pixels of the screen of reference, placed on the image by the scale and the offset
      * given.
      *
      * @param screenshot the image of the screen (game area), null: nothing is written
@@ -123,8 +128,12 @@ public final class SessionFolder {
                 final BufferedImage heat = SwingFXUtils.fromFXImage(heatMap.getImage(), null);
                 final BufferedImage key = SwingFXUtils.fromFXImage(heatMap.getColorKey(
                     Math.max(20, image.getWidth() / 20), Math.max(40, image.getHeight() / 2)), null);
-                final Path file = heatmaps.resolve(prefix + "-" + source + ".png");
-                writer.execute(() -> writeImage(withHeatMap(image, heat, key), file));
+                final String name = prefix + "-" + source;
+                writer.execute(() -> {
+                    writeImage(withHeatMap(image, heat, key), heatmaps.resolve(name + ".png"));
+                    writeImage(withHeatMap(white(image.getWidth(), image.getHeight()), heat, key),
+                        heatmaps.resolve(name + WHITE_BACKGROUND + ".png"));
+                });
                 written = true;
             }
             if (!written) {
@@ -166,6 +175,18 @@ public final class SessionFolder {
         graphics.drawImage(key, result.getWidth() - key.getWidth(), (result.getHeight() - key.getHeight()) / 2, null);
         graphics.dispose();
         return result;
+    }
+
+    /**
+     * @return a white image of the given size, the background of a heatmap without the game
+     */
+    private static BufferedImage white(final int width, final int height) {
+        final BufferedImage white = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        final Graphics2D graphics = white.createGraphics();
+        graphics.setColor(java.awt.Color.WHITE);
+        graphics.fillRect(0, 0, width, height);
+        graphics.dispose();
+        return white;
     }
 
     private static void writeImage(final BufferedImage image, final Path file) {
