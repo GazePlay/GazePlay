@@ -76,6 +76,10 @@ tests locaux ciblés seulement, build complet et all-games en CI. **Toujours ré
     code (appareil branché sur un PC Linux, mode « Tobii seul », lire `gazeplay.log`), et question au support Tobii.
 - Restent : 20, puis 35 et 67 après la réunion avec la testeuse ; notes de version, numéro et publication de la 2.0 au
   feu vert du mainteneur. **Suite : le mainteneur dit ce qu'on fait ensuite.**
+- **2/12/2026** : **35 et 67 réglés** (décisions du mainteneur, rien à coder : Où est… garde son délai, réglable ;
+  Fleur des nombres sans nouvelle variante). Notes de compilation retirées (`BackgroundMusicManager`, `IGameVariant`),
+  section « Construire l'installeur Windows » et versions à jour dans `README.md` et `README-FR.md`, installeur
+  construit pour essai (musique de Tir dans le menu à vérifier). **Seul retour en attente : 20** (réunion avec Amélie).
 
 ## REPRISE DU LUNDI 30/11/2026 (fin de la séance du vendredi 27/11/2026)
 
