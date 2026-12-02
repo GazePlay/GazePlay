@@ -101,6 +101,10 @@ public enum MenuIcon {
     APPEARANCE("palette"),
     STATISTICS("bar_chart"),
     /**
+     * An open book: the guide of a game (GazePlayEmmanuel, 2/12/2026).
+     */
+    GUIDE("menu_book_fill1"),
+    /**
      * Categories of the games (GameCategories.Category).
      */
     CATEGORY_ACTION_REACTION("bolt_fill1"),

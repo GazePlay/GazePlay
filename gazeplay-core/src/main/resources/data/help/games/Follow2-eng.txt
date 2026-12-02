@@ -1,0 +1,23 @@
+# The principle
+The same game as Follow the path, in an open maze: most of the walls are taken away, and the person can wander more freely.
+
+# How to play
+- The boy starts in the middle. Select him by looking at him until his ring is full; he then follows the gaze, and the walls stop him.
+- He picks up a key by walking over it. He carries one key at a time: walking over another one, he swaps them.
+- The door has the color of the right key. With it, the door opens, and the ruby ends the level. The ruby is always in a closed corner, behind the only door.
+
+# The mistakes
+- Picking up a wrong key counts one mistake.
+- Going to the door with that key counts one more: a red circle with a cross is shown, the boy goes back to the start, and that key is taken out of the game. He must then be selected again.
+
+# The 3 levels
+- Level 1: a small maze, one key.
+- Level 2: a larger maze, 3 keys.
+- Level 3: the largest, 5 keys.
+
+The maze, the places of the keys and the right key are drawn at random for each game.
+
+# For the examiner
+- The Space key goes to the next screen. It also skips a level. Nothing on the screen tells it.
+- There is no life, no time limit and no voice.
+- The results are those of Follow the path, in a folder of their own (SuivreLeChemin2), in Documents\GazePlay_Emmanuel\resultats.

@@ -1,0 +1,27 @@
+# Where the files are
+Each session has its own folder: Documents\GazePlay_Emmanuel\resultats\date\date_time_game (for example 2026-12-02_10-38-02_Entrainement or 2026-12-02_11-05-40_SuivreLeChemin_Niveau2). A session left before its end is also saved.
+
+## What to know for every file
+| Times | In milliseconds (1,000 ms = 1 second), counted from the start of the session, unless stated otherwise.
+| Positions X and Y | In pixels of a reference screen of 1280 × 720: X from left to right, Y from top to bottom, whatever the size of the screen.
+| .csv files | Columns separated by a semicolon: they open directly in a French spreadsheet.
+| Source | The gaze with the eye tracker, the mouse with the mouse (for a quick trial).
+
+# session.json: the card of the session
+The game, the date and time, the duration, whether the session went to its end (terminee), the input mode and the settings (fixation length, delay before selection, speed…), the size of the game area. It is a text file, which opens with Notepad.
+For Follow the path, it also holds the plan of the maze played (labyrinthe): the seed of the draw, the boxes, the start, the ruby, the door, the keys and the right one, and every passage between two boxes.
+
+# resultats.csv and resultats.xlsx: a row per screen
+| Écran, Type, Étape | The number of the screen, its type (instruction, step or level, end) and its step or level.
+| Début, Fin, Durée | The times of the screen.
+| Fin de l'écran | réussi (succeeded), passé par l'examinateur (skipped by the examiner, Space key) or interrompu (interrupted).
+Then come the measures of the game: for example, for Training, the first look at the key, the fixation time, the selection, the key at the lock, the distance covered and the contacts with the walls; for Follow the path, the mistakes, the keys picked up in their order, the door opened, the ruby reached, the returns to the start and the contacts with the walls. The Excel file also holds the card of the session and the events.
+
+# evenements.csv: everything that happened, in order
+A row per event: the start and end of each screen, the gaze entering and leaving the target, the selections, the keys picked up, the door, the mistakes, the contacts with the walls, the Space key, the Esc menu. Each row gives the time, the screen, the source, the target and the position.
+
+# echantillons.csv: each position of the gaze
+A row per position recorded: the time, the screen, the source, X and Y, what was looked at (the key, the boy, a corridor, a wall…) and the position of the object moved.
+
+# heatmaps: the heatmaps
+For each screen, a heatmap of the gaze: one on the image of the game (for example ecran-02-niveau-2-regard.png), the other on a white background (ecran-02-niveau-2-regard-fond-blanc.png). The colors and the opacity are those of the settings.

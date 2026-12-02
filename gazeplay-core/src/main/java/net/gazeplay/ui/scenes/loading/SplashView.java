@@ -3,8 +3,6 @@ package net.gazeplay.ui.scenes.loading;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.Border;
@@ -12,6 +10,7 @@ import javafx.scene.layout.BorderStroke;
 import javafx.scene.layout.BorderStrokeStyle;
 import javafx.scene.layout.BorderWidths;
 import javafx.scene.layout.CornerRadii;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -39,10 +38,17 @@ public class SplashView extends VBox {
 
     static final String FONT = "data/fonts/Fredoka-SemiBold.ttf";
 
+    private static final Color TEXT = Color.web("#2B2118");
+
+    /**
+     * The color of "Emmanuel" in the title, the accent of the menus.
+     */
+    private static final Color ACCENT = Color.web("#F2643A");
+
     private final BibouleDots animation = new BibouleDots(1);
 
     /**
-     * Creates the screen: the logo, the animation of the Biboule and "Chargement en cours…", animated once started.
+     * Creates the screen: the title, the animation of the Biboule and "Chargement en cours…", animated once started.
      */
     public SplashView() {
         super(18);
@@ -54,21 +60,27 @@ public class SplashView extends VBox {
         setBorder(new Border(new BorderStroke(Color.web("#F0DFCB"), BorderStrokeStyle.SOLID, CornerRadii.EMPTY,
             new BorderWidths(2))));
 
-        final ImageView logo = new ImageView(new Image(LoadingContext.LOGO));
-        logo.setPreserveRatio(true);
-        logo.setFitWidth(340);
+        // The title "GazePlay Emmanuel" (2/12/2026), as in the image of Java: no style sheet in this window
+        final Label name = new Label("GazePlay");
+        name.setTextFill(TEXT);
+        name.setFont(font(44));
+        final Label project = new Label("Emmanuel");
+        project.setTextFill(ACCENT);
+        project.setFont(font(44));
+        final HBox logo = new HBox(10, name, project);
+        logo.setAlignment(Pos.BASELINE_CENTER);
 
         final Label loading = new Label("Chargement en cours…");
-        loading.setTextFill(Color.web("#2B2118"));
-        loading.setFont(font());
+        loading.setTextFill(TEXT);
+        loading.setFont(font(29));
 
         getChildren().addAll(logo, animation, loading);
     }
 
-    private static Font font() {
+    private static Font font(final double size) {
         final URL url = SplashView.class.getClassLoader().getResource(FONT);
-        final Font font = url == null ? null : Font.loadFont(url.toExternalForm(), 29);
-        return font == null ? Font.font(29) : font;
+        final Font font = url == null ? null : Font.loadFont(url.toExternalForm(), size);
+        return font == null ? Font.font(size) : font;
     }
 
     /**

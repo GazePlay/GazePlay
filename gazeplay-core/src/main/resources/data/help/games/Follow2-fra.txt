@@ -1,0 +1,23 @@
+# Le principe
+Le même jeu que Suivre le chemin, dans un labyrinthe ouvert : la plupart des murs sont retirés, et la personne peut se promener plus librement.
+
+# Comment jouer
+- Le garçon part du centre. On le sélectionne en le regardant jusqu'à ce que son anneau soit plein ; il suit ensuite le regard, et les murs l'arrêtent.
+- Il ramasse une clé en passant dessus. Il ne porte qu'une clé à la fois : en passant sur une autre, il l'échange.
+- La porte a la couleur de la bonne clé. Avec elle, la porte s'ouvre, et le rubis termine le niveau. Le rubis est toujours dans un coin fermé, derrière la seule porte.
+
+# Les erreurs
+- Ramasser une mauvaise clé compte une erreur.
+- Aller à la porte avec cette clé compte une erreur de plus : un rond rouge avec une croix s'affiche, le garçon retourne au départ, et cette clé est retirée du jeu. Il faut alors le sélectionner de nouveau.
+
+# Les 3 niveaux
+- Niveau 1 : un petit labyrinthe, une seule clé.
+- Niveau 2 : un labyrinthe plus grand, 3 clés.
+- Niveau 3 : le plus grand, 5 clés.
+
+Le labyrinthe, la place des clés et la bonne clé sont tirés au hasard à chaque partie.
+
+# Pour l'examinateur
+- La touche Espace passe à l'écran suivant. Elle permet aussi de passer un niveau. Rien ne l'indique à l'écran.
+- Il n'y a pas de vie, pas de limite de temps et pas de voix.
+- Les résultats sont ceux de Suivre le chemin, dans un dossier à part (SuivreLeChemin2), dans Documents\GazePlay_Emmanuel\resultats.

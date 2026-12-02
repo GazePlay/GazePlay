@@ -492,6 +492,65 @@
     -fx-text-fill: -gp-text;
 }
 
+/* Menu of GazePlayEmmanuel (HomeMenuScreen, proposition B of 2/12/2026): the title, a row per game, the results */
+
+.gp-menu .gp-logo-name,
+.gp-menu .gp-logo-project {
+    -fx-font-family: "Fredoka SemiBold";
+    -fx-text-fill: -gp-text;
+}
+
+.gp-menu .gp-logo-project {
+    -fx-text-fill: -gp-accent;
+}
+
+.gp-menu .gp-section-title {
+    -fx-font-family: "Fredoka SemiBold";
+    -fx-font-size: 22pt;
+}
+
+.gp-menu .gp-game-row {
+    -fx-background-color: -gp-surface;
+    -fx-background-radius: 20;
+    -fx-border-color: -gp-border;
+    -fx-border-width: 2;
+    -fx-border-radius: 20;
+    -fx-padding: 12 22 12 12;
+    -fx-effect: dropshadow(gaussian, -gp-shadow, 18, 0, 0, 4);
+}
+
+.gp-menu .gp-game-row-name {
+    -fx-font-family: "Fredoka SemiBold";
+    -fx-font-size: 19pt;
+}
+
+.gp-menu .gp-game-row-description {
+    -fx-font-size: 14pt;
+    -fx-text-fill: -gp-text-muted;
+}
+
+.gp-menu .gp-game-row-button {
+    -fx-font-size: 15pt;
+    -fx-padding: 10 26 10 22;
+    -fx-graphic-text-gap: 10;
+}
+
+.gp-menu .gp-button-primary.gp-game-row-button .gp-icon-shape {
+    -fx-fill: -gp-on-accent;
+}
+
+.gp-menu .gp-game-row-button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.gp-menu .gp-eval-badge.gp-tool-badge-teal {
+    -fx-background-color: -gp-teal;
+}
+
+.gp-menu .gp-eval-badge.gp-tool-badge-violet {
+    -fx-background-color: -gp-violet;
+}
+
 /* Menu of the evaluations (EvalMenuScreen): the color of the mode, turquoise */
 
 .gp-menu .gp-eval-badge {

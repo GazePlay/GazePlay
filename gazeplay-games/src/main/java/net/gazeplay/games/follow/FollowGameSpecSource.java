@@ -17,7 +17,7 @@ public class FollowGameSpecSource implements GameSpecSource {
             FollowLevel::getLabelCode);
         levels.setVariantChooseText("FollowChooseLevel");
         return new GameSpec(
-            GameSummary.builder().nameCode("Follow").gameThumbnail("follow")
+            GameSummary.builder().nameCode("Follow").gameThumbnail("follow").description("FollowDescription")
                 .category(GameCategories.Category.ACTION_REACTION).build(),
             levels, new FollowGameLauncher());
     }

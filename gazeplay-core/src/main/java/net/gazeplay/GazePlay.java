@@ -210,8 +210,8 @@ public class GazePlay {
     }
 
     /**
-     * Keeps the search, the "Favorites" switch and the scrolling of the menu of the games for the menu built again
-     * (after a game, or a change of the orientation of the cards).
+     * Keeps the scrolling of the menu of the games for the menu built again
+     * (after a game, or a change of a setting of the menu).
      */
     private void keepMenuState() {
         if (homeMenuScreen != null && loadedHomePage) {

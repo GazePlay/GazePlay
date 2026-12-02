@@ -14,7 +14,7 @@ public class TrainingGameSpecSource implements GameSpecSource {
     @Override
     public GameSpec getGameSpec() {
         return new GameSpec(
-            GameSummary.builder().nameCode("Training").gameThumbnail("training")
+            GameSummary.builder().nameCode("Training").gameThumbnail("training").description("TrainingDescription")
                 .category(GameCategories.Category.ACTION_REACTION).build(),
             new TrainingGameLauncher());
     }

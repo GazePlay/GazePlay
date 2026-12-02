@@ -156,7 +156,7 @@ public class GameMenuFactory {
     /**
      * @return the thumbnail of a game, filling a box with rounded corners (cut to its ratio), or an empty box
      */
-    private static Node createThumbnail(final GameSummary gameSummary, final ThumbnailImage thumbnailImage,
+    static Node createThumbnail(final GameSummary gameSummary, final ThumbnailImage thumbnailImage,
                                        final double width, final double height) {
         final StackPane box = new StackPane();
         box.getStyleClass().add("gp-game-thumbnail");

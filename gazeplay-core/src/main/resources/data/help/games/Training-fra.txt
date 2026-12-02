@@ -1,0 +1,18 @@
+# Le principe
+Apprendre à se servir de l'oculomètre : regarder une clé jusqu'à la sélectionner, puis la déplacer du regard.
+
+# Les 3 étapes
+- Étape 1 : regarder la clé au milieu de l'écran jusqu'à ce que son anneau soit plein.
+- Étape 2 : sélectionner la clé de la même façon, puis l'amener du regard jusqu'à la serrure, au bout d'un couloir droit.
+- Étape 3 : la même chose, dans un couloir coupé par un mur : la clé passe par-dessous.
+
+Chaque étape commence par sa consigne et finit par « Vous avez terminé l’étape ». Après l'étape 3, l'écran des statistiques s'ouvre.
+
+# Pour l'examinateur
+- La touche Espace passe à l'écran suivant. Elle permet aussi de passer une étape. Rien ne l'indique à l'écran.
+- Si le regard quitte la clé pendant sa fixation, l'anneau repart de zéro ou garde son avancée, selon le réglage « Si le regard quitte la cible ».
+- Il n'y a pas d'erreur, pas de limite de temps et pas de voix.
+- La touche Échap ouvre le menu de la partie, pour régler la fixation ou quitter.
+
+# Les résultats
+Chaque passation a son dossier dans Documents\GazePlay_Emmanuel\resultats, avec une ligne par écran : premier regard sur la clé, fixation, sélection, temps jusqu'à la serrure, distance parcourue et contacts avec les murs. Une passation quittée avant la fin est aussi enregistrée, marquée « interrompue ».

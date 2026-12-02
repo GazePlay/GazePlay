@@ -1,62 +1,37 @@
 package net.gazeplay.commons.app;
 
-import javafx.scene.Node;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.stage.Stage;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import lombok.Getter;
 
 /**
- * Creates the logo shown at the top of the main screens: the static image of GazePlay Learning (the animated letters
- * of the former versions were removed on 30/11/2026, used by no screen any more).
+ * Creates the title shown at the top of the menu: "GazePlay Emmanuel", written (decision of the maintainer of 2/12/2026:
+ * the image of GAZE PLAY Learning with its mascot did not suit elderly people). Its look is in menus.css (gp-logo).
  */
 public class LogoFactory {
 
     @Getter
     private static final LogoFactory instance = new LogoFactory();
 
-    /**
-     * GAZE PLAY and its mascot, with "Learning" below (October 2026). The word is written with the Fredoka font
-     * (SIL Open Font License 1.1); the images are built by outils/logo/make_logo.py.
-     */
-    final static String staticLogoImagePath = "data/common/images/logos/gazeplay-learning-top-logo.png";
+    static final String NAME = "GazePlay";
+    static final String PROJECT = "Emmanuel";
 
     /**
-     * @return the static logo, which follows the size of the window
+     * @return the title, its text of the given height (in pixels)
      */
-    public Node createLogoStatic(Stage stage) {
-        final Image logoImage = new Image(staticLogoImagePath);
-        final ImageView logoView = new ImageView(logoImage);
-        logoView.setPreserveRatio(true);
-        fitStaticLogo(logoView, stage);
-
-        stage.heightProperty().addListener((observable, oldValue, newValue) -> {
-            fitStaticLogo(logoView, stage);
-        });
-
-        return logoView;
+    public HBox createLogoStatic(final double height) {
+        final Label name = new Label(NAME);
+        final Label project = new Label(PROJECT);
+        name.getStyleClass().add("gp-logo-name");
+        project.getStyleClass().add("gp-logo-project");
+        // The size of the letters: about two thirds of the height given
+        final String size = "-fx-font-size: " + Math.round(height * 0.55) + "px;";
+        name.setStyle(size);
+        project.setStyle(size);
+        final HBox logo = new HBox(height * 0.18, name, project);
+        logo.getStyleClass().add("gp-logo");
+        logo.setAlignment(Pos.BASELINE_LEFT);
+        return logo;
     }
-
-    /**
-     * @return the static logo at a fixed height, e.g. in the top bar of a menu
-     */
-    public Node createLogoStatic(double height) {
-        final ImageView logoView = new ImageView(new Image(staticLogoImagePath));
-        logoView.setPreserveRatio(true);
-        logoView.setSmooth(true);
-        logoView.setFitHeight(height);
-        return logoView;
-    }
-
-    /**
-     * Fits the logo in half of the width and a tenth of the height of the window.
-     */
-    private static void fitStaticLogo(ImageView logoView, Stage stage) {
-        final double preferredWidth = stage.getWidth() * 0.5d;
-        final double preferredHeight = stage.getHeight() * 0.1d;
-        logoView.setFitHeight(preferredHeight);
-        logoView.setFitWidth(preferredWidth);
-
-    }
-
 }

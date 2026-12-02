@@ -1,9 +1,10 @@
-"""Draws the loading screen shown by Java when GazePlay Learning starts (maintainer's request of 30/11/2026, point A11:
+"""Draws the loading screen shown by Java when GazePlay Emmanuel starts (maintainer's request of 30/11/2026, point A11:
 the application took time to show and nothing said that it was starting): splash.png, an image of 640 x 400, given to
 Java by the option -splash of the shortcuts of the installer, of the launch scripts and of the shortcuts of the games
 (gazeplay-dist/src/main/splash/splash.png, in the folder lib of the distributions).
 
-The design is the one chosen by the maintainer on the page of the mockups (screen E): the logo of GazePlay Learning,
+The design is the one chosen by the maintainer on the page of the mockups (screen E): the title "GazePlay Emmanuel" (written since 2/12/2026,
+in place of the image of GAZE PLAY Learning),
 the Biboule of the "Bravo" screen on the first of three dots, lit, and "Chargement en cours…". It is still: an
 animated GIF was jerky while Java loads the application (maintainer's feedback of 30/11/2026). As soon as JavaFX runs,
 the same screen drawn by JavaFX (SplashView, BibouleDots) takes its place at the same place and animates it from this
@@ -22,7 +23,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 CORE = os.path.join(ROOT, "gazeplay-core", "src", "main", "resources", "data")
-LOGO = os.path.join(CORE, "common", "images", "logos", "gazeplay-learning-top-logo.png")
 BIBOULE = os.path.join(CORE, "common", "images", "bravo-1.png")
 FONT = os.path.join(CORE, "fonts", "Fredoka-SemiBold.ttf")
 
@@ -31,12 +31,14 @@ SCALE = 3                      # drawn 3 times larger, then reduced: smooth edge
 BACKGROUND = (255, 247, 238)   # #FFF7EE, the background of the menus
 BORDER = (240, 223, 203)       # #F0DFCB
 TEXT = (43, 33, 24)            # #2B2118
+ACCENT = (242, 100, 58)        # #F2643A, the color of "Emmanuel" in the title of the menu
 SHADOW = (43, 33, 24)
 DOTS = [(232, 54, 79), (242, 183, 5), (30, 158, 74)]  # red, yellow and green of the logo
 
 CYCLE = 2.4                    # seconds: three jumps
 FPS = 25
-LOGO_WIDTH = 340
+TITLE_SIZE = 44                # pixels, as in SplashView
+TITLE_GAP = 10                 # between "GazePlay" and "Emmanuel"
 BIBOULE_WIDTH = 70
 DOT = 20
 DOT_STEP = 64                  # between the centers of two dots
@@ -110,10 +112,26 @@ def frame(time, logo, biboule, font):
     return image.resize((W, H), Image.LANCZOS)
 
 
+def title(s):
+    """The title "GazePlay Emmanuel", as in the menu: "GazePlay" dark, "Emmanuel" in the accent color."""
+    font = ImageFont.truetype(FONT, TITLE_SIZE * s)
+    words = [("GazePlay", TEXT), ("Emmanuel", ACCENT)]
+    boxes = [font.getbbox(word) for word, _ in words]
+    width = sum(box[2] for box in boxes) + TITLE_GAP * s
+    top = min(box[1] for box in boxes)
+    height = max(box[3] for box in boxes) - top
+    image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    x = 0
+    for (word, color), box in zip(words, boxes):
+        draw.text((x, -top), word, font=font, fill=color)
+        x += box[2] + TITLE_GAP * s
+    return image
+
+
 def main(output):
     s = SCALE
-    logo = Image.open(LOGO).convert("RGBA")
-    logo = logo.resize((LOGO_WIDTH * s, round(logo.height * LOGO_WIDTH * s / logo.width)), Image.LANCZOS)
+    logo = title(s)
     biboule = Image.open(BIBOULE).convert("RGBA")
     biboule = biboule.crop(biboule.getbbox())
     biboule = biboule.resize((BIBOULE_WIDTH * s, round(biboule.height * BIBOULE_WIDTH * s / biboule.width)),

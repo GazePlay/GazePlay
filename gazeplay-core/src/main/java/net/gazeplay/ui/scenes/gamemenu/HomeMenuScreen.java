@@ -1,177 +1,139 @@
 package net.gazeplay.ui.scenes.gamemenu;
 
-import javafx.animation.*;
-import javafx.beans.InvalidationListener;
-import javafx.beans.WeakInvalidationListener;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.collections.ObservableList;
-import javafx.event.Event;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.effect.BoxBlur;
 import javafx.scene.effect.ColorAdjust;
-import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
 import javafx.util.Duration;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import net.gazeplay.*;
+import net.gazeplay.GameSpec;
+import net.gazeplay.GameSummary;
+import net.gazeplay.GazePlay;
+import net.gazeplay.ReplayingGameFromJson;
 import net.gazeplay.commons.app.LogoFactory;
 import net.gazeplay.commons.configuration.ActiveConfigurationContext;
 import net.gazeplay.commons.configuration.Configuration;
-import net.gazeplay.commons.gaze.devicemanager.GazeEvent;
 import net.gazeplay.commons.soundsmanager.SoundManager;
 import net.gazeplay.commons.ui.Translator;
-import net.gazeplay.commons.utils.*;
-import net.gazeplay.commons.utils.games.Utils;
+import net.gazeplay.commons.utils.games.BackgroundMusicManager;
+import net.gazeplay.commons.utils.ThumbnailImage;
+import net.gazeplay.commons.utils.games.GazePlayDirectories;
 import net.gazeplay.gameslocator.GamesLocator;
 import net.gazeplay.ui.GameMenuControls;
 import net.gazeplay.ui.GraphicalContext;
+import net.gazeplay.ui.SystemFileManager;
+import net.gazeplay.ui.menus.CardButton;
 import net.gazeplay.ui.menus.HelpDialog;
 import net.gazeplay.ui.menus.MenuButtons;
 import net.gazeplay.ui.menus.MenuIcon;
 import net.gazeplay.ui.menus.MenuStyle;
 
+import java.io.File;
 import java.io.IOException;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.SortedSet;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
+import java.util.function.Consumer;
 
 /**
- * The menu of the games (look of the menus, menus.css, docs/suivi/REFONTE_GRAPHIQUE.md 4.3):
+ * The menu of GazePlayEmmanuel (proposition B of the mockups, chosen by the maintainer on 2/12/2026; look of the
+ * menus, menus.css):
  * <ul>
- *     <li>a top bar: the logo, the search bar, then settings, replay, full screen, theme and quit;</li>
- *     <li>the categories as switches (chips), saved in the HIDDEN_CATEGORIES setting, after a "Favorites" switch
- *     showing only the favorite games;</li>
- *     <li>the cards of the games; arrows above and below scroll the list while the pointer is on them;</li>
- *     <li>a bottom bar: the music controls, the number of games and the version (opening the licence).</li>
+ *     <li>a top bar: the title "GazePlay Emmanuel" (no image, see {@link LogoFactory}), then settings, replay, full
+ *     screen, theme and quit;</li>
+ *     <li>on the left, "Les jeux": a row per game, with its thumbnail, its name, a sentence telling what it is, a
+ *     "Jouer" button (its levels first when it has several) and a "Guide" button (its guide, {@link GameHelp}, with a
+ *     button starting it);</li>
+ *     <li>on the right, "Les résultats": open the folder of the results, and a window explaining their files;</li>
+ *     <li>a bottom bar: the music controls and the version (opening the licence).</li>
  * </ul>
+ * No search, no categories, no favorites: a few games only (decision of the maintainer of 2/12/2026).
  */
 @Slf4j
 public class HomeMenuScreen extends GraphicalContext<BorderPane> {
 
     private static final double LOGO_HEIGHT = 64;
 
-    /**
-     * Below this width of the window, the top bar has no logo.
-     */
-    private static final double NARROW_WIDTH = 1100;
+    private static final double THUMBNAIL_WIDTH = 224;
+    private static final double THUMBNAIL_HEIGHT = THUMBNAIL_WIDTH * 9 / 16;
 
     /**
-     * Below this height of the window, no scroll arrows nor statistics and version.
+     * The files of the window explaining the files of the results, before the language.
      */
-    private static final double LOW_HEIGHT = 720;
+    public static final String RESULT_FILES_HELP = "data/help/results-files-";
 
-    private final SoundManager soundManager;
+    /**
+     * Folder of the files of the window explaining the replay, before the language.
+     */
+    public static final String REPLAY_HELP = "data/help/replay-";
 
     private final GameMenuFactory gameMenuFactory;
 
-    private final ThumbnailImage thumbnailImage;
+    private final ThumbnailImage thumbnailImage = new ThumbnailImage();
 
     /**
-     * The cards of all the games, in the order of the catalog.
+     * The "Jouer" and "Guide" buttons of each game, in the order of the catalog.
      */
-    private List<GameButtonPane> gameCardsList;
-
-    private FlowPane allGamesPanel;
-    private Label noGameLabel;
-    private TextField searchBar;
     @Getter
-    private Button clearSearchButton;
+    private final List<Button> playButtons = new ArrayList<>();
+    @Getter
+    private final List<Button> guideButtons = new ArrayList<>();
+
+    @Getter
+    private Button resultsButton;
+    @Getter
+    private Button resultFilesButton;
 
     /**
-     * Whether the "Favorites" switch shows only the favorite games.
+     * Opens a folder; replaced in the tests, which never open the file manager.
      */
-    private boolean onlyFavorites;
-    private ToggleButton favoritesChip;
+    Consumer<File> folderOpener = SystemFileManager::openFolder;
 
-    /**
-     * Kept here: the setting holds it weakly.
-     */
-    private InvalidationListener favoritesListener;
-
-    public GamesStatisticsPane gamesStatisticsPane;
-    private ScrollPane choicePanelScroller;
+    private ScrollPane gamesScroller;
     @Getter
     private Label errorMessageLabel;
     @Getter
     private StackPane errorMessage;
     @Getter
-    private VBox centerPanel;
+    private HBox centerPanel;
 
     /**
-     * @param soundManager plays the sounds of the menu, {@code gameMenuFactory} creates the cards of the games, {@code
-     *   gamesLocator} gives the games of the catalog
+     * @param soundManager    plays the sounds of the menu (kept for the composition of the application)
+     * @param gameMenuFactory gives the controller starting the games
+     * @param gamesLocator    gives the games of the catalog
      */
-    public HomeMenuScreen(
-        GazePlay gazePlay,
-        SoundManager soundManager,
-        GameMenuFactory gameMenuFactory,
-        GamesLocator gamesLocator
-    ) {
+    public HomeMenuScreen(final GazePlay gazePlay, final SoundManager soundManager,
+                          final GameMenuFactory gameMenuFactory, final GamesLocator gamesLocator) {
         super(gazePlay, new BorderPane());
-        this.soundManager = soundManager;
         this.gameMenuFactory = gameMenuFactory;
-        this.thumbnailImage = new ThumbnailImage();
-
-        gazeplayHomeMenuScreen(gazePlay, gamesLocator);
-    }
-
-    /**
-     * Builds the menu.
-     */
-    public void gazeplayHomeMenuScreen(GazePlay gazePlay, GamesLocator gamesLocator) {
         MenuStyle.applyTo(root);
         final Translator translator = gazePlay.getTranslator();
         final Configuration config = ActiveConfigurationContext.getInstance();
+        final List<GameSpec> games = gamesLocator.listGames(translator);
 
-        final List<GameSpec> allGames = gamesLocator.listGames(translator);
-        final List<GameSpec> games = allGames;
+        centerPanel = new HBox(32, createGamesSection(games, translator), createResultsSection(translator));
+        centerPanel.setPadding(new Insets(8, 40, 16, 40));
+        HBox.setHgrow(centerPanel.getChildren().get(0), Priority.ALWAYS);
 
-        searchBar = buildSearchBar(config, translator);
-        final Node gamePickerChoicePane = createGamePickerChoicePane(games, config, translator);
-
-        final Node upArrow = createArrow(MenuIcon.ARROW_UP, -0.002);
-        final Node downArrow = createArrow(MenuIcon.ARROW_DOWN, 0.002);
-        centerPanel = new VBox(upArrow, gamePickerChoicePane, downArrow);
-        centerPanel.setAlignment(Pos.TOP_CENTER);
-        VBox.setVgrow(gamePickerChoicePane, Priority.ALWAYS);
-
-        final Node logo = LogoFactory.getInstance().createLogoStatic(LOGO_HEIGHT);
-        final VBox top = new VBox(createTopBar(gazePlay, translator, allGames, logo),
-            buildCategoryFilters(config, translator));
-
-        final StackPane centerStackPane = new StackPane(centerPanel, createErrorMessage());
-
-        gamesStatisticsPane = new GamesStatisticsPane(translator, games, MenuButtons.currentProfileName(translator));
-        final Node bottomInfo = createBottomInfo(gazePlay, translator);
-
-        root.setTop(top);
-        root.setCenter(centerStackPane);
-        root.setBottom(createBottomBar(translator, config, bottomInfo));
-        adaptToSmallWindows(logo, upArrow, downArrow, bottomInfo);
-    }
-
-    /**
-     * Keeps the menu usable down to 800 x 600: the logo of the top bar is hidden on a narrow window, the arrows and the
-     * information of the bottom bar on a low one (the music stays).
-     */
-    private void adaptToSmallWindows(final Node logo, final Node... hiddenWhenLow) {
-        root.widthProperty().addListener((observable, oldValue, newValue) ->
-            setShown(logo, newValue.doubleValue() >= NARROW_WIDTH));
-        root.heightProperty().addListener((observable, oldValue, newValue) -> {
-            for (final Node node : hiddenWhenLow) {
-                setShown(node, newValue.doubleValue() >= LOW_HEIGHT);
-            }
-        });
+        root.setTop(createTopBar(gazePlay, translator, games));
+        root.setCenter(new StackPane(centerPanel, createErrorMessage()));
+        root.setBottom(createBottomBar(gazePlay, translator, config));
     }
 
     @Override
@@ -180,284 +142,226 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return the top bar: logo, search bar, settings, replay, full screen, theme, quit
+     * @return the top bar: the title, then settings, replay, full screen, theme, quit
      */
-    private HBox createTopBar(final GazePlay gazePlay, final Translator translator, final List<GameSpec> allGames,
-                              final Node logo) {
-        final StackPane searchIcon = MenuIcon.SEARCH.create(24);
-        // A round button with a cross empties the search bar, lit only when something is written (maintainer's
-        // feedback of 26/11/2026)
-        clearSearchButton = MenuStyle.smallRoundButton(MenuIcon.CLOSE, "accent", translator.translate("ClearSearch"),
-            () -> {
-                searchBar.clear();
-                searchBar.requestFocus();
-            });
-        clearSearchButton.getStyleClass().add("gp-clear-search");
-        clearSearchButton.disableProperty().bind(searchBar.textProperty().isEmpty());
-        final HBox search = new HBox(8, searchIcon, searchBar, clearSearchButton);
-        search.getStyleClass().add("gp-search");
-        search.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(searchBar, Priority.ALWAYS);
-        search.setMaxWidth(420);
-        HBox.setHgrow(search, Priority.SOMETIMES);
-
+    private HBox createTopBar(final GazePlay gazePlay, final Translator translator, final List<GameSpec> games) {
         final Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        // Filled round buttons in color, like quit, with their tooltip (maintainer's feedback of 28/10/2026); no logout
-        // button: one profile only (GazePlayEmmanuel, 1/12/2026)
-        final Button replayButton = MenuStyle.roundButton(MenuIcon.REPLAY, "teal", translator.translate("Replay"),
-            () -> replayGame(gazePlay, allGames));
         final Button settingsButton = MenuStyle.roundButton(MenuIcon.SETTINGS, "sky", translator.translate("Options"),
             gazePlay::onDisplayConfigurationManagement);
-        final Button fullScreenButton = MenuButtons.fullScreenButton(gazePlay, translator);
-        final Button exitButton = MenuButtons.confirmedQuitButton(gazePlay, translator);
-
-        // Settings first (maintainer's feedback of 28/10/2026)
-        final HBox topBar = new HBox(logo, search, spacer, settingsButton, replayButton, fullScreenButton,
-            MenuButtons.themeButton(gazePlay, translator), exitButton);
+        final Button replayButton = MenuStyle.roundButton(MenuIcon.REPLAY, "teal", translator.translate("Replay"),
+            () -> replayGame(gazePlay, games));
+        final HBox topBar = new HBox(LogoFactory.getInstance().createLogoStatic(LOGO_HEIGHT), spacer, settingsButton,
+            replayButton, MenuButtons.fullScreenButton(gazePlay, translator), MenuButtons.themeButton(gazePlay, translator),
+            MenuButtons.confirmedQuitButton(gazePlay, translator));
         topBar.getStyleClass().add("gp-top-bar");
         return topBar;
     }
 
     /**
-     * @return an arrow scrolling the games while the pointer (or the gaze) is on it, and by a page on a click
+     * @return "Les jeux" and a row per game, scrolling when the window is too low
      */
-    private Node createArrow(final MenuIcon icon, final double step) {
-        final Button arrow = MenuStyle.iconButton(icon, "", () -> choicePanelScroller.setVvalue(
-            choicePanelScroller.getVvalue() + Math.signum(step) * pageStep()));
-        arrow.getStyleClass().add("gp-scroll-arrow");
-        arrow.setFocusTraversable(false);
-        arrow.setTooltip(null);
-        final AnimationTimer scrollTimer = new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-                choicePanelScroller.setVvalue(choicePanelScroller.getVvalue() + step);
-            }
-        };
-        arrow.addEventHandler(MouseEvent.MOUSE_ENTERED, (EventHandler<Event>) e -> scrollTimer.start());
-        arrow.addEventHandler(MouseEvent.MOUSE_EXITED, (EventHandler<Event>) e -> scrollTimer.stop());
-        arrow.addEventHandler(GazeEvent.GAZE_ENTERED, (EventHandler<Event>) e -> scrollTimer.start());
-        arrow.addEventHandler(GazeEvent.GAZE_EXITED, (EventHandler<Event>) e -> scrollTimer.stop());
-        final StackPane pane = new StackPane(arrow);
-        pane.setPadding(new Insets(4));
-        return pane;
-    }
-
-    /**
-     * @return the part of the list scrolled by a click on an arrow: the height of the visible part
-     */
-    private double pageStep() {
-        final double content = choicePanelScroller.getContent().getBoundsInLocal().getHeight();
-        final double viewport = choicePanelScroller.getViewportBounds().getHeight();
-        return content <= viewport ? 0 : viewport / (content - viewport) * 0.8;
-    }
-
-    /**
-     * @return the scrolling pane of the cards of the games, with a message when none is shown
-     */
-    private ScrollPane createGamePickerChoicePane(
-        final List<GameSpec> games,
-        final Configuration config,
-        final Translator translator
-    ) {
-        final GameButtonOrientation orientation = GameButtonOrientation.fromConfig(config);
-        gameCardsList = new ArrayList<>();
-        for (final GameSpec gameSpec : games) {
-            gameCardsList.add(createGameCard(config, gameSpec, translator, orientation));
+    private VBox createGamesSection(final List<GameSpec> games, final Translator translator) {
+        final VBox rows = new VBox(16);
+        for (final GameSpec game : games) {
+            rows.getChildren().add(createGameRow(game, translator));
         }
-
-        allGamesPanel = new FlowPane(20, 20);
-        allGamesPanel.setAlignment(Pos.TOP_CENTER);
-        noGameLabel = new Label(translator.translate("NoGameFound"));
-        noGameLabel.getStyleClass().add("gp-subtitle");
-        noGameLabel.setWrapText(true);
-
-        final VBox content = new VBox(12, allGamesPanel, noGameLabel);
-        content.setAlignment(Pos.TOP_CENTER);
-        content.setPadding(new Insets(16, 48, 32, 48));
-
-        choicePanelScroller = new ScrollPane(content);
-        choicePanelScroller.setFitToWidth(true);
-        choicePanelScroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-
-        // With the "Favorites" switch, a game whose heart is clicked appears or disappears at once
-        favoritesListener = observable -> filterGames(config, translator);
-        config.getFavoriteGamesProperty().addListener(new WeakInvalidationListener(favoritesListener));
-
-        filterGames(config, translator);
-        return choicePanelScroller;
+        rows.setPadding(new Insets(4, 8, 12, 4));
+        gamesScroller = new ScrollPane(rows);
+        gamesScroller.setFitToWidth(true);
+        gamesScroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        VBox.setVgrow(gamesScroller, Priority.ALWAYS);
+        return new VBox(14, sectionTitle(translator.translate("GamesTitle")), gamesScroller);
     }
 
     /**
-     * @return the card of a game
+     * @return the row of a game: its thumbnail, its name and sentence, its "Jouer" and "Guide" buttons
      */
-    private GameButtonPane createGameCard(final Configuration config, GameSpec gameSpec, final Translator translator,
-                                          GameButtonOrientation gameButtonOrientation) {
-        return gameMenuFactory.createGameButton(
-            getGazePlay(),
-            root,
-            config,
-            translator,
-            gameSpec,
-            gameButtonOrientation,
-            thumbnailImage);
-    }
+    private HBox createGameRow(final GameSpec game, final Translator translator) {
+        final GameSummary summary = game.getGameSummary();
+        final String nameCode = summary.getNameCode();
+        final String name = translator.translate(nameCode);
 
-    /**
-     * Shows the cards of the games of the visible categories that match the search bar; with the "Favorites" switch,
-     * only the favorite games (no row of their own: maintainer's decision of 28/10/2026).
-     */
-    private void filterGames(final Configuration config, final Translator translator) {
-        final String searched = searchable(searchBar.getText());
-        final Predicate<GameButtonPane> visible = new GameCardVisiblePredicate(config).and(card ->
-            searchable(translator.translate(card.getGameSpec().getGameSummary().getNameCode())).contains(searched));
+        final Label title = new Label(name);
+        title.getStyleClass().add("gp-game-row-name");
+        title.setWrapText(true);
+        final Label description = new Label(summary.getDescription() == null ? ""
+            : translator.translate(summary.getDescription()));
+        description.getStyleClass().add("gp-game-row-description");
+        description.setWrapText(true);
+        final VBox texts = new VBox(6, title, description);
+        texts.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(texts, Priority.ALWAYS);
 
-        final List<GameButtonPane> shownGames = gameCardsList.stream().filter(visible)
-            .filter(card -> !onlyFavorites || isFavorite(card.getGameSpec(), config))
-            .collect(Collectors.toList());
-
-        allGamesPanel.getChildren().setAll(shownGames);
-        noGameLabel.setText(translator.translate(onlyFavorites ? "NoFavoriteGame" : "NoGameFound"));
-        setShown(noGameLabel, shownGames.isEmpty());
-    }
-
-    /**
-     * @return a text as compared by the search bar: lower case, without accents, "œ" and "æ" written "oe" and "ae"
-     * (2/11/2026: "oeuf" did not find "Jeu de l'œuf"), and the curly apostrophe as the straight one
-     */
-    static String searchable(final String text) {
-        final String lower = text.toLowerCase(Locale.ROOT).replace("œ", "oe").replace("æ", "ae").replace('’', '\'');
-        return Normalizer.normalize(lower, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-    }
-
-    private static void setShown(final Node node, final boolean shown) {
-        node.setVisible(shown);
-        node.setManaged(shown);
-    }
-
-    /**
-     * @return the search bar, filtering the games by their translated name as it is typed
-     */
-    private TextField buildSearchBar(Configuration config, Translator translator) {
-        TextField gameSearchBar = new TextField();
-        Utils.addTextLimiter(gameSearchBar, 32);
-        gameSearchBar.setPromptText(translator.translate("SearchGame"));
-        gameSearchBar.textProperty().addListener((obs, oldValue, newValue) -> {
-            log.debug(newValue);
-            filterGames(config, translator);
-        });
-        return gameSearchBar;
-    }
-
-    /**
-     * @return one switch (chip) per category, with its icon; the hidden categories are saved in the HIDDEN_CATEGORIES
-     * setting
-     */
-    private FlowPane buildCategoryFilters(Configuration config, Translator translator) {
-        final FlowPane categoryFilters = new FlowPane(10, 10);
-        categoryFilters.getStyleClass().add("gp-chips");
-        categoryFilters.setAlignment(Pos.CENTER);
-        categoryFilters.getChildren().add(buildFavoritesChip(config, translator));
-        for (GameCategories.Category category : GameCategories.Category.values()) {
-            categoryFilters.getChildren().add(buildCategoryChip(category, config, translator));
+        final Button play = new Button(translator.translate("PlayGame"), MenuIcon.PLAY.create(22));
+        play.getStyleClass().addAll("gp-button", "gp-button-primary", "gp-game-row-button");
+        play.setOnAction(e -> startGame(game, name));
+        final Button guide = new Button(translator.translate("GameGuide"), MenuIcon.GUIDE.create(22));
+        guide.getStyleClass().addAll("gp-button", "gp-button-secondary", "gp-game-row-button");
+        guide.setOnAction(e -> openGuide(game, name, translator));
+        // A game without a guide yet: the button stays, greyed
+        guide.setDisable(!GameHelp.exists(nameCode));
+        for (final Button button : List.of(play, guide)) {
+            button.setMaxWidth(Double.MAX_VALUE);
+            button.setAccessibleText(button.getText() + " : " + name);
         }
-        return categoryFilters;
+        final VBox buttons = new VBox(10, play, guide);
+        buttons.setAlignment(Pos.CENTER);
+        buttons.setMinWidth(Region.USE_PREF_SIZE);
+        playButtons.add(play);
+        guideButtons.add(guide);
+
+        final HBox row = new HBox(22, GameMenuFactory.createThumbnail(summary, thumbnailImage, THUMBNAIL_WIDTH,
+            THUMBNAIL_HEIGHT), texts, buttons);
+        row.getStyleClass().add("gp-game-row");
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /**
-     * @return the switch showing only the favorite games (maintainer's feedback of 28/10/2026), off at each start of
-     * the menu: not saved, unlike the categories
+     * @return "Les résultats": open their folder, understand their files, and where they are
      */
-    private ToggleButton buildFavoritesChip(Configuration config, Translator translator) {
-        final ToggleButton chip = new ToggleButton(translator.translate("FavoriteGames"),
-            MenuIcon.FAVORITE_FILLED.create(20));
-        chip.getStyleClass().addAll("gp-chip", "gp-chip-favorites");
-        chip.setTooltip(MenuStyle.tooltip(translator.translate("FavoriteOnly")));
-        chip.selectedProperty().addListener((o) -> {
-            onlyFavorites = chip.isSelected();
-            filterGames(config, translator);
+    private VBox createResultsSection(final Translator translator) {
+        resultsButton = toolCard(MenuIcon.FOLDER, "gp-tool-badge-teal", translator.translate("OpenResultsFolder"));
+        resultsButton.setOnAction(e -> openResultsFolder());
+        resultFilesButton = toolCard(MenuIcon.STATISTICS, "gp-tool-badge-violet",
+            translator.translate("ResultFilesHelp"));
+        resultFilesButton.setOnAction(e -> openResultFilesHelp(translator));
+        final Label note = new Label(translator.translate("ResultsFolderNote"));
+        note.getStyleClass().add("gp-subtitle");
+        note.setWrapText(true);
+        note.setPadding(new Insets(4, 4, 0, 4));
+        final VBox section = new VBox(16, sectionTitle(translator.translate("ResultsTitle")), resultsButton,
+            resultFilesButton, note);
+        section.setPrefWidth(360);
+        section.setMinWidth(300);
+        section.setMaxWidth(360);
+        return section;
+    }
+
+    private static Label sectionTitle(final String text) {
+        final Label title = new Label(text);
+        title.getStyleClass().add("gp-section-title");
+        return title;
+    }
+
+    /**
+     * @return a card of the results: a round colored badge with an icon, then its text
+     */
+    private static Button toolCard(final MenuIcon icon, final String badgeClass, final String text) {
+        final Label label = new Label(text);
+        label.setWrapText(true);
+        label.setPrefWidth(220);
+        label.setMinHeight(Region.USE_PREF_SIZE);
+        final StackPane badge = new StackPane(icon.create(30));
+        badge.getStyleClass().addAll("gp-eval-badge", "gp-eval-small-badge", badgeClass);
+        final HBox content = new HBox(16, badge, label);
+        content.setAlignment(Pos.CENTER_LEFT);
+        final Button card = new CardButton(text, content);
+        card.getStyleClass().add("gp-eval-card");
+        card.setMaxWidth(Double.MAX_VALUE);
+        return card;
+    }
+
+    /**
+     * Starts a game (or shows its levels), pausing the music of the menu.
+     */
+    private void startGame(final GameSpec game, final String name) {
+        gameMenuFactory.getGameMenuController().onGameSelection(getGazePlay(), root, game, name);
+        BackgroundMusicManager.getInstance().pause();
+    }
+
+    /**
+     * Shows the guide of a game over the blurred menu, with a button starting the game.
+     */
+    private void openGuide(final GameSpec game, final String name, final Translator translator) {
+        final String title = translator.translate("GameGuideTitle").replace("{0}", name);
+        final HelpDialog dialog = GameHelp.dialog(getGazePlay().getPrimaryStage(), translator,
+            game.getGameSummary().getNameCode(), title, () -> startGame(game, name));
+        showOverTheMenu(dialog);
+    }
+
+    /**
+     * Opens the folder of the results, created first when no session has been recorded yet.
+     */
+    void openResultsFolder() {
+        final File folder = GazePlayDirectories.getResultsFolder();
+        if (!folder.isDirectory() && !folder.mkdirs()) {
+            log.warn("Cannot create the folder of the results {}", folder);
+        }
+        folderOpener.accept(folder);
+    }
+
+    /**
+     * Shows the window explaining the files of the results.
+     */
+    private void openResultFilesHelp(final Translator translator) {
+        final List<String> lines = HelpDialog.read(RESULT_FILES_HELP, HelpDialog.language(translator.currentLocale()));
+        if (lines == null) {
+            log.warn("No help on the files of the results");
+            return;
+        }
+        showOverTheMenu(new HelpDialog(getGazePlay().getPrimaryStage(), translator,
+            translator.translate("ResultFilesHelp"), lines, null, null));
+    }
+
+    /**
+     * Shows a window over the menu, blurred and disabled until the window closes, whatever closes it.
+     */
+    private void showOverTheMenu(final HelpDialog dialog) {
+        root.setEffect(new BoxBlur());
+        root.setDisable(true);
+        dialog.setOnHidden(e -> {
+            root.setEffect(null);
+            root.setDisable(false);
         });
-        favoritesChip = chip;
-        return chip;
+        dialog.show();
+        dialog.toFront();
     }
 
     /**
-     * What the user set in the menu without it being a setting: the text of the search bar, the "Favorites" switch and
-     * how far the games are scrolled.
+     * @return the bottom bar: music and volumes on the left, the version on the right
      */
-    public record State(String search, boolean onlyFavorites, double scroll) {
-    }
-
-    /**
-     * @return what the user set in this menu, to give to the menu built again after a game (maintainer's feedback of
-     * 26/11/2026: the menu built again at the end of each game, since 24/11/2026, emptied the search bar)
-     */
-    public State state() {
-        return new State(searchBar.getText(), onlyFavorites, choicePanelScroller.getVvalue());
-    }
-
-    /**
-     * Puts back what the user set in the menu before it was built again.
-     */
-    public void restore(final State state) {
-        searchBar.setText(state.search());
-        favoritesChip.setSelected(state.onlyFavorites());
-        choicePanelScroller.setVvalue(state.scroll());
-    }
-
-    /**
-     * @return the switch showing or hiding the games of a category
-     */
-    private ToggleButton buildCategoryChip(GameCategories.Category category, Configuration config, Translator translator) {
-        final ToggleButton chip = new ToggleButton(translator.translate(category.getGameCategory()),
-            GameMenuFactory.categoryIcon(category).create(20));
-        chip.getStyleClass().addAll("gp-chip", GameMenuFactory.categoryStyleClass(category));
-        chip.setSelected(!config.getHiddenCategoriesProperty().contains(category.getGameCategory()));
-        chip.selectedProperty().addListener((o) -> {
-            if (chip.isSelected()) {
-                config.getHiddenCategoriesProperty().remove(category.getGameCategory());
-            } else {
-                config.getHiddenCategoriesProperty().add(category.getGameCategory());
-            }
-            filterGames(config, translator);
-        });
-        return chip;
-    }
-
-    /**
-     * @return the number of games and the version (opening the licence)
-     */
-    private VBox createBottomInfo(final GazePlay gazePlay, final Translator translator) {
-        final VBox info = new VBox(6, gamesStatisticsPane, MenuButtons.versionButton(gazePlay, translator));
-        info.setAlignment(Pos.BOTTOM_RIGHT);
-        return info;
-    }
-
-    /**
-     * @return the bottom bar: music and volumes on the left, information on the right
-     */
-    private HBox createBottomBar(final Translator translator, final Configuration config, final Node info) {
+    private HBox createBottomBar(final GazePlay gazePlay, final Translator translator, final Configuration config) {
         final Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        // The card of the sound of the menu Esc of a game, the same (GameMenuControls; maintainer's request of
-        // 18/11/2026: the former panes "Music" and "Volume" looked different, without the values of the volumes)
-        final javafx.scene.layout.VBox sound = GameMenuControls.soundCard(translator, config, true, false, false);
-        // Lower than in the menu Esc, so that the games keep their room on a small window
+        // The card of the sound of the menu Esc of a game, the same (GameMenuControls)
+        final VBox sound = GameMenuControls.soundCard(translator, config, true, false, false);
         sound.setStyle("-fx-padding: 8 18 8 18;");
         sound.setPrefWidth(600);
         sound.setMaxWidth(Region.USE_PREF_SIZE);
+        final VBox info = new VBox(MenuButtons.versionButton(gazePlay, translator));
+        info.setAlignment(Pos.BOTTOM_RIGHT);
         final HBox bottomBar = new HBox(16, sound, spacer, info);
         bottomBar.getStyleClass().add("gp-bottom-bar");
         return bottomBar;
     }
 
     /**
-     * @return the message shown over the games when a replay is not possible; a click hides it
+     * What the user set in the menu without it being a setting: how far the games are scrolled.
+     */
+    public record State(double scroll) {
+    }
+
+    /**
+     * @return what the user set in this menu, to give to the menu built again after a game
+     */
+    public State state() {
+        return new State(gamesScroller.getVvalue());
+    }
+
+    /**
+     * Puts back what the user set in the menu before it was built again.
+     */
+    public void restore(final State state) {
+        gamesScroller.setVvalue(state.scroll());
+    }
+
+    /**
+     * @return the message shown over the menu when a replay is not possible; a click hides it
      */
     private StackPane createErrorMessage() {
-        errorMessageLabel = new Label("Error message goes here");
+        errorMessageLabel = new Label();
         errorMessageLabel.setWrapText(true);
         errorMessageLabel.setTextAlignment(TextAlignment.CENTER);
         final StackPane card = new StackPane(errorMessageLabel);
@@ -465,11 +369,11 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
         card.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
         errorMessage = new StackPane(card);
-        errorMessage.setOnMouseClicked((event) -> {
+        errorMessage.setOnMouseClicked(event -> {
             final Timeline opacityTimeline = new Timeline(new KeyFrame(Duration.seconds(0.5),
                 new KeyValue(errorMessage.opacityProperty(), 0, Interpolator.EASE_OUT)));
             opacityTimeline.setOnFinished(e -> errorMessage.setMouseTransparent(true));
-            this.centerPanel.setEffect(null);
+            centerPanel.setEffect(null);
             opacityTimeline.play();
         });
         errorMessage.setOpacity(0);
@@ -478,20 +382,8 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * @return whether a game is in the favorites of the settings
-     */
-    private static boolean isFavorite(GameSpec g, Configuration configuration) {
-        return configuration.getFavoriteGamesProperty().contains(g.getGameSummary().getNameCode());
-    }
-
-    /**
-     * Folder of the files of the window explaining the replay, before the language.
-     */
-    public static final String REPLAY_HELP = "data/help/replay-";
-
-    /**
-     * Explains the replay first (what it is, which games, where the files are: maintainer's request of 30/11/2026, the
-     * button asked for a file at once), then its button asks for the file of the game to replay.
+     * Explains the replay first (what it is, where the files are), then its button asks for the file of the game to
+     * replay.
      */
     private void replayGame(final GazePlay gazePlay, final List<GameSpec> games) {
         final Translator translator = gazePlay.getTranslator();
@@ -508,45 +400,28 @@ public class HomeMenuScreen extends GraphicalContext<BorderPane> {
 
     /**
      * Asks for a replayData.json file and replays its game, if replayable (see {@code ReplayingGameFromJson});
-     * otherwise shows a message over the games.
+     * otherwise shows a message over the menu.
      */
     private void chooseAndReplayGame(final GazePlay gazePlay, final List<GameSpec> games) {
         try {
-            ReplayingGameFromJson replayingGame = new ReplayingGameFromJson(gazePlay, gameMenuFactory.getGameMenuController().getGameContextFactory(), games);
+            final ReplayingGameFromJson replayingGame = new ReplayingGameFromJson(gazePlay,
+                gameMenuFactory.getGameMenuController().getGameContextFactory(), games);
             replayingGame.pickJSONFile(replayingGame.getFileName());
             if (ReplayingGameFromJson.replayIsAllowed(replayingGame.getCurrentGameNameCode())) {
                 replayingGame.replayGame();
             } else if (replayingGame.getCurrentGameNameCode() != null) {
-                Translator translator = gazePlay.getTranslator();
-                this.errorMessageLabel.setText(
-                    translator.translate("SorryButReplayInvalid")
-                        .replace("{}", translator.translate(replayingGame.getCurrentGameNameCode()))
-                        .replace("\\n", "\n"));
-                ColorAdjust colorAdjust = new ColorAdjust();
+                final Translator translator = gazePlay.getTranslator();
+                errorMessageLabel.setText(translator.translate("SorryButReplayInvalid")
+                    .replace("{}", translator.translate(replayingGame.getCurrentGameNameCode()))
+                    .replace("\\n", "\n"));
+                final ColorAdjust colorAdjust = new ColorAdjust();
                 colorAdjust.setBrightness(-0.6);
-                this.centerPanel.setEffect(colorAdjust);
+                centerPanel.setEffect(colorAdjust);
                 errorMessage.setOpacity(1);
                 errorMessage.setMouseTransparent(false);
             }
         } catch (IOException ex) {
             log.warn("Cannot open the folder", ex);
         }
-    }
-
-    /**
-     * Keeps the cards of the games having at least one visible category.
-     */
-    @AllArgsConstructor
-    private static class GameCardVisiblePredicate implements Predicate<GameButtonPane> {
-
-        private final Configuration config;
-
-        @Override
-        public boolean test(GameButtonPane gameButtonPane) {
-            SortedSet<GameCategories.Category> gameCategories = gameButtonPane.getGameSpec().getGameSummary().getCategories();
-            List<@NonNull String> gameCategoriesNames = gameCategories.stream().map(GameCategories.Category::getGameCategory).collect(Collectors.toList());
-            return !config.getHiddenCategoriesProperty().containsAll(gameCategoriesNames);
-        }
-
     }
 }

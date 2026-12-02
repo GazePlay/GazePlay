@@ -25,7 +25,8 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
    le mainteneur**, en particulier la taille des cases du niveau 3 avec l'oculomètre ; puis commit. Le client choisira
    ensuite l'un des deux jeux.
 3. ~~Ses fichiers de sortie~~ (faits avec le jeu, section 4).
-4. **Guides et boutons du menu, comme dans le menu de GazePlay Learning Eval** (demande du mainteneur du 1/12/2026) :
+4. ~~Guides et boutons du menu~~ : **nouveau menu codé le 2/12/2026 (section 4 ter), à essayer par le mainteneur**,
+   puis commit. Demande d'origine du 1/12/2026 :
    - **un guide de chaque jeu**, ce qui ajoute à la carte d'Entraînement (puis à celle de Suivre le chemin) un
      **bouton « Guide »**, sur le modèle de l'aide des évaluations (`HelpDialog`, textes dans `data/help/…`, en
      français et en anglais) ;
@@ -383,6 +384,37 @@ Le format des fichiers est le même (`formatVersion` 1).
   part des murs retirés.
 - `FollowThePathTest` : une partie de Suivre le chemin 2 (son dossier, son nom, sa version).
 - `allGamesTest -PallGamesOnly=Follow2` : le jeu se lance dans sa JVM.
+
+## 4 ter. Le menu, proposition B (2/12/2026)
+
+Maquettes sur la planche Design « Menu » (`6N4nEQresX5nG8bPqbtAvB`) : le mainteneur a choisi la **proposition B**
+(« la version B, oui remplace le logo, retire la recherche, catégorie et favoris, oui pour les guide, pour l'instant
+gardons la musique »).
+
+- **`HomeMenuScreen` refait.**
+  - En haut : le titre écrit « GazePlay Emmanuel », puis Réglages, Rejouer, Plein écran, Thème, Quitter.
+  - À gauche, « Les jeux » : une ligne par jeu, avec sa vignette, son nom, une phrase qui le décrit (clés
+    `TrainingDescription`, `FollowDescription`, `Follow2Description`), un bouton « Jouer » et un bouton « Guide ».
+  - À droite, « Les résultats » : « Ouvrir le dossier des résultats » (créé s'il n'existe pas encore),
+    « Comprendre les fichiers de résultats », et une note sur le dossier.
+  - En bas : la musique et les volumes (gardés), et la version.
+  - **Retirés** : la recherche, les catégories, les favoris, les flèches de défilement et la carte des statistiques des
+    parties. `HomeMenuSearchTest` est supprimé. `HomeMenuScreen.State` ne garde plus que le défilement.
+- **« Jouer »** lance le jeu (s'il avait plusieurs variantes, leur fenêtre s'ouvrirait d'abord). Le guide ne s'affiche
+  plus avant la partie (`GameMenuController.onGameSelection`).
+- **« Guide »** ouvre `GameHelp`, titre « Guide : <jeu> », avec « Fermer » et « Lancer le jeu », sur le menu flouté ;
+  le bouton est grisé pour un jeu sans guide. Textes : `data/help/games/Training-, Follow-, Follow2-<fra|eng>.txt`,
+  écrits d'après les règles des jeux, **à relire par le mainteneur**.
+- **« Comprendre les fichiers de résultats »** : `data/help/results-files-<fra|eng>.txt`, d'après ce qu'écrivent les jeux
+  (section 3) ; à tenir à jour avec le format.
+- **Logo.** L'image GAZE PLAY Learning (avec la Biboule) est remplacée partout par le titre écrit « GazePlay »
+  « Emmanuel » (Fredoka, « Emmanuel » dans la couleur principale) : menu (`LogoFactory`, style `gp-logo` de
+  `menus.css`), écran de chargement d'une partie (`LoadingContext`), écran de démarrage (`SplashView` et `splash.png`,
+  refait par `outils/ressources/make_splash.py`). L'image `gazeplay-learning-top-logo.png` n'est plus lue.
+- **La Biboule** qui saute sur les points des écrans de démarrage et de chargement est gardée (décision du mainteneur
+  du 2/12/2026 : « pas besoin » de la remplacer).
+- Vérifié : tests ciblés (logo, menu, catalogue, aides, chargement) et lancement réel (`gradlew run`) : menu, guide
+  d'Entraînement et aide des fichiers ouverts.
 
 ## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 
