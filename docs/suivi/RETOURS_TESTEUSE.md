@@ -224,7 +224,7 @@ commité, puis le suivant.
 | D16 | Pierre papier ciseaux, « Apprendre la règle » | Revoir l'aléatoire | Pour chaque choix de l'enfant, l'ordinateur joue ses 3 réponses dans un ordre mélangé (les 9 situations) ; « Contre l'ordinateur » garde le hasard. Aussi : « Toi » et « Ordinateur » plus lisibles. **Codé le 2/12**, à vérifier : en « Apprendre la règle », l'ordinateur montre ses 3 signes par paquets mélangés (chacun une fois tous les 3 tours, jamais deux fois de suite, `nextLearningSign`) ; « Contre l'ordinateur » inchangé ; « Toi » et « Ordinateur » sur des étiquettes arrondies, plus grandes ; aide mise à jour |
 | D17 | Pierre papier ciseaux | Voix qui disent la règle (« Les ciseaux coupent le papier »…) | **Laissé de côté le 2/12** (décision du mainteneur), à reprendre plus tard |
 | D18 | Cartes magiques, et jeux semblables | Le dos des cartes a la couleur de l'anneau de fixation | Choix B. **Codé le 2/12**, à vérifier : dos graphite (`-gp-card-back`, #262A33 en clair, #2F3440 en sombre) dans Memory et Cartes magiques, anneau visible dans ses 14 couleurs (contraste ≥ 2,5) ; liseré blanc sous l'anneau retiré. Opinions, Où est… et Blocs : cartes blanches depuis le point 29, rien à changer |
-| D19 | J'ai un œuf (Jeu de l'œuf) | Toujours le même cri à l'éclosion | Le cri de l'animal qui sort. À faire |
+| D19 | J'ai un œuf (Jeu de l'œuf) | Toujours le même cri à l'éclosion | Le cri de l'animal qui sort. **Codé le 2/12**, à vérifier : seuls les 5 animaux dont on a un cri libre restent (poussin, canard, serpent, oiseau, perroquet ; décision du mainteneur), les 9 autres images retirées ; chacun pousse son cri en sortant (extraits de 2,5 s des sons de « Quel est ce son ? » et des Sons de la vie, `make_egg_cries.py`, `data/egg/CREDITS.txt`) ; « Mes images » garde le son d'éclosion ; aide mise à jour |
 | D20 | Menu Échap d'une évaluation | Nom de l'évaluation et mode de passation | Affichés sans pouvoir les changer. **Codé le 2/12**, à vérifier : carte « Cette passation » en haut du menu Échap d'une évaluation (et de son test), le nom de l'évaluation et le mode de passation, en texte seulement (`GameLifeCycle.menuInformation`, `GazeplayEval`) |
 | D21 | GazePlay Eval | Cadres vides choisis visibles et sélectionnables | **En attente** : le mainteneur l'ajoute d'abord au site (nouvelles valeurs dans les fichiers importés) |
 
@@ -246,5 +246,7 @@ Plan retenu, jeu par jeu :
    en commençant par La course des grenouilles !.
 4. Essai par groupes de jeux, dans l'ordre du menu, validé par le mainteneur.
 
-GazePlay Eval n'est pas concerné : il met déjà en pause ses écrans, sons et vidéos (`GazeplayEval.watchMenu`). Les
+GazePlay Eval n'est pas concerné : il met déjà en pause ses écrans, sons et vidéos (`GazeplayEval.watchMenu`) ;
+vérifié par le mainteneur le 2/12 au soir, dans une vraie évaluation : Échap sur une vidéo l'arrête, elle reprend à la
+fermeture du menu. Les
 sons courts déjà lancés vont au bout ; la musique continue.

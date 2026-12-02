@@ -5,6 +5,43 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 (licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `outils/ressources/inventaire-images.csv`). Les colonnes
 « Graphisme » et « Gameplay » se remplissent pendant la revue.
 
+## REPRISE DU JEUDI 3/12/2026 (fin de la séance du mercredi 2/12/2026)
+
+**Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit (sur sa demande) et suite ;
+tests locaux ciblés seulement, build complet et all-games en CI. **Toujours répondre en français**, bilans compris.
+
+**Fait le 2/12/2026 : les retours de la réunion du 2/12** (tableau D1 à D21 de `RETOURS_TESTEUSE.md`, chaque point vérifié
+par le mainteneur puis commité, sauf D19) :
+- D14 : plantage après plusieurs parties (fuite de mémoire du menu), `174a1b17d`.
+- D10 Invasion (Biboules violettes et roses), D9 Survivre (tirs visibles sur tous les fonds), D18 dos des cartes
+  graphite, D7 La course des grenouilles ! (Biboules volantes qui rebondissent entre elles).
+- Gribouille : D2 éponge sur le tableau noir, D3 stylo (ou craie sur le tableau) qui suit le trait, avec ou sans,
+  D4 « Annuler » en trait par fixation, D5 l'arc-en-ciel devient une couleur de la palette.
+- D1 Où est le drapeau ? : Apprentissage / Entraînement / Maîtrise.
+- D6 boutons − et + sur tous les curseurs (menu Échap et réglages).
+- D20 menu Échap d'une évaluation : carte « Cette passation » (nom de l'évaluation, mode de passation).
+- D16 Pierre papier ciseaux, « Apprendre la règle » : signes de l'ordinateur par paquets de 3 mélangés ; « Toi » et
+  « Ordinateur » plus lisibles.
+- **Abandonnés ou mis de côté** (décisions du mainteneur) : D11 voix de Dés (synthèse Piper instable sur les mots
+  isolés, voix anglaise d'homme surtout), D17 voix de la règle de Pierre papier ciseaux (à reprendre plus tard).
+- **D19 J'ai un œuf : codé, NON commité, à vérifier** : seuls les 5 animaux dont on a un cri libre restent (poussin,
+  canard, serpent, oiseau, perroquet ; 9 images retirées), chacun pousse son cri (extraits de 2,5 s,
+  `outils/ressources/make_egg_cries.py`, `data/egg/CREDITS.txt`, inventaires à jour) ; « Mes images » garde le son
+  d'éclosion. À écouter : le poussin a la voix de la poule, le serpent celle d'un serpent à sonnette.
+- Vérifié par le mainteneur : Échap sur une vidéo d'évaluation l'arrête, elle reprend à la fermeture du menu.
+- **17 commits locaux non poussés** (de `f27a9145f` à `6c0689a18`), plus D19 et ces notes.
+
+**Ordre du jour du jeudi 3/12/2026 :**
+1. **D19** : le mainteneur écoute les cris dans J'ai un œuf, puis commit.
+2. **Pousser** les commits sur accord du mainteneur et vérifier la CI (relancer un job tombé sur un « 429 »).
+3. **D8, la pause du menu Échap** dans tous les jeux, selon le plan de `RETOURS_TESTEUSE.md` (section D8) : base
+   commune, puis les boucles `AnimationTimer` (40 jeux), puis les animations JavaFX (24 jeux), essais par groupes dans
+   l'ordre du menu, en commençant par La course des grenouilles !.
+4. À voir ensemble : **D12 et D13** (Embouteillage : variantes, nombre de fois et Sans fin), **D15** (nouveau jeu sur la
+   quantité).
+5. En attente : **D21** (cadres vides en Eval, après le site) ; point 20 des retours précédents.
+6. Notes de version, numéro et publication de la **2.0** : seulement au feu vert du mainteneur.
+
 ## REPRISE DU MARDI 1/12/2026 (fin de la séance du lundi 30/11/2026)
 
 **Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit (sur sa demande) et suite ;
