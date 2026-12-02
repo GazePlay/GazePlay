@@ -172,22 +172,16 @@ public final class GameStyle {
     }
 
     /**
-     * @return whether the rings of the fixations have the main color (the setting by default, or a value that is not a
-     *   color, see GameContextFactory.applyRingColor): on a card back of the main color (Memory, Magic cards), only
-     *   then the ring needs a light edge to be seen (24/11/2026)
+     * The back of a card face down (Memory, Cartes magiques): a color of its own in each theme, neither the main color
+     * nor one of the rings (tester's feedback of 2/12/2026: the back had the main color, that of the ring of the
+     * fixation by default, and a light edge under the ring). {@link #CARD_BACK_MARK_STYLE} for its "?".
      */
-    public static boolean ringOfTheMainColor(final net.gazeplay.commons.configuration.Configuration configuration) {
-        final String color = configuration.getProgressBarColor();
-        if (color == null || net.gazeplay.commons.configuration.Configuration.RING_COLOR_ACCENT.equals(color)) {
-            return true;
-        }
-        try {
-            Color.web(color);
-            return false;
-        } catch (final IllegalArgumentException e) {
-            return true;
-        }
-    }
+    public static final String CARD_BACK_STYLE = "-fx-fill: -gp-card-back; -fx-stroke: -gp-border; -fx-stroke-width: 2;";
+
+    /**
+     * The "?" on the back of a card.
+     */
+    public static final String CARD_BACK_MARK_STYLE = "-fx-fill: -gp-on-card-back;";
 
     /**
      * @return the radius of the corners of a card of this size

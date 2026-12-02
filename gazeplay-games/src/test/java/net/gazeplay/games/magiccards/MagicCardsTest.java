@@ -150,7 +150,8 @@ class MagicCardsTest {
 
     /**
      * 24/11/2026: the ring of the fixation has the color of the rings of the settings on the back of a card too (it
-     * took the color of the "?"); a light edge under it there, so that a ring of the main color is seen.
+     * took the color of the "?"). Tester's feedback of 2/12/2026: the back has a color of its own, not the main color
+     * (that of the ring by default), so that the ring is seen on it without a light edge.
      */
     @Test
     void shouldShowTheRingInTheColorOfTheSettingsOnTheBackToo() throws Exception {
@@ -163,14 +164,11 @@ class MagicCardsTest {
             final List<javafx.scene.shape.Rectangle> rings = node.getChildren().stream()
                 .filter(child -> child instanceof javafx.scene.shape.Rectangle)
                 .map(child -> (javafx.scene.shape.Rectangle) child).toList();
-            assertEquals(List.of("-fx-stroke: -gp-on-accent;", "-fx-stroke: -gp-ring;"),
-                rings.stream().map(javafx.scene.Node::getStyle).toList(), "the edge under the ring");
-            assertTrue(rings.stream().allMatch(javafx.scene.Node::isVisible), "both on the back");
-            // Another color is seen on the back: no white edge (maintainer's remark of 24/11/2026)
-            when(configuration.getProgressBarColor()).thenReturn("#FFA500");
-            card.showRing(true);
-            assertFalse(rings.getFirst().isVisible(), "no edge with another color than the main one");
-            assertTrue(rings.getLast().isVisible());
+            assertEquals(List.of("-fx-stroke: -gp-ring;"),
+                rings.stream().map(javafx.scene.Node::getStyle).toList(), "the ring alone, no edge under it");
+            assertTrue(rings.getFirst().isVisible());
+            final javafx.scene.Group back = (javafx.scene.Group) node.getChildren().get(1);
+            assertEquals(net.gazeplay.components.GameStyle.CARD_BACK_STYLE, back.getChildren().getFirst().getStyle());
             return null;
         });
     }

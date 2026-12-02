@@ -16,6 +16,9 @@
     /* Ring of a fixation in the games: the main color, unless the settings give another one (GameContextFactory) */
     -gp-ring: -gp-accent;
     -gp-on-accent: #1B1612;
+    /* Back of the cards (Memory, Cartes magiques), see base-light.css */
+    -gp-card-back: #2F3440;
+    -gp-on-card-back: #FFFFFF;
     -gp-yellow: #FFCF5C;
     -gp-teal: #3CCFC1;
     -gp-violet: #A988EA;

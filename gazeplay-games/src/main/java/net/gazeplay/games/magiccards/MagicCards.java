@@ -63,11 +63,6 @@ public class MagicCards implements GameLifeCycle {
     static final double GROW = 0.6;
     static final double REWARD = 2;
 
-    /**
-     * The thin light edge on each side of the ring of the fixation on the back of a card, in pixels (24/11/2026).
-     */
-    static final double HALO_EDGE = 2;
-
     private static final String FLIP_SOUND = "data/magiccards/sounds/flip.wav";
     private static final String SLIDE_SOUND = "data/cups/sounds/slide.wav";
     private static final String WRONG_SOUND = "data/dice/sounds/wrong.wav";
@@ -737,11 +732,6 @@ public class MagicCards implements GameLifeCycle {
         private final Group cross;
         private final Rectangle ring;
         private final double ringPerimeter;
-        /**
-         * A light edge under the ring on the back of the card, so that a ring of the main color is seen on it.
-         */
-        private final Rectangle halo;
-        private final double haloPerimeter;
         @Getter
         private int slot;
         @Getter
@@ -801,25 +791,12 @@ public class MagicCards implements GameLifeCycle {
             ring.setVisible(false);
             ring.setMouseTransparent(true);
             // Always the color of the settings (24/11/2026: on the back of a card, the ring took the color written on
-            // the main color, whatever the setting); under it on the back, a light edge a little wider, following it,
-            // so that a ring of the main color (by default) is seen on the back, which is of that color
+            // the main color, whatever the setting), seen on the back, which has a color of its own (tester's feedback
+            // of 2/12/2026: the back had the main color, that of the ring by default)
             ring.setStyle("-fx-stroke: -gp-ring;");
-            // A thin edge on each side of the ring, the ring of its color in the middle (24/11/2026: wider than the
-            // ring on the inside only, the white took half of the line)
-            halo = new Rectangle(-w / 2 - HALO_EDGE, -h / 2 - HALO_EDGE, w + 2 * HALO_EDGE, h + 2 * HALO_EDGE);
-            halo.setArcWidth(2 * (corner + HALO_EDGE));
-            halo.setArcHeight(2 * (corner + HALO_EDGE));
-            halo.setFill(null);
-            halo.setStrokeType(StrokeType.INSIDE);
-            halo.setStrokeLineCap(StrokeLineCap.BUTT);
-            halo.strokeWidthProperty().bind(ring.strokeWidthProperty().add(2 * HALO_EDGE));
-            halo.setStyle("-fx-stroke: -gp-on-accent;");
-            halo.setVisible(false);
-            halo.setMouseTransparent(true);
             ringPerimeter = GameStyle.clockwiseRing(ring);
-            haloPerimeter = GameStyle.clockwiseRing(halo);
 
-            node = new Group(face, back, halo, ring);
+            node = new Group(face, back, ring);
             node.setLayoutX(slots[slot][0]);
             node.setLayoutY(slots[slot][1]);
             final EventHandler<Event> handler = event -> {
@@ -840,7 +817,7 @@ public class MagicCards implements GameLifeCycle {
             final Rectangle card = new Rectangle(-w / 2, -h / 2, w, h);
             card.setArcWidth(2 * corner);
             card.setArcHeight(2 * corner);
-            card.setStyle("-fx-fill: -gp-accent; -fx-stroke: -gp-border; -fx-stroke-width: 2;");
+            card.setStyle(GameStyle.CARD_BACK_STYLE);
             final double margin = Math.min(w, h) * 0.08;
             final Rectangle frame = new Rectangle(-w / 2 + margin, -h / 2 + margin, w - 2 * margin, h - 2 * margin);
             frame.setArcWidth(2 * corner * 0.7);
@@ -851,7 +828,7 @@ public class MagicCards implements GameLifeCycle {
             final double size = Math.min(w, h) * 0.5;
             final Text mark = new Text("?");
             mark.setFont(GameStyle.titleFont(size));
-            mark.setStyle(GameStyle.titleFontStyle(size) + " -fx-fill: -gp-on-accent;");
+            mark.setStyle(GameStyle.titleFontStyle(size) + " " + GameStyle.CARD_BACK_MARK_STYLE);
             mark.setX(-mark.getLayoutBounds().getWidth() / 2 - mark.getLayoutBounds().getMinX());
             mark.setY(-mark.getLayoutBounds().getHeight() / 2 - mark.getLayoutBounds().getMinY());
             return new Group(card, frame, mark);
@@ -943,14 +920,10 @@ public class MagicCards implements GameLifeCycle {
 
         void showRing(final boolean shown) {
             ring.setVisible(shown);
-            // The edge only when the ring has the main color, that of the back (another color is seen on it: no white,
-            // maintainer's remark of 24/11/2026); the setting read at each fixation, the menu Esc may change it
-            halo.setVisible(shown && back.isVisible() && GameStyle.ringOfTheMainColor(configuration));
         }
 
         void setRing(final double value) {
             GameStyle.fillRing(ring, ringPerimeter, Math.min(1, value));
-            GameStyle.fillRing(halo, haloPerimeter, Math.min(1, value));
         }
 
         Group getNode() {

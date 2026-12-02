@@ -223,7 +223,7 @@ commité, puis le suivant.
 | D15 | Nouveau jeu | Un jeu sur la quantité | À imaginer ensemble |
 | D16 | Pierre papier ciseaux, « Apprendre la règle » | Revoir l'aléatoire | Pour chaque choix de l'enfant, l'ordinateur joue ses 3 réponses dans un ordre mélangé (les 9 situations) ; « Contre l'ordinateur » garde le hasard. Aussi : « Toi » et « Ordinateur » plus lisibles. À faire |
 | D17 | Pierre papier ciseaux | Voix qui disent la règle (« Les ciseaux coupent le papier »…) | À faire |
-| D18 | Cartes magiques, et jeux semblables | Le dos des cartes a la couleur de l'anneau de fixation | Choix B : l'anneau garde sa couleur, le dos des cartes en prend une autre ; vérifier Memory, Opinions… À faire |
+| D18 | Cartes magiques, et jeux semblables | Le dos des cartes a la couleur de l'anneau de fixation | Choix B. **Codé le 2/12**, à vérifier : dos graphite (`-gp-card-back`, #262A33 en clair, #2F3440 en sombre) dans Memory et Cartes magiques, anneau visible dans ses 14 couleurs (contraste ≥ 2,5) ; liseré blanc sous l'anneau retiré. Opinions, Où est… et Blocs : cartes blanches depuis le point 29, rien à changer |
 | D19 | J'ai un œuf (Jeu de l'œuf) | Toujours le même cri à l'éclosion | Le cri de l'animal qui sort. À faire |
 | D20 | Menu Échap d'une évaluation | Nom de l'évaluation et mode de passation | Affichés sans pouvoir les changer. À faire |
 | D21 | GazePlay Eval | Cadres vides choisis visibles et sélectionnables | **En attente** : le mainteneur l'ajoute d'abord au site (nouvelles valeurs dans les fichiers importés) |
