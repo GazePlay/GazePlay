@@ -3,41 +3,36 @@
 Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, créée le 1/12/2026 depuis `addClaudeCode`
 (commit `284bd0982`).
 
-## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du mardi 1/12/2026)
+## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du mercredi 2/12/2026)
 
-**Fait le 1/12/2026**, tout est poussé sur `projetEmmanuel` jusqu'à `3b6e017db`, CI verte (run 46675242586) :
+**Fait le 1/12/2026** (poussé, CI verte, run 46675242586) :
 - branche créée depuis `addClaudeCode`, et grand ménage (section 1) ;
 - maquette d'Entraînement validée, puis le jeu Entraînement (section 2) ;
 - retours du mainteneur traités : plantage en quittant, fixation gardée ou reprise, plus de rappel « Espace » à l'écran ;
 - fichiers de sortie d'Entraînement au format de GazePlay Eval, `formatVersion` 1 (section 3).
 
-**Fait le 2/12/2026**, non commité :
-- maquette de Suivre le chemin validée (planche Design `SnngiV8jfakDFCBtfAVQRn`) ;
-- Suivre le chemin codé d'après elle, avec ses fichiers de sortie (section 4) ; testé, lancé dans sa propre JVM ;
-- retours du mainteneur : trace en pointillés retirée, garçon plus réaliste (version A de la planche), garçon plus petit
-  dans les chemins, « Niveau 1/2/3 » sans parenthèses et nom du niveau dans les statistiques ;
-- cartes de chaleur aussi sur fond blanc, pour tous les jeux (section 3) ;
-- **Suivre le chemin 2** (section 4 bis) : le même jeu dans un labyrinthe très ouvert, en attendant que le client choisisse.
+**Fait le 2/12/2026**, essayé par le mainteneur, commité en 4 commits et poussé (`3cb4a7e4e` à `caa6fc823`) :
+- cartes de chaleur aussi sur fond blanc, pour tous les jeux (section 3, `3cb4a7e4e`) ;
+- **Suivre le chemin** d'après sa maquette validée (planche Design `SnngiV8jfakDFCBtfAVQRn`), avec ses fichiers de
+  sortie et les retours du mainteneur : trace en pointillés retirée, garçon plus réaliste (version A) et plus petit,
+  « Niveau 1/2/3 » sans parenthèses (section 4, `91ae73c8f`) ;
+- **Suivre le chemin 2**, le même jeu dans un labyrinthe très ouvert ; le client choisira l'un des deux (section 4 bis,
+  `00782bb65`) ;
+- **le menu refait** (proposition B de la planche « Menu » `6N4nEQresX5nG8bPqbtAvB`) : titre écrit « GazePlay
+  Emmanuel » à la place du logo, une ligne par jeu avec « Jouer » et « Guide », colonne « Les résultats », guides des
+  jeux et aide sur les fichiers de résultats ; la Biboule des écrans de chargement est gardée (section 4 ter,
+  `caa6fc823`) ;
+- installeur Windows construit après la CI verte, pour les essais.
 
-**Ordre du jour :**
-1. ~~Maquette de Suivre le chemin~~ (validée le 2/12/2026).
-2. ~~Coder Suivre le chemin~~ (fait le 2/12/2026, section 4) et Suivre le chemin 2 (section 4 bis) : **à essayer par
-   le mainteneur**, en particulier la taille des cases du niveau 3 avec l'oculomètre ; puis commit. Le client choisira
-   ensuite l'un des deux jeux.
-3. ~~Ses fichiers de sortie~~ (faits avec le jeu, section 4).
-4. ~~Guides et boutons du menu~~ : **nouveau menu codé le 2/12/2026 (section 4 ter), à essayer par le mainteneur**,
-   puis commit. Demande d'origine du 1/12/2026 :
-   - **un guide de chaque jeu**, ce qui ajoute à la carte d'Entraînement (puis à celle de Suivre le chemin) un
-     **bouton « Guide »**, sur le modèle de l'aide des évaluations (`HelpDialog`, textes dans `data/help/…`, en
-     français et en anglais) ;
-   - **un bouton qui ouvre le dossier des résultats** (`Documents\GazePlay_Emmanuel\resultats`) ;
-   - **un bouton « Comprendre les fichiers de résultats »** qui explique les résultats et les fichiers (`session.json`,
-     `resultats.csv/.xlsx`, `evenements.csv`, `echantillons.csv`, `heatmaps`), à tenir à jour avec le format
-     (section 3) ;
-   - pour cela, revoir la présentation du menu (cartes des jeux et boutons), comme `EvalMenuScreen` sur
-     `addClaudeCode`.
-5. Toujours en attente du mainteneur : les textes des consignes d'Entraînement (placeholders aujourd'hui) et les
-   colonnes de résultats que le client veut garder.
+**Ordre du jour : en attente du mainteneur et du client**
+1. **Les textes des consignes** : Entraînement (3 étapes) et Suivre le chemin (3 niveaux, communs aux deux versions)
+   affichent encore des textes provisoires entre crochets (`TrainingInstruction…`, `FollowInstruction…` dans
+   `multilinguism.csv`).
+2. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
+3. **Le choix du client** entre Suivre le chemin et Suivre le chemin 2 : l'autre sera retiré.
+4. **Essai avec l'oculomètre**, en particulier la taille des cases du niveau 3 de Suivre le chemin.
+5. Relecture par le mainteneur des textes des guides (`data/help/games/`) et de l'aide des fichiers
+   (`data/help/results-files-*.txt`).
 
 **Suivre le chemin : décisions du mainteneur (1/12/2026)**
 - **3 variantes**, une par niveau, choisies dans le menu (1 le plus simple, 3 le plus dur). Chaque niveau a sa
