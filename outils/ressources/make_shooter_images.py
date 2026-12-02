@@ -1,7 +1,7 @@
 """Draws the pictures of the shooting game (gazeplay-games: data/shooter/biboule/images and data/shooter/robot/images),
 made for GazePlay Learning in November 2026 to replace pictures whose author was not known for sure (maintainer's
 decision: redrawn). Same license as GazePlay Learning (GPL-3.0-or-later).
-- biboule/images/Blue.png to Red.png (500 x 400): the Biboule, mascot of the laboratory, modernized on 3/11/2026
+- biboule/images/Blue.png to Red.png, Violet.png and Pink.png (500 x 400): the Biboule, mascot of the laboratory, modernized on 3/11/2026
   (maintainer's choice: soft shading, thin outline, rosy cheeks, with the mouth and the wings of the original drawing;
   the original pictures are kept in outils/ressources/biboule-originale).
 - Background.png (1600 x 900): the classroom, the street.
@@ -154,7 +154,11 @@ INK = (30, 28, 40, 255)
 # The Biboule of each color: its body and the lower lip of its mouth (the colors of the lips are the original ones)
 BIBOULES = {'Blue': ((150, 210, 245), (160, 235, 150)), 'Green': ((175, 230, 140), (244, 181, 154)),
             'Yellow': ((250, 235, 130), (244, 154, 193)), 'Orange': ((250, 190, 140), (240, 154, 230)),
-            'Red': ((245, 150, 160), (205, 154, 244))}
+            'Red': ((245, 150, 160), (205, 154, 244)),
+            # In the game, violet and pink instead of yellow and orange, hard to see on the wall of the classroom
+            # (feedback of 2/12/2026); Yellow and Orange are kept: make_math101_images.py and make_puzzle_images.py
+            # draw from them
+            'Violet': ((190, 150, 240), (244, 154, 193)), 'Pink': ((250, 150, 210), (205, 154, 244))}
 
 
 def leaf_wing(draw, cx, cy, rx, ry, angle):

@@ -197,3 +197,54 @@ Notées telles que demandées ; rien n'est codé.
 
 Labyrinthe, Quatre en ligne, Ordre, Jeu de taquin, Défendre le château, La bataille de l'espace, Sprint jusqu'à
 l'arrivée, Suivre le chemin, Échelle, J'ai un œuf : « nickel » selon la testeuse.
+
+## Retours de la réunion du 2/12/2026
+
+Liste reçue du mainteneur le 2/12/2026, numérotée D1 à D21 (D pour décembre, pour ne pas mêler ces numéros à ceux de
+la première liste). Décisions du mainteneur du même jour. Méthode inchangée : un point codé, vérifié par le mainteneur,
+commité, puis le suivant.
+
+| N° | Jeu | Retour | Décision, état |
+|---|---|---|---|
+| D1 | Où est le drapeau ? | Mode « Apprentissage » | Les 3 choix Apprentissage / Entraînement / Maîtrise, comme Où est la forme, la couleur, le chiffre. À faire |
+| D2 | Gribouille (Tableau noir) | Une éponge à la place de la brosse | À faire |
+| D3 | Gribouille | Option avec ou sans le stylo qui suit le regard | Dans toutes les variantes. À faire |
+| D4 | Gribouille | Retour en arrière | Tracé par fixation seulement : chaque trait entre deux levers du stylo est noté, le retour en arrière retire le dernier. Pas en tracé libre. À faire |
+| D5 | Gribouille | Retirer le mode Arc-en-ciel | L'arc-en-ciel devient une couleur de la palette des autres variantes. À faire |
+| D6 | Menu Échap | Curseurs par crans avec − et + | Boutons − et + sur tous les curseurs, cran adapté : 0,10 s pour les durées, 5 % pour le volume et l'opacité, 1 pour l'épaisseur de l'anneau. À faire |
+| D7 | La course des grenouilles ! | Les Biboules volantes se chevauchent | Elles rebondissent entre elles, pour ne pas perdre la fixation. À faire |
+| D8 | La course des grenouilles !, et tous les jeux | Le menu Échap ne met pas le jeu en pause | **Gros chantier, à faire à la fin** (voir ci-dessous) |
+| D9 | Survivre contre des robots | La balle se voit mal sur certains fonds (nuages) | Les étincelles de la Biboule et les tirs des robots, bien visibles sur tous les fonds. À faire |
+| D10 | Invasion | Biboule jaune sur fond jaune | **Codé le 2/12**, à vérifier : les cibles passent par 5 couleurs sur leur trajet, toutes par le jaune ; pour les Biboules, violet et rose à la place du jaune et de l'orange (choix du mainteneur, `ShooterGame.BIBOULE_COLORS`, `Violet.png` et `Pink.png` dessinées par `make_shooter_images.py` ; `Yellow.png` et `Orange.png` gardées, sources des images d'Apprends les Maths et du Jeu de taquin) ; les robots gardent leurs couleurs |
+| D11 | Dés | Voix pour compter les points | Seulement dans la variante où l'on lance les dés et compte : la voix dit tout (« 1 + 1 = 2 ») ; la variante « trouver le résultat » reste telle quelle. À faire |
+| D12 | Embouteillage | Variantes 1, 2, 3, 5 coups et guide | **À voir ensemble** (réunion) |
+| D13 | Embouteillage, ou tous les jeux ? | Variantes : nombre de fois + Sans fin | **À voir ensemble** (réunion) |
+| D14 | Application | Plantage après plusieurs parties, plus de jeu lancé | **Fait le 2/12** (`174a1b17d`) : fuite de mémoire du menu (anciens menus retenus par le traducteur, la musique et la fenêtre), `MenuMemoryTest` |
+| D15 | Nouveau jeu | Un jeu sur la quantité | À imaginer ensemble |
+| D16 | Pierre papier ciseaux, « Apprendre la règle » | Revoir l'aléatoire | Pour chaque choix de l'enfant, l'ordinateur joue ses 3 réponses dans un ordre mélangé (les 9 situations) ; « Contre l'ordinateur » garde le hasard. Aussi : « Toi » et « Ordinateur » plus lisibles. À faire |
+| D17 | Pierre papier ciseaux | Voix qui disent la règle (« Les ciseaux coupent le papier »…) | À faire |
+| D18 | Cartes magiques, et jeux semblables | Le dos des cartes a la couleur de l'anneau de fixation | Choix B : l'anneau garde sa couleur, le dos des cartes en prend une autre ; vérifier Memory, Opinions… À faire |
+| D19 | J'ai un œuf (Jeu de l'œuf) | Toujours le même cri à l'éclosion | Le cri de l'animal qui sort. À faire |
+| D20 | Menu Échap d'une évaluation | Nom de l'évaluation et mode de passation | Affichés sans pouvoir les changer. À faire |
+| D21 | GazePlay Eval | Cadres vides choisis visibles et sélectionnables | **En attente** : le mainteneur l'ajoute d'abord au site (nouvelles valeurs dans les fichiers importés) |
+
+### D8 : la pause du menu Échap (à faire à la fin)
+
+Constat (2/12/2026) : à l'ouverture du menu Échap, seuls le regard, la souris et le clavier sont coupés
+(`GameContextFactory.setMenuOpen`) ; les boucles et les animations des jeux continuent.
+
+Écarté : figer l'horloge commune de JavaFX (`Toolkit.getPrimaryTimer().pause()`, avec `--add-exports`). Codé puis
+retiré le 2/12 : la méthode existe dans JavaFX 21 (tests) mais plus dans JavaFX 25 (distributions), vérifié avec le
+JRE Zulu FX (`NoSuchMethodException`) ; aucun autre moyen public, et passer par les détails internes de JavaFX est trop
+fragile.
+
+Plan retenu, jeu par jeu :
+1. Base commune : le contexte de jeu dit si la partie est en pause (menu ouvert, jeux seulement) ; un outil commun met
+   en pause les animations qu'on lui déclare et les relance à la fermeture.
+2. Les boucles `AnimationTimer` de **40 jeux** (même modèle partout) : une image sautée tant que le menu est ouvert.
+3. Les animations JavaFX de **24 jeux** (146 créations, plus 12 dans `gazeplay-games-commons`) déclarées à l'outil,
+   en commençant par La course des grenouilles !.
+4. Essai par groupes de jeux, dans l'ordre du menu, validé par le mainteneur.
+
+GazePlay Eval n'est pas concerné : il met déjà en pause ses écrans, sons et vidéos (`GazeplayEval.watchMenu`). Les
+sons courts déjà lancés vont au bout ; la musique continue.

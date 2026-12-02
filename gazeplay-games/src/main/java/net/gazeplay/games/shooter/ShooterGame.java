@@ -61,7 +61,13 @@ public class ShooterGame implements GameLifeCycle {
      */
     static final double GROWTH = 2.6;
 
+    /**
+     * The colors a target takes in turn on its way, from the first to the last (pictures of the theme). The Biboules
+     * are violet and pink instead of yellow and orange, hard to see on the wall of the classroom (tester's feedback of
+     * 2/12/2026).
+     */
     static final String[] COLORS = {"Blue", "Green", "Yellow", "Orange", "Red"};
+    static final String[] BIBOULE_COLORS = {"Blue", "Green", "Violet", "Pink", "Red"};
 
     /**
      * The phases of a round of the game (PLAY, OVER): the current one decides what a gaze, a click or the end of an
@@ -167,8 +173,9 @@ public class ShooterGame implements GameLifeCycle {
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
-        for (int i = 0; i < COLORS.length; i++) {
-            frames[i] = new Image(path("images/" + COLORS[i] + ".png"));
+        final String[] colors = theme == ShooterTheme.BIBOULES ? BIBOULE_COLORS : COLORS;
+        for (int i = 0; i < colors.length; i++) {
+            frames[i] = new Image(path("images/" + colors[i] + ".png"));
         }
         flash = new Image(path("images/Flash.png"));
 

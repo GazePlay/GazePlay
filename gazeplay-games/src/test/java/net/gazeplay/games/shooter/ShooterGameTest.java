@@ -225,4 +225,23 @@ class ShooterGameTest {
             org.junit.jupiter.api.Assertions.assertTrue(stream.read() >= 0, "the file can be read");
         }
     }
+
+    /**
+     * Tester's feedback of 2/12/2026: the yellow and orange Biboules could hardly be seen on the wall of the classroom;
+     * the Biboules are violet and pink instead, the robots keep their colors. Each color of each scene has its picture.
+     */
+    @Test
+    void shouldHaveAPictureForEachColorOfEachScene() {
+        assertFalse(List.of(ShooterGame.BIBOULE_COLORS).contains("Yellow"));
+        assertFalse(List.of(ShooterGame.BIBOULE_COLORS).contains("Orange"));
+        assertEquals(ShooterGame.COLORS.length, ShooterGame.BIBOULE_COLORS.length);
+        for (final String color : ShooterGame.BIBOULE_COLORS) {
+            assertNotNull(getClass().getClassLoader().getResource("data/shooter/biboule/images/" + color + ".png"),
+                color);
+        }
+        for (final String color : ShooterGame.COLORS) {
+            assertNotNull(getClass().getClassLoader().getResource("data/shooter/robot/images/" + color + ".png"),
+                color);
+        }
+    }
 }
