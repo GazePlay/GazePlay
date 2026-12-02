@@ -605,7 +605,7 @@ public class Scribble implements GameLifeCycle {
         if (size != rubberSize) {
             rubberSize = size;
             rubber.getChildren().setAll(background == ScribbleBackground.BOARD
-                ? boardBrush(size * 1.3) : rubberPicture(size));
+                ? boardSponge(size * 1.3) : rubberPicture(size));
         }
         if (!rubberPlaced) {
             moveRubber(canvas.getWidth() / 2, canvas.getHeight() / 2);
@@ -640,36 +640,37 @@ public class Scribble implements GameLifeCycle {
     }
 
     /**
-     * @return a board brush to wipe the chalk off the blackboard (maintainer, 26/11/2026: clearer than an eraser
-     * there), of this width, the middle of its grey felt on (0, 0), its wooden back above, a little tilted, with a
-     * soft shadow
+     * Holes of the sponge, as parts of its width and height from its middle, and their sizes as parts of its width.
      */
-    static Group boardBrush(final double width) {
-        final double felt = width * 0.22;
-        final double back = width * 0.34;
-        final Rectangle shadow = new Rectangle(-width / 2 + width * 0.05, -felt / 2 - back + width * 0.08, width,
-            felt + back);
-        shadow.setArcWidth(width * 0.12);
-        shadow.setArcHeight(width * 0.12);
+    static final double[][] SPONGE_HOLES = {
+        {-0.36, -0.22, 0.07}, {-0.16, -0.06, 0.05}, {0.04, -0.26, 0.06}, {0.24, -0.08, 0.075}, {0.38, 0.2, 0.05},
+        {-0.3, 0.2, 0.06}, {-0.06, 0.24, 0.07}, {0.16, 0.18, 0.045}, {0.3, -0.3, 0.04}, {-0.42, 0.02, 0.04}};
+
+    /**
+     * @return a sponge to wipe the chalk off the blackboard (tester's feedback of 2/12/2026, in place of the board brush
+     * of 26/11/2026), of this width, its middle on (0, 0): a yellow block with its holes, a little tilted, with a soft
+     * shadow
+     */
+    static Group boardSponge(final double width) {
+        final double height = width * 0.58;
+        final Rectangle shadow = new Rectangle(-width / 2 + width * 0.05, -height / 2 + width * 0.07, width, height);
+        shadow.setArcWidth(width * 0.3);
+        shadow.setArcHeight(width * 0.3);
         shadow.setFill(Color.rgb(0, 0, 0, 0.25));
-        final Rectangle pad = new Rectangle(-width / 2, -felt / 2, width, felt);
-        pad.setArcWidth(width * 0.06);
-        pad.setArcHeight(width * 0.06);
-        pad.setFill(Color.rgb(84, 86, 96));
-        pad.setStroke(Color.rgb(40, 40, 46));
-        pad.setStrokeWidth(Math.max(1, width * 0.025));
-        final Rectangle wood = new Rectangle(-width * 0.46, -felt / 2 - back, width * 0.92, back + width * 0.02);
-        wood.setArcWidth(width * 0.2);
-        wood.setArcHeight(width * 0.2);
-        wood.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-            new Stop(0, Color.rgb(214, 160, 98)), new Stop(1, Color.rgb(160, 104, 52))));
-        wood.setStroke(Color.rgb(104, 64, 30));
-        wood.setStrokeWidth(Math.max(1, width * 0.025));
-        final Rectangle grain = new Rectangle(-width * 0.3, -felt / 2 - back * 0.62, width * 0.6, back * 0.12);
-        grain.setArcWidth(back * 0.12);
-        grain.setArcHeight(back * 0.12);
-        grain.setFill(Color.rgb(120, 76, 36, 0.45));
-        final Group picture = new Group(shadow, wood, grain, pad);
+        final Rectangle body = new Rectangle(-width / 2, -height / 2, width, height);
+        body.setArcWidth(width * 0.3);
+        body.setArcHeight(width * 0.3);
+        body.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
+            new Stop(0, Color.rgb(255, 222, 89)), new Stop(1, Color.rgb(240, 184, 40))));
+        body.setStroke(Color.rgb(176, 120, 10));
+        body.setStrokeWidth(Math.max(1, width * 0.025));
+        final Group holes = new Group();
+        for (final double[] hole : SPONGE_HOLES) {
+            final Circle pore = new Circle(hole[0] * width, hole[1] * height, hole[2] * width / 2,
+                Color.rgb(196, 140, 20, 0.75));
+            holes.getChildren().add(pore);
+        }
+        final Group picture = new Group(shadow, body, holes);
         picture.getTransforms().add(new Rotate(-12, 0, 0));
         return picture;
     }
@@ -1085,11 +1086,11 @@ public class Scribble implements GameLifeCycle {
                 }
                 case ERASER -> {
                     if (background == ScribbleBackground.BOARD) {
-                        // The brush, a little lower: its back is above its felt
-                        final Group brush = boardBrush(radius * 1.25);
-                        brush.setLayoutX(x);
-                        brush.setLayoutY(y + radius * 0.12);
-                        yield brush;
+                        // The sponge of the blackboard (tester's feedback of 2/12/2026)
+                        final Group sponge = boardSponge(radius * 1.25);
+                        sponge.setLayoutX(x);
+                        sponge.setLayoutY(y);
+                        yield sponge;
                     }
                     final Rectangle rubber = new Rectangle(x - radius * 0.5, y - radius * 0.28, radius, radius * 0.56);
                     rubber.setArcWidth(radius * 0.2);

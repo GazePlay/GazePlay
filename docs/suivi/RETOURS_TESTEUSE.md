@@ -207,7 +207,7 @@ commité, puis le suivant.
 | N° | Jeu | Retour | Décision, état |
 |---|---|---|---|
 | D1 | Où est le drapeau ? | Mode « Apprentissage » | Les 3 choix Apprentissage / Entraînement / Maîtrise, comme Où est la forme, la couleur, le chiffre. À faire |
-| D2 | Gribouille (Tableau noir) | Une éponge à la place de la brosse | À faire |
+| D2 | Gribouille (Tableau noir) | Une éponge à la place de la brosse | **Codé le 2/12**, à vérifier : éponge jaune avec ses trous (`Scribble.boardSponge`), sous le regard et sur le bouton de la gomme ; la gomme rose reste sur la feuille blanche |
 | D3 | Gribouille | Option avec ou sans le stylo qui suit le regard | Dans toutes les variantes. À faire |
 | D4 | Gribouille | Retour en arrière | Tracé par fixation seulement : chaque trait entre deux levers du stylo est noté, le retour en arrière retire le dernier. Pas en tracé libre. À faire |
 | D5 | Gribouille | Retirer le mode Arc-en-ciel | L'arc-en-ciel devient une couleur de la palette des autres variantes. À faire |

@@ -252,13 +252,16 @@ class ScribbleTest {
                 return null;
             });
         }
-        // On the blackboard, a board brush (maintainer, 26/11/2026): its wooden back, its grain, its felt, a shadow
+        // On the blackboard, a sponge (tester's feedback of 2/12/2026, in place of the board brush): a shadow, the yellow
+        // block, its holes
         final Scribble board = launched(ScribbleMode.PALETTE, ScribbleBackground.BOARD);
         fx(() -> {
             board.use(tool(board, Scribble.Tool.Kind.ERASER));
             assertTrue(board.getRubber().isVisible());
             final javafx.scene.Group picture = (javafx.scene.Group) board.getRubber().getChildren().get(0);
-            assertEquals(4, picture.getChildren().size());
+            assertEquals(3, picture.getChildren().size());
+            assertEquals(Scribble.SPONGE_HOLES.length,
+                ((javafx.scene.Group) picture.getChildren().get(2)).getChildren().size());
             line(board, board.getGazePen(), Scribble.GAZE_SMOOTHING);
             assertEquals(ScribbleBackground.BOARD.getPaper(), pixel(board, 300, 200));
             return null;
