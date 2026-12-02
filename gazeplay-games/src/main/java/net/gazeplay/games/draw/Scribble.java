@@ -43,7 +43,9 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -188,6 +190,25 @@ public class Scribble implements GameLifeCycle {
      */
     @Getter
     private Group pencil;
+
+    /**
+     * Line by fixation: the lines that can be undone, the last one first (tester's feedback of 2/12/2026). Each keeps
+     * the part of the sheet it covered as it was before it, restored by "Undo".
+     */
+    private final Deque<Stroke> strokes = new ArrayDeque<>();
+    @Getter
+    private Tool undoTool;
+
+    /**
+     * The lines that can be undone, at most: the oldest one is forgotten beyond.
+     */
+    static final int UNDO_STEPS = 50;
+
+    /**
+     * A line drawn by fixation: the part of the sheet it covered, in pixels, as it was before it.
+     */
+    record Stroke(int x, int y, WritableImage before) {
+    }
     private FixationRing ring;
     /**
      * Line by fixation: the ring of a fixation on the sheet, the source fixing, and the hollow circle following it while
@@ -349,6 +370,10 @@ public class Scribble implements GameLifeCycle {
             grid.add(new Spec(Tool.Kind.RAINBOW, null, 0));
         }
         grid.add(new Spec(Tool.Kind.ERASER, null, 0));
+        // By fixation, "Undo" beside the eraser (tester's feedback of 2/12/2026; not in the free line)
+        if (trace == ScribbleTrace.FIXATION) {
+            grid.add(new Spec(Tool.Kind.UNDO, null, 0));
+        }
         for (int i = 0; i < WIDTHS.length; i++) {
             grid.add(new Spec(Tool.Kind.WIDTH, null, i));
         }
@@ -370,7 +395,9 @@ public class Scribble implements GameLifeCycle {
         newSheetTool = addTool(x0 + cell, lastY, radius, Tool.Kind.NEW_SHEET, null, 0, true);
         confirmTool = addTool(x0 + cell / 2, lastY, radius, Tool.Kind.CONFIRM, null, 0, false);
         cancelTool = addTool(x0 + cell * 1.5, lastY, radius, Tool.Kind.CANCEL, null, 0, false);
+        undoTool = tools.stream().filter(tool -> tool.kind == Tool.Kind.UNDO).findFirst().orElse(null);
         paintTools();
+        refreshUndo();
     }
 
     /**
@@ -443,7 +470,7 @@ public class Scribble implements GameLifeCycle {
      * A source out of the sheet: its pencil lifts (and, by fixation, its fixation stops).
      */
     void leaveSheet(final Pen source) {
-        source.down = false;
+        lift(source);
         source.onSheet = false;
         source.tracked = false;
         if (fixing == source) {
@@ -490,6 +517,8 @@ public class Scribble implements GameLifeCycle {
         pen.setStroke(ink(distance));
         pen.setLineWidth(lineWidth());
         pen.strokeLine(source.x, source.y, nx, ny);
+        extendStroke(source, source.x, source.y);
+        extendStroke(source, nx, ny);
         source.x = nx;
         source.y = ny;
         drawn = true;
@@ -505,7 +534,7 @@ public class Scribble implements GameLifeCycle {
      */
     private void drawByFixation(final Pen source, final double x, final double y, final double smoothing) {
         if (source.gaze && clock - source.last > LIFT_AFTER) {
-            source.down = false;
+            lift(source);
             source.tracked = false;
         }
         source.last = clock;
@@ -566,7 +595,7 @@ public class Scribble implements GameLifeCycle {
             return;
         }
         if (source.gaze && clock - source.last > LIFT_AFTER) {
-            source.down = false;
+            lift(source);
             source.tracked = false;
             source.anchored = false;
             stopSheetFixation();
@@ -582,11 +611,13 @@ public class Scribble implements GameLifeCycle {
             stopSheetFixation();
             source.needsMove = true;
             if (source.down) {
-                source.down = false;
+                lift(source);
             } else {
-                // Down under the hollow circle, where the pen is now
+                // Down under the hollow circle, where the pen is now: a new line, kept to be undone
+                beginStroke(source);
                 source.down = true;
                 dot(source.x, source.y);
+                extendStroke(source, source.x, source.y);
             }
             showLiftedPencil();
         }
@@ -940,6 +971,7 @@ public class Scribble implements GameLifeCycle {
                 newSheet();
             }
             case SAVE -> save();
+            case UNDO -> undo();
             default -> {
             }
         }
@@ -999,6 +1031,86 @@ public class Scribble implements GameLifeCycle {
     }
 
     /**
+     * Line by fixation: the pen of a source goes down, the sheet as it is now is kept until the line ends.
+     */
+    private void beginStroke(final Pen source) {
+        if (trace != ScribbleTrace.FIXATION) {
+            return;
+        }
+        source.before = canvas.snapshot(null, null);
+        source.minX = Double.MAX_VALUE;
+        source.minY = Double.MAX_VALUE;
+        source.maxX = -Double.MAX_VALUE;
+        source.maxY = -Double.MAX_VALUE;
+    }
+
+    /**
+     * A point of the line of a source: the part of the sheet it covers grows to it, with the width of the line.
+     */
+    private void extendStroke(final Pen source, final double x, final double y) {
+        if (source.before == null) {
+            return;
+        }
+        final double margin = lineWidth() / 2 + 2;
+        source.minX = Math.min(source.minX, x - margin);
+        source.minY = Math.min(source.minY, y - margin);
+        source.maxX = Math.max(source.maxX, x + margin);
+        source.maxY = Math.max(source.maxY, y + margin);
+    }
+
+    /**
+     * The pen of a source lifts: by fixation, its line ends and the part of the sheet it covered, as it was before it,
+     * is kept to be undone.
+     */
+    private void lift(final Pen source) {
+        if (source.down && source.before != null) {
+            final int x0 = (int) Math.max(0, Math.floor(source.minX));
+            final int y0 = (int) Math.max(0, Math.floor(source.minY));
+            final int x1 = (int) Math.min(source.before.getWidth(), Math.ceil(source.maxX));
+            final int y1 = (int) Math.min(source.before.getHeight(), Math.ceil(source.maxY));
+            if (x1 > x0 && y1 > y0) {
+                strokes.push(new Stroke(x0, y0,
+                    new WritableImage(source.before.getPixelReader(), x0, y0, x1 - x0, y1 - y0)));
+                while (strokes.size() > UNDO_STEPS) {
+                    strokes.removeLast();
+                }
+            }
+        }
+        source.before = null;
+        source.down = false;
+        refreshUndo();
+    }
+
+    /**
+     * "Undo": the pens lift, then the last line goes away, the sheet under it as it was before it.
+     */
+    void undo() {
+        lift(gazePen);
+        lift(mousePen);
+        final Stroke last = strokes.poll();
+        if (last != null) {
+            pen.drawImage(last.before(), last.x(), last.y());
+        }
+        refreshUndo();
+    }
+
+    /**
+     * @return the number of lines that can be undone
+     */
+    int getUndoable() {
+        return strokes.size();
+    }
+
+    /**
+     * "Undo" greyed when there is nothing to undo.
+     */
+    private void refreshUndo() {
+        if (undoTool != null) {
+            undoTool.node.setOpacity(strokes.isEmpty() ? 0.4 : 1);
+        }
+    }
+
+    /**
      * Counts the sheet as a goal reached, once, when something was drawn on it.
      */
     private void countSheet() {
@@ -1016,6 +1128,11 @@ public class Scribble implements GameLifeCycle {
         pen.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         gazePen.down = false;
         mousePen.down = false;
+        // Nothing to undo on a new sheet
+        gazePen.before = null;
+        mousePen.before = null;
+        strokes.clear();
+        refreshUndo();
     }
 
     /**
@@ -1130,6 +1247,14 @@ public class Scribble implements GameLifeCycle {
         double ax;
         double ay;
         double anchorStart;
+        /**
+         * Line by fixation: the sheet when the pen went down, and the part of the sheet the line covers, until it ends.
+         */
+        WritableImage before;
+        double minX;
+        double minY;
+        double maxX;
+        double maxY;
 
         boolean isDown() {
             return down;
@@ -1144,7 +1269,7 @@ public class Scribble implements GameLifeCycle {
          * What a button of the tool bar does: a color, the rainbow pencil, the eraser, a width, a new sheet, keeping
          * the drawing, and the answers to the question of the new sheet.
          */
-        enum Kind { COLOR, RAINBOW, ERASER, WIDTH, NEW_SHEET, SAVE, CONFIRM, CANCEL }
+        enum Kind { COLOR, RAINBOW, ERASER, UNDO, WIDTH, NEW_SHEET, SAVE, CONFIRM, CANCEL }
 
         @Getter
         private final Kind kind;
@@ -1230,6 +1355,7 @@ public class Scribble implements GameLifeCycle {
                 // A bin: clearer than a plus (maintainer, 26/11/2026)
                 case NEW_SHEET -> icon("delete");
                 case SAVE -> icon("save");
+                case UNDO -> icon("undo");
                 case CONFIRM -> mark(Color.web(GameStyle.SUCCESS_COLOR), -0.36, 0.02, -0.1, 0.28, 0.38, -0.26);
                 case CANCEL -> {
                     final Group cross = new Group(

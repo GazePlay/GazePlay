@@ -613,6 +613,66 @@ class ScribbleTest {
         });
     }
 
+    /**
+     * Tester's feedback of 2/12/2026 (D4): by fixation, each line between putting the pen down and lifting it is kept;
+     * "Undo" removes the last one, then the one before, the sheet under them as it was. Not in the free line.
+     */
+    @Test
+    void shouldUndoTheLastLinesDrawnByFixation() throws Exception {
+        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleTrace.FIXATION, ScribbleBackground.SHEET);
+        fx(() -> {
+            final Scribble.Pen gaze = game.getGazePen();
+            assertNotNull(game.getUndoTool());
+            assertEquals(0.4, game.getUndoTool().getNode().getOpacity(), 1e-9, "greyed: nothing to undo");
+            // A first line, across y = 200
+            stroke(game, gaze, 200);
+            assertEquals(1, game.getUndoable());
+            assertEquals(1, game.getUndoTool().getNode().getOpacity(), 1e-9);
+            // A second one, across y = 400
+            stroke(game, gaze, 400);
+            assertEquals(2, game.getUndoable());
+            assertEquals(ScribbleBackground.SHEET.getInk(), pixel(game, 450, 400));
+
+            game.use(game.getUndoTool());
+            assertEquals(1, game.getUndoable());
+            assertEquals(ScribbleBackground.SHEET.getPaper(), pixel(game, 450, 400), "the last line removed");
+            assertEquals(ScribbleBackground.SHEET.getInk(), pixel(game, 450, 200), "the first one kept");
+
+            game.use(game.getUndoTool());
+            assertEquals(0, game.getUndoable());
+            assertEquals(ScribbleBackground.SHEET.getPaper(), pixel(game, 450, 200));
+            assertEquals(0.4, game.getUndoTool().getNode().getOpacity(), 1e-9);
+            // Nothing left: nothing happens
+            game.use(game.getUndoTool());
+            assertEquals(ScribbleBackground.SHEET.getPaper(), pixel(game, 450, 200));
+            return null;
+        });
+        final Scribble free = launched(ScribbleMode.PALETTE, ScribbleTrace.FREE, ScribbleBackground.SHEET);
+        fx(() -> {
+            assertNull(free.getUndoTool());
+            assertTrue(free.getTools().stream().noneMatch(tool -> tool.getKind() == Scribble.Tool.Kind.UNDO));
+            return null;
+        });
+    }
+
+    /**
+     * By fixation: the pen put down at (300, y), a line to (600, y), then lifted by another fixation there.
+     */
+    private static void stroke(final Scribble game, final Scribble.Pen pen, final double y) {
+        for (int x = 100; x <= 300; x += 20) {
+            game.draw(pen, x, y, Scribble.GAZE_SMOOTHING);
+            game.step(0.01);
+        }
+        hold(game, pen, 300, y, 0.8);
+        assertTrue(pen.isDown());
+        for (int x = 300; x <= 600; x += 10) {
+            game.draw(pen, x, y, Scribble.GAZE_SMOOTHING);
+            game.step(0.01);
+        }
+        hold(game, pen, 600, y, 1.0);
+        assertFalse(pen.isDown());
+    }
+
     @Test
     void shouldReadTheVariants() {
         final Set<IGameVariant> variants = new ScribbleGameVariantGenerator().getVariants();
