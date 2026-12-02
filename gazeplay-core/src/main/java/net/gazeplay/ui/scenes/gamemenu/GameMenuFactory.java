@@ -168,8 +168,13 @@ public class GameMenuFactory {
         clip.setArcHeight(24);
         box.setClip(clip);
 
-        if (gameSummary.getGameThumbnail() != null) {
-            final String path = thumbnailImage.getPathThumbnailImg(gameSummary.getGameThumbnail());
+        final String path = gameSummary.getGameThumbnail() == null ? null
+            : thumbnailImage.getPathThumbnailImg(gameSummary.getGameThumbnail());
+        if (path == null && gameSummary.getGameThumbnail() != null) {
+            // A thumbnail missing from ThumbnailImage: the card without image, not a menu that cannot start (2/12/2026)
+            log.warn("Unknown thumbnail {}", gameSummary.getGameThumbnail());
+        }
+        if (path != null) {
             // Twice the size of the box: sharp on a screen scaled at 200 %
             final Image image = new Image(path, width * 2, height * 2, true, true);
             final ImageView imageView = new ImageView(image);

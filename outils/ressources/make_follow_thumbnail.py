@@ -3,6 +3,9 @@ drawn for the project on 2/12/2026 from the mockups of the game: a small maze, t
 start, an orange key, the orange door and the ruby behind it. It replaces the thumbnail of the former game (with Biboule).
 Same license as GazePlay Learning (GPL-3.0-or-later).
 
+Also the thumbnail of "Suivre le chemin 2" (Follow2, follow2.png, 2/12/2026): the same, in the open maze, most of its
+walls taken away.
+
 python make_follow_thumbnail.py <data/common/Thumbnails folder>
 960 x 540, RGB, like the other thumbnails.
 """
@@ -32,6 +35,12 @@ WALLS = [
     ((1, 0), (1, 1)), ((1, 2), (1, 4)), ((2, 1), (2, 3)), ((2, 1), (3, 1)),
     ((3, 2), (5, 2)), ((4, 0), (4, 1)), ((5, 1), (6, 1)), ((5, 2), (5, 3)),
     ((6, 2), (6, 3)), ((6, 3), (7, 3)), ((3, 3), (4, 3)),
+]
+
+# "Suivre le chemin 2": the border, a few walls left here and there, and the wall over the ruby
+OPEN_WALLS = [
+    ((0, 0), (7, 0)), ((7, 0), (7, 4)), ((0, 4), (7, 4)), ((0, 0), (0, 4)),
+    ((1, 1), (2, 1)), ((2, 2), (2, 3)), ((4, 2), (5, 2)), ((5, 0), (5, 1)), ((6, 3), (7, 3)), ((1, 3), (1, 4)),
 ]
 
 
@@ -121,13 +130,13 @@ def boy(draw, cx, cy, height):
     draw.line([p(46.5, 34.5), p(50, 35.8), p(53.5, 34.5)], fill="#9A5A48", width=s(1.3 * k))
 
 
-def main(folder):
+def main(folder, walls=WALLS, name="follow.png"):
     image = Image.new("RGB", (s(W), s(H)), FLOOR)
     draw = ImageDraw.Draw(image)
     # The square of the start, in the middle of the maze
     sx, sy = px(3, 1)
     draw.rounded_rectangle([s(sx + 7), s(sy + 7), s(sx + BOX - 7), s(sy + BOX - 7)], radius=s(6), fill=START)
-    for (a, b) in WALLS:
+    for (a, b) in walls:
         x0, y0 = LEFT + a[0] * BOX, TOP + a[1] * BOX
         x1, y1 = LEFT + b[0] * BOX, TOP + b[1] * BOX
         draw.line([s(x0), s(y0), s(x1), s(y1)], fill=WALL, width=s(13))
@@ -161,8 +170,9 @@ def main(folder):
     draw.line([rp(-22, -38), rp(-10, -14), rp(0, 38)], fill=FACETS, width=s(2))
     draw.line([rp(22, -38), rp(10, -14), rp(0, 38)], fill=FACETS, width=s(2))
     image = image.resize((W, H), Image.LANCZOS)
-    image.save(os.path.join(folder, "follow.png"), optimize=True)
+    image.save(os.path.join(folder, name), optimize=True)
 
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    main(sys.argv[1], OPEN_WALLS, "follow2.png")

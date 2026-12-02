@@ -12,15 +12,15 @@ public enum FollowLevel implements LabelledEnum {
     /**
      * 9 × 5 boxes of 118 pixels, a few loops (several ways), one key.
      */
-    LEVEL_1(1, 9, 5, 118, 6, 1),
+    LEVEL_1(1, 9, 5, 118, 6, 1, 0.65),
     /**
      * 13 × 7 boxes of 88 pixels, fewer loops, three keys.
      */
-    LEVEL_2(2, 13, 7, 88, 3, 3),
+    LEVEL_2(2, 13, 7, 88, 3, 3, 0.55),
     /**
      * 17 × 9 boxes of 68 pixels, no loop (one way only), five keys.
      */
-    LEVEL_3(3, 17, 9, 68, 0, 5);
+    LEVEL_3(3, 17, 9, 68, 0, 5, 0.45);
 
     private final int number;
     private final int columns;
@@ -34,15 +34,21 @@ public enum FollowLevel implements LabelledEnum {
      */
     private final int loops;
     private final int keys;
+    /**
+     * In "Suivre le chemin 2" ({@link FollowVersion#OPEN}): the share of the walls left by the perfect maze that are taken
+     * away (never around the ruby), instead of {@link #loops}.
+     */
+    private final double openShare;
 
     FollowLevel(final int number, final int columns, final int lines, final double box, final int loops,
-                final int keys) {
+                final int keys, final double openShare) {
         this.number = number;
         this.columns = columns;
         this.lines = lines;
         this.box = box;
         this.loops = loops;
         this.keys = keys;
+        this.openShare = openShare;
     }
 
     /**

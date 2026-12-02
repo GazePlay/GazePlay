@@ -16,7 +16,8 @@ import java.util.Random;
  * The maze of a level of "Suivre le chemin", drawn at random from a seed (decisions of the maintainer of 1/12/2026): a
  * perfect maze dug from the box in the middle, where the boy starts; the ruby in a corner reached by one passage only,
  * closed by the door; the keys far enough from the start, at the end of blind alleys when there are enough of them; their
- * colors and the right key (the color of the door). Level 1 and 2 have a few loops more, never around the ruby. The same
+ * colors and the right key (the color of the door). Level 1 and 2 have a few loops more, never around the ruby; in
+ * "Suivre le chemin 2" ({@link FollowVersion#OPEN}), more than half of the walls are taken away. The same
  * seed always gives the same maze, written in session.json with everything it holds ({@link #plan()}).
  * <p>
  * Everything is in pixels of the screen of 1280 × 720 the game is drawn in: the maze is centered under the label of the
@@ -42,6 +43,8 @@ public final class FollowMaze {
 
     @Getter
     private final FollowLevel level;
+    @Getter
+    private final FollowVersion version;
     @Getter
     private final long seed;
     @Getter
@@ -93,8 +96,9 @@ public final class FollowMaze {
     private double[] door;
     private double[] doorWall;
 
-    private FollowMaze(final FollowLevel level, final long seed) {
+    private FollowMaze(final FollowLevel level, final FollowVersion version, final long seed) {
         this.level = level;
+        this.version = version;
         this.seed = seed;
         this.columns = level.getColumns();
         this.lines = level.getLines();
@@ -110,9 +114,16 @@ public final class FollowMaze {
      * @return the maze of a level drawn from a seed (always the same for the same seed)
      */
     public static FollowMaze generate(final FollowLevel level, final long seed) {
+        return generate(level, FollowVersion.MAZE, seed);
+    }
+
+    /**
+     * @return the maze of a level of a version of the game drawn from a seed (always the same for the same seed)
+     */
+    public static FollowMaze generate(final FollowLevel level, final FollowVersion version, final long seed) {
         final Random random = new Random(seed);
         while (true) {
-            final FollowMaze maze = new FollowMaze(level, seed);
+            final FollowMaze maze = new FollowMaze(level, version, seed);
             if (maze.dig(random)) {
                 maze.buildWalls();
                 return maze;
@@ -163,7 +174,8 @@ public final class FollowMaze {
     }
 
     /**
-     * Opens walls at random, never one of the ruby: loops, so that there are several ways (levels 1 and 2).
+     * Opens walls at random, never one of the ruby: loops, so that there are several ways (levels 1 and 2); in "Suivre
+     * le chemin 2", a share of all the walls left, so that the person can wander.
      */
     private void addLoops(final Random random) {
         final List<Cell[]> closed = new ArrayList<>();
@@ -178,7 +190,9 @@ public final class FollowMaze {
             }
         }
         Collections.shuffle(closed, random);
-        for (int i = 0; i < Math.min(level.getLoops(), closed.size()); i++) {
+        final int opened = version == FollowVersion.OPEN ? (int) (closed.size() * level.getOpenShare())
+            : level.getLoops();
+        for (int i = 0; i < Math.min(opened, closed.size()); i++) {
             setOpen(closed.get(i)[0], closed.get(i)[1], true);
         }
     }
@@ -470,6 +484,7 @@ public final class FollowMaze {
     public Map<String, Object> plan() {
         final Map<String, Object> plan = new LinkedHashMap<>();
         plan.put("graine", seed);
+        plan.put("version", version == FollowVersion.OPEN ? "ouvert" : "labyrinthe");
         plan.put("colonnes", columns);
         plan.put("lignes", lines);
         plan.put("tailleCasePx", box);

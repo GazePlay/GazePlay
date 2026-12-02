@@ -407,6 +407,34 @@ class FollowThePathTest {
         assertTrue(Files.isRegularFile(folder.resolve("resultats.xlsx")));
     }
 
+    /**
+     * "Suivre le chemin 2" (2/12/2026): the open maze, its own name in the results and its own folder.
+     */
+    @Test
+    void shouldPlaySuivreLeChemin2InTheOpenMaze() throws Exception {
+        final FollowThePath game = fx(() -> {
+            gameArea.getChildren().clear();
+            final FollowThePath created = new FollowThePath(gameContext, stats, FollowVersion.OPEN,
+                FollowLevel.LEVEL_1, 5);
+            launchedGames.add(created).launch();
+            return created;
+        });
+        assertEquals(FollowMaze.generate(FollowLevel.LEVEL_1, FollowVersion.OPEN, 5).plan(), game.getMaze().plan());
+        fx(() -> {
+            game.next();
+            game.next();
+            game.next();
+            return null;
+        });
+        assertEquals(FollowThePath.Screen.OVER, game.getScreen());
+        final Path folder = game.getSessionFolder().getFolder();
+        assertTrue(folder.getFileName().toString().contains("_SuivreLeChemin2_Niveau1"), folder.toString());
+        final String session = Files.readString(folder.resolve("session.json"), StandardCharsets.UTF_8);
+        assertTrue(session.contains("\"nomCode\": \"Follow2\""), session);
+        assertTrue(session.contains("\"version\": \"ouvert\""), session);
+        assertTrue(session.contains("Suivre le chemin 2"), session);
+    }
+
     @Test
     void shouldWriteAnInterruptedSessionWhenLeft() throws Exception {
         final FollowThePath game = launched(FollowLevel.LEVEL_1, 1);
@@ -441,7 +469,7 @@ class FollowThePathTest {
         final Path csv = Path.of("..", "gazeplay-core", "src", "main", "resources", "data", "multilinguism",
             "multilinguism.csv");
         final List<String> lines = Files.readAllLines(csv, StandardCharsets.UTF_8);
-        final List<String> keys = List.of("Follow", "FollowChooseLevel", "FollowLevel1", "FollowLevel2",
+        final List<String> keys = List.of("Follow", "Follow2", "FollowChooseLevel", "FollowLevel1", "FollowLevel2",
             "FollowLevel3", "FollowLevelLabel", "FollowInstructionTitle1", "FollowInstructionText1",
             "FollowInstructionTitle2", "FollowInstructionText2", "FollowInstructionTitle3", "FollowInstructionText3",
             "FollowBravo", "FollowLevelDone");

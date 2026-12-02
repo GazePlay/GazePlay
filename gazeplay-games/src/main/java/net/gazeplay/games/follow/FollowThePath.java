@@ -92,8 +92,6 @@ public class FollowThePath implements GameLifeCycle {
     static final double WRONG_KEY_PAUSE = 1000;
     static final double RUBY_PAUSE = 1000;
 
-    static final String RESULTS_NAME = "Suivre le chemin";
-    static final String FOLDER_NAME = "SuivreLeChemin_Niveau";
 
     static final String INSTRUCTION_TYPE = "consigne";
     static final String LEVEL_TYPE = "niveau";
@@ -152,6 +150,10 @@ public class FollowThePath implements GameLifeCycle {
     private final Translator translator;
     private final Stats stats;
     @Getter
+    /**
+     * Which of the two games: the maze, or the open one ("Suivre le chemin 2").
+     */
+    private final FollowVersion version;
     private final FollowLevel level;
     @Getter
     private final long seed;
@@ -266,6 +268,12 @@ public class FollowThePath implements GameLifeCycle {
     private boolean loopRunning;
 
     FollowThePath(final IGameContext gameContext, final Stats stats, final FollowLevel level, final long seed) {
+        this(gameContext, stats, FollowVersion.MAZE, level, seed);
+    }
+
+    FollowThePath(final IGameContext gameContext, final Stats stats, final FollowVersion version,
+                  final FollowLevel level, final long seed) {
+        this.version = version;
         this.gameContext = gameContext;
         this.configuration = gameContext.getConfiguration();
         this.translator = gameContext.getTranslator();
@@ -282,7 +290,7 @@ public class FollowThePath implements GameLifeCycle {
         softInk = dark ? DARK_SOFT_INK : LIGHT_SOFT_INK;
         accent = dark ? DARK_ACCENT : LIGHT_ACCENT;
         floorColor = dark ? DARK_FLOOR : LIGHT_BACKGROUND;
-        maze = FollowMaze.generate(level, seed);
+        maze = FollowMaze.generate(level, version, seed);
         stats.setGameSeed(seed);
         stats.countMistakes();
 
@@ -323,9 +331,9 @@ public class FollowThePath implements GameLifeCycle {
         final EyeTracker input = EyeTracker.fromConfigValue(configuration.getEyeTracker());
         // The gaze only with the eye tracker, the mouse only with the mouse (as "Entraînement")
         inputSource = input.usesGaze() ? SessionRecorder.GAZE : SessionRecorder.MOUSE;
-        recorder = new SessionRecorder(RESULTS_NAME, System::currentTimeMillis);
+        recorder = new SessionRecorder(version.getResultsName(), System::currentTimeMillis);
         final var context = recorder.getContext();
-        context.put("nomCode", "Follow");
+        context.put("nomCode", version.getNameCode());
         context.put("niveau", level.getNumber());
         context.put("application", MenuUtils.versionText());
         context.put("modeEntree", input.name());
@@ -345,9 +353,9 @@ public class FollowThePath implements GameLifeCycle {
             ZoneId.systemDefault());
         try {
             sessionFolder = new SessionFolder(GazePlayDirectories.getResultsFolder().toPath(), start,
-                FOLDER_NAME + level.getNumber());
+                version.getFolderName() + level.getNumber());
             context.put("dossierResultats", sessionFolder.getFolder().toAbsolutePath().toString());
-            log.info("Session of Suivre le chemin (level {}) started, results in {}", level.getNumber(),
+            log.info("Session of {} (level {}) started, results in {}", version.getResultsName(), level.getNumber(),
                 sessionFolder.getFolder());
         } catch (IOException e) {
             log.error("Cannot create the folder of the results of Suivre le chemin", e);

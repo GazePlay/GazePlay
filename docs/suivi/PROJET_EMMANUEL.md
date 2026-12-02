@@ -16,12 +16,14 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
 - Suivre le chemin codé d'après elle, avec ses fichiers de sortie (section 4) ; testé, lancé dans sa propre JVM ;
 - retours du mainteneur : trace en pointillés retirée, garçon plus réaliste (version A de la planche), garçon plus petit
   dans les chemins, « Niveau 1/2/3 » sans parenthèses et nom du niveau dans les statistiques ;
-- cartes de chaleur aussi sur fond blanc, pour tous les jeux (section 3).
+- cartes de chaleur aussi sur fond blanc, pour tous les jeux (section 3) ;
+- **Suivre le chemin 2** (section 4 bis) : le même jeu dans un labyrinthe très ouvert, en attendant que le client choisisse.
 
 **Ordre du jour :**
 1. ~~Maquette de Suivre le chemin~~ (validée le 2/12/2026).
-2. ~~Coder Suivre le chemin~~ (fait le 2/12/2026, section 4) : **à essayer par le mainteneur**, en particulier la
-   taille des cases du niveau 3 avec l'oculomètre ; puis commit.
+2. ~~Coder Suivre le chemin~~ (fait le 2/12/2026, section 4) et Suivre le chemin 2 (section 4 bis) : **à essayer par
+   le mainteneur**, en particulier la taille des cases du niveau 3 avec l'oculomètre ; puis commit. Le client choisira
+   ensuite l'un des deux jeux.
 3. ~~Ses fichiers de sortie~~ (faits avec le jeu, section 4).
 4. **Guides et boutons du menu, comme dans le menu de GazePlay Learning Eval** (demande du mainteneur du 1/12/2026) :
    - **un guide de chaque jeu**, ce qui ajoute à la carte d'Entraînement (puis à celle de Suivre le chemin) un
@@ -343,6 +345,44 @@ l'ancien jeu (`FollowCoins`, `FollowEasy`, `FollowEnd1`…) sont retirées.
   fermée sans clé, mauvaise clé (2 erreurs, retour, clé retirée), échange des clés, rien sur Espace à l'écran,
   résultats complets et interrompus, graine, traductions.
 - `allGamesTest -PallGamesOnly=Follow` : le jeu se lance dans sa JVM avec la variante du niveau 1.
+
+## 4 bis. Suivre le chemin 2 (2/12/2026)
+
+**Demande du mainteneur** : Suivre le chemin « fait trop labyrinthe » ; il faut que la personne puisse se promener.
+Deux propositions ont été dessinées (planche, écrans 12 à 17) :
+- A, le labyrinthe dont on retire plus de la moitié des murs ;
+- B, un espace libre avec des blocs à contourner.
+
+Le mainteneur préfère A. Comme A change beaucoup le jeu, il en fait **un jeu à part, « Suivre le chemin 2 »**, et
+demandera au client lequel il garde.
+
+**Ce qui change** (`FollowVersion.OPEN`, nom de code `Follow2`) : seulement le labyrinthe. On tire le même
+labyrinthe parfait, puis on retire une part des murs restants (`FollowLevel.openShare`) :
+- 65 % au niveau 1 ;
+- 55 % au niveau 2 ;
+- 45 % au niveau 3.
+
+Les murs du rubis ne sont jamais retirés : on y entre toujours par la seule porte.
+
+**Ce qui ne change pas** : les niveaux, les clés, la porte, le rubis, les erreurs, les consignes et les mesures. Tout le
+code est commun (`FollowThePath`, `FollowMaze`).
+
+**Ce qui distingue les deux jeux** :
+- leur nom dans le menu (`Follow2`, « Suivre le chemin 2 ») et leur vignette (`follow2.png`, même script, déclarée
+  dans `ThumbnailImage` : sans elle, le menu ne démarrait plus, NullPointerException du 2/12/2026 ; désormais une
+  vignette inconnue laisse la carte sans image, et `CatalogBasedGamesLocatorTest` vérifie la vignette de chaque jeu) ;
+- leurs statistiques (dossier `Follow2`) ;
+- leur dossier de résultats (`<date_heure>_SuivreLeChemin2_Niveau<n>`) ;
+- dans `session.json` : `nomCode`, le nom du jeu, et `labyrinthe.version` (`labyrinthe` ou `ouvert`, écrit
+  aussi pour Suivre le chemin).
+
+Le format des fichiers est le même (`formatVersion` 1).
+
+**Tests** :
+- `FollowMazeTest` : les 40 labyrinthes par niveau sont vérifiés dans les deux versions, et un test de plus pour la
+  part des murs retirés.
+- `FollowThePathTest` : une partie de Suivre le chemin 2 (son dossier, son nom, sa version).
+- `allGamesTest -PallGamesOnly=Follow2` : le jeu se lance dans sa JVM.
 
 ## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 

@@ -28,10 +28,16 @@ class FollowMazeTest {
 
     @Test
     void shouldBuildMazesThatCanBePlayed() {
+        for (final FollowVersion version : FollowVersion.values()) {
+            shouldBuildMazesThatCanBePlayed(version);
+        }
+    }
+
+    private static void shouldBuildMazesThatCanBePlayed(final FollowVersion version) {
         for (final FollowLevel level : FollowLevel.values()) {
             for (long seed = 0; seed < 40; seed++) {
-                final FollowMaze maze = FollowMaze.generate(level, seed);
-                final String name = level + " seed " + seed;
+                final FollowMaze maze = FollowMaze.generate(level, version, seed);
+                final String name = version + " " + level + " seed " + seed;
                 // On the screen of 1280 x 720, under the label of the level
                 assertTrue(maze.getLeft() >= 0 && maze.getLeft() + maze.getColumns() * maze.getBox() <= 1280, name);
                 assertTrue(maze.getTop() >= 84 && maze.getTop() + maze.getLines() * maze.getBox() <= 700, name);
@@ -71,6 +77,28 @@ class FollowMazeTest {
                 assertTrue(maze.fits(maze.centerX(ruby), maze.centerY(ruby), radius, false), name);
             }
         }
+    }
+
+    /**
+     * "Suivre le chemin 2": the same seed gives the same open maze, with far fewer walls than the maze (more than half
+     * of them taken away), and the version in its plan.
+     */
+    @Test
+    void shouldOpenTheMazeOfSuivreLeChemin2() {
+        for (final FollowLevel level : FollowLevel.values()) {
+            for (long seed = 0; seed < 20; seed++) {
+                final FollowMaze open = FollowMaze.generate(level, FollowVersion.OPEN, seed);
+                assertEquals(open.plan(), FollowMaze.generate(level, FollowVersion.OPEN, seed).plan());
+                final int passages = ((List<?>) open.plan().get("passages")).size();
+                final int edges = level.getColumns() * (level.getLines() - 1) + level.getLines() * (level.getColumns() - 1);
+                final int tree = level.getColumns() * level.getLines() - 1;
+                // The walls left by the perfect maze (edges - tree), less the share taken away (the ruby keeps its own)
+                assertTrue(edges - passages <= (edges - tree) * (1 - level.getOpenShare()) + 3,
+                    level + " seed " + seed + ": " + (edges - passages) + " walls");
+                assertEquals("ouvert", open.plan().get("version"));
+            }
+        }
+        assertEquals("labyrinthe", FollowMaze.generate(FollowLevel.LEVEL_1, 1).plan().get("version"));
     }
 
     /**

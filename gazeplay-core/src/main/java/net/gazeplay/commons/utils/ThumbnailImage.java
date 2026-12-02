@@ -26,6 +26,8 @@ public class ThumbnailImage {
         new AbstractMap.SimpleEntry<>("egg", "data/common/Thumbnails/egg.png"),
         new AbstractMap.SimpleEntry<>("flowerOfNumbers", "data/common/Thumbnails/flowerOfNumbers.png"),
         new AbstractMap.SimpleEntry<>("follow", "data/common/Thumbnails/follow.png"),
+        // GazePlayEmmanuel, "Suivre le chemin 2" (2/12/2026), made by outils/ressources/make_follow_thumbnail.py
+        new AbstractMap.SimpleEntry<>("follow2", "data/common/Thumbnails/follow2.png"),
         new AbstractMap.SimpleEntry<>("gazeRace", "data/common/Thumbnails/gazeRace.png"),
         new AbstractMap.SimpleEntry<>("goosegame", "data/common/Thumbnails/goosegame.png"),
         new AbstractMap.SimpleEntry<>("horses", "data/common/Thumbnails/horses.png"),
