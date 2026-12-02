@@ -168,6 +168,27 @@ class GazeplayEvalTest {
         assertFalse(GazeplayEval.test(gameContext, variant, stats).offersGameSettings());
     }
 
+    /**
+     * Tester's feedback of 2/12/2026 (D20): the menu (Esc) shows the name of the evaluation and the way it is taken,
+     * translated; during its test too.
+     */
+    @Test
+    void shouldGiveTheMenuTheNameAndTheWayOfTaking() throws Exception {
+        createEvaluation("[]", QUICK_EVALUATION);
+        GazeplayEvalGameVariant variant = new GazeplayEvalGameVariant(evaluationName);
+        when(config.getEvalOptions()).thenReturn(EvalOptions.Autonomie_Soutien_Visuel);
+        when(gameContext.getTranslator().translate("EvalOptions_Autonomie_Soutien_Visuel"))
+            .thenReturn("Autonomie soutien visuel");
+
+        for (GazeplayEval eval : List.of(new GazeplayEval(gameContext, variant, stats),
+            GazeplayEval.test(gameContext, variant, stats))) {
+            java.util.SequencedMap<String, String> information = eval.menuInformation();
+            assertEquals(List.of("EvalMenuEvaluation", "EvalOptions"), List.copyOf(information.keySet()));
+            assertFalse(information.get("EvalMenuEvaluation").isBlank());
+            assertEquals("Autonomie soutien visuel", information.get("EvalOptions"));
+        }
+    }
+
     @Test
     void shouldPlayAnEvaluationToItsEndAndWriteItsResults() throws Exception {
         createEvaluation("[]", """

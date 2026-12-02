@@ -29,6 +29,15 @@ public interface GameLifeCycle {
     }
 
     /**
+     * @return what the menu (Esc) shows about this game, without letting it be changed, in its order: the translation
+     *   key of each name, and its value as shown (tester's feedback of 2/12/2026: the name of an evaluation and the way
+     *   it is taken); nothing by default
+     */
+    default java.util.SequencedMap<String, String> menuInformation() {
+        return new java.util.LinkedHashMap<>();
+    }
+
+    /**
      * @return the settings of the menu (Esc) that act on this game, for its variant; the others are greyed (17/11/2026).
      *   By default, a fixation with a ring drawn by the game (most of the games)
      */

@@ -110,6 +110,37 @@ class GameMenuViewTest {
         assertNull(view.getFixationRow());
     }
 
+    /**
+     * Tester's feedback of 2/12/2026 (D20): the menu of an evaluation shows its name and the way it is taken, as
+     * labels, above the sound, nothing to change them.
+     */
+    @Test
+    void shouldShowTheNameAndTheWayOfTakingTheEvaluation() {
+        final java.util.SequencedMap<String, String> information = new java.util.LinkedHashMap<>();
+        information.put("EvalMenuEvaluation", "Tests sons et vidéos");
+        information.put("EvalOptions", "Autonomie soutien oral");
+        final GameMenuView view = new GameMenuView(translator, Locale.FRENCH, config, null,
+            GameMenuView.Kind.EVALUATION, java.util.EnumSet.allOf(net.gazeplay.MenuSetting.class), information,
+            () -> { });
+
+        final List<String> texts = texts(view.getCard());
+        assertTrue(texts.containsAll(List.of("EvalMenuInformation", "EvalMenuEvaluation", "Tests sons et vidéos",
+            "EvalOptions", "Autonomie soutien oral", "GameMenuVolume")), texts.toString());
+        assertTrue(texts.indexOf("Tests sons et vidéos") < texts.indexOf("GameMenuVolume"), "above the sound");
+        final List<Node> controls = new ArrayList<>();
+        collectControls(view.getCard(), controls);
+        assertTrue(controls.stream().noneMatch(node -> node instanceof javafx.scene.control.ChoiceBox<?>
+            || node instanceof javafx.scene.control.ComboBox<?> || node instanceof javafx.scene.control.TextField),
+            "nothing to change them");
+    }
+
+    private static void collectControls(final Node node, final List<Node> into) {
+        into.add(node);
+        if (node instanceof Parent parent) {
+            parent.getChildrenUnmodifiable().forEach(child -> collectControls(child, into));
+        }
+    }
+
     @Test
     void shouldOfferTheSoundAndQuitToTheReplayOfAFile() {
         final GameMenuView view = new GameMenuView(translator, Locale.FRENCH, config, null, GameMenuView.Kind.REPLAY,

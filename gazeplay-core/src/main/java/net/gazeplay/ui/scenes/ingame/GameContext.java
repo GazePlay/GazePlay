@@ -167,6 +167,7 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
         menuView = new GameMenuView(menuTranslator, menuLocale(menuTranslator), getConfiguration(),
             gazePlay.getPrimaryScene(), kind,
             currentGame == null ? java.util.EnumSet.allOf(net.gazeplay.MenuSetting.class) : currentGame.menuSettings(),
+            currentGame == null ? new java.util.LinkedHashMap<>() : currentGame.menuInformation(),
             () -> menuCloser.run());
         homeButton = menuView.getQuitButton();
         replayButton = menuView.getRestartButton();

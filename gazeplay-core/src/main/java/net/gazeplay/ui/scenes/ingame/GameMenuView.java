@@ -26,6 +26,7 @@ import net.gazeplay.ui.menus.MenuIcon;
 import net.gazeplay.ui.menus.MenuStyle;
 
 import java.util.Locale;
+import java.util.SequencedMap;
 import java.util.function.DoubleFunction;
 
 /**
@@ -100,6 +101,16 @@ final class GameMenuView {
      */
     GameMenuView(final Translator translator, final Locale locale, final Configuration config, final Scene scene,
                  final Kind kind, final java.util.Set<MenuSetting> acting, final Runnable resume) {
+        this(translator, locale, config, scene, kind, acting, new java.util.LinkedHashMap<>(), resume);
+    }
+
+    /**
+     * @param information what the menu shows about the game without letting it be changed (the name of an evaluation
+     *   and the way it is taken, 2/12/2026): the translation key of each name and its value, in a card of its own
+     */
+    GameMenuView(final Translator translator, final Locale locale, final Configuration config, final Scene scene,
+                 final Kind kind, final java.util.Set<MenuSetting> acting, final SequencedMap<String, String> information,
+                 final Runnable resume) {
         this.translator = translator;
         this.locale = locale;
         this.acting = acting;
@@ -139,7 +150,14 @@ final class GameMenuView {
                 cards.add(ring, 0, 1, 2, 1);
             }
             case REPLAY -> cards.add(soundCard(config, true), 0, 0);
-            case EVALUATION -> cards.add(evaluationSoundCard(config), 0, 0);
+            case EVALUATION -> {
+                if (information.isEmpty()) {
+                    cards.add(evaluationSoundCard(config), 0, 0);
+                } else {
+                    cards.add(informationCard(information), 0, 0);
+                    cards.add(evaluationSoundCard(config), 0, 1);
+                }
+            }
         }
         cards.getChildren().forEach(node -> GridPane.setHgrow(node, Priority.ALWAYS));
 
@@ -242,6 +260,28 @@ final class GameMenuView {
     /**
      * During an evaluation: the volume of its sounds and videos (the volume of the effects).
      */
+    /**
+     * @return the card of what the game shows without letting it be changed (tester's feedback of 2/12/2026): each
+     *   name on the left, its value on the right, nothing to click
+     */
+    private VBox informationCard(final SequencedMap<String, String> information) {
+        final GridPane rows = new GridPane();
+        rows.setHgap(16);
+        rows.setVgap(8);
+        int row = 0;
+        for (final var each : information.entrySet()) {
+            final Label name = new Label(text(each.getKey()));
+            name.getStyleClass().add("gp-game-menu-label");
+            name.setMinWidth(Region.USE_PREF_SIZE);
+            final Label value = new Label(each.getValue());
+            value.getStyleClass().add("gp-game-menu-value");
+            value.setWrapText(true);
+            GridPane.setHgrow(value, Priority.ALWAYS);
+            rows.addRow(row++, name, value);
+        }
+        return settingsCard(text("EvalMenuInformation"), rows);
+    }
+
     private VBox evaluationSoundCard(final Configuration config) {
         return GameMenuControls.soundCard(translator, config, false, true);
     }

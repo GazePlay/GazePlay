@@ -314,6 +314,23 @@ public class GazeplayEval implements GameLifeCycle {
         return false;
     }
 
+    /**
+     * @return the name of the evaluation and the way it is taken (the EVAL_OPTIONS setting), shown in the menu (Esc)
+     *   without letting them be changed (tester's feedback of 2/12/2026); nothing without an evaluation
+     */
+    @Override
+    public java.util.SequencedMap<String, String> menuInformation() {
+        final java.util.SequencedMap<String, String> information = new java.util.LinkedHashMap<>();
+        if (definition != null) {
+            information.put("EvalMenuEvaluation", definition.name());
+            final String mode = gameContext.getConfiguration().getEvalOptions().translationKey();
+            final String translated = gameContext.getTranslator() == null ? null
+                : gameContext.getTranslator().translate(mode);
+            information.put("EvalOptions", translated == null ? mode : translated);
+        }
+        return information;
+    }
+
     @Override
     public void launch() {
         cleanUp();
