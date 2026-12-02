@@ -18,6 +18,7 @@ import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Paint;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Polyline;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
@@ -125,6 +126,11 @@ public class Scribble implements GameLifeCycle {
     private final ScribbleBackground background;
     @Getter
     private final ScribbleTrace trace;
+    /**
+     * Whether a pen drawn follows the line (tester's feedback of 2/12/2026), a switch of every variant.
+     */
+    @Getter
+    private final boolean penShown;
 
     @Getter
     private Phase phase = Phase.OVER;
@@ -176,6 +182,12 @@ public class Scribble implements GameLifeCycle {
     private Group rubber;
     private double rubberSize;
     private boolean rubberPlaced;
+    /**
+     * The pen drawn on the sheet, its tip on the pen, of the ink chosen, when the variant shows it and the eraser is not
+     * chosen: at the middle of the sheet at the start, then where the line was last (tester's feedback of 2/12/2026).
+     */
+    @Getter
+    private Group pencil;
     private FixationRing ring;
     /**
      * Line by fixation: the ring of a fixation on the sheet, the source fixing, and the hollow circle following it while
@@ -218,8 +230,9 @@ public class Scribble implements GameLifeCycle {
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Scribble(final IGameContext gameContext, final Stats stats, final ScribbleMode mode, final ScribbleTrace trace,
-             final ScribbleBackground background, final double gameSeed) {
+             final ScribbleBackground background, final boolean penShown, final double gameSeed) {
         this.gameContext = gameContext;
+        this.penShown = penShown;
         this.configuration = gameContext.getConfiguration();
         this.stats = stats;
         this.mode = mode;
@@ -284,12 +297,18 @@ public class Scribble implements GameLifeCycle {
         liftedPencil.setMouseTransparent(true);
         liftedPencil.setVisible(false);
         rubberHolder.getChildren().add(liftedPencil);
+        pencil = new Group();
+        pencil.setMouseTransparent(true);
+        pencil.setLayoutX(margin + canvas.getWidth() / 2);
+        pencil.setLayoutY(margin + canvas.getHeight() / 2);
+        rubberHolder.getChildren().add(pencil);
         sheetRing = new FixationRing();
         sheetRing.setMouseTransparent(true);
         sheetRing.setSize(height * FIXATION_RADIUS * 2.4);
         layer = new Group(room, canvas, rubberHolder, frame, toolsLayer, sheetRing, ring, message);
         gameContext.getChildren().add(layer);
         buildTools(width - toolsWidth - margin, margin, cell);
+        updatePencil();
 
         final EventHandler<Event> drawing = this::onCanvasEvent;
         canvas.addEventFilter(GazeEvent.ANY, drawing);
@@ -584,6 +603,8 @@ public class Scribble implements GameLifeCycle {
      * Puts the tip of the eraser drawn at a point of the sheet, when the eraser is chosen.
      */
     private void moveRubber(final double x, final double y) {
+        pencil.setLayoutX(canvas.getLayoutX() + x);
+        pencil.setLayoutY(canvas.getLayoutY() + y);
         if (!eraser) {
             return;
         }
@@ -610,6 +631,102 @@ public class Scribble implements GameLifeCycle {
         if (!rubberPlaced) {
             moveRubber(canvas.getWidth() / 2, canvas.getHeight() / 2);
         }
+    }
+
+    /**
+     * Shows the pen drawn when the variant shows it and the eraser is not chosen, of the ink chosen (the rainbow in the
+     * rainbow mode): a pencil on the sheet, a stick of chalk on the blackboard (maintainer's choice of 2/12/2026, as the
+     * sponge there).
+     */
+    private void updatePencil() {
+        pencil.setVisible(penShown && !eraser);
+        if (pencil.isVisible()) {
+            final Paint ink = mode == ScribbleMode.RAINBOW ? RAINBOW : color;
+            pencil.getChildren().setAll(background == ScribbleBackground.BOARD
+                ? chalkPicture(height * CHALK_LENGTH, ink) : pencilPicture(height * PENCIL_LENGTH, ink));
+        }
+    }
+
+    /**
+     * The length of the stick of chalk drawn on the blackboard, as a part of the height of the screen.
+     */
+    static final double CHALK_LENGTH = 0.08;
+
+    /**
+     * @return a stick of chalk of this length and of the ink, its worn tip on (0, 0), going up to the right: a round
+     * stick, a light streak along it, a dark outline and a soft shadow
+     */
+    static Group chalkPicture(final double length, final Paint ink) {
+        final double half = length * 0.11;
+        final double outline = Math.max(1, length * 0.015);
+        final Rectangle shadow = new Rectangle(length * 0.04, -half + length * 0.06, length, 2 * half);
+        shadow.setArcWidth(2 * half);
+        shadow.setArcHeight(2 * half);
+        shadow.setFill(Color.rgb(0, 0, 0, 0.3));
+        final Rectangle stick = new Rectangle(0, -half, length, 2 * half);
+        stick.setArcWidth(2 * half);
+        stick.setArcHeight(2 * half);
+        stick.setFill(ink);
+        stick.setStroke(Color.rgb(20, 24, 22, 0.8));
+        stick.setStrokeWidth(outline);
+        final Rectangle streak = new Rectangle(length * 0.18, -half * 0.55, length * 0.7, half * 0.35);
+        streak.setArcWidth(half * 0.35);
+        streak.setArcHeight(half * 0.35);
+        streak.setFill(Color.rgb(255, 255, 255, 0.45));
+        final Group picture = new Group(shadow, stick, streak);
+        picture.getTransforms().add(new Rotate(-40, 0, 0));
+        return picture;
+    }
+
+    /**
+     * The length of the pen drawn, as a part of the height of the screen.
+     */
+    static final double PENCIL_LENGTH = 0.11;
+
+    /**
+     * @return a pencil of this length, its tip on (0, 0), going up to the right: the lead and the body of the ink, the
+     * wood sharpened, a metal ring and a pink eraser at the end, a soft shadow; a dark outline, seen on the sheet and on
+     * the board whatever the ink
+     */
+    static Group pencilPicture(final double length, final Paint ink) {
+        final double half = length * 0.075;
+        final double cone = length * 0.22;
+        final double outline = Math.max(1, length * 0.012);
+        final Color edge = Color.rgb(30, 28, 36, 0.75);
+        final Rectangle shadow = new Rectangle(cone + length * 0.03, -half + length * 0.05, length - cone, 2 * half);
+        shadow.setArcWidth(half);
+        shadow.setArcHeight(half);
+        shadow.setFill(Color.rgb(0, 0, 0, 0.22));
+        final Polygon wood = new Polygon(0, 0, cone, -half, cone, half);
+        wood.setFill(Color.rgb(236, 200, 150));
+        wood.setStroke(edge);
+        wood.setStrokeWidth(outline);
+        wood.setStrokeLineJoin(StrokeLineJoin.ROUND);
+        final double leadEnd = cone * 0.38;
+        final Polygon lead = new Polygon(0, 0, leadEnd, -half * 0.38, leadEnd, half * 0.38);
+        lead.setFill(ink);
+        lead.setStroke(edge);
+        lead.setStrokeWidth(outline);
+        lead.setStrokeLineJoin(StrokeLineJoin.ROUND);
+        final double bodyEnd = length * 0.84;
+        final Rectangle body = new Rectangle(cone, -half, bodyEnd - cone, 2 * half);
+        body.setFill(ink);
+        body.setStroke(edge);
+        body.setStrokeWidth(outline);
+        final double ringEnd = length * 0.9;
+        final Rectangle ring = new Rectangle(bodyEnd, -half, ringEnd - bodyEnd, 2 * half);
+        ring.setFill(Color.rgb(190, 194, 202));
+        ring.setStroke(edge);
+        ring.setStrokeWidth(outline);
+        final Rectangle end = new Rectangle(ringEnd, -half, length - ringEnd, 2 * half);
+        end.setArcWidth(half);
+        end.setArcHeight(half);
+        end.setFill(Color.rgb(244, 143, 177));
+        end.setStroke(edge);
+        end.setStrokeWidth(outline);
+        final Group picture = new Group(shadow, wood, body, ring, end, lead);
+        picture.getTransforms().add(new Rotate(-40, 0, 0));
+        return picture;
     }
 
     /**
@@ -828,6 +945,7 @@ public class Scribble implements GameLifeCycle {
         }
         paintTools();
         updateRubber();
+        updatePencil();
         showLiftedPencil();
     }
 

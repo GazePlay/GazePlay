@@ -208,7 +208,7 @@ commité, puis le suivant.
 |---|---|---|---|
 | D1 | Où est le drapeau ? | Mode « Apprentissage » | Les 3 choix Apprentissage / Entraînement / Maîtrise, comme Où est la forme, la couleur, le chiffre. À faire |
 | D2 | Gribouille (Tableau noir) | Une éponge à la place de la brosse | **Codé le 2/12**, à vérifier : éponge jaune avec ses trous (`Scribble.boardSponge`), sous le regard et sur le bouton de la gomme ; la gomme rose reste sur la feuille blanche |
-| D3 | Gribouille | Option avec ou sans le stylo qui suit le regard | Dans toutes les variantes. À faire |
+| D3 | Gribouille | Option avec ou sans le stylo qui suit le regard | Dans toutes les variantes. **Codé le 2/12**, à vérifier : interrupteur « Avec le stylo / Sans le stylo » (`ScribblePenShown`, `ScribblePenHidden`, « Avec » proposé en premier) ; crayon dessiné sur la feuille, bâton de craie sur le tableau noir (choix du mainteneur), de l'encre choisie (arc-en-ciel en mode Arc-en-ciel), pointe sur le trait, au milieu de la feuille au départ puis là où le trait s'est arrêté ; la gomme ou l'éponge à sa place quand on efface |
 | D4 | Gribouille | Retour en arrière | Tracé par fixation seulement : chaque trait entre deux levers du stylo est noté, le retour en arrière retire le dernier. Pas en tracé libre. À faire |
 | D5 | Gribouille | Retirer le mode Arc-en-ciel | L'arc-en-ciel devient une couleur de la palette des autres variantes. À faire |
 | D6 | Menu Échap | Curseurs par crans avec − et + | Boutons − et + sur tous les curseurs, cran adapté : 0,10 s pour les durées, 5 % pour le volume et l'opacité, 1 pour l'épaisseur de l'anneau. À faire |

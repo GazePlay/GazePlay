@@ -76,9 +76,14 @@ class ScribbleTest {
 
     private Scribble launched(final ScribbleMode mode, final ScribbleTrace trace, final ScribbleBackground background)
         throws Exception {
+        return launched(mode, trace, background, true);
+    }
+
+    private Scribble launched(final ScribbleMode mode, final ScribbleTrace trace, final ScribbleBackground background,
+                              final boolean penShown) throws Exception {
         return fx(() -> {
             gameArea.getChildren().clear();
-            final Scribble game = new Scribble(gameContext, stats, mode, trace, background, 3);
+            final Scribble game = new Scribble(gameContext, stats, mode, trace, background, penShown, 3);
             game.setManual();
             launchedGames.add(game).launch();
             game.step(0.02);
@@ -569,18 +574,60 @@ class ScribbleTest {
         }
     }
 
+    /**
+     * Tester's feedback of 2/12/2026 (D3): with the pen, a pencil of the ink chosen follows the line, its tip on the pen,
+     * and gives way to the eraser; without it, nothing follows the line.
+     */
+    @Test
+    void shouldShowThePenFollowingTheLineWhenChosen() throws Exception {
+        final Scribble game = launched(ScribbleMode.PALETTE, ScribbleTrace.FREE, ScribbleBackground.SHEET, true);
+        fx(() -> {
+            assertTrue(game.getPencil().isVisible());
+            line(game, game.getGazePen(), Scribble.GAZE_SMOOTHING);
+            assertEquals(game.getCanvas().getLayoutX() + game.getGazePen().x, game.getPencil().getLayoutX(), 1e-9);
+            assertEquals(game.getCanvas().getLayoutY() + game.getGazePen().y, game.getPencil().getLayoutY(), 1e-9);
+            final javafx.scene.Group picture = (javafx.scene.Group) game.getPencil().getChildren().get(0);
+            final javafx.scene.shape.Rectangle body = (javafx.scene.shape.Rectangle) picture.getChildren().get(2);
+            assertEquals(game.getColor(), body.getFill());
+            game.use(tool(game, Scribble.Tool.Kind.ERASER));
+            assertFalse(game.getPencil().isVisible(), "the eraser instead");
+            assertTrue(game.getRubber().isVisible());
+            return null;
+        });
+        // On the blackboard, a stick of chalk of the ink (maintainer's choice of 2/12/2026): its shadow, the stick, a streak
+        final Scribble board = launched(ScribbleMode.PALETTE, ScribbleTrace.FREE, ScribbleBackground.BOARD, true);
+        fx(() -> {
+            assertTrue(board.getPencil().isVisible());
+            final javafx.scene.Group picture = (javafx.scene.Group) board.getPencil().getChildren().get(0);
+            assertEquals(3, picture.getChildren().size());
+            assertEquals(ScribbleBackground.BOARD.getInk(),
+                ((javafx.scene.shape.Rectangle) picture.getChildren().get(1)).getFill());
+            return null;
+        });
+        final Scribble without = launched(ScribbleMode.PALETTE, ScribbleTrace.FIXATION, ScribbleBackground.BOARD,
+            false);
+        fx(() -> {
+            line(without, without.getGazePen(), Scribble.GAZE_SMOOTHING);
+            assertFalse(without.getPencil().isVisible());
+            return null;
+        });
+    }
+
     @Test
     void shouldReadTheVariants() {
         final Set<IGameVariant> variants = new ScribbleGameVariantGenerator().getVariants();
-        assertEquals(8, variants.size());
+        assertEquals(16, variants.size());
         final Scribble board = ScribbleGameLauncher.create(gameContext,
-            new GroupedGameVariant("ScribbleRainbow", "ScribbleFixationLine", "ScribbleBoard", null), stats, 1);
+            new GroupedGameVariant("ScribbleRainbow", "ScribbleFixationLine", "ScribbleBoard", null,
+                "ScribblePenHidden"), stats, 1);
         assertEquals(ScribbleMode.RAINBOW, board.getMode());
         assertEquals(ScribbleTrace.FIXATION, board.getTrace());
         assertEquals(ScribbleBackground.BOARD, board.getBackground());
+        assertFalse(board.isPenShown());
         final Scribble other = ScribbleGameLauncher.create(gameContext, null, stats, 1);
         assertEquals(ScribbleMode.PALETTE, other.getMode());
         assertEquals(ScribbleTrace.FREE, other.getTrace());
         assertEquals(ScribbleBackground.SHEET, other.getBackground());
+        assertTrue(other.isPenShown());
     }
 }
