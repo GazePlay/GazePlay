@@ -55,6 +55,9 @@ class OrderTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -65,6 +68,7 @@ class OrderTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         screen(1920, 1080);
     }
 
@@ -166,6 +170,30 @@ class OrderTest {
                 return null;
             });
         }
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the target, whose fixation
+     * does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheTargetWhenTheMenuOpens() throws Exception {
+        final Order game = launched(OrderLevel.THREE, OrderEnd.ENDLESS, 5);
+        steps(game, 0.05);
+        untilPlay(game);
+        final Order.Target first = game.getTargets().get(0);
+        fx(() -> {
+            game.lookAt(first);
+            return null;
+        });
+        steps(game, 0.6);
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        steps(game, 0.6);
+        assertFalse(first.isFound(), "not chosen without being looked at again");
     }
 
     @Test
