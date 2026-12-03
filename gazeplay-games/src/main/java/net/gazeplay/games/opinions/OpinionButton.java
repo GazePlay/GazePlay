@@ -45,6 +45,16 @@ class OpinionButton extends Group {
 
     private Timeline fixation;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the card (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the card lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            stopFixation();
+        }
+    };
+
     @Getter
     private boolean enabled = true;
 
@@ -101,6 +111,7 @@ class OpinionButton extends Group {
         getChildren().addAll(background, iconGroup, label, ring);
 
         gameContext.getGazeDeviceManager().addEventFilter(background);
+        gameContext.getPause().pausedProperty().addListener(new javafx.beans.value.WeakChangeListener<>(menuListener));
         addEventFilter(MouseEvent.ANY, this::handle);
         addEventFilter(GazeEvent.ANY, this::handle);
     }
@@ -128,7 +139,8 @@ class OpinionButton extends Group {
         fixation = new Timeline(new KeyFrame(Duration.ZERO, new KeyValue(progress, 0)),
             new KeyFrame(Duration.millis(gameContext.getConfiguration().getFixationLength()), new KeyValue(progress, 1)));
         fixation.setOnFinished(event -> select());
-        fixation.playFromStart();
+        // Paused with the menu Esc (D8), as the other animations of the game
+        gameContext.getPause().playFromStart(fixation);
     }
 
     /**

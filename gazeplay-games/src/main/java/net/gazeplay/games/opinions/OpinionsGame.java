@@ -183,7 +183,7 @@ public class OpinionsGame implements GameLifeCycle {
         final FadeTransition fade = new FadeTransition(Duration.millis(250), picture);
         fade.setFromValue(0);
         fade.setToValue(1);
-        fade.play();
+        gameContext.getPause().play(fade);
 
         buttons.forEach(button -> {
             button.setChosen(false);
@@ -219,7 +219,8 @@ public class OpinionsGame implements GameLifeCycle {
                 gameContext.playWinTransition(500, end -> gameContext.showRoundStats(stats, this));
             }
         });
-        next.playFromStart();
+        // Paused with the menu Esc (D8): the answer stays shown as long as the menu is open
+        gameContext.getPause().playFromStart(next);
     }
 
     @Override

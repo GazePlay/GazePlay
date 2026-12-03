@@ -67,6 +67,9 @@ class OpinionsGameTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     private final List<File> created = new ArrayList<>();
 
     @BeforeEach
@@ -78,6 +81,7 @@ class OpinionsGameTest {
         when(gameContext.getTranslator()).thenReturn(translator);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(100);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     @AfterEach
@@ -159,6 +163,26 @@ class OpinionsGameTest {
         }).get();
         verify(stats, times(1)).addAnswer(anyString(), any());
         assertTrue(game.getButtons().stream().noneMatch(OpinionButton::isEnabled));
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the answer, which is not given
+     * when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheAnswerWhenTheMenuOpens() throws Exception {
+        givenImages("a.png", "b.png");
+        final OpinionsGame game = launched();
+        final OpinionButton like = game.getButtons().stream().filter(button -> button.getChoice() == OpinionChoice.LIKE)
+            .findFirst().orElseThrow();
+        WaitForAsyncUtils.asyncFx(() -> {
+            Event.fireEvent(like, new GazeEvent(GazeEvent.GAZE_ENTERED, 1, 0, 0));
+            pause.setPaused(true);
+            pause.setPaused(false);
+        }).get();
+        WaitForAsyncUtils.sleep(400, TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(stats, never()).addAnswer(anyString(), any());
     }
 
     /**
