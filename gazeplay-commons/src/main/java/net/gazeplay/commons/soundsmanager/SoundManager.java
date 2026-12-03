@@ -44,10 +44,11 @@ public class SoundManager {
     }
 
     /**
-     * Plays the next sound of the queue, if any. On the JavaFX thread.
+     * Plays the next sound of the queue, if any; nothing while the sounds are paused (menu Esc of a game, D8): the queue
+     * waits. On the JavaFX thread.
      */
     public void playRequestedSounds() {
-        if (listOfMusicToPlay.size() > 0) {
+        if (!listOfMusicToPlay.isEmpty() && !ForegroundSoundsUtils.isPaused()) {
             String nextToPlay = listOfMusicToPlay.poll();
             try {
                 ForegroundSoundsUtils.playSound(nextToPlay);

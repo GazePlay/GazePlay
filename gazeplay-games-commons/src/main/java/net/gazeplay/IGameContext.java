@@ -15,6 +15,7 @@ import net.gazeplay.commons.gaze.devicemanager.GazeDeviceManager;
 import net.gazeplay.commons.soundsmanager.SoundManager;
 import net.gazeplay.commons.ui.Translator;
 import net.gazeplay.commons.utils.stats.Stats;
+import net.gazeplay.components.GamePause;
 import net.gazeplay.components.RandomPositionGenerator;
 
 import java.util.function.Supplier;
@@ -67,6 +68,14 @@ public interface IGameContext {
      */
     @NonNull
     SoundManager getSoundManager();
+
+    /**
+     * @return the pause of the game while its menu (Esc) is open (D8): the game declares its JavaFX animations to it, or
+     *   starts them through it, so that they stop with the menu and go on when it closes; the sounds of the game are
+     *   paused with it, the background music is not
+     */
+    @NonNull
+    GamePause getPause();
 
     /**
      * Pauses the background music of GazePlay, e.g. for a game whose sounds must be heard alone. The games used to call

@@ -50,4 +50,21 @@ public class SoundManagerTest {
             new java.util.ArrayList<>(soundManager.getListOfMusicToPlay()));
     }
 
+    /**
+     * Menu Esc of a game open (D8, 3/12/2026): the sounds asked wait for the end of the pause.
+     */
+    @Test
+    void shouldKeepTheSoundsWaitingDuringAPause() {
+        soundManager.add("music/mvmt0.wav");
+        net.gazeplay.commons.utils.games.ForegroundSoundsUtils.pauseSounds();
+        try {
+            soundManager.playRequestedSounds();
+            Assertions.assertTrue(soundManager.getListOfMusicToPlay().contains("music/mvmt0.wav"));
+        } finally {
+            net.gazeplay.commons.utils.games.ForegroundSoundsUtils.resumeSounds();
+        }
+        soundManager.playRequestedSounds();
+        Assertions.assertTrue(soundManager.getListOfMusicToPlay().isEmpty());
+    }
+
 }

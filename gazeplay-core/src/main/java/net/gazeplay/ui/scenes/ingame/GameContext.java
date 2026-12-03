@@ -42,6 +42,7 @@ import net.gazeplay.commons.utils.games.ForegroundSoundsUtils;
 import net.gazeplay.commons.utils.stats.SelectionDelays;
 import net.gazeplay.commons.utils.stats.StatDisplayUtils;
 import net.gazeplay.commons.utils.stats.Stats;
+import net.gazeplay.components.GamePause;
 import net.gazeplay.components.RandomPositionGenerator;
 import net.gazeplay.ui.*;
 import net.gazeplay.ui.scenes.stats.StatsContext;
@@ -97,6 +98,12 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
 
     private final Pane gamingRoot;
 
+    /**
+     * The pause of the game while the menu is open (D8, 3/12/2026), set by {@link GameContextFactory}.
+     */
+    @Getter
+    private final GamePause pause = new GamePause();
+
     private VideoRecordingContext videoRecordingContext;
 
     @Getter
@@ -129,6 +136,7 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
         this.menuOverlay = menuOverlay;
         this.gazeDeviceManager = gazeDeviceManager;
         this.soundManager = soundManager;
+        bravo.setPause(pause);
 
         this.gamePanelDimensionProvider = new GamePanelDimensionProvider(() -> root, gazePlay::getPrimaryScene);
         this.randomPositionGenerator = new RandomPanePositionGenerator(gamePanelDimensionProvider, new ReplayablePseudoRandom());
@@ -221,6 +229,7 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
         }
 
         currentGame.dispose();
+        pause.dispose();
         ForegroundSoundsUtils.stopSound(); // to stop playing the sound of Bravo
         stats.stop();
 
@@ -253,6 +262,7 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
         }
 
         currentGame.dispose();
+        pause.dispose();
         ForegroundSoundsUtils.stopSound(); // to stop playing the sound of Bravo
         stats.stop();
         gazeDeviceManager.clear();
@@ -298,6 +308,7 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
         }
 
         currentGame.dispose();
+        pause.dispose();
         ForegroundSoundsUtils.stopSound(); // to stop playing the sound of Bravo
         gazeDeviceManager.clear();
         gazeDeviceManager.destroy();
@@ -414,7 +425,8 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
             SelectionDelays.end();
         });
         selectionDelay = wait;
-        wait.play();
+        // The delay waits while the menu is open (D8)
+        pause.play(wait);
     }
 
     @Override

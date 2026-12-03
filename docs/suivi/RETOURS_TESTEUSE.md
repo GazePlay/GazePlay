@@ -238,15 +238,21 @@ retiré le 2/12 : la méthode existe dans JavaFX 21 (tests) mais plus dans JavaF
 JRE Zulu FX (`NoSuchMethodException`) ; aucun autre moyen public, et passer par les détails internes de JavaFX est trop
 fragile.
 
-Plan retenu, jeu par jeu :
-1. Base commune : le contexte de jeu dit si la partie est en pause (menu ouvert, jeux seulement) ; un outil commun met
-   en pause les animations qu'on lui déclare et les relance à la fermeture.
-2. Les boucles `AnimationTimer` de **40 jeux** (même modèle partout) : une image sautée tant que le menu est ouvert.
-3. Les animations JavaFX de **24 jeux** (146 créations, plus 12 dans `gazeplay-games-commons`) déclarées à l'outil,
-   en commençant par La course des grenouilles !.
-4. Essai par groupes de jeux, dans l'ordre du menu, validé par le mainteneur.
+Plan retenu, jeu par jeu (même principe que GazePlay Eval, confirmé par le mainteneur le 3/12) :
+1. **Base commune, faite le 3/12** : `GamePause` (`gazeplay-games-commons`, `IGameContext.getPause()`), mise en pause
+   par `GameContextFactory` à l'ouverture du menu. Les animations JavaFX déclarées (`declare`, ou lancées par `play`,
+   `playFromStart`) qui tournent s'arrêtent et reprennent là où elles étaient ; une animation lancée pendant la pause
+   part à sa fin ; une animation arrêtée par le jeu pendant la pause reste arrêtée. Déjà dans la base : le délai avant
+   sélection (`onGameStarted`) et le « Bravo » avec ses confettis. Une partie quittée ou recommencée pendant la pause
+   ne repart pas, ses sons sont coupés.
+2. **Les sons (décision du mainteneur du 3/12)** : un son du jeu en cours (la poule de Sons de la vie, par exemple) se
+   met en pause et reprend là où il était ; un son demandé pendant la pause attend sa fin (`ForegroundSoundsUtils`,
+   `SoundManager`). **La musique ne s'arrête jamais.**
+3. Les boucles `AnimationTimer` : **constat du 3/12, 40 des 41 boucles sautent déjà leurs images menu ouvert**
+   (`Stats.isConfigMenuOpen()`) ; seule La course des grenouilles ! ne le fait pas.
+4. Les animations JavaFX des jeux (41 fichiers, plus `gazeplay-games-commons`) déclarées à l'outil, en commençant par
+   La course des grenouilles !, essai par groupes de jeux dans l'ordre du menu, validé par le mainteneur.
 
-GazePlay Eval n'est pas concerné : il met déjà en pause ses écrans, sons et vidéos (`GazeplayEval.watchMenu`) ;
+GazePlay Eval garde sa propre pause : il met déjà en pause ses écrans, sons et vidéos (`GazeplayEval.watchMenu`) ;
 vérifié par le mainteneur le 2/12 au soir, dans une vraie évaluation : Échap sur une vidéo l'arrête, elle reprend à la
-fermeture du menu. Les
-sons courts déjà lancés vont au bout ; la musique continue.
+fermeture du menu. Il ne déclare rien à `GamePause`.

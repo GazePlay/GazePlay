@@ -28,9 +28,11 @@ import net.gazeplay.commons.utils.Bravo;
 import net.gazeplay.commons.utils.ControlPanelConfigurator;
 import net.gazeplay.commons.utils.stats.Stats;
 import net.gazeplay.components.CssUtil;
+import net.gazeplay.components.GamePause;
 import net.gazeplay.ui.menus.MenuStyle;
 
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -154,8 +156,13 @@ public class GameContextFactory implements Supplier<GameContext> {
         final GameCursor cursor = gameCursor(scene, EyeTracker.fromConfigValue(config.getEyeTracker()),
             () -> config.getFixationLength() + MOUSE_LEAD_AFTER_FIXATION_MILLIS);
 
+        // The pause of the game (D8, 3/12/2026), known once the context is made below
+        final AtomicReference<GamePause> pause = new AtomicReference<>();
         final GameMenuPanel menu = new GameMenuPanel(menuLayer, menuOverlay, open -> {
             setMenuOpen(open, gazeDeviceManager);
+            if (pause.get() != null) {
+                pause.get().setPaused(open);
+            }
             if (cursor != null) {
                 cursor.setMenuOpen(open);
             }
@@ -177,6 +184,7 @@ public class GameContextFactory implements Supplier<GameContext> {
         final GameContext gameContext = new GameContext(gazePlay, translator, root, gamingRoot, bravo, menuOverlay,
             gazeDeviceManager, soundsManagerFactory.get(), menuLayer);
         gameContext.setMenuCloser(menu::close);
+        pause.set(gameContext.getPause());
         return gameContext;
     }
 
@@ -259,7 +267,8 @@ public class GameContextFactory implements Supplier<GameContext> {
     /**
      * Follows the opening or closing of the menu of the game screen. While it is open, the game is left alone: the gaze
      * is no longer dispatched to the game (see {@link GazeDeviceManager#setPaused(boolean)}), the mouse and the keyboard
-     * no longer reach it (see {@link #blocksGameInput}), and nothing is recorded in the statistics.
+     * no longer reach it (see {@link #blocksGameInput}), and nothing is recorded in the statistics. The animations and
+     * the sounds of the game are paused by its {@link GamePause}.
      */
     private static void setMenuOpen(final boolean open, final GazeDeviceManager gazeDeviceManager) {
         Stats.setConfigMenuOpen(open);

@@ -8,6 +8,9 @@ import net.gazeplay.commons.configuration.Configuration;
 
 import java.io.File;
 import java.net.URL;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Plays the sound effects of the games, at the volume of the effects set in the settings (and following its changes).
@@ -21,6 +24,60 @@ public class ForegroundSoundsUtils {
     private static final Object LOCK = new Object();
 
     private static MediaPlayer lastSoundPlayer;
+
+    /**
+     * The sounds started and not yet ended, stopped or failed: those that a pause stops (D8, 3/12/2026).
+     */
+    private static final Set<MediaPlayer> PLAYING = new LinkedHashSet<>();
+
+    /**
+     * Whether the sounds are paused (menu Esc of a game open, D8): a sound asked meanwhile waits for the end of the pause.
+     */
+    private static boolean paused;
+
+    /**
+     * Pauses the sounds playing, which go on from where they stopped at {@link #resumeSounds()} (menu Esc of a game, D8,
+     * maintainer's decision of 3/12/2026). The background music is not one of them: it never stops.
+     */
+    public static void pauseSounds() {
+        synchronized (LOCK) {
+            paused = true;
+            PLAYING.forEach(MediaPlayer::pause);
+        }
+    }
+
+    /**
+     * Goes on with the sounds paused by {@link #pauseSounds()}, and starts those asked meanwhile.
+     */
+    public static void resumeSounds() {
+        synchronized (LOCK) {
+            paused = false;
+            PLAYING.forEach(MediaPlayer::play);
+        }
+    }
+
+    /**
+     * Stops all the sounds started and not yet ended, paused included, and ends the pause: the end of a game left during
+     * a pause, whose sounds must not go on.
+     */
+    public static void stopSounds() {
+        synchronized (LOCK) {
+            paused = false;
+            for (final MediaPlayer player : List.copyOf(PLAYING)) {
+                player.stop();
+            }
+            PLAYING.clear();
+        }
+    }
+
+    /**
+     * @return whether the sounds are paused
+     */
+    public static boolean isPaused() {
+        synchronized (LOCK) {
+            return paused;
+        }
+    }
 
     /**
      * Plays a sound, without stopping the previous one.
@@ -57,8 +114,24 @@ public class ForegroundSoundsUtils {
         MediaPlayer soundPlayer = new MediaPlayer(media);
         soundPlayer.setVolume(configuration.getEffectsVolumeProperty().getValue());
         soundPlayer.volumeProperty().bindBidirectional(configuration.getEffectsVolumeProperty());
-        soundPlayer.play();
+        final Runnable ended = () -> forget(soundPlayer);
+        soundPlayer.setOnEndOfMedia(ended);
+        soundPlayer.setOnStopped(ended);
+        soundPlayer.setOnError(ended);
+        PLAYING.add(soundPlayer);
+        if (!paused) {
+            soundPlayer.play();
+        }
         lastSoundPlayer = soundPlayer;
+    }
+
+    /**
+     * Forgets a sound which ended, was stopped or failed: a pause no longer concerns it.
+     */
+    private static void forget(final MediaPlayer soundPlayer) {
+        synchronized (LOCK) {
+            PLAYING.remove(soundPlayer);
+        }
     }
 
     /**

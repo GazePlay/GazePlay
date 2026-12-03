@@ -13,6 +13,7 @@ import javafx.util.Duration;
 import lombok.extern.slf4j.Slf4j;
 import net.gazeplay.commons.configuration.ActiveConfigurationContext;
 import net.gazeplay.commons.utils.games.ForegroundSoundsUtils;
+import net.gazeplay.components.GamePause;
 import net.gazeplay.ui.scenes.ingame.GameContext;
 
 import java.util.List;
@@ -76,6 +77,12 @@ public class Bravo extends Rectangle {
     private final boolean enableRewardSound;
 
     private final SequentialTransition fullTransition;
+
+    /**
+     * The pause of the game screen (menu Esc, D8): the animation and its confetti stop with it. Never paused by default.
+     */
+    @lombok.Setter
+    private GamePause pause = new GamePause();
 
     /**
      * A failure while showing the "Bravo" screen (its image or its sound cannot be loaded).
@@ -180,7 +187,7 @@ public class Bravo extends Rectangle {
             pt.getChildren().addAll(tt, rt, ft);
 
             pt.setOnFinished(actionEvent -> gc.getChildren().remove(r));
-            pt.play();
+            pause.play(pt);
         }
     }
 
@@ -194,9 +201,9 @@ public class Bravo extends Rectangle {
             setVisible(true);
 
             log.debug("Playing graphic animation ...");
-            fullTransition.play();
+            pause.play(fullTransition);
             if (pictures.size() > 1) {
-                pictureSwitcher.playFromStart();
+                pause.playFromStart(pictureSwitcher);
             }
 
             if (this.enableRewardSound) {
