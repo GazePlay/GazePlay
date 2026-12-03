@@ -55,6 +55,9 @@ class CupsAndBallsTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -65,6 +68,7 @@ class CupsAndBallsTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         when(gameContext.getGamePanelDimensionProvider().getDimension2D()).thenReturn(new Dimension2D(1920, 1080));
     }
 
@@ -192,6 +196,30 @@ class CupsAndBallsTest {
         });
         verify(stats).setTargetAOIList(game.getTargetAOIList());
         game.getTargetAOIList().forEach(aoi -> assertTrue(aoi.getTimeEnded() >= aoi.getTimeStarted()));
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the cup, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheCupWhenTheMenuOpens() throws Exception {
+        final CupsAndBalls game = launched(CupsLevel.EASY, CupsEnd.ENDLESS, 7);
+        steps(game, 0.05);
+        untilPlay(game);
+        final CupsAndBalls.Cup cup = game.getBallCup();
+        fx(() -> {
+            game.lookAt(cup);
+            return null;
+        });
+        steps(game, 0.6);
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        steps(game, 0.6);
+        assertEquals(CupsAndBalls.Phase.PLAY, game.getPhase(), "not lifted without being looked at again");
     }
 
     @Test
