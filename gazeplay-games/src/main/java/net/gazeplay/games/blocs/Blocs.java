@@ -144,6 +144,16 @@ public class Blocs implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the block looked at (D8, maintainer's decision of 3/12/2026): its
+     * fixation starts again from zero once it is looked at again. The loop itself skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && looked != null) {
+            lookAway(looked);
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Blocs(final IGameContext gameContext, final Stats stats, final BlocsMode mode, final BlocsLevel level,
@@ -183,6 +193,8 @@ public class Blocs implements GameLifeCycle {
         layer = new Group(room, pictureLayer, blocksLayer, ring, hud, reward);
         gameContext.getChildren().add(layer);
         gameContext.getGazeDeviceManager().addStats(stats);
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         if (pictures == BlocsPictures.MY_IMAGES) {
             userImages = UserImagesVariant.images(BlocsPictures.USER_IMAGES_FOLDER);
             userImagesCache.preload(userImages);
@@ -547,6 +559,7 @@ public class Blocs implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         userImagesCache.dispose();
         phase = Phase.OVER;
         loop.stop();
