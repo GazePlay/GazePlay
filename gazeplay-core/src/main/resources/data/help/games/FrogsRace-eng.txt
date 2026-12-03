@@ -9,7 +9,7 @@ A race of frogs on the pond: catch bugs to make your frog move forward.
 # How to win
 - It takes 20 bugs to reach the checkered finish line.
 - The first frog to arrive wins. The ranking is shown, with "Bravo" if you won, then a new race starts.
-- The races follow one another: leave by the menu (Esc key).
+- Depending on the variant, the game ends after 1, 3 or 5 races: after the ranking of the last one (and "Bravo" if you won it), the statistics. Without end, the races follow one another: leave by the menu (Esc key).
 
 # The variants
 Choose a variant (it is framed), then press "Start".
@@ -17,3 +17,4 @@ Choose a variant (it is framed), then press "Start".
 - Medium: they take between 35 and 45 seconds to arrive; do not dawdle.
 - Hard: they take between 20 and 26 seconds to arrive; catch the bugs without waiting.
 - At the bottom, how to catch the bugs: as soon as looked at, or after a fixation (harder).
+- At the bottom too, the end: 1 race, 3 races, 5 races or without end.
