@@ -69,6 +69,9 @@ class DivisorTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -80,6 +83,7 @@ class DivisorTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -297,6 +301,38 @@ class DivisorTest {
             assertEquals(Divisor.Phase.WAIT, game.getPhase());
             steps(game, 0.2);
             assertEquals(1, game.getBurst());
+            return null;
+        });
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the target. With the
+     * fixation, its ring stops and does not go on; at once, the target looked at does not burst when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheTargetWhenTheMenuOpens() throws Exception {
+        final Divisor fixation = launched(DivisorTheme.RABBITS, DivisorTouch.FIXATION, DivisorLevel.EASY);
+        fx(() -> {
+            enter(fixation.getTargets().get(0));
+            steps(fixation, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertFalse(fixation.getRing().isVisible());
+            steps(fixation, 0.5);
+            assertEquals(0, fixation.getBurst(), "not burst without being looked at again");
+            return null;
+        });
+        final Divisor atOnce = launched(DivisorTheme.RABBITS, DivisorTouch.AT_ONCE, DivisorLevel.EASY);
+        fx(() -> {
+            steps(atOnce, Divisor.ARMING + 0.1);
+            // Looked at, and the menu opens before the next frame
+            final Divisor.Target target = atOnce.getTargets().get(0);
+            enter(target);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(atOnce, 0.1);
+            assertEquals(0, atOnce.getBurst(), "the target looked at when the menu opened does not burst");
+            assertFalse(target.isTouched());
             return null;
         });
     }

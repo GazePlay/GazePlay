@@ -177,6 +177,31 @@ public class Divisor implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze and the mouse leaving the targets (D8, maintainer's decision of 3/12/2026):
+     * no target stays touched (their entries and exits are not received while the menu is open, a target looked at would
+     * burst when it closes), and the fixation running stops, keeping its progress with the setting of the moving targets.
+     * The loop itself skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            leaveTheTargets();
+        }
+    };
+
+    private void leaveTheTargets() {
+        if (looked != null) {
+            if (configuration.isMovingFixationKept()) {
+                looked.keptFixation = fixationSeconds;
+            }
+            stopFixation();
+        }
+        for (final Target target : targets) {
+            target.onGaze = false;
+            target.onMouse = false;
+        }
+    }
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Divisor(final IGameContext gameContext, final Stats stats, final DivisorTheme theme, final DivisorTouch touch,
@@ -249,6 +274,8 @@ public class Divisor implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -543,7 +570,7 @@ public class Divisor implements GameLifeCycle {
     }
 
     /**
-     * Plays an animation, kept until its end to be stopped with the game.
+     * Plays an animation, kept until its end to be stopped with the game, and paused with the menu Esc (D8).
      */
     private void play(final Transition transition) {
         running.add(transition);
@@ -554,7 +581,7 @@ public class Divisor implements GameLifeCycle {
                 finished.handle(event);
             }
         });
-        transition.play();
+        gameContext.getPause().play(transition);
     }
 
     /**
@@ -612,6 +639,7 @@ public class Divisor implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         userImagesCache.dispose();
         phase = Phase.OVER;
         loop.stop();
