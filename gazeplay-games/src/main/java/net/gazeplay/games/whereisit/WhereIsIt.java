@@ -448,7 +448,8 @@ public class WhereIsIt implements GameLifeCycle {
             gameContext.clear();
             gameContext.showRoundStats(stats, this);
         });
-        lostPause.play();
+        // Paused with the menu Esc (D8), as the other animations of the game
+        gameContext.getPause().play(lostPause);
     }
 
     /**
@@ -476,10 +477,10 @@ public class WhereIsIt implements GameLifeCycle {
         replayPulse.setToY(1.18);
         replayPulse.setAutoReverse(true);
         replayPulse.setCycleCount(6);
-        replayPulse.play();
+        gameContext.getPause().play(replayPulse);
         hintPause = new PauseTransition(Duration.seconds(4));
         hintPause.setOnFinished(event -> hideReplayHint());
-        hintPause.play();
+        gameContext.getPause().play(hintPause);
     }
 
     /**
@@ -559,7 +560,7 @@ public class WhereIsIt implements GameLifeCycle {
 
         if (currentRoundDetails != null) {
             questionAnimation = createQuestionTransition(currentRoundDetails.getQuestion());
-            questionAnimation.play();
+            gameContext.getPause().play(questionAnimation);
             if (currentRoundDetails.getQuestionSoundPath() != null) {
                 playQuestionSound();
             }
@@ -664,7 +665,7 @@ public class WhereIsIt implements GameLifeCycle {
             questionDecorations.add(speaker);
         }
         gameContext.getChildren().addAll(questionDecorations);
-        decorationAnimations.forEach(Transition::play);
+        decorationAnimations.forEach(gameContext.getPause()::play);
 
         // In the band: centered between the counter of the screens and the button to hear the question again
         // The card of the example goes with the sentence to the band, at its right (point 36)
@@ -709,7 +710,7 @@ public class WhereIsIt implements GameLifeCycle {
                     p.setOpacity(0);
                     final FadeTransition appear = new FadeTransition(Duration.millis(300), p);
                     appear.setToValue(1);
-                    appear.play();
+                    gameContext.getPause().play(appear);
                 }
 
                 if (currentRoundDetails.getQuestionSoundPath() != null) {
@@ -736,7 +737,7 @@ public class WhereIsIt implements GameLifeCycle {
                             exampleCard = null;
                         }
                     });
-                    trainingFade.play();
+                    gameContext.getPause().play(trainingFade);
                 }
             }
 

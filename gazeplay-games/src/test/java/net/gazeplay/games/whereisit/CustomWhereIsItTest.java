@@ -52,8 +52,12 @@ class CustomWhereIsItTest {
 
     private final CustomGame game = new CustomGame();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() throws IOException {
+        when(gameContext.getPause()).thenReturn(pause);
         when(gameContext.getGamePanelDimensionProvider().getDimension2D()).thenReturn(new Dimension2D(1600, 900));
         when(gameContext.getChildren()).thenReturn(gameArea.getChildren());
         when(gameContext.getConfiguration()).thenReturn(configuration);

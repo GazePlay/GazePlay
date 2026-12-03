@@ -40,6 +40,17 @@ class ReplayQuestionButton extends Group {
     private boolean armed = true;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the button (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the button lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            stopFixation();
+            armed = true;
+        }
+    };
+
+    /**
      * @param centerX     horizontal center of the button
      * @param centerY     vertical center of the button
      * @param size        diameter of the button
@@ -75,6 +86,7 @@ class ReplayQuestionButton extends Group {
         getChildren().addAll(disc, speaker, progressArc);
 
         gameContext.getGazeDeviceManager().addEventFilter(disc);
+        gameContext.getPause().pausedProperty().addListener(new javafx.beans.value.WeakChangeListener<>(menuListener));
         final EventHandler<Event> handler = this::handle;
         addEventFilter(MouseEvent.ANY, handler);
         addEventFilter(GazeEvent.ANY, handler);
@@ -111,10 +123,11 @@ class ReplayQuestionButton extends Group {
             pulse.setToY(1.25);
             pulse.setAutoReverse(true);
             pulse.setCycleCount(2);
-            pulse.play();
+            gameContext.getPause().play(pulse);
             onActivated.run();
         });
-        fixationTimeline.playFromStart();
+        // Paused with the menu Esc (D8)
+        gameContext.getPause().playFromStart(fixationTimeline);
     }
 
     /**

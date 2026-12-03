@@ -67,6 +67,12 @@ class PictureCard extends Group {
 
     private final PictureCard.CustomInputEventHandler customInputEventHandler;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the card (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the card lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> leaveForTheMenu(open);
+
     private final WhereIsIt gameInstance;
 
     PictureCard(double posX, double posY, double width, double height, @NonNull IGameContext gameContext,
@@ -133,6 +139,7 @@ class PictureCard extends Group {
 
         // The whole card is the target of the gaze, not only the picture
         gameContext.getGazeDeviceManager().addEventFilter(background);
+        gameContext.getPause().pausedProperty().addListener(new javafx.beans.value.WeakChangeListener<>(menuListener));
 
         this.addEventFilter(MouseEvent.ANY, customInputEventHandler);
 
@@ -221,7 +228,8 @@ class PictureCard extends Group {
             });
         });
 
-        fullAnimation.play();
+        // Paused with the menu Esc (D8), as the other animations of the game
+        gameContext.getPause().play(fullAnimation);
     }
 
     /**
@@ -269,7 +277,7 @@ class PictureCard extends Group {
             gameInstance.showReplayHint();
         });
 
-        fullAnimation.play();
+        gameContext.getPause().play(fullAnimation);
     }
 
     /**
@@ -360,7 +368,16 @@ class PictureCard extends Group {
         lookedAtTransition = new ScaleTransition(new Duration(150), this);
         lookedAtTransition.setToX(lookedAt ? LOOKED_AT_SCALE : 1);
         lookedAtTransition.setToY(lookedAt ? LOOKED_AT_SCALE : 1);
-        lookedAtTransition.play();
+        gameContext.getPause().play(lookedAtTransition);
+    }
+
+    /**
+     * The menu Esc opened: the card looked at is left (D8).
+     */
+    private void leaveForTheMenu(final boolean open) {
+        if (open && !selected && !customInputEventHandler.ignoreAnyInput && ring.isVisible()) {
+            customInputEventHandler.onExited();
+        }
     }
 
     /**
@@ -408,7 +425,7 @@ class PictureCard extends Group {
                 new Duration(gameContext.getConfiguration().getFixationLength()),
                 new KeyValue(fixationProgress, 1)));
             fixationTimeline.setOnFinished(actionEvent -> onFixationCompleted());
-            fixationTimeline.playFromStart();
+            gameContext.getPause().playFromStart(fixationTimeline);
             setLookedAt(true);
         }
 

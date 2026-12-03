@@ -38,9 +38,13 @@ class WhereIsItTest {
     @Mock
     Configuration mockConfig;
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     public void initMocks() {
         MockitoAnnotations.initMocks(this);
+        when(mockGameContext.getPause()).thenReturn(pause);
         when(mockConfig.getLanguage()).thenReturn("eng");
         when(mockGameContext.getGamePanelDimensionProvider().getDimension2D()).thenReturn(new Dimension2D(800, 600));
         when(mockGameContext.getConfiguration()).thenReturn(mockConfig);

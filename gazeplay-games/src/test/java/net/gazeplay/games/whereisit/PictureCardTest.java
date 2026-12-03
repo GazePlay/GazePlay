@@ -15,6 +15,7 @@ import org.testfx.util.WaitForAsyncUtils;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,9 +35,13 @@ class PictureCardTest {
     @Mock
     Configuration mockConfig;
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     public void initMocks() {
         MockitoAnnotations.initMocks(this);
+        when(mockGameContext.getPause()).thenReturn(pause);
         when(mockGameContext.getConfiguration()).thenReturn(mockConfig);
         when(mockConfig.getFixationLength()).thenReturn(2);
         when(mockWhereIsIt.getGameType()).thenReturn(WhereIsItGameType.SHAPES_EASY);
@@ -77,6 +82,27 @@ class PictureCardTest {
      * A wrong picture (16/11/2026): it costs a life, cannot be chosen again, stays a little visible; then the question
      * can be heard again; the last life loses the game.
      */
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the card, which is not chosen
+     * when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheCardWhenTheMenuOpens() throws Exception {
+        when(mockConfig.getFixationLength()).thenReturn(200);
+        final PictureCard card = WaitForAsyncUtils.asyncFx(() -> new PictureCard(2, 2, 200, 200, mockGameContext,
+            false, "images/blue/blue.jpg", mockStats, mockWhereIsIt)).get();
+        WaitForAsyncUtils.asyncFx(() -> {
+            javafx.event.Event.fireEvent(card, new net.gazeplay.commons.gaze.devicemanager.GazeEvent(
+                net.gazeplay.commons.gaze.devicemanager.GazeEvent.GAZE_ENTERED, 1, 0, 0));
+            pause.setPaused(true);
+            pause.setPaused(false);
+        }).get();
+        WaitForAsyncUtils.sleep(400, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(mockWhereIsIt, never()).wrongPictureChosen();
+        assertTrue(card.isSelectable());
+    }
+
     @Test
     void shouldCostALifeAndLockAWrongPicture() throws Exception {
         final PictureCard wrong = WaitForAsyncUtils.asyncFx(() -> new PictureCard(2, 2, 200, 200, mockGameContext,
