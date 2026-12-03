@@ -59,6 +59,9 @@ class SurviveAgainstRobotsTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -68,6 +71,7 @@ class SurviveAgainstRobotsTest {
         when(gameContext.getTranslator()).thenReturn(translator);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -94,6 +98,29 @@ class SurviveAgainstRobotsTest {
         for (double t = 0; t < seconds; t += 0.02) {
             game.step(0.02);
         }
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): when it closes, the Biboule waits for the next place looked
+     * at, instead of going on towards the place looked at before the menu.
+     */
+    @Test
+    void shouldWaitForTheNextPlaceLookedAtWhenTheMenuCloses() throws Exception {
+        final SurviveAgainstRobots game = launched(SurviveLevel.EASY, SurviveShot.AUTOMATIC, SurviveEnd.ENDLESS);
+        fx(() -> {
+            final double x0 = game.getPlayerX();
+            final double y0 = game.getPlayerY();
+            game.aimAt(x0 + 200, y0);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(game, 0.2);
+            assertEquals(x0, game.getPlayerX(), 0.01, "still until looked at again");
+            assertEquals(y0, game.getPlayerY(), 0.01);
+            game.aimAt(x0 + 200, y0);
+            steps(game, 0.2);
+            assertNotEquals(x0, game.getPlayerX(), 0.01);
+            return null;
+        });
     }
 
     @Test

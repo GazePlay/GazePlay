@@ -206,6 +206,19 @@ public class SurviveAgainstRobots implements GameLifeCycle {
     };
 
     private boolean manual;
+
+    /**
+     * The menu Esc opening counts as the gaze and the mouse leaving the screen (D8, maintainer's decision of 3/12/2026):
+     * when it closes, the Biboule waits for the next place looked at, instead of going on towards the place looked at
+     * before the menu (the mouse may have been moved to the menu meanwhile). The loop itself skips its frames while the
+     * menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            aiming = false;
+        }
+    };
+
     private int shownSeconds = -1;
     private final Map<BonusKind, Integer> shownEffects = new EnumMap<>(BonusKind.class);
 
@@ -234,6 +247,8 @@ public class SurviveAgainstRobots implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         // The game counts the mistakes: 0 until the first one (statistics, format 5)
         stats.countMistakes();
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
@@ -654,8 +669,9 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         final FadeTransition fade = new FadeTransition(Duration.millis(400), view);
         fade.setToValue(0);
         fade.setOnFinished(event -> actors.getChildren().remove(view));
-        pop.play();
-        fade.play();
+        // Paused with the menu Esc (D8)
+        gameContext.getPause().play(pop);
+        gameContext.getPause().play(fade);
     }
 
     /**
@@ -768,7 +784,8 @@ public class SurviveAgainstRobots implements GameLifeCycle {
         hud.getChildren().add(card);
         lostPause = new PauseTransition(Duration.seconds(2));
         lostPause.setOnFinished(event -> gameContext.showRoundStats(stats, this));
-        lostPause.play();
+        // Waits while the menu Esc is open (D8)
+        gameContext.getPause().play(lostPause);
     }
 
     /**
@@ -801,6 +818,7 @@ public class SurviveAgainstRobots implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         stopPlaying();
         if (lostPause != null) {
             lostPause.stop();
