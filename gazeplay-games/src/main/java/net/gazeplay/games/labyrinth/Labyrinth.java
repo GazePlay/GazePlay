@@ -149,6 +149,17 @@ public class Labyrinth implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the arrow or the character looked at (D8, maintainer's decision of
+     * 3/12/2026): its fixation stops, and starts again from zero once it is looked at again. The character chosen stays
+     * chosen. The loop itself skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && looked != null) {
+            lookAway(looked);
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Labyrinth(final IGameContext gameContext, final LabyrinthStats stats, final LabyrinthCharacter character,
@@ -170,6 +181,8 @@ public class Labyrinth implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -745,6 +758,7 @@ public class Labyrinth implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         if (ring != null) {

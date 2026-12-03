@@ -60,6 +60,9 @@ class LabyrinthTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -70,6 +73,7 @@ class LabyrinthTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         screen(1920, 1080);
     }
 
@@ -219,6 +223,30 @@ class LabyrinthTest {
             return null;
         });
         verify(stats).notifyNewRoundReady();
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the arrow, whose fixation
+     * does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheArrowWhenTheMenuOpens() throws Exception {
+        final Labyrinth game = launched(LabyrinthLevel.NORMAL, LabyrinthMove.LOCAL_ARROWS, LabyrinthEnd.ENDLESS, 2);
+        fx(() -> {
+            steps(game, Labyrinth.DIGGING + 0.05);
+            final Maze.Direction way = pathToGoal(game).get(0);
+            final int line = game.getLine();
+            final int column = game.getColumn();
+            game.lookAt(game.getArrow(way));
+            steps(game, 0.5);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertEquals(0, game.getProgress(), 1e-9);
+            steps(game, 0.6);
+            assertEquals(line, game.getLine(), "not moved without being looked at again");
+            assertEquals(column, game.getColumn());
+            return null;
+        });
     }
 
     @Test
