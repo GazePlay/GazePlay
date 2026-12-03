@@ -138,6 +138,17 @@ public class ShooterGame implements GameLifeCycle {
 
     private boolean manual;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the target looked at (D8, maintainer's decision of 3/12/2026): its
+     * fixation stops, and starts again from zero once it is looked at again. The loop itself skips its frames while the
+     * menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            targets.forEach(Target::stopFixation);
+        }
+    };
+
     public ShooterGame(final IGameContext gameContext, final Stats stats, final ShooterTheme theme,
                        final ShooterShot shot, final ShooterEnd end) {
         this(gameContext, stats, theme, shot, end, -1);
@@ -170,6 +181,8 @@ public class ShooterGame implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -333,7 +346,8 @@ public class ShooterGame implements GameLifeCycle {
         gunShot.setOpacity(1);
         final FadeTransition fire = new FadeTransition(Duration.millis(450), gunShot);
         fire.setToValue(0);
-        fire.play();
+        // Paused with the menu Esc (D8), as the other animations of the targets
+        gameContext.getPause().play(fire);
         target.burst();
         showScore();
         if (end.getTargets() > 0 && score >= end.getTargets()) {
@@ -365,6 +379,7 @@ public class ShooterGame implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         for (final Target target : targets) {
@@ -445,7 +460,7 @@ public class ShooterGame implements GameLifeCycle {
                 new KeyFrame(Duration.millis(gameContext.getConfiguration().getFixationLength()),
                     new KeyValue(progress, 1)));
             fixation.setOnFinished(event -> shoot(this));
-            fixation.playFromStart();
+            gameContext.getPause().playFromStart(fixation);
         }
 
         void stopFixation() {
@@ -532,7 +547,7 @@ public class ShooterGame implements GameLifeCycle {
                         start(0.3);
                     }
                 });
-                fade.play();
+                gameContext.getPause().play(fade);
             }
         }
 
@@ -552,8 +567,8 @@ public class ShooterGame implements GameLifeCycle {
                     start(0.4);
                 }
             });
-            pop.play();
-            fade.play();
+            gameContext.getPause().play(pop);
+            gameContext.getPause().play(fade);
         }
 
         /**

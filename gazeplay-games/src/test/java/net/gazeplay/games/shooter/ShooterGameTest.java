@@ -55,6 +55,9 @@ class ShooterGameTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -65,6 +68,7 @@ class ShooterGameTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(150);
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -167,6 +171,24 @@ class ShooterGameTest {
         WaitForAsyncUtils.sleep(450, TimeUnit.MILLISECONDS);
         WaitForAsyncUtils.waitForFxEvents();
         assertEquals(1, (int) fx(fixation::getScore), "after the fixation");
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the target looked at, which
+     * is not shot when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheFixationWhenTheMenuOpens() throws Exception {
+        final ShooterGame game = launched(ShooterTheme.ROBOTS, ShooterShot.FIXATION, ShooterEnd.ENDLESS);
+        fx(() -> {
+            game.getTargets().getFirst().node().fireEvent(new GazeEvent(GazeEvent.GAZE_ENTERED, 0, 0, 0));
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        WaitForAsyncUtils.sleep(450, TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(0, (int) fx(game::getScore), "not shot without being looked at again");
     }
 
     /**
