@@ -183,6 +183,17 @@ public class Ladder implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the start looked at (D8, maintainer's decision of 3/12/2026): its
+     * fixation stops, and starts again from zero once it is looked at again. The loop itself (the ladder drawn, the
+     * walk down) skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && looked != null) {
+            lookAway(looked);
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Ladder(final IGameContext gameContext, final Stats stats, final LadderMode mode, final LadderLevel level,
@@ -204,6 +215,8 @@ public class Ladder implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         // The game counts the mistakes: 0 until the first one (statistics, format 5)
         stats.countMistakes();
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
@@ -879,6 +892,7 @@ public class Ladder implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         userImagesCache.dispose();
         phase = Phase.OVER;
         loop.stop();

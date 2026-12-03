@@ -53,6 +53,9 @@ class LadderTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -63,6 +66,7 @@ class LadderTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -114,6 +118,26 @@ class LadderTest {
                 });
             }
         }
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the start, whose fixation
+     * does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheStartWhenTheMenuOpens() throws Exception {
+        final Ladder game = launched(LadderMode.AIM, LadderLevel.EASY, LadderEnd.ENDLESS, 3);
+        fx(() -> {
+            final Ladder.Start start = game.getStarts().get(1);
+            steps(game, 0.04);
+            game.lookAt(start);
+            steps(game, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(game, 0.5);
+            assertEquals(Ladder.Phase.CHOOSE, game.getPhase(), "not chosen without being looked at again");
+            return null;
+        });
     }
 
     @Test
