@@ -57,6 +57,9 @@ class MolesTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -67,6 +70,7 @@ class MolesTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getFixationLength()).thenReturn(500);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -221,6 +225,38 @@ class MolesTest {
         });
         verify(stats, times(1)).incrementNumberOfGoalsReached();
         verify(gameContext.getSoundManager()).add(contains("data/whackmole/sounds/hit"));
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the target. Hit at once, the
+     * target looked at is not hit when the menu closes; with the fixation, its ring stops and does not go on.
+     */
+    @Test
+    void shouldLeaveTheTargetWhenTheMenuOpens() throws Exception {
+        final Moles atOnce = launched(MolesLevel.EASY, MolesHit.AT_ONCE, MolesEnd.ENDLESS);
+        fx(() -> {
+            stepUntilATargetIsOut(atOnce);
+            enter(firstOut(atOnce));
+            pause.setPaused(true);
+            pause.setPaused(false);
+            atOnce.step(0.02);
+            assertEquals(0, atOnce.getHits(), "not hit without being looked at again");
+            return null;
+        });
+        final Moles fixation = launched(MolesLevel.EASY, MolesHit.FIXATION, MolesEnd.ENDLESS);
+        fx(() -> {
+            stepUntilATargetIsOut(fixation);
+            final Moles.Hole hole = firstOut(fixation);
+            enter(hole);
+            steps(fixation, 0.2);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertFalse(hole.getRing().isVisible());
+            assertEquals(0, hole.getFixationSeconds(), 1e-9);
+            steps(fixation, 0.4);
+            assertEquals(0, fixation.getHits());
+            return null;
+        });
     }
 
     @Test

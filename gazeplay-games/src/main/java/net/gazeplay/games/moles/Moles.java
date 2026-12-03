@@ -155,6 +155,18 @@ public class Moles implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze and the mouse leaving the holes (D8, maintainer's decision of 3/12/2026):
+     * no target stays looked at (their entries and exits are not received while the menu is open, a target looked at
+     * would be hit when it closes), and the fixation running starts again from zero once it is looked at again. The loop
+     * itself skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            holes.forEach(Hole::leaveForTheMenu);
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Moles(final IGameContext gameContext, final Stats stats, final MolesTarget target, final MolesLevel level,
@@ -176,6 +188,8 @@ public class Moles implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -371,7 +385,8 @@ public class Moles implements GameLifeCycle {
             running.remove(animation);
             effects.getChildren().remove(star);
         });
-        animation.play();
+        // Paused with the menu Esc (D8)
+        gameContext.getPause().play(animation);
     }
 
     /**
@@ -428,6 +443,7 @@ public class Moles implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         userImagesCache.dispose();
         phase = Phase.OVER;
         loop.stop();
@@ -697,6 +713,17 @@ public class Moles implements GameLifeCycle {
         }
 
         void stopRing() {
+            ring.stop();
+        }
+
+        /**
+         * The menu Esc opens (D8): the gaze and the mouse leave the hole, its fixation starts again from zero.
+         */
+        void leaveForTheMenu() {
+            onGaze = false;
+            onMouse = false;
+            fixationSeconds = 0;
+            awaySeconds = 0;
             ring.stop();
         }
 
