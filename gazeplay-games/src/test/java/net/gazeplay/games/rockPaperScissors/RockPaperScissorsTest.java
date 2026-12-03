@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Answers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -110,6 +111,11 @@ class RockPaperScissorsTest {
     private static void next(final RockPaperScissorsGame game) throws Exception {
         steps(game, 3);
         assertEquals(RockPaperScissorsGame.Phase.REVEAL, game.getPhase(), "the result stays");
+        // The last arrow ends the game (3/12/2026)
+        final boolean last = game.getEnd().getCount() > 0 && (game.getMode() == RockPaperScissorsMode.LEARN
+            ? game.getRightAnswers() >= game.getEnd().getCount()
+            : Math.max(game.getPlayerWins(), game.getComputerWins()) >= game.getEnd().getCount());
+        assertEquals(last ? "RpsEndOfGame" : "RpsNextRound", game.getNextName());
         assertNotNull(game.getNextButton());
         // "Next round" written under the arrow
         assertTrue(game.getNextLabel().getBoundsInParent().getMinY() > game.getNextButton().getBoundsInParent()
@@ -301,8 +307,7 @@ class RockPaperScissorsTest {
                 round(game, HandSign.ROCK);
             }
             if (game.getComputerWins() == 2) {
-                assertEquals(RockPaperScissorsGame.Phase.SHOW, game.getPhase());
-                steps(game, RockPaperScissorsGame.SHOW + 0.05);
+                // The end said with the last arrow, then the statistics when it is chosen (3/12/2026)
                 assertEquals(RockPaperScissorsGame.Phase.OVER, game.getPhase());
                 assertFalse(game.isWon());
                 verify(gameContext, never()).playWinTransition(anyLong(), any());
@@ -327,9 +332,17 @@ class RockPaperScissorsTest {
                 round(game, HandSign.PAPER);
             }
             if (game.getPlayerWins() == 2) {
-                steps(game, RockPaperScissorsGame.SHOW + 0.05);
+                assertEquals(RockPaperScissorsGame.Phase.OVER, game.getPhase());
                 assertTrue(game.isWon());
-                verify(gameContext).playWinTransition(anyLong(), any());
+                final ArgumentCaptor<javafx.event.EventHandler<javafx.event.ActionEvent>> bravo =
+                    ArgumentCaptor.forClass(javafx.event.EventHandler.class);
+                verify(gameContext).playWinTransition(anyLong(), bravo.capture());
+                verify(gameContext, never()).showRoundStats(any(), any());
+                fx(() -> {
+                    bravo.getValue().handle(null);
+                    return null;
+                });
+                verify(gameContext).showRoundStats(any(), any());
                 return;
             }
             fx(() -> {

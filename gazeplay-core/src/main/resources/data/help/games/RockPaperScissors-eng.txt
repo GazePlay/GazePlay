@@ -10,7 +10,7 @@ Play rock, paper, scissors against the computer! The rock breaks the scissors, t
 - Nothing can be chosen before the delay of the settings, nor while the round is shown; at the start of each new round, nothing can be chosen during this delay (Games, "Delay before a selection is possible when new choices appear"). Nothing moves while the menu (Escape key) is open.
 
 # How to win
-Against the computer, the first one to win 2, 3 or 5 rounds wins the game: if it is you, it is "Bravo", then the statistics; if it is the computer, the statistics at once. To learn the rule, after 5 or 10 right answers, it is "Bravo". Without end, the game goes on until you leave it with the menu (Escape key).
+Against the computer, the first one to win 2, 3 or 5 rounds wins the game. At the last round, the winner of the game is shown with the arrow "End of the game": if it is you, the arrow brings "Bravo", then the statistics; if it is the computer, the statistics. To learn the rule, after 5 or 10 right answers, the arrow "End of the game" brings "Bravo", then the statistics. Without end, the game goes on until you leave it with the menu (Escape key).
 
 # The variants
 Choose a variant (it is circled), then press "Start".

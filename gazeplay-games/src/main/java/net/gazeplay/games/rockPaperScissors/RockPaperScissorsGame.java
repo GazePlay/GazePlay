@@ -39,11 +39,12 @@ import java.util.Map;
  * a rock, a paper and scissors (emoji of OpenMoji) with their names; a fixation on a card plays its sign.
  * <ul>
  * <li>Against the computer: after the choice, "Rock... paper... scissors!" while both fists swing, then both signs are
- * shown; the winning hand grows, a message tells who won the round. The first to win 2, 3 or 5 rounds wins ("Bravo" for
- * the player; the statistics at once if the computer wins), or never.</li>
+ * shown; the winning hand grows, a message tells who won the round. The first to win 2, 3 or 5 rounds wins, or never.
+ * The last round says who won the game, with the arrow (3/12/2026, as in Bubbles; the end was shown 2.5 s after the
+ * arrow); chosen: "Bravo" then the statistics, the statistics at once if the computer won.</li>
  * <li>Learning the rule: the sign of the computer is shown (each sign once in three rounds, in a shuffled order); choose
  * the one that beats it. A wrong choice tells why (the paper wraps the rock...) and its card is greyed; try again. The
- * game ends after 5 or 10 right answers ("Bravo"), or never.</li>
+ * game ends after 5 or 10 right answers (the last arrow brings "Bravo", then the statistics), or never.</li>
  * </ul>
  * Everything but the hands is drawn by the game. One loop, in real seconds: the fixations last the length of the
  * settings (read at each step), nothing can be chosen before the delay of the settings nor while the round is shown,
@@ -54,11 +55,10 @@ import java.util.Map;
 public class RockPaperScissorsGame implements GameLifeCycle {
 
     /**
-     * In seconds (at the speed 1 of the settings): each word of "rock, paper, scissors!", the end shown, the
-     * explanation of a wrong choice. The round shown stays until the arrow is chosen (26/11/2026; it lasted 1.8 s).
+     * In seconds (at the speed 1 of the settings): each word of "rock, paper, scissors!", the explanation of a wrong
+     * choice. The round shown stays until the arrow is chosen (26/11/2026; it lasted 1.8 s).
      */
     static final double WORD = 0.5;
-    static final double SHOW = 2.5;
     static final double EXPLAIN = 2.5;
     /**
      * The seconds the hand of the player shakes after a wrong choice or a lost round (point 71).
@@ -69,10 +69,10 @@ public class RockPaperScissorsGame implements GameLifeCycle {
     private static final Color BACKGROUND = Color.rgb(232, 236, 244);
 
     /**
-     * The phases of a round of the game (WAIT, PLAY, COUNT, REVEAL, SHOW, OVER): the current one decides what a gaze, a
-     * click or the end of an animation does.
+     * The phases of a round of the game (WAIT, PLAY, COUNT, REVEAL, OVER): the current one decides what a gaze, a click
+     * or the end of an animation does.
      */
-    enum Phase { WAIT, PLAY, COUNT, REVEAL, SHOW, OVER }
+    enum Phase { WAIT, PLAY, COUNT, REVEAL, OVER }
 
     private final IGameContext gameContext;
     private final Configuration configuration;
@@ -125,6 +125,11 @@ public class RockPaperScissorsGame implements GameLifeCycle {
     private Group computerSlot;
     @Getter
     private Group message;
+    /**
+     * What the arrow does, written under it: the next round, or the end of the game.
+     */
+    @Getter(lombok.AccessLevel.PACKAGE)
+    private String nextName;
     /**
      * The arrow to the next round, shown with the result of a round (26/11/2026), null otherwise.
      */
@@ -573,12 +578,6 @@ public class RockPaperScissorsGame implements GameLifeCycle {
                 // The result stays until the arrow is chosen (see showNextButton)
                 elapsed += scaled;
             }
-            case SHOW -> {
-                elapsed += seconds;
-                if (elapsed >= SHOW) {
-                    finish();
-                }
-            }
             default -> {
             }
         }
@@ -745,7 +744,23 @@ public class RockPaperScissorsGame implements GameLifeCycle {
         phase = Phase.REVEAL;
         elapsed = 0;
         showHud();
+        // The last round: who won the game, under the hands, with the arrow (3/12/2026)
+        if (isDecided()) {
+            say(gameContext.getTranslator().translate(playerWins >= end.getCount() ? "RpsYouWinMatch"
+                : "RpsComputerWinsMatch"), height * 0.05);
+        }
         showNextButton();
+    }
+
+    /**
+     * @return whether the game is decided: a side has won the rounds of the end, or the right answers are given
+     */
+    private boolean isDecided() {
+        if (end.getCount() <= 0) {
+            return false;
+        }
+        return mode == RockPaperScissorsMode.VERSUS ? playerWins >= end.getCount() || computerWins >= end.getCount()
+            : rightAnswers >= end.getCount();
     }
 
     /**
@@ -757,7 +772,9 @@ public class RockPaperScissorsGame implements GameLifeCycle {
             return;
         }
         final double size = height * 0.14;
-        final String name = gameContext.getTranslator().translate("RpsNextRound");
+        // The last arrow ends the game (3/12/2026)
+        nextName = gameContext.getTranslator().translate(isDecided() ? "RpsEndOfGame" : "RpsNextRound");
+        final String name = nextName;
         nextButton = new GazeRoundButton(gameContext, size, "arrow_forward", name, this::nextRound);
         // What the arrow does, written under it (maintainer's feedback of 26/11/2026), inside the screen; the arrow
         // centered above it
@@ -800,37 +817,16 @@ public class RockPaperScissorsGame implements GameLifeCycle {
     }
 
     /**
-     * After a round: the match ends when a side has won the rounds of the end (match mode), else the next round.
+     * After a round: the end of the game when it is decided (the player won it, or learnt the rule: "Bravo"), else the
+     * next round.
      */
     private void afterRound() {
-        if (mode == RockPaperScissorsMode.VERSUS && end.getCount() > 0) {
-            if (playerWins >= end.getCount()) {
-                won = true;
-                endGame("RpsYouWinMatch");
-                return;
-            }
-            if (computerWins >= end.getCount()) {
-                won = false;
-                endGame("RpsComputerWinsMatch");
-                return;
-            }
-        }
-        if (mode == RockPaperScissorsMode.LEARN && end.getCount() > 0 && rightAnswers >= end.getCount()) {
-            won = true;
+        if (isDecided()) {
+            won = mode == RockPaperScissorsMode.LEARN || playerWins >= end.getCount();
             finish();
             return;
         }
         newRound(true);
-    }
-
-    /**
-     * Says how the game ends, shown for a while before the statistics.
-     */
-    private void endGame(final String key) {
-        say(gameContext.getTranslator().translate(key), height * 0.05);
-        phase = Phase.SHOW;
-        elapsed = 0;
-        paintCards();
     }
 
     /**
