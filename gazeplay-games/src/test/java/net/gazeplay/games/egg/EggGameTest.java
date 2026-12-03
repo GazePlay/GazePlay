@@ -57,6 +57,9 @@ class EggGameTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     private final List<File> created = new ArrayList<>();
 
     /**
@@ -74,6 +77,7 @@ class EggGameTest {
         when(gameContext.getTranslator()).thenReturn(translator);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(150);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     @AfterEach
@@ -158,6 +162,24 @@ class EggGameTest {
      * Staying on the egg cracks it again and again until it hatches; looking away before the end of a fixation does
      * not crack it.
      */
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the egg, which does not crack
+     * when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheEggWhenTheMenuOpens() throws Exception {
+        final EggGame game = launched(3, EggContent.ANIMALS);
+        fx(() -> {
+            game.egg().fireEvent(new GazeEvent(GazeEvent.GAZE_ENTERED, 0, 0, 0));
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        WaitForAsyncUtils.sleep(400, TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(0, (int) fx(game::getCracks), "not cracked without being looked at again");
+    }
+
     @Test
     void shouldCrackAgainWhileStayingOnTheEgg() throws Exception {
         final EggGame away = launched(3, EggContent.ANIMALS);

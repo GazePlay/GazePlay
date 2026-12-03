@@ -151,6 +151,17 @@ public class EggGame implements GameLifeCycle {
 
     private final EventHandler<Event> handler = this::handle;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the egg (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. The animations of the egg are paused with the menu.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            looked = false;
+            stopFixation();
+        }
+    };
+
     public EggGame(final IGameContext gameContext, final Stats stats, final int steps, final EggContent content) {
         this(gameContext, stats, steps, content, -1);
     }
@@ -174,6 +185,8 @@ public class EggGame implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -310,7 +323,7 @@ public class EggGame implements GameLifeCycle {
         egg.addEventFilter(MouseEvent.ANY, handler);
         final FadeTransition appear = new FadeTransition(Duration.millis(400), egg);
         appear.setToValue(1);
-        appear.play();
+        gameContext.getPause().play(appear);
         for (int i = 0; i < steps; i++) {
             stats.incrementNumberOfGoalsToReach();
         }
@@ -361,7 +374,8 @@ public class EggGame implements GameLifeCycle {
                 startFixation();
             }
         });
-        fixation.playFromStart();
+        // Paused with the menu Esc (D8), as the other animations of the egg
+        gameContext.getPause().playFromStart(fixation);
     }
 
     /**
@@ -396,7 +410,7 @@ public class EggGame implements GameLifeCycle {
         shake.setAutoReverse(true);
         shake.setCycleCount(6);
         shake.setOnFinished(event -> egg.setRotate(0));
-        shake.play();
+        gameContext.getPause().play(shake);
     }
 
     /**
@@ -473,7 +487,7 @@ public class EggGame implements GameLifeCycle {
         hop.setByY(-eggHeight * 0.08);
         hop.setAutoReverse(true);
         hop.setCycleCount(4);
-        new ParallelTransition(fly, turn, away, rise, grow, hop).play();
+        gameContext.getPause().play(new ParallelTransition(fly, turn, away, rise, grow, hop));
         showCount();
 
         next = new PauseTransition(HATCHED_SHOWN);
@@ -486,9 +500,9 @@ public class EggGame implements GameLifeCycle {
                     newEgg();
                 }
             });
-            fade.play();
+            gameContext.getPause().play(fade);
         });
-        next.play();
+        gameContext.getPause().play(next);
     }
 
     /**
@@ -592,6 +606,7 @@ public class EggGame implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         if (userImagesCache != null) {
             userImagesCache.dispose();
             userImagesCache = null;
