@@ -57,6 +57,9 @@ class TowerDefenseTest {
     private final Pane gameArea = new Pane();
     private final Pane root = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -70,6 +73,7 @@ class TowerDefenseTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getProgressBarColor()).thenReturn("#FFFFFF");
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -296,6 +300,38 @@ class TowerDefenseTest {
             assertFalse(ring.isRunning(), "the tower itself stops it");
             return null;
         });
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the tower looked at; its
+     * ring, which fills by itself, stops, and the tower is not built when the menu closes. The shop stays open.
+     */
+    @Test
+    void shouldStopTheFixationWhenTheMenuOpens() throws Exception {
+        final TowerDefense game = launched(TowerDefenseWaves.ON_DEMAND, TowerDefenseLevel.EASY,
+            TowerDefenseEnd.ENDLESS);
+        final net.gazeplay.components.FixationRing ring = fx(() -> {
+            final Point2D place = game.getMap().getTurretsTiles().getFirst();
+            game.createTowerSelection((int) place.getX(), (int) place.getY());
+            final net.gazeplay.components.FixationRing found = gameArea.getChildren().stream()
+                .filter(node -> node instanceof net.gazeplay.components.FixationRing)
+                .map(node -> (net.gazeplay.components.FixationRing) node).findFirst().orElseThrow();
+            final javafx.scene.Node tower = ((javafx.scene.layout.StackPane) game.getShop().getChildren().stream()
+                .filter(node -> node instanceof javafx.scene.layout.StackPane).findFirst().orElseThrow())
+                .getChildren().getFirst();
+            javafx.event.Event.fireEvent(tower,
+                new net.gazeplay.commons.gaze.devicemanager.GazeEvent(net.gazeplay.commons.gaze.devicemanager.GazeEvent.GAZE_ENTERED, 1, 0, 0));
+            assertTrue(found.isRunning());
+            pause.setPaused(true);
+            assertFalse(found.isRunning(), "the menu stops the fixation");
+            assertNotNull(game.getShop(), "the shop stays open");
+            pause.setPaused(false);
+            return found;
+        });
+        WaitForAsyncUtils.sleep(700, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertFalse(fx(ring::isRunning));
+        assertTrue(game.getTowers().isEmpty(), "no tower built without being looked at again");
     }
 
     /**

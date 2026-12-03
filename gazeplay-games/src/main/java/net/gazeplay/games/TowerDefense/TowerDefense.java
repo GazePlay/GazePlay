@@ -199,6 +199,18 @@ public class TowerDefense implements GameLifeCycle {
     };
     private boolean manual;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving what is looked at (D8, maintainer's decision of 3/12/2026): the
+     * fixation running stops, its ring too (it fills by itself, outside the loop of the game), and starts again from zero
+     * once it is looked at again. The shop stays open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && ringOwner != null) {
+            ringOwner = null;
+            ring.stop();
+        }
+    };
+
     TowerDefense(final IGameContext gameContext, final Stats stats, final TowerDefenseWaves waves,
                  final TowerDefenseLevel level, final TowerDefenseEnd end, final double gameSeed) {
         this.gameContext = gameContext;
@@ -254,6 +266,8 @@ public class TowerDefense implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         money.set(level.getMoney());
         life.set(level.getLives());
         waveCount.set(0);
@@ -576,8 +590,9 @@ public class TowerDefense implements GameLifeCycle {
             tt.setFromY(tower.getRow() * tileHeight.get());
             tt.setToY(tower.getRow() * tileHeight.get() + tileHeight.get() / 2);
 
-            ft.play();
-            tt.play();
+            // Paused with the menu Esc (D8)
+            gameContext.getPause().play(ft);
+            gameContext.getPause().play(tt);
             gameContext.getChildren().add(image);
 
             towers.add(tower);
@@ -708,8 +723,9 @@ public class TowerDefense implements GameLifeCycle {
         tt.setFromY(enemy.getCenter().getY() * tileHeight.get());
         tt.setToY(enemy.getY() * tileHeight.get());
 
-        ft.play();
-        tt.play();
+        // Paused with the menu Esc (D8)
+        gameContext.getPause().play(ft);
+        gameContext.getPause().play(tt);
         gameContext.getChildren().add(image);
     }
 
@@ -861,7 +877,8 @@ public class TowerDefense implements GameLifeCycle {
         gameContext.getChildren().add(card);
         lostPause = new PauseTransition(Duration.seconds(2));
         lostPause.setOnFinished(event -> gameContext.showRoundStats(stats, this));
-        lostPause.play();
+        // Waits while the menu Esc is open (D8)
+        gameContext.getPause().play(lostPause);
     }
 
     /**
@@ -886,6 +903,7 @@ public class TowerDefense implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         gameLoop.stop();
         if (lostPause != null) {
@@ -1144,7 +1162,8 @@ public class TowerDefense implements GameLifeCycle {
 
         showMessage.setOnFinished(e -> messages.getChildren().remove(messageText));
 
-        showMessage.playFromStart();
+        // Paused with the menu Esc (D8)
+        gameContext.getPause().playFromStart(showMessage);
     }
 
     /**
