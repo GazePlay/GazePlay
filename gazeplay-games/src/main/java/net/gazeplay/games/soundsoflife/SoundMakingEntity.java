@@ -62,6 +62,16 @@ public class SoundMakingEntity extends Parent {
 
     private Timeline fixation;
     private SequentialTransition nameShown;
+
+    /**
+     * The menu Esc opening counts as the gaze leaving the animal (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the animal lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            stopFixation();
+        }
+    };
     private int soundIter;
 
     /**
@@ -126,6 +136,7 @@ public class SoundMakingEntity extends Parent {
         final EventHandler<Event> exitHandler = event -> stopFixation();
         this.addEventFilter(MouseEvent.MOUSE_EXITED, exitHandler);
         this.addEventFilter(GazeEvent.GAZE_EXITED, exitHandler);
+        gameContext.getPause().pausedProperty().addListener(new javafx.beans.value.WeakChangeListener<>(menuListener));
     }
 
     /**
@@ -138,7 +149,8 @@ public class SoundMakingEntity extends Parent {
         fixation = new Timeline(new KeyFrame(Duration.millis(gameContext.getConfiguration().getFixationLength()),
             new KeyValue(fixationProgress, 1)));
         fixation.setOnFinished(e -> selected());
-        fixation.playFromStart();
+        // Paused with the menu Esc (D8), as the swing and the name
+        gameContext.getPause().playFromStart(fixation);
     }
 
     /**
@@ -158,7 +170,7 @@ public class SoundMakingEntity extends Parent {
     void selected() {
         ring.setVisible(false);
         onSelected.run();
-        swing.playFromStart();
+        gameContext.getPause().playFromStart(swing);
         // The sound of the animal heard before is stopped (maintainer's request of 2/11/2026: never two together)
         soundManager.replace(audioClips.get(soundIter));
         soundIter = (soundIter + 1) % audioClips.size();
@@ -191,6 +203,6 @@ public class SoundMakingEntity extends Parent {
         final FadeTransition out = new FadeTransition(Duration.millis(400), nameLabel);
         out.setToValue(0);
         nameShown = new SequentialTransition(in, new PauseTransition(NAME_SHOWN), out);
-        nameShown.play();
+        gameContext.getPause().play(nameShown);
     }
 }

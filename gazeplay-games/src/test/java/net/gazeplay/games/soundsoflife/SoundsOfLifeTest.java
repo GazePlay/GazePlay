@@ -60,6 +60,9 @@ class SoundsOfLifeTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -71,6 +74,7 @@ class SoundsOfLifeTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(100);
         when(configuration.isBackgroundEnabled()).thenReturn(true);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     /**
@@ -102,6 +106,25 @@ class SoundsOfLifeTest {
             return gameArea.getChildren().stream().filter(SoundMakingEntity.class::isInstance)
                 .map(SoundMakingEntity.class::cast).toList();
         }).get();
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the animal, whose sound is not
+     * played when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheAnimalWhenTheMenuOpens() throws Exception {
+        final List<SoundMakingEntity> animals = launched(true, 7);
+        reset(soundManager);
+        WaitForAsyncUtils.asyncFx(() -> {
+            animals.getFirst().fireEvent(new net.gazeplay.commons.gaze.devicemanager.GazeEvent(
+                net.gazeplay.commons.gaze.devicemanager.GazeEvent.GAZE_ENTERED, 0, 0, 0));
+            pause.setPaused(true);
+            pause.setPaused(false);
+        }).get();
+        WaitForAsyncUtils.sleep(300, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(soundManager, never()).replace(anyString());
     }
 
     /**
