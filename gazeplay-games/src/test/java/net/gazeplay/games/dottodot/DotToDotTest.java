@@ -56,6 +56,9 @@ class DotToDotTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -66,6 +69,7 @@ class DotToDotTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -163,6 +167,25 @@ class DotToDotTest {
         for (final String level : List.of("EASY", "NORMAL", "HARD")) {
             assertEquals(8, figures.stream().filter(figure -> figure.level().equals(level)).count());
         }
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the dot, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheDotWhenTheMenuOpens() throws Exception {
+        final DotToDot game = launched(DotLevel.NORMAL, DotLabels.NUMBERS, DotEnd.ENDLESS);
+        fx(() -> {
+            final DotToDot.Dot first = game.getDots().get(0);
+            Event.fireEvent(first.getZone(), new GazeEvent(GazeEvent.GAZE_ENTERED, 1, 0, 0));
+            steps(game, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(game, 0.4);
+            assertFalse(first.isJoined(), "not joined without being looked at again");
+            return null;
+        });
     }
 
     @Test
