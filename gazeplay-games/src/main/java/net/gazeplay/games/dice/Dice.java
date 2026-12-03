@@ -254,6 +254,7 @@ public class Dice implements GameLifeCycle {
             faces[i] = 1;
             final double x = startX + i * dieSide * spacing;
             final DiceRoller die = new DiceRoller((float) (dieSide / 2), gameContext.getSoundManager(), random);
+            die.setPause(gameContext.getPause());
             // In its own 3D sub-scene: it used to come in front of the menu Esc (tester's feedback, point 58)
             final DiceView view = new DiceView(die, dieSide);
             view.setLayoutX(x);

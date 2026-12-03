@@ -42,6 +42,25 @@ public class ProgressButton extends StackPane {
     private EventHandler<Event> exitButtonHandler;
     private boolean inuse = false;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the button (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the button lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            timelineProgressBar.stop();
+            hideRing();
+        }
+    };
+
+    private final javafx.beans.value.WeakChangeListener<Boolean> weakMenuListener =
+        new javafx.beans.value.WeakChangeListener<>(menuListener);
+
+    /**
+     * The pause of the game listened to, so that the listener is added once whatever the actions given.
+     */
+    private GamePause pauseListened;
+
     @Getter
     private ImageView image;
 
@@ -214,6 +233,14 @@ public class ProgressButton extends StackPane {
      */
     public void assignIndicatorUpdatable(final EventHandler<Event> enterEvent, final IGameContext gameContext) {
         hideRing();
+        final GamePause pause = gameContext.getPause();
+        if (pause != pauseListened) {
+            if (pauseListened != null) {
+                pauseListened.pausedProperty().removeListener(weakMenuListener);
+            }
+            pause.pausedProperty().addListener(weakMenuListener);
+            pauseListened = pause;
+        }
         final ProgressButton pb = this;
         final Event e1 = new Event(pb, pb, GazeEvent.ANY);
 
@@ -239,7 +266,8 @@ public class ProgressButton extends StackPane {
                         enterEvent.handle(e1);
                     }
                 });
-                timelineProgressBar.play();
+                // Paused with the menu Esc (D8), as the other animations of the game
+                pause.play(timelineProgressBar);
             }
         };
 

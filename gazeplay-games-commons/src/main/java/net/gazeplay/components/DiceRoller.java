@@ -35,6 +35,12 @@ public class DiceRoller extends MeshView {
     private final SoundManager soundManager;
 
     /**
+     * The pause of the menu Esc of the game (D8), through which the die rolls; none: it rolls at once, whatever the menu.
+     */
+    @lombok.Setter
+    private GamePause pause;
+
+    /**
      * @return the texture of the dice, loaded once for all the dice
      */
     private static synchronized Image texture() {
@@ -135,15 +141,26 @@ public class DiceRoller extends MeshView {
             new KeyValue(rotations.get(0).angleProperty(), angleX, Interpolator.EASE_OUT),
             new KeyValue(rotations.get(1).angleProperty(), angleY, Interpolator.EASE_OUT)));
 
-        rollTimeline.setOnFinished(e -> squareUpTimeline.play());
+        rollTimeline.setOnFinished(e -> play(squareUpTimeline));
 
         if (onFinishedEventHandler != null) {
             squareUpTimeline.setOnFinished(onFinishedEventHandler);
         }
 
-        rollTimeline.play();
+        play(rollTimeline);
         soundManager.add("data/common/sounds/diceRollSound.wav");
         return face;
+    }
+
+    /**
+     * Plays an animation of the die through the pause of the game, if any (D8: the die stops while the menu is open).
+     */
+    private void play(final Timeline timeline) {
+        if (pause != null) {
+            pause.play(timeline);
+        } else {
+            timeline.play();
+        }
     }
 
     /**

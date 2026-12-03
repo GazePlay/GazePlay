@@ -31,10 +31,14 @@ class ProgressButtonTest {
     @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     IGameContext gameContext;
 
+    /** The pause of the menu Esc (D8). */
+    private final GamePause pause = new GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
         when(gameContext.getConfiguration().getFixationLength()).thenReturn(300);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     /**
@@ -162,5 +166,32 @@ class ProgressButtonTest {
         assertEquals(0, button.getRingFill(), 1e-9);
         Thread.sleep(800);
         assertEquals(0, runs.get(), "no action without the whole fixation");
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the button, whose action is
+     * not run when the menu closes without being looked at again; looked at again, a whole fixation runs it.
+     */
+    @Test
+    void shouldStopItsFixationWhenTheMenuOpens() throws Exception {
+        final AtomicInteger runs = new AtomicInteger();
+        final ProgressButton button = WaitForAsyncUtils.asyncFx(() -> {
+            final ProgressButton b = new ProgressButton();
+            b.getButton().setRadius(50);
+            b.assignIndicatorUpdatable(event -> runs.incrementAndGet(), gameContext);
+            b.active();
+            Event.fireEvent(b, mouse(MouseEvent.MOUSE_ENTERED));
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return b;
+        }).get();
+        assertFalse(button.isRingShown());
+        Thread.sleep(800);
+        assertEquals(0, runs.get(), "not run without being looked at again");
+
+        WaitForAsyncUtils.asyncFx(() -> Event.fireEvent(button, mouse(MouseEvent.MOUSE_ENTERED))).get();
+        Thread.sleep(800);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(1, runs.get());
     }
 }

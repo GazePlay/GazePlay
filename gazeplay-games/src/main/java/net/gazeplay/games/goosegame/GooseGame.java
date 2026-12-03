@@ -604,6 +604,7 @@ public class GooseGame implements GameLifeCycle {
         final Group group = new Group(card);
         for (int i = 0; i < 2; i++) {
             final DiceRoller die = new DiceRoller((float) (side / 2), gameContext.getSoundManager(), random);
+            die.setPause(gameContext.getPause());
             // In its own 3D sub-scene: a 3D die could come in front of the menu Esc (tester's feedback, point 58)
             final DiceView view = new DiceView(die, side);
             view.setLayoutX(width / 2 + (i == 0 ? -side * 0.95 : side * 0.95));

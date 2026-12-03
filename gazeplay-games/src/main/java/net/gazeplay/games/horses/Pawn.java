@@ -28,6 +28,11 @@ public class Pawn {
     private final ProgressButton button;
     private final Circle ring;
     private final ScaleTransition pulse;
+
+    /**
+     * The pause of the menu Esc (D8), through which the pawn moves.
+     */
+    private final net.gazeplay.components.GamePause pause;
     private final Position initialPosition;
     private final Square startSquare;
     @Getter
@@ -61,6 +66,7 @@ public class Pawn {
         this.ring = ring;
         this.initialPosition = initialPosition;
         this.startSquare = startSquare;
+        this.pause = gameContext.getPause();
         currentSquare = null;
         // The action is given once: giving it at each turn added listeners to the button each time
         button.assignIndicatorUpdatable(e -> choose(), gameContext);
@@ -89,7 +95,7 @@ public class Pawn {
             new KeyValue(pawnDisplay.layoutYProperty(), targetY, Interpolator.EASE_BOTH)));
         newTimeline.setOnFinished(e -> move());
 
-        newTimeline.playFromStart();
+        pause.playFromStart(newTimeline);
     }
 
     /**
@@ -101,7 +107,7 @@ public class Pawn {
         final Timeline newTimeline = new Timeline(new KeyFrame(Duration.seconds(0.5),
             new KeyValue(pawnDisplay.layoutXProperty(), initialPosition.getX(), Interpolator.EASE_BOTH),
             new KeyValue(pawnDisplay.layoutYProperty(), initialPosition.getY(), Interpolator.EASE_BOTH)));
-        newTimeline.playFromStart();
+        pause.playFromStart(newTimeline);
     }
 
     /**
@@ -201,7 +207,7 @@ public class Pawn {
         ring.setCenterX(pawnDisplay.getLayoutX() + pawnDisplay.getFitWidth() / 2);
         ring.setCenterY(pawnDisplay.getLayoutY() + pawnDisplay.getFitHeight() / 2);
         ring.setVisible(true);
-        pulse.playFromStart();
+        pause.playFromStart(pulse);
     }
 
     /**

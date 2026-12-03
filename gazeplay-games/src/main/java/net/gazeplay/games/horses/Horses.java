@@ -418,7 +418,8 @@ public class Horses implements GameLifeCycle {
                 dispose();
                 gameContext.showRoundStats(stats, this);
             });
-            end.play();
+            // Paused with the menu Esc (D8), as the other animations of the game
+            gameContext.getPause().play(end);
         } else {
             gameContext.playWinTransition(100, e -> {
                 dispose();
@@ -439,7 +440,8 @@ public class Horses implements GameLifeCycle {
             }
         });
         pauses.add(pause);
-        pause.play();
+        // Paused with the menu Esc (D8): the computer waits for the menu to close
+        gameContext.getPause().play(pause);
     }
 
     // ----------------------------------------------------------------------------------------------------------------
@@ -551,6 +553,8 @@ public class Horses implements GameLifeCycle {
         backgroundLayer.getChildren().add(stableHighlight);
 
         die = new DiceRoller((float) gridElementSize / 2, gameContext.getSoundManager(), randomGenerator);
+        // Rolls through the pause of the menu Esc (D8)
+        die.setPause(gameContext.getPause());
         // In its own 3D sub-scene: a 3D die could come in front of the menu Esc (tester's feedback, point 58); the
         // view is larger than the die, so its container is moved for the die to stay at the middle of the board
         final DiceView view = new DiceView(die, gridElementSize);
