@@ -57,6 +57,9 @@ class ColorBlendTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -67,6 +70,7 @@ class ColorBlendTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -130,6 +134,25 @@ class ColorBlendTest {
             assertEquals(a.getKey(), PaintMix.name(a.getRecipe()));
         }
         assertNull(PaintMix.name(List.of(Pot.YELLOW, Pot.YELLOW, Pot.BLUE)));
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the pot, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveThePotWhenTheMenuOpens() throws Exception {
+        final ColorBlend game = launched(ColorBlendMode.CHALLENGE, ColorBlendLevel.EASY, ColorBlendEnd.ENDLESS);
+        fx(() -> {
+            final ColorBlend.Choice pot = game.choice(Pot.RED);
+            game.lookAt(pot);
+            steps(game, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(game, 0.5);
+            assertTrue(game.getMix().isEmpty(), "not poured without being looked at again");
+            return null;
+        });
     }
 
     @Test
