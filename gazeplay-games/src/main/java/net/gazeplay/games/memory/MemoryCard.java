@@ -58,6 +58,16 @@ public class MemoryCard extends Group {
     private Timeline fixation;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the card (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the card lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            stopFixation();
+        }
+    };
+
+    /**
      * Chosen (turned over, or framed for the face up cards) and waiting for its pair.
      */
     @Getter
@@ -133,6 +143,7 @@ public class MemoryCard extends Group {
         addEventFilter(MouseEvent.MOUSE_EXITED, e -> stopFixation());
         addEventFilter(GazeEvent.GAZE_EXITED, e -> stopFixation());
         gameContext.getGazeDeviceManager().addEventFilter(this);
+        gameContext.getPause().pausedProperty().addListener(new javafx.beans.value.WeakChangeListener<>(menuListener));
     }
 
     /**
@@ -179,7 +190,8 @@ public class MemoryCard extends Group {
             ring.setVisible(false);
             game.cardFixated(this);
         });
-        fixation.playFromStart();
+        // Paused with the menu Esc (D8), as the cards turning and fading
+        gameContext.getPause().playFromStart(fixation);
     }
 
     /**
@@ -242,7 +254,7 @@ public class MemoryCard extends Group {
         gameContext.getGazeDeviceManager().removeEventFilter(this);
         final FadeTransition fade = new FadeTransition(Duration.millis(350), this);
         fade.setToValue(0);
-        fade.play();
+        gameContext.getPause().play(fade);
     }
 
     /**
@@ -303,8 +315,8 @@ public class MemoryCard extends Group {
             back.setVisible(!toFace);
             final ScaleTransition open = new ScaleTransition(TURN, this);
             open.setToX(1);
-            open.play();
+            gameContext.getPause().play(open);
         });
-        close.play();
+        gameContext.getPause().play(close);
     }
 }

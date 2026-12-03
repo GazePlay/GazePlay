@@ -57,6 +57,9 @@ class MemoryTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     private Memory launched;
 
     @BeforeEach
@@ -69,6 +72,7 @@ class MemoryTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(100);
         when(stats.getLevelsReport()).thenReturn(mock(LevelsReport.class));
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     @AfterEach
@@ -180,6 +184,25 @@ class MemoryTest {
             new net.gazeplay.commons.gaze.devicemanager.GazeEvent(
                 net.gazeplay.commons.gaze.devicemanager.GazeEvent.GAZE_ENTERED, 1, 0, 0))).get();
         assertEquals("-fx-stroke: -gp-ring;", visible.getCards().get(0).getRingStyle());
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the card, which is not turned
+     * over when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheCardWhenTheMenuOpens() throws Exception {
+        Memory memory = launchedGame("MemoryContentNumbers", MemoryGameVariantGenerator.HIDDEN, "2x2");
+        WaitForAsyncUtils.asyncFx(() -> {
+            javafx.event.Event.fireEvent(memory.getCards().get(0),
+                new net.gazeplay.commons.gaze.devicemanager.GazeEvent(
+                    net.gazeplay.commons.gaze.devicemanager.GazeEvent.GAZE_ENTERED, 1, 0, 0));
+            pause.setPaused(true);
+            pause.setPaused(false);
+        }).get();
+        WaitForAsyncUtils.sleep(300, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertFalse(memory.getCards().get(0).isSelected(), "not chosen without being looked at again");
     }
 
     /**

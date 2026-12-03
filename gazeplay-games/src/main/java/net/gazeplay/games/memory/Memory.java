@@ -437,6 +437,7 @@ public class Memory implements GameLifeCycle {
             action.run();
         });
         pauses.add(pause);
-        pause.play();
+        // Paused with the menu Esc (D8): the cards shown stay shown as long as the menu is open
+        gameContext.getPause().play(pause);
     }
 }
