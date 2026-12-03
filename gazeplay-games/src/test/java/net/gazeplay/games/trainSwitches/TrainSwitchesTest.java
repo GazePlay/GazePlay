@@ -62,6 +62,9 @@ class TrainSwitchesTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -72,6 +75,7 @@ class TrainSwitchesTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         screen(1920, 1080);
     }
 
@@ -394,6 +398,30 @@ class TrainSwitchesTest {
             sendOne(endless, false);
         }
         assertNotEquals(TrainSwitches.Phase.LOST, endless.getPhase());
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the switch looked at, whose
+     * fixation does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheFixationWhenTheMenuOpens() throws Exception {
+        final TrainSwitches game = playing(TrainSwitchesLevel.NORMAL, TrainSwitchesRhythm.ONE_AT_A_TIME,
+            TrainSwitchesEnd.ENDLESS, 9);
+        final String junction = game.getCircuit().getJunctions().keySet().iterator().next();
+        fx(() -> {
+            game.lookAt(game.switchOf(junction));
+            return null;
+        });
+        steps(game, 0.5);
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        assertEquals(0, game.getProgress(), 1e-9);
+        steps(game, 1.2);
+        assertEquals(0, game.wayOf(junction), "the switch is not changed without being looked at again");
     }
 
     @Test
