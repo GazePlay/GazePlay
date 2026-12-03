@@ -429,7 +429,8 @@ public class SpaceGame implements GameLifeCycle {
             final FadeTransition fade = new FadeTransition(Duration.millis(600), alien.view);
             fade.setToValue(0);
             fade.setOnFinished(event -> actors.getChildren().remove(alien.view));
-            fade.play();
+            // Paused with the menu Esc (D8), as the other animations of the game
+            gameContext.getPause().play(fade);
         }
         for (final Shot shot : new ArrayList<>(shots)) {
             if (!shot.fromShip) {
@@ -454,7 +455,7 @@ public class SpaceGame implements GameLifeCycle {
         final FadeTransition blink = new FadeTransition(Duration.millis(120), boss.view);
         blink.setFromValue(0.5);
         blink.setToValue(1);
-        blink.play();
+        gameContext.getPause().play(blink);
         if (boss.life <= 0) {
             actors.getChildren().remove(boss.node);
             flash(boss.x, boss.y, boss.height);
@@ -481,8 +482,8 @@ public class SpaceGame implements GameLifeCycle {
         final FadeTransition fade = new FadeTransition(Duration.millis(400), view);
         fade.setToValue(0);
         fade.setOnFinished(event -> actors.getChildren().remove(view));
-        pop.play();
-        fade.play();
+        gameContext.getPause().play(pop);
+        gameContext.getPause().play(fade);
     }
 
     /**
@@ -561,7 +562,8 @@ public class SpaceGame implements GameLifeCycle {
         hud.getChildren().add(card);
         lostPause = new PauseTransition(Duration.seconds(2));
         lostPause.setOnFinished(event -> gameContext.showRoundStats(stats, this));
-        lostPause.play();
+        // Waits while the menu Esc is open (D8)
+        gameContext.getPause().play(lostPause);
     }
 
     /**

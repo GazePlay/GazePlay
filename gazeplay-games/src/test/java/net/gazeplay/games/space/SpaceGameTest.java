@@ -53,6 +53,9 @@ class SpaceGameTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     /**
      * The games launched by a test, closed after it: else "Lost!" shows the statistics after the end of the test, on
      * the mocks of the next class (see "Mémoire des tests" in docs/suivi/REVUE_DES_JEUX.md).
@@ -64,6 +67,7 @@ class SpaceGameTest {
         fx(() -> {
             games.forEach(SpaceGame::dispose);
             games.clear();
+            pause.dispose();
             return null;
         });
     }
@@ -77,6 +81,7 @@ class SpaceGameTest {
         when(gameContext.getTranslator()).thenReturn(translator);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -98,6 +103,37 @@ class SpaceGameTest {
         for (double t = 0; t < seconds; t += 0.02) {
             game.step(0.02);
         }
+    }
+
+    /**
+     * Menu Esc open (D8, 3/12/2026): the game lost waits for the menu to close before its statistics.
+     */
+    @Test
+    void shouldWaitForTheMenuToCloseBeforeTheStatisticsOfAGameLost() throws Exception {
+        final SpaceGame game = launched(SpaceLevel.EASY, SpaceEnd.ENDLESS);
+        fx(() -> {
+            for (int i = 0; i < 3; i++) {
+                game.getShots().clear();
+                game.getAliens().clear();
+                steps(game, SpaceGame.INVINCIBLE + 0.1);
+                if (i == 2) {
+                    pause.setPaused(true);
+                }
+                game.hurt();
+            }
+            assertEquals(SpaceGame.Phase.OVER, game.getPhase());
+            return null;
+        });
+        WaitForAsyncUtils.sleep(2500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext, never()).showRoundStats(any(), any());
+        fx(() -> {
+            pause.setPaused(false);
+            return null;
+        });
+        WaitForAsyncUtils.sleep(2500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext).showRoundStats(any(), any());
     }
 
     @Test
