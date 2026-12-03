@@ -58,6 +58,9 @@ class BibouleJumpTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -66,6 +69,7 @@ class BibouleJumpTest {
         when(gameContext.getTranslator()).thenReturn(translator);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
         screen(1920, 1080);
     }
 
@@ -318,6 +322,35 @@ class BibouleJumpTest {
             game.getClouds().clear();
             steps(game, 5);
             assertTrue(game.getLives() < BibouleJump.LIVES);
+            return null;
+        });
+    }
+
+    /**
+     * Menu Esc open (D8, 3/12/2026): the game lost waits for the menu to close before its statistics.
+     */
+    @Test
+    void shouldWaitForTheMenuToCloseBeforeTheStatisticsOfAGameLost() throws Exception {
+        final BibouleJump game = launched(BibouleJumpLevel.EASY, BibouleJumpEnd.ENDLESS, 1);
+        fx(() -> {
+            game.fall();
+            game.fall();
+            pause.setPaused(true);
+            game.fall();
+            return null;
+        });
+        WaitForAsyncUtils.sleep(3000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext, never()).showRoundStats(any(), any());
+        fx(() -> {
+            pause.setPaused(false);
+            return null;
+        });
+        WaitForAsyncUtils.sleep(3000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext).showRoundStats(any(), any());
+        fx(() -> {
+            game.dispose();
             return null;
         });
     }
