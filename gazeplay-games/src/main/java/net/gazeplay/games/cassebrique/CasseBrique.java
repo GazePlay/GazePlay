@@ -542,7 +542,8 @@ public class CasseBrique implements GameLifeCycle {
         hud.getChildren().add(card);
         lostPause = new PauseTransition(Duration.seconds(2));
         lostPause.setOnFinished(event -> gameContext.showRoundStats(stats, this));
-        lostPause.play();
+        // Waits while the menu Esc is open (D8)
+        gameContext.getPause().play(lostPause);
     }
 
     /**
@@ -661,8 +662,9 @@ public class CasseBrique implements GameLifeCycle {
             final FadeTransition fade = new FadeTransition(Duration.millis(260), node);
             fade.setToValue(0);
             fade.setOnFinished(event -> bricksLayer.getChildren().remove(node));
-            pop.play();
-            fade.play();
+            // Paused with the menu Esc (D8)
+            gameContext.getPause().play(pop);
+            gameContext.getPause().play(fade);
         }
     }
 

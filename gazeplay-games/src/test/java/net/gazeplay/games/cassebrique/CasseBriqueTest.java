@@ -55,6 +55,9 @@ class CasseBriqueTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     /**
      * The games launched by a test, closed after it: else "Lost!" shows the statistics after the end of the test, on
      * the mocks of the next class (see "Mémoire des tests" in docs/suivi/REVUE_DES_JEUX.md).
@@ -66,6 +69,7 @@ class CasseBriqueTest {
         fx(() -> {
             games.forEach(CasseBrique::dispose);
             games.clear();
+            pause.dispose();
             return null;
         });
     }
@@ -79,6 +83,7 @@ class CasseBriqueTest {
         when(gameContext.getTranslator()).thenReturn(translator);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -121,6 +126,31 @@ class CasseBriqueTest {
         assertEquals(0, game.getLives());
         assertEquals(CasseBrique.Phase.OVER, game.getPhase());
         verify(gameContext, never()).playWinTransition(anyLong(), any());
+    }
+
+    /**
+     * Menu Esc open (D8, 3/12/2026): the game lost waits for the menu to close before its statistics.
+     */
+    @Test
+    void shouldWaitForTheMenuToCloseBeforeTheStatisticsOfAGameLost() throws Exception {
+        final CasseBrique game = launched(CasseBriqueMap.SMILEY, CasseBriqueLevel.EASY);
+        fx(() -> {
+            pause.setPaused(true);
+            game.fall();
+            game.fall();
+            game.fall();
+            return null;
+        });
+        WaitForAsyncUtils.sleep(2500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext, never()).showRoundStats(any(), any());
+        fx(() -> {
+            pause.setPaused(false);
+            return null;
+        });
+        WaitForAsyncUtils.sleep(2500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext).showRoundStats(any(), any());
     }
 
     /**
