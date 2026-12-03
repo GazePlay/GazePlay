@@ -64,6 +64,9 @@ class RushHourTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -74,6 +77,7 @@ class RushHourTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         screen(1920, 1080);
     }
 
@@ -254,6 +258,26 @@ class RushHourTest {
         assertEquals(RushHour.Phase.PLAY, game.getPhase());
         verify(stats).notifyNewRoundReady();
         verify(stats).incrementNumberOfGoalsToReach();
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the car, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheCarWhenTheMenuOpens() throws Exception {
+        final RushHour game = playing(RushHourLevel.NORMAL, RushHourEnd.ENDLESS, 5);
+        final Parking.Vehicle red = game.getParking().red();
+        fx(() -> {
+            game.lookAt(game.carOf(red));
+            steps(game, 0.5);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertEquals(0, game.getProgress(), 1e-9);
+            steps(game, 0.6);
+            return null;
+        });
+        assertNull(game.getSelected(), "not chosen without being looked at again");
     }
 
     @Test
