@@ -55,6 +55,9 @@ class MagicCardsTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -65,6 +68,7 @@ class MagicCardsTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -211,6 +215,27 @@ class MagicCardsTest {
                 return null;
             });
         }
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the card, which is not turned
+     * over when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheCardWhenTheMenuOpens() throws Exception {
+        final MagicCards game = launched(MagicCardsMode.MAGIC, MagicCardsCount.FOUR, MagicCardsEnd.ENDLESS);
+        fx(() -> {
+            untilPlay(game);
+            final MagicCards.Card card = wrongCard(game);
+            game.lookAt(card);
+            steps(game, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertNull(game.getLooked());
+            steps(game, 0.5);
+            assertFalse(card.isTurned());
+            return null;
+        });
     }
 
     @Test
