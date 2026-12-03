@@ -61,6 +61,9 @@ class FlowerOfNumbersGameTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -73,6 +76,7 @@ class FlowerOfNumbersGameTest {
             .thenReturn(new SimpleDoubleProperty(100));
         when(configuration.getFixationLength()).thenReturn(100);
         when(configuration.getLanguage()).thenReturn("fra");
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private FlowerOfNumbersGame launched(final int maxNumber, final FlowerMode mode, final double seed)
@@ -179,6 +183,24 @@ class FlowerOfNumbersGameTest {
     /**
      * A value put in its petal cannot be put again (dimmed in its card) until it is taken back.
      */
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the card, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheCardWhenTheMenuOpens() throws Exception {
+        final FlowerOfNumbersGame game = launched(20, FlowerMode.ALL_PETALS, 7);
+        WaitForAsyncUtils.asyncFx(() -> {
+            choice(game, Petal.DICE, 1).fireEvent(new net.gazeplay.commons.gaze.devicemanager.GazeEvent(
+                net.gazeplay.commons.gaze.devicemanager.GazeEvent.GAZE_ENTERED, 0, 0, 0));
+            pause.setPaused(true);
+            pause.setPaused(false);
+        }).get();
+        WaitForAsyncUtils.sleep(300, TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(0, game.getFlower().getSum(Petal.DICE), "not chosen without being looked at again");
+    }
+
     @Test
     void shouldPutEachValueOnceThenTakeItBack() throws Exception {
         final FlowerOfNumbersGame game = launched(20, FlowerMode.ALL_PETALS, 7);

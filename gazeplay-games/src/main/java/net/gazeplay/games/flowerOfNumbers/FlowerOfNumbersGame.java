@@ -565,7 +565,8 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
             landed(petal, value);
         });
         flights.add(flight);
-        flight.play();
+        // Paused with the menu Esc (D8), as the other animations of the game
+        gameContext.getPause().play(flight);
     }
 
     /**
@@ -651,7 +652,7 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
         board.getChildren().add(card);
         lostPause = new javafx.animation.PauseTransition(Duration.seconds(LOST_SHOWN));
         lostPause.setOnFinished(event -> gameContext.showRoundStats(stats, this));
-        lostPause.play();
+        gameContext.getPause().play(lostPause);
     }
 
     /**
@@ -773,14 +774,14 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
     /**
      * Shakes a node from side to side (a wrong choice).
      */
-    private static void shake(final Node node) {
+    private void shake(final Node node) {
         final TranslateTransition shake = new TranslateTransition(Duration.millis(60), node);
         shake.setFromX(0);
         shake.setByX(8);
         shake.setAutoReverse(true);
         shake.setCycleCount(6);
         shake.setOnFinished(event -> node.setTranslateX(0));
-        shake.play();
+        gameContext.getPause().play(shake);
     }
 
     /**

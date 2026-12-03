@@ -56,6 +56,17 @@ class ValueTarget extends Group {
 
     private boolean armed = true;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the card (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the card lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            stopFixation();
+            armed = true;
+        }
+    };
+
     @Getter
     private boolean enabled = true;
 
@@ -101,6 +112,7 @@ class ValueTarget extends Group {
         getChildren().addAll(background, content, ring);
 
         gameContext.getGazeDeviceManager().addEventFilter(background);
+        gameContext.getPause().pausedProperty().addListener(new javafx.beans.value.WeakChangeListener<>(menuListener));
         addEventFilter(MouseEvent.ANY, this::handle);
         addEventFilter(GazeEvent.ANY, this::handle);
     }
@@ -134,7 +146,7 @@ class ValueTarget extends Group {
                 action.run();
             }
         });
-        fixation.playFromStart();
+        gameContext.getPause().playFromStart(fixation);
     }
 
     /**
