@@ -64,6 +64,9 @@ class SpotTheDifferencesTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -73,6 +76,7 @@ class SpotTheDifferencesTest {
         when(gameContext.getTranslator()).thenReturn(translator);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(100);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     /**
@@ -182,6 +186,24 @@ class SpotTheDifferencesTest {
         final List<Circle> circles = game.getDifferences().get(0).getCircles();
         assertEquals(circles.get(0).getCenterY(), circles.get(1).getCenterY());
         assertTrue(circles.get(0).getCenterX() < 683 && circles.get(1).getCenterX() > 683);
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the difference, which is not
+     * found when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheDifferenceWhenTheMenuOpens() throws Exception {
+        final SpotTheDifferences game = launched(SpotTheDifferencesVariant.EASY, 3);
+        final Difference first = game.getDifferences().get(0);
+        WaitForAsyncUtils.asyncFx(() -> {
+            first.getCircles().get(1).fireEvent(mouse(MouseEvent.MOUSE_ENTERED));
+            pause.setPaused(true);
+            pause.setPaused(false);
+        }).get();
+        WaitForAsyncUtils.sleep(400, TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertFalse(first.isFound(), "not found without being looked at again");
     }
 
     /**

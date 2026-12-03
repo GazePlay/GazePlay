@@ -57,6 +57,17 @@ public class Difference {
 
     private FadeTransition hint;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the difference (D8, maintainer's decision of 3/12/2026): its
+     * fixation stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the
+     * difference lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            stopFixation();
+        }
+    };
+
     @Getter
     private boolean found;
 
@@ -94,6 +105,7 @@ public class Difference {
             circle.addEventFilter(MouseEvent.ANY, handler);
             circle.addEventFilter(GazeEvent.ANY, handler);
         }
+        gameContext.getPause().pausedProperty().addListener(new javafx.beans.value.WeakChangeListener<>(menuListener));
     }
 
     /**
@@ -108,14 +120,15 @@ public class Difference {
             final Duration length = Duration.millis(gameContext.getConfiguration().getFixationLength());
             fixation = new PauseTransition(length);
             fixation.setOnFinished(event -> found());
-            fixation.play();
+            // Paused with the menu Esc (D8), as the other animations of the game
+            gameContext.getPause().play(fixation);
             if (ring != null && e.getSource() instanceof Circle circle) {
                 ring.setCenterX(circle.getCenterX());
                 ring.setCenterY(circle.getCenterY());
                 ring.setLength(0);
                 ring.setVisible(true);
                 ringFilling = new Timeline(new KeyFrame(length, new KeyValue(ring.lengthProperty(), -360)));
-                ringFilling.play();
+                gameContext.getPause().play(ringFilling);
             }
         } else if (e.getEventType() == MouseEvent.MOUSE_EXITED || e.getEventType() == GazeEvent.GAZE_EXITED) {
             stopFixation();
@@ -161,7 +174,7 @@ public class Difference {
             scale.setFromY(1.4);
             scale.setToX(1);
             scale.setToY(1);
-            new ParallelTransition(fade, scale).play();
+            gameContext.getPause().play(new ParallelTransition(fade, scale));
         }
         onFound.run();
     }
@@ -188,7 +201,7 @@ public class Difference {
         });
         hint.setNode(circles.get(0));
         hint.setOnFinished(event -> stopHint());
-        hint.play();
+        gameContext.getPause().play(hint);
     }
 
     /**

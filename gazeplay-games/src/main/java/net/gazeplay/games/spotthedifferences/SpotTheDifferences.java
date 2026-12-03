@@ -179,7 +179,7 @@ public class SpotTheDifferences implements GameLifeCycle {
         layer.getChildren().add(nextButton);
 
         updateScorePill();
-        hintTimer.playFromStart();
+        gameContext.getPause().playFromStart(hintTimer);
 
         stats.incrementNumberOfGoalsToReach(differences.size());
         stats.notifyNewRoundReady();
@@ -234,7 +234,7 @@ public class SpotTheDifferences implements GameLifeCycle {
                 launch();
             });
         } else {
-            hintTimer.playFromStart();
+            gameContext.getPause().playFromStart(hintTimer);
         }
     }
 
@@ -245,7 +245,7 @@ public class SpotTheDifferences implements GameLifeCycle {
         final List<Difference> left = differences.stream().filter(difference -> !difference.isFound()).toList();
         if (!left.isEmpty()) {
             left.get(random.nextInt(left.size())).showHint();
-            hintTimer.playFromStart();
+            gameContext.getPause().playFromStart(hintTimer);
         }
     }
 
