@@ -9,8 +9,8 @@ import java.util.Set;
 
 /**
  * Gives the variants of "FrogsRace" (26/11/2026): the speed of the other frogs (buttons, see {@link RaceVariant}), and
- * at the bottom how a bug is caught (see {@link RaceCatch}). One group only: the window of the variants shows no switch
- * for it.
+ * at the bottom how a bug is caught (see {@link RaceCatch}), then the end (see {@link RaceEnd}, 3/12/2026). One group
+ * only: the window of the variants shows no switch for it.
  */
 public class FrogsRaceGameVariantGenerator implements IGameVariantGenerator {
 
@@ -20,8 +20,10 @@ public class FrogsRaceGameVariantGenerator implements IGameVariantGenerator {
     public Set<IGameVariant> getVariants() {
         final Set<IGameVariant> variants = new LinkedHashSet<>();
         for (final RaceCatch way : RaceCatch.values()) {
-            for (final RaceVariant speed : RaceVariant.values()) {
-                variants.add(new GroupedGameVariant(GROUP, way.getKey(), speed.getLabel(), null));
+            for (final RaceEnd end : RaceEnd.values()) {
+                for (final RaceVariant speed : RaceVariant.values()) {
+                    variants.add(new GroupedGameVariant(GROUP, way.getKey(), speed.getLabel(), null, end.getKey()));
+                }
             }
         }
         return variants;

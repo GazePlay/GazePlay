@@ -198,6 +198,40 @@ class RaceTest {
     }
 
     /**
+     * After the last race of the variant (3/12/2026), the statistics come in place of a new race; before it, a new race
+     * starts.
+     */
+    @Test
+    void shouldShowTheStatisticsAfterTheLastRace() throws Exception {
+        final Race twoMore = WaitForAsyncUtils.asyncFx(() -> {
+            final Race race = new Race(gameContext, stats, RaceVariant.HARD, 1234).withEnd(RaceEnd.RACES_3);
+            launchedGames.add(race).launch();
+            for (int i = 0; i < Race.HOPS_TO_FINISH; i++) {
+                race.hop(race.getRacers().get(1));
+            }
+            return race;
+        }).get();
+        WaitForAsyncUtils.sleep(4500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(1, twoMore.getRacesRun());
+        assertFalse(twoMore.isRaceOver(), "a new race");
+        verify(gameContext, never()).showRoundStats(any(), any());
+        WaitForAsyncUtils.asyncFx(twoMore::dispose).get();
+
+        final Race last = WaitForAsyncUtils.asyncFx(() -> {
+            final Race race = new Race(gameContext, stats, RaceVariant.HARD, 1234).withEnd(RaceEnd.RACES_1);
+            launchedGames.add(race).launch();
+            for (int i = 0; i < Race.HOPS_TO_FINISH; i++) {
+                race.hop(race.getRacers().get(1));
+            }
+            return race;
+        }).get();
+        WaitForAsyncUtils.sleep(4500, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext).showRoundStats(stats, last);
+    }
+
+    /**
      * The other frogs are slower in the easy variant; a game saved before the variants is played in the easy one.
      */
     @Test
@@ -248,10 +282,14 @@ class RaceTest {
         assertEquals(1, race.getPlayer().hops);
 
         assertFalse(launchedRace(RaceVariant.EASY).menuSettings().contains(net.gazeplay.MenuSetting.MOVING_FIXATION));
-        // The variants: the 3 speeds, caught at once (first) or after a fixation
+        // The variants: the 3 speeds, caught at once (first) or after a fixation, and the 4 ends (3/12/2026), 1 race
+        // first
         final java.util.List<net.gazeplay.commons.gamevariants.IGameVariant> variants =
             new java.util.ArrayList<>(new FrogsRaceGameVariantGenerator().getVariants());
-        assertEquals(6, variants.size());
+        assertEquals(24, variants.size());
+        assertEquals(RaceEnd.RACES_1, FrogsRaceGameLauncher.endOf(variants.getFirst()));
+        assertEquals(RaceEnd.ENDLESS, FrogsRaceGameLauncher.endOf(variants.getLast()));
+        assertEquals(RaceEnd.ENDLESS, FrogsRaceGameLauncher.endOf(new EnumGameVariant<>(RaceVariant.HARD)));
         assertEquals(RaceCatch.AT_ONCE, FrogsRaceGameLauncher.catchOf(variants.getFirst()));
         assertEquals(RaceVariant.EASY, FrogsRaceGameLauncher.variantOf(variants.getFirst()));
         assertEquals(RaceCatch.FIXATION, FrogsRaceGameLauncher.catchOf(variants.getLast()));

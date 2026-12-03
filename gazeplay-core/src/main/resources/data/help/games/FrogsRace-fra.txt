@@ -9,7 +9,7 @@ Une course de grenouilles sur la mare : attrape des insectes pour faire avancer
 # Comment gagner
 - Il faut 20 insectes pour arriver à la ligne d'arrivée à damier.
 - La première grenouille arrivée gagne. Le classement s'affiche, avec « Bravo » si tu as gagné, puis une nouvelle course commence.
-- Les courses s'enchaînent : quitte par le menu (touche Échap).
+- Selon la variante, la partie s'arrête après 1, 3 ou 5 courses : après le classement de la dernière (et « Bravo » si tu l'as gagnée), les statistiques. Sans fin, les courses s'enchaînent : quitte par le menu (touche Échap).
 
 # Les variantes
 Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
@@ -17,3 +17,4 @@ Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
 - Moyen : elles mettent entre 35 et 45 secondes pour arriver ; il ne faut pas trop traîner.
 - Difficile : elles mettent entre 20 et 26 secondes pour arriver ; il faut attraper les insectes sans attendre.
 - En bas, comment attraper les insectes : dès qu'on les regarde, ou après une fixation (plus difficile).
+- En bas aussi, la fin : 1 course, 3 courses, 5 courses ou sans fin.

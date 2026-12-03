@@ -43,7 +43,8 @@ import java.util.List;
  * Game "FrogsRace" (reviewed on 30/10/2026, docs/suivi/REVUE_DES_JEUX.md): bugs (the flying Biboules) fly in the sky; each bug the
  * gaze (or the mouse) enters is caught by the frog of the bank, which shoots its tongue at it, and the frog of the
  * player hops forward on its lane (the first one, marked "You"). The three other frogs hop on their own, at the speed
- * of the variant; when a frog reaches the finish, the ranking is shown, then a new race starts.
+ * of the variant; when a frog reaches the finish, the ranking is shown, then a new race starts, or, after the last race
+ * of the variant (1, 3 or 5, or never, 3/12/2026), the statistics ("Bravo" first when the player won it).
  * <p>
  * Statistics: a goal to reach for each bug that appears, a goal reached for each bug caught.
  */
@@ -100,6 +101,13 @@ public class Race extends Parent implements GameLifeCycle {
      */
     @Getter
     private RaceCatch catchWay = RaceCatch.AT_ONCE;
+
+    /**
+     * When the game ends (3/12/2026), and the races run so far, over the new races.
+     */
+    private RaceEnd end = RaceEnd.ENDLESS;
+    @Getter
+    private int racesRun;
     private final ReplayablePseudoRandom random;
 
     private final Image catcherImage = new Image(IMAGES + "frog-catcher.png");
@@ -184,6 +192,15 @@ public class Race extends Parent implements GameLifeCycle {
      */
     public Race withCatch(final RaceCatch catchWay) {
         this.catchWay = catchWay == null ? RaceCatch.AT_ONCE : catchWay;
+        return this;
+    }
+
+    /**
+     * @param raceEnd when the game ends, before the launch
+     * @return this game
+     */
+    public Race withEnd(final RaceEnd raceEnd) {
+        this.end = raceEnd == null ? RaceEnd.ENDLESS : raceEnd;
         return this;
     }
 
@@ -715,10 +732,13 @@ public class Race extends Parent implements GameLifeCycle {
 
     /**
      * Shows the ranking (the winner first, then the others by their progress), then starts a new race; "Bravo" when the
-     * player wins.
+     * player wins. After the last race of the variant, the statistics come in place of a new race.
      */
     private void endRace(final Racer winner) {
         raceOver = true;
+        racesRun++;
+        final boolean last = end.getRaces() > 0 && racesRun >= end.getRaces();
+        final Runnable next = last ? () -> gameContext.showRoundStats(stats, this) : this::restart;
         final List<Racer> ranking = new ArrayList<>(racers);
         ranking.sort(Comparator.comparingInt((Racer racer) -> racer == winner ? 1 : 0)
             .thenComparingInt(racer -> racer.hops).reversed());
@@ -737,9 +757,9 @@ public class Race extends Parent implements GameLifeCycle {
         show.setOnFinished(e -> {
             if (winner.player) {
                 getChildren().remove(card);
-                gameContext.playWinTransition(200, event -> restart());
+                gameContext.playWinTransition(200, event -> next.run());
             } else {
-                restart();
+                next.run();
             }
         });
         play(show);

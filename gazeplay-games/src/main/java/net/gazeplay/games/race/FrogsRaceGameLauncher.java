@@ -33,12 +33,14 @@ public class FrogsRaceGameLauncher implements IGameLauncher<Stats, IGameVariant>
 
     @Override
     public GameLifeCycle createNewGame(IGameContext gameContext, IGameVariant gameVariant, Stats stats) {
-        return new Race(gameContext, stats, variantOf(gameVariant)).withCatch(catchOf(gameVariant));
+        return new Race(gameContext, stats, variantOf(gameVariant)).withCatch(catchOf(gameVariant))
+            .withEnd(endOf(gameVariant));
     }
 
     @Override
     public GameLifeCycle replayGame(IGameContext gameContext, IGameVariant gameVariant, Stats stats, double gameSeed) {
-        return new Race(gameContext, stats, variantOf(gameVariant), gameSeed).withCatch(catchOf(gameVariant));
+        return new Race(gameContext, stats, variantOf(gameVariant), gameSeed).withCatch(catchOf(gameVariant))
+            .withEnd(endOf(gameVariant));
     }
 
     /**
@@ -52,6 +54,14 @@ public class FrogsRaceGameLauncher implements IGameLauncher<Stats, IGameVariant>
             return speed;
         }
         return RaceVariant.EASY;
+    }
+
+    /**
+     * @return the end chosen at the bottom, without end for a variant of before 3/12/2026
+     */
+    static RaceEnd endOf(final IGameVariant gameVariant) {
+        return gameVariant instanceof GroupedGameVariant grouped && !grouped.getExtras().isEmpty()
+            ? RaceEnd.of(grouped.getExtras().get(0)) : RaceEnd.ENDLESS;
     }
 
     /**
