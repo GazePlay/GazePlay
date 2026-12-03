@@ -57,6 +57,9 @@ class MagicPotionsTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -68,6 +71,7 @@ class MagicPotionsTest {
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
         when(configuration.isBackgroundEnabled()).thenReturn(true);
+        when(gameContext.getPause()).thenReturn(pause);
         when(gameContext.getGamePanelDimensionProvider().getDimension2D()).thenReturn(new Dimension2D(1920, 1080));
     }
 
@@ -142,6 +146,28 @@ class MagicPotionsTest {
             assertEquals(size.getIngredients(), game.recipeShown());
             assertEquals(0, game.ticked());
         }
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the ingredient, whose fixation
+     * does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheIngredientWhenTheMenuOpens() throws Exception {
+        final MagicPotions game = playing(RecipeSize.TWO, PotionsEnd.ENDLESS, 3);
+        final Ingredient first = game.getRecipe().getFirst();
+        fx(() -> {
+            game.lookAt(first);
+            return null;
+        });
+        steps(game, 0.6);
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        steps(game, 0.6);
+        assertEquals(MagicPotions.Phase.PLAY, game.getPhase(), "not poured without being looked at again");
     }
 
     @Test
