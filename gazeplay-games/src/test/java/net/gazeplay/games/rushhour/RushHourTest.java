@@ -177,25 +177,24 @@ class RushHourTest {
     }
 
     @Test
-    void shouldGiveThirtyParkingsOfEachLevelAllDifferentWithTheirFewestMovesInTheRange() {
+    void shouldGiveAtLeastTenParkingsOfEachLevelAllDifferentWithTheirFewestMoves() {
         final Map<String, List<String[]>> parkings = RushHour.parkings();
         final Set<String> seen = new HashSet<>();
-        // Very easy since 26/11/2026 (point 63): a single vehicle in the way, 2 moves
-        final int[][] ranges = {{2, 2}, {3, 8}, {9, 16}, {17, 30}};
+        // Since 3/12/2026 (D12): 2, 3, 4 or 5 moves, at least 10 parkings of each, none of more than 5 moves
+        assertEquals(Set.of("2", "3", "4", "5"), parkings.keySet());
         for (final RushHourLevel level : RushHourLevel.values()) {
-            final List<String[]> list = parkings.get(level.getFileName());
-            assertEquals(30, list.size(), level.name());
+            final List<String[]> list = parkings.get(String.valueOf(level.getMoves()));
+            assertTrue(list.size() >= 10, level.name());
             for (final String[] parking : list) {
                 final int moves = Integer.parseInt(parking[0]);
-                assertTrue(moves >= ranges[level.ordinal()][0] && moves <= ranges[level.ordinal()][1],
-                    level + " " + parking[1]);
+                assertEquals(level.getMoves(), moves, parking[1]);
                 assertTrue(seen.add(parking[1]), parking[1]);
                 // Every vehicle inside, none over another, the red car not at the exit already
                 final Parking read = new Parking(parking[1], moves);
                 assertEquals(parking[1], read.boxes());
                 assertFalse(read.isSolved());
-                if (level == RushHourLevel.VERY_EASY) {
-                    // 3 to 6 vehicles besides the red car
+                if (level == RushHourLevel.MOVES_2) {
+                    // 3 to 6 vehicles besides the red car (the former very easy level, point 63)
                     final long vehicles = parking[1].chars().filter(c -> c != '.').distinct().count() - 1;
                     assertTrue(vehicles >= 3 && vehicles <= 6, parking[1]);
                 }
@@ -241,7 +240,7 @@ class RushHourTest {
     @Test
     void shouldWaitForTheDelayOfTheSettings() throws Exception {
         when(configuration.getGameStartDelay()).thenReturn(2000);
-        final RushHour game = launched(RushHourLevel.EASY, RushHourEnd.ENDLESS, 3);
+        final RushHour game = launched(RushHourLevel.MOVES_3, RushHourEnd.ENDLESS, 3);
         final Parking.Vehicle red = game.getParking().red();
         fx(() -> {
             game.lookAt(game.carOf(red));
@@ -266,7 +265,7 @@ class RushHourTest {
      */
     @Test
     void shouldLeaveTheCarWhenTheMenuOpens() throws Exception {
-        final RushHour game = playing(RushHourLevel.NORMAL, RushHourEnd.ENDLESS, 5);
+        final RushHour game = playing(RushHourLevel.MOVES_4, RushHourEnd.ENDLESS, 5);
         final Parking.Vehicle red = game.getParking().red();
         fx(() -> {
             game.lookAt(game.carOf(red));
@@ -282,7 +281,7 @@ class RushHourTest {
 
     @Test
     void shouldChooseAVehicleAfterAFixationOfTheLengthOfTheSettingsReadAtEachStep() throws Exception {
-        final RushHour game = playing(RushHourLevel.NORMAL, RushHourEnd.ENDLESS, 5);
+        final RushHour game = playing(RushHourLevel.MOVES_4, RushHourEnd.ENDLESS, 5);
         final Parking.Vehicle red = game.getParking().red();
         fx(() -> {
             game.lookAt(game.carOf(red));
@@ -306,7 +305,7 @@ class RushHourTest {
 
     @Test
     void shouldLightTheFreeBoxesOfTheChosenVehicleAndSlideItToTheOneFixated() throws Exception {
-        final RushHour game = playing(RushHourLevel.HARD, RushHourEnd.ENDLESS, 7);
+        final RushHour game = playing(RushHourLevel.MOVES_5, RushHourEnd.ENDLESS, 7);
         Parking.Vehicle movable = null;
         for (final Parking.Vehicle vehicle : game.getParking().getVehicles()) {
             if (!game.getParking().reachable(vehicle).isEmpty()) {
@@ -343,7 +342,7 @@ class RushHourTest {
 
     @Test
     void shouldNotKeepAFixationLookedAway() throws Exception {
-        final RushHour game = playing(RushHourLevel.EASY, RushHourEnd.ENDLESS, 9);
+        final RushHour game = playing(RushHourLevel.MOVES_3, RushHourEnd.ENDLESS, 9);
         final Object red = game.carOf(game.getParking().red());
         fx(() -> {
             game.lookAt(red);
@@ -359,7 +358,7 @@ class RushHourTest {
 
     @Test
     void shouldPutTheParkingBackAsItWasWithTheRestartButton() throws Exception {
-        final RushHour game = playing(RushHourLevel.NORMAL, RushHourEnd.ENDLESS, 11);
+        final RushHour game = playing(RushHourLevel.MOVES_4, RushHourEnd.ENDLESS, 11);
         final String start = game.getParking().boxes();
         final int[] first = solution(start).get(0);
         fx(() -> {
@@ -397,7 +396,7 @@ class RushHourTest {
 
     @Test
     void shouldLetTheRedCarOutCountTheParkingThenGiveANewOne() throws Exception {
-        final RushHour game = playing(RushHourLevel.EASY, RushHourEnd.ENDLESS, 13);
+        final RushHour game = playing(RushHourLevel.MOVES_3, RushHourEnd.ENDLESS, 13);
         final String first = game.getParking().boxes();
         solve(game);
         assertEquals(RushHour.Phase.LEAVE, game.getPhase());
@@ -415,7 +414,7 @@ class RushHourTest {
 
     @Test
     void shouldEndWithBravoAfterTheLastParking() throws Exception {
-        final RushHour game = playing(RushHourLevel.EASY, RushHourEnd.SOLVED_1, 15);
+        final RushHour game = playing(RushHourLevel.MOVES_3, RushHourEnd.SOLVED_1, 15);
         solve(game);
         fx(() -> {
             steps(game, RushHour.LEAVE + RushHour.JOY + 0.1);
@@ -427,7 +426,7 @@ class RushHourTest {
 
     @Test
     void shouldGoOnWithoutEnd() throws Exception {
-        final RushHour game = playing(RushHourLevel.EASY, RushHourEnd.ENDLESS, 17);
+        final RushHour game = playing(RushHourLevel.MOVES_3, RushHourEnd.ENDLESS, 17);
         for (int round = 0; round < 3; round++) {
             solve(game);
             fx(() -> {
@@ -443,7 +442,7 @@ class RushHourTest {
     void shouldPutTheParkingInTheMiddleAndItsButtonAtItsLeftInsideTheScreen() throws Exception {
         for (final double[] screen : new double[][]{{1920, 1080}, {1366, 768}, {1024, 768}, {800, 1000}}) {
             screen(screen[0], screen[1]);
-            final RushHour game = launched(RushHourLevel.NORMAL, RushHourEnd.ENDLESS, 1);
+            final RushHour game = launched(RushHourLevel.MOVES_4, RushHourEnd.ENDLESS, 1);
             final double[] layout = game.layout();
             final String name = screen[0] + " x " + screen[1];
             assertEquals(layout[0], screen[0] - layout[2], 1, name);
@@ -465,7 +464,7 @@ class RushHourTest {
      */
     @Test
     void shouldMarkTheRedCarAndTheBoxesToReach() throws Exception {
-        final RushHour game = launched(RushHourLevel.EASY, RushHourEnd.ENDLESS, 4);
+        final RushHour game = launched(RushHourLevel.MOVES_3, RushHourEnd.ENDLESS, 4);
         for (final Parking.Vehicle vehicle : game.getParking().getVehicles()) {
             assertEquals(vehicle.name == Parking.RED, game.hasStar(game.carOf(vehicle)), String.valueOf(vehicle.name));
         }
@@ -481,13 +480,13 @@ class RushHourTest {
 
     @Test
     void shouldReplayWithTheSameParking() throws Exception {
-        final String boxes = playing(RushHourLevel.HARD, RushHourEnd.ENDLESS, 21).getParking().boxes();
-        assertEquals(boxes, playing(RushHourLevel.HARD, RushHourEnd.ENDLESS, 21).getParking().boxes());
+        final String boxes = playing(RushHourLevel.MOVES_5, RushHourEnd.ENDLESS, 21).getParking().boxes();
+        assertEquals(boxes, playing(RushHourLevel.MOVES_5, RushHourEnd.ENDLESS, 21).getParking().boxes());
     }
 
     @Test
     void shouldStopAfterDispose() throws Exception {
-        final RushHour game = playing(RushHourLevel.NORMAL, RushHourEnd.ENDLESS, 2);
+        final RushHour game = playing(RushHourLevel.MOVES_4, RushHourEnd.ENDLESS, 2);
         fx(() -> {
             game.choose(game.getParking().red());
             game.dispose();
@@ -503,22 +502,23 @@ class RushHourTest {
     @Test
     void shouldGiveAllTheVariants() {
         final Set<IGameVariant> variants = new RushHourGameVariant().getVariants();
-        // 4 levels (very easy first since 26/11/2026) x 4 ends
+        // Since 3/12/2026 (D12, D13): 4 ends at the bottom (1 time first, chosen when the window opens) x 4 levels as
+        // buttons (2, 3, 4 or 5 moves)
         assertEquals(16, variants.size());
-        assertEquals(RushHourLevel.VERY_EASY, RushHourGameLauncher.levelOf(variants.iterator().next()));
-        final IGameVariant variant = new GroupedGameVariant(RushHourGameVariant.GROUP, RushHourLevel.HARD.getKey(),
-            RushHourEnd.SOLVED_3.getKey(), null);
+        final GroupedGameVariant first = (GroupedGameVariant) variants.iterator().next();
+        assertEquals(RushHourEnd.SOLVED_1.getKey(), first.getSubGroup());
+        assertEquals(RushHourLevel.MOVES_2, RushHourGameLauncher.levelOf(first));
+        assertEquals(RushHourEnd.SOLVED_1, RushHourGameLauncher.endOf(first));
+        final IGameVariant variant = new GroupedGameVariant(RushHourGameVariant.GROUP, RushHourEnd.SOLVED_3.getKey(),
+            RushHourLevel.MOVES_5.getKey(), null);
         assertTrue(variants.contains(variant));
-        assertEquals(RushHourLevel.HARD, RushHourGameLauncher.levelOf(variant));
+        assertEquals(RushHourLevel.MOVES_5, RushHourGameLauncher.levelOf(variant));
         assertEquals(RushHourEnd.SOLVED_3, RushHourGameLauncher.endOf(variant));
     }
 
     @Test
-    void shouldPlayTheOldVariantsByThirdsWithoutEnd() {
-        assertEquals(RushHourLevel.EASY, RushHourGameLauncher.levelOf(IGameVariant.toGameVariant("IntGameVariant:1")));
-        assertEquals(RushHourLevel.EASY, RushHourGameLauncher.levelOf(IGameVariant.toGameVariant("IntGameVariant:11")));
-        assertEquals(RushHourLevel.NORMAL, RushHourGameLauncher.levelOf(IGameVariant.toGameVariant("IntGameVariant:12")));
-        assertEquals(RushHourLevel.HARD, RushHourGameLauncher.levelOf(IGameVariant.toGameVariant("IntGameVariant:33")));
+    void shouldPlayAnotherVariantWithTwoMovesWithoutEnd() {
+        assertEquals(RushHourLevel.MOVES_2, RushHourGameLauncher.levelOf(IGameVariant.toGameVariant("IntGameVariant:1")));
         assertEquals(RushHourEnd.ENDLESS, RushHourGameLauncher.endOf(IGameVariant.toGameVariant("IntGameVariant:5")));
     }
 }

@@ -42,8 +42,8 @@ import java.util.Map;
  * parking by the opening at the right, but other cars, trucks and buses are in the way. A fixation on a vehicle chooses
  * it; the free boxes of its line light up, and a fixation on one of them slides the vehicle there. A button puts the
  * parking back as it was. When the red car reaches the opening, it drives out, the parking counts, and a new one comes;
- * the game ends after 1, 3 or 5 parkings ("Bravo"), or never. The parkings, of 3 levels, are made by
- * outils/ressources/make_trafficjam_levels.py, which computes the fewest moves of each.
+ * the game ends after 1, 3 or 5 parkings ("Bravo"), or never. The parkings, of 2 to 5 moves at least (the level, since
+ * 3/12/2026), are made by outils/ressources/make_trafficjam_levels.py, which computes the fewest moves of each.
  * <p>
  * One loop, in real seconds: the fixations are counted by the game (length of the settings, read at each step), nothing
  * can be chosen before the delay of the settings, and nothing moves while the menu of the game is open. (Before the
@@ -180,7 +180,7 @@ public class RushHour implements GameLifeCycle {
     }
 
     /**
-     * @return the parkings of the file, by level: their fewest moves and their boxes
+     * @return the parkings of the file, by their fewest moves (the level): their fewest moves and their boxes
      */
     static synchronized Map<String, List<String[]>> parkings() {
         if (parkings == null) {
@@ -196,7 +196,7 @@ public class RushHour implements GameLifeCycle {
                         continue;
                     }
                     final String[] parts = line.trim().split(" ");
-                    read.computeIfAbsent(parts[0], key -> new ArrayList<>()).add(new String[]{parts[1], parts[2]});
+                    read.computeIfAbsent(parts[0], key -> new ArrayList<>()).add(new String[]{parts[0], parts[1]});
                 }
             } catch (final IOException e) {
                 throw new IllegalStateException("Cannot read " + LEVELS, e);
@@ -378,7 +378,7 @@ public class RushHour implements GameLifeCycle {
      * A new parking of the level, another one than the last.
      */
     private void newParking() {
-        final List<String[]> all = parkings().get(level.getFileName());
+        final List<String[]> all = parkings().get(String.valueOf(level.getMoves()));
         int index = random.nextInt(all.size() - (lastParking < 0 ? 0 : 1));
         if (lastParking >= 0 && index >= lastParking) {
             index++;

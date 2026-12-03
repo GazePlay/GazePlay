@@ -15,5 +15,5 @@ Quand la voiture rouge arrive à l'ouverture, elle sort du parking et le parking
 
 # Les variantes
 Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
-- 1 fois, 3 fois, 5 fois ou sans fin : le nombre de parkings à réussir.
-- En bas, le niveau : Très facile, un seul véhicule à déplacer (2 coups), parmi 3 à 6 ; Facile, de 3 à 8 coups au moins pour sortir ; Moyen, de 9 à 16 coups ; Difficile, de 17 à 27 coups. Un coup, c'est un véhicule glissé d'autant de cases qu'on veut.
+- 2 coups, 3 coups, 4 coups ou 5 coups : la difficulté des parkings, c'est-à-dire le nombre de coups qu'il faut au moins pour faire sortir la voiture rouge. Un coup, c'est un véhicule glissé d'autant de cases qu'on veut ; le dernier coup est celui de la voiture rouge. Avec 2 coups, un seul véhicule est sur son chemin. Tu peux faire autant de coups qu'il te faut.
+- En bas, 1 fois, 3 fois, 5 fois ou sans fin : le nombre de parkings à réussir.

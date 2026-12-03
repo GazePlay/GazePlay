@@ -6,7 +6,6 @@ import net.gazeplay.IGameContext;
 import net.gazeplay.IGameLauncher;
 import net.gazeplay.commons.gamevariants.GroupedGameVariant;
 import net.gazeplay.commons.gamevariants.IGameVariant;
-import net.gazeplay.commons.gamevariants.IntGameVariant;
 import net.gazeplay.commons.utils.FixationPoint;
 import net.gazeplay.commons.utils.stats.LifeCycle;
 import net.gazeplay.commons.utils.stats.RoundsDurationReport;
@@ -18,8 +17,7 @@ import java.util.LinkedList;
 
 /**
  * Creates "Embouteillage" (name code RushHour) and its statistics, for a new game or for the replay of a saved one (see
- * {@code IGameLauncher}). With a variant of before the review of 9/11/2026 (a number of level from 1 to 33): the levels
- * 1 to 11 are played easy, 12 to 22 normal, 23 to 33 hard, without end.
+ * {@code IGameLauncher}). Another variant than those of today (before 3/12/2026) is played with 2 moves, without end.
  */
 public class RushHourGameLauncher implements IGameLauncher<Stats, IGameVariant> {
 
@@ -46,24 +44,18 @@ public class RushHourGameLauncher implements IGameLauncher<Stats, IGameVariant> 
     }
 
     /**
-     * @return the level of a variant (an old numbered variant gives the level of its number)
+     * @return the fewest moves of the parkings of a variant (its button), 2 by default
      */
     static RushHourLevel levelOf(final IGameVariant gameVariant) {
-        if (gameVariant instanceof GroupedGameVariant grouped) {
-            return RushHourLevel.of(grouped.getSubGroup());
-        }
-        if (gameVariant instanceof IntGameVariant old) {
-            return old.getNumber() <= 11 ? RushHourLevel.EASY
-                : old.getNumber() <= 22 ? RushHourLevel.NORMAL : RushHourLevel.HARD;
-        }
-        return RushHourLevel.NORMAL;
+        return gameVariant instanceof GroupedGameVariant grouped ? RushHourLevel.of(grouped.getValue())
+            : RushHourLevel.MOVES_2;
     }
 
     /**
-     * @return the end of a variant, without end by default
+     * @return the end of a variant (its switch at the bottom), without end by default
      */
     static RushHourEnd endOf(final IGameVariant gameVariant) {
-        return gameVariant instanceof GroupedGameVariant grouped ? RushHourEnd.of(grouped.getValue())
+        return gameVariant instanceof GroupedGameVariant grouped ? RushHourEnd.of(grouped.getSubGroup())
             : RushHourEnd.ENDLESS;
     }
 }
