@@ -356,7 +356,8 @@ public class ColorToolBox extends Pane {
         children.add(pill);
         messagePause = new PauseTransition(Duration.seconds(MESSAGE));
         messagePause.setOnFinished(event -> removeMessage());
-        messagePause.play();
+        // Paused with the menu Esc (D8): the message stays as long as the menu is open
+        gameContext.getPause().play(messagePause);
     }
 
     /**

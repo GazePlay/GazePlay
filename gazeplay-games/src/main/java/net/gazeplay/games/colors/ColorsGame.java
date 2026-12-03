@@ -180,8 +180,21 @@ public class ColorsGame implements GameLifeCycle {
         });
     }
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the drawing (D8, maintainer's decision of 3/12/2026): the ring of
+     * the fixation stops (it is timed by itself), and starts again from zero once the gaze moves on the drawing.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && fixationRing != null) {
+            fixationRing.stop();
+            filledAtThisPoint = false;
+        }
+    };
+
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         buildScreen();
         showFirstDrawing();
 
@@ -195,6 +208,7 @@ public class ColorsGame implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         root.widthProperty().removeListener(resizeListener);
         root.heightProperty().removeListener(resizeListener);
         if (colorToolBox != null) {

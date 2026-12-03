@@ -62,9 +62,13 @@ class ColorsGameTest {
     @Mock
     ColorsGamesStats stats;
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
+        when(gameContext.getPause()).thenReturn(pause);
         when(gameContext.getRoot()).thenReturn(new Pane());
         when(gameContext.getGamePanelDimensionProvider().getDimension2D()).thenReturn(new Dimension2D(1366, 768));
         when(gameContext.getConfiguration()).thenReturn(configuration);
@@ -74,6 +78,26 @@ class ColorsGameTest {
         when(configuration.getUserName()).thenReturn("");
         when(configuration.isColoringPrintEnabled()).thenReturn(true);
         when(configuration.isColoringSaveEnabled()).thenReturn(true);
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the color, which is not chosen
+     * when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheColorWhenTheMenuOpens() throws Exception {
+        final List<ColorBox> chosen = new ArrayList<>();
+        final ColorBox box = WaitForAsyncUtils.asyncFx(() -> new ColorBox(gameContext, Color.RED, 60, chosen::add))
+            .get();
+        WaitForAsyncUtils.asyncFx(() -> {
+            box.fireEvent(new GazeEvent(GazeEvent.GAZE_ENTERED, 1, 0, 0));
+            pause.setPaused(true);
+            pause.setPaused(false);
+        }).get();
+        WaitForAsyncUtils.sleep(700, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertTrue(chosen.isEmpty(), "not chosen without being looked at again");
+        WaitForAsyncUtils.asyncFx(box::dispose).get();
     }
 
     /**

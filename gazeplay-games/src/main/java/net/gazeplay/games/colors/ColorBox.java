@@ -44,6 +44,16 @@ public class ColorBox extends Group {
     private Timeline fixationTimeline;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the color (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops, and starts again from zero once it is looked at again. Kept by a weak listener, as long as the color lives.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            stopFixation();
+        }
+    };
+
+    /**
      * @param size     diameter of the swatch and its ring
      * @param onChosen what choosing this color does (e.g. making it the color of the coloring)
      */
@@ -78,6 +88,7 @@ public class ColorBox extends Group {
         getChildren().addAll(swatch, selectionRing, progressArc);
 
         gameContext.getGazeDeviceManager().addEventFilter(swatch);
+        gameContext.getPause().pausedProperty().addListener(new javafx.beans.value.WeakChangeListener<>(menuListener));
         addEventFilter(MouseEvent.ANY, this::handle);
         addEventFilter(GazeEvent.ANY, this::handle);
     }
@@ -103,7 +114,8 @@ public class ColorBox extends Group {
                 progressArc.setLength(0);
                 onChosen.accept(this);
             });
-            fixationTimeline.playFromStart();
+            // Paused with the menu Esc (D8)
+            gameContext.getPause().playFromStart(fixationTimeline);
         } else if (e.getEventType() == MouseEvent.MOUSE_EXITED || e.getEventType() == GazeEvent.GAZE_EXITED) {
             stopFixation();
         }
