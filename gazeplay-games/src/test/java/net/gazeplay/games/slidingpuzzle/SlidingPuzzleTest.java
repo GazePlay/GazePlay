@@ -67,6 +67,9 @@ class SlidingPuzzleTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -77,6 +80,7 @@ class SlidingPuzzleTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         screen(1920, 1080);
     }
 
@@ -234,6 +238,27 @@ class SlidingPuzzleTest {
         assertEquals(SlidingPuzzle.Phase.PLAY, game.getPhase());
         verify(stats).notifyNewRoundReady();
         verify(stats).incrementNumberOfGoalsToReach();
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the piece, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveThePieceWhenTheMenuOpens() throws Exception {
+        final SlidingPuzzle game = playing(PuzzleContent.NUMBERS, PuzzleLevel.NORMAL, PuzzleEnd.ENDLESS, 7);
+        final int piece = game.getBoard()[SlidingPuzzle.neighbors(3, game.placeOf(8)).get(0)];
+        final int from = game.placeOf(piece);
+        fx(() -> {
+            game.lookAt(piece);
+            steps(game, 0.5);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertEquals(0, game.getProgress(), 1e-9);
+            steps(game, 0.6);
+            return null;
+        });
+        assertEquals(from, game.placeOf(piece), "not slid without being looked at again");
     }
 
     @Test
