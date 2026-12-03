@@ -186,6 +186,18 @@ public class ScratchCard implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze and the mouse leaving the card (D8, maintainer's decision of 3/12/2026):
+     * the coin is lifted, and glides to where they are when the menu closes, instead of scratching a line from where it
+     * was. The loop itself skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            gazePen.down = false;
+            mousePen.down = false;
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     ScratchCard(final IGameContext gameContext, final Stats stats, final ScratchCardPictures pictures,
@@ -224,6 +236,8 @@ public class ScratchCard implements GameLifeCycle {
         coin.setVisible(false);
         layer = new Group(room, cardLayer, coin, reward, hud);
         gameContext.getChildren().add(layer);
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         gameContext.getGazeDeviceManager().addStats(stats);
 
         if (pictures == ScratchCardPictures.MY_IMAGES) {
@@ -749,6 +763,7 @@ public class ScratchCard implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         userImagesCache.dispose();
         phase = Phase.OVER;
         loop.stop();

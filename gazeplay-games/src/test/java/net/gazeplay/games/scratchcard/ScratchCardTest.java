@@ -52,6 +52,9 @@ class ScratchCardTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -61,6 +64,7 @@ class ScratchCardTest {
         when(gameContext.getTranslator()).thenReturn(translator);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -140,6 +144,25 @@ class ScratchCardTest {
             final double r = game.getRadius();
             assertTrue(clear(game, 100, 200 + r * 0.9));
             assertFalse(clear(game, 100, 200 + r * 1.2));
+            return null;
+        });
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as leaving the card; the coin is lifted, and
+     * does not scratch a line from where it was to where the gaze is when the menu closes.
+     */
+    @Test
+    void shouldLiftTheScraperWhenTheMenuOpens() throws Exception {
+        final ScratchCard game = launched(ScratchCardBrush.SMALL, ScratchCardEnd.ENDLESS);
+        fx(() -> {
+            final ScratchCard.Pen pen = game.getGazePen();
+            touch(game, pen, 100, 200);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertFalse(pen.isDown());
+            game.scratch(pen, 500, 200, 1);
+            assertFalse(clear(game, 300, 200), "no line scratched across the card");
             return null;
         });
     }
