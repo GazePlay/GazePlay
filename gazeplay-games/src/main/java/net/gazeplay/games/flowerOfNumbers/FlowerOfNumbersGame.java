@@ -48,11 +48,13 @@ import java.util.TreeSet;
  * color around the flower. The values of all the petals together must make the number, each value put once at most
  * (see {@link FlowerMode}: the part of each petal given, or every petal used). A fixation on a value puts it in its
  * petal (it is then dimmed in its card); a fixation on a value of a petal takes it back. The total is shown under the
- * flower, the sum of each petal at its tip (with its part when guided). Won: "Bravo", then another number.
+ * flower, the sum of each petal at its tip (with its part when guided). Won: "Bravo", then another number, or, after the
+ * last number of the variant (3, 5 or 10, or never, 3/12/2026), the statistics.
  * <p>
  * Hearts (variant of 17/11/2026, maintainer's choice): a value put that makes the total go over the number, or its
- * petal go over its part when guided, is a mistake; with the hearts (3, at the top, for the whole game, not each
- * flower), it costs one, and the last one loses the game ("Lost!", then the statistics). Without hearts, the game is
+ * petal go over its part when guided, is a mistake; with the hearts (3, at the top), it costs one, and the last one loses
+ * the game ("Lost!", then the statistics). The hearts are given back with each new number (3/12/2026, maintainer's rule:
+ * all the hearts again at each new round; before, 3 for the whole game). Without hearts, the game is
  * never lost and the mistakes are still counted.
  * <p>
  * Everything is drawn on a board of {@link #BOARD_WIDTH} x {@link #BOARD_HEIGHT}, scaled to the game area and centered,
@@ -164,7 +166,8 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
     private boolean won;
 
     /**
-     * The hearts of the whole game (17/11/2026), and the seconds of "Lost!" before the statistics.
+     * The hearts of a number (17/11/2026; of the whole game until 3/12/2026), and the seconds of "Lost!" before the
+     * statistics.
      */
     static final int LIVES = 3;
     static final double LOST_SHOWN = 2;
@@ -180,6 +183,14 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
     private boolean lost;
     private Group livesGroup;
     private javafx.animation.PauseTransition lostPause;
+
+    /**
+     * When the game ends (3/12/2026), and the numbers made so far.
+     */
+    @lombok.Setter(lombok.AccessLevel.PACKAGE)
+    private FlowerEnd end = FlowerEnd.ENDLESS;
+    @Getter
+    private int numbersMade;
 
     public FlowerOfNumbersGame(final IGameContext gameContext, final Stats stats, final int maxNumber,
                                final FlowerMode mode) {
@@ -209,11 +220,9 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
     public void launch() {
         // The game counts the mistakes: 0 until the first one (statistics, format 5)
         stats.countMistakes();
-        // A new game after a game lost: the hearts again (a new flower of the same game keeps them)
-        if (lost) {
-            lost = false;
-            lives = LIVES;
-        }
+        // All the hearts again with each new number (3/12/2026; a new flower used to keep them)
+        lost = false;
+        lives = LIVES;
         won = false;
         wasOver = false;
         flower.init();
@@ -825,7 +834,13 @@ public class FlowerOfNumbersGame implements GameLifeCycle {
             gameContext.getSoundManager().add(PETAL_SOUND);
         }
         stats.incrementNumberOfGoalsReached();
+        numbersMade++;
+        final boolean last = end.getNumbers() > 0 && numbersMade >= end.getNumbers();
         gameContext.playWinTransition(500, event -> {
+            if (last) {
+                gameContext.showRoundStats(stats, this);
+                return;
+            }
             dispose();
             gameContext.clear();
             launch();

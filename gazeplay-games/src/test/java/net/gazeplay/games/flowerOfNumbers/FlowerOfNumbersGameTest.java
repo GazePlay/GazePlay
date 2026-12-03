@@ -1,6 +1,9 @@
 package net.gazeplay.games.flowerOfNumbers;
 
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import org.mockito.ArgumentCaptor;
 import javafx.geometry.Bounds;
 import javafx.geometry.Dimension2D;
 import javafx.scene.Group;
@@ -267,6 +270,48 @@ class FlowerOfNumbersGameTest {
     }
 
     /**
+     * The hearts given back with each new number, and the end after the last number (3/12/2026): "Bravo", then the
+     * statistics.
+     */
+    @Test
+    void shouldGiveTheHeartsBackWithEachNumberThenEndAfterTheLast() throws Exception {
+        final FlowerOfNumbersGame game = WaitForAsyncUtils.asyncFx(() -> {
+            gameArea.getChildren().clear();
+            final FlowerOfNumbersGame played = new FlowerOfNumbersGame(gameContext, stats, 30, FlowerMode.GUIDED, 11);
+            played.setWithLives(true);
+            played.setEnd(FlowerEnd.NUMBERS_3);
+            launchedGames.add(played).launch();
+            return played;
+        }).get();
+        @SuppressWarnings("unchecked") final ArgumentCaptor<EventHandler<ActionEvent>> bravo =
+            ArgumentCaptor.forClass(EventHandler.class);
+        for (int number = 1; number <= 3; number++) {
+            // A heart lost on this number: a digit over its part, taken back
+            final int digits = game.partOf(Petal.DIGITS);
+            final int over = game.getChoices().get(Petal.DIGITS).stream().map(ValueTarget::getValue)
+                .filter(value -> value > digits).findFirst().orElse(0);
+            if (over > 0) {
+                choose(game, Petal.DIGITS, over);
+                assertEquals(FlowerOfNumbersGame.LIVES - 1, game.getLives());
+                WaitForAsyncUtils.asyncFx(() -> game.getPlaced().get(Petal.DIGITS)[0].select()).get();
+            }
+            for (final Petal petal : Petal.values()) {
+                for (final int value : partsOf(game, petal, game.partOf(petal))) {
+                    choose(game, petal, value);
+                }
+            }
+            assertEquals(number, game.getNumbersMade());
+            verify(gameContext, times(number)).playWinTransition(anyLong(), bravo.capture());
+            WaitForAsyncUtils.asyncFx(() -> bravo.getValue().handle(null)).get();
+            if (number < 3) {
+                assertEquals(FlowerOfNumbersGame.LIVES, game.getLives(), "all the hearts again");
+                verify(gameContext, never()).showRoundStats(any(), any());
+            }
+        }
+        verify(gameContext).showRoundStats(stats, game);
+    }
+
+    /**
      * With hearts (17/11/2026): each value put over the number costs one, a mistake each time; the third loses the game
      * ("Lost!", nothing can be chosen any more); the hearts are shown at the top.
      */
@@ -389,14 +434,17 @@ class FlowerOfNumbersGameTest {
     void shouldGiveTheVariants() {
         final List<GroupedGameVariant> variants = new FlowerOfNumbersVariantGenerator().getVariants().stream()
             .map(GroupedGameVariant.class::cast).toList();
-        // 2 modes (the free one removed on 17/11/2026), with or without hearts, 5 numbers
-        assertEquals(2 * 2 * 5, variants.size());
+        // 2 modes (the free one removed on 17/11/2026), 4 ends (3/12/2026), with or without hearts, 5 numbers
+        assertEquals(2 * 4 * 2 * 5, variants.size());
         assertEquals(FlowerMode.GUIDED, FlowerOfNumbersGameLauncher.modeOf(variants.get(0)));
-        assertEquals(FlowerMode.GUIDED, FlowerOfNumbersGameLauncher.modeOf(variants.get(9)));
-        assertEquals(FlowerMode.ALL_PETALS, FlowerOfNumbersGameLauncher.modeOf(variants.get(10)));
-        // Without hearts first (20/11/2026: the easiest, chosen by default)
-        assertEquals(List.of(LivesVariant.WITHOUT), variants.get(0).getExtras());
-        assertEquals(List.of(LivesVariant.WITH), variants.get(5).getExtras());
+        assertEquals(FlowerMode.GUIDED, FlowerOfNumbersGameLauncher.modeOf(variants.get(39)));
+        assertEquals(FlowerMode.ALL_PETALS, FlowerOfNumbersGameLauncher.modeOf(variants.get(40)));
+        // 3 numbers and without hearts first (20/11/2026: the easiest, chosen by default)
+        assertEquals(List.of(FlowerEnd.NUMBERS_3.getKey(), LivesVariant.WITHOUT), variants.get(0).getExtras());
+        assertEquals(List.of(FlowerEnd.NUMBERS_3.getKey(), LivesVariant.WITH), variants.get(5).getExtras());
+        assertEquals(FlowerEnd.ENDLESS, FlowerEnd.of(variants.get(39)));
+        assertEquals(FlowerEnd.ENDLESS, FlowerEnd.of(IGameVariant.toGameVariant(
+            "GroupedGameVariant:FlowerOfNumbers:FlowerFree:FlowerUpTo10:-")));
         assertFalse(FlowerOfNumbersGameLauncher.withLives(new FlowerOfNumbersGame(gameContext, stats, 10,
             FlowerMode.GUIDED, 1), variants.get(0)).isWithLives());
         // A variant of the free mode of before: played guided
