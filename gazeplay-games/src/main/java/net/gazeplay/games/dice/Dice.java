@@ -190,6 +190,17 @@ public class Dice implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the button or the card looked at (D8, maintainer's decision of
+     * 3/12/2026): its fixation stops, and starts again from zero once it is looked at again. The loop itself (the dice
+     * rolling, the answer shown) skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && looked != null) {
+            lookAway(looked);
+        }
+    };
+
+    /**
      * @param diceCount the dice rolled: 1 to 3 to count, 1 to 6 to throw
      * @param gameSeed  the seed of the game to replay, or a negative value for a new game
      */
@@ -213,6 +224,8 @@ public class Dice implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         // The game counts the mistakes in this mode: 0 until the first one (statistics, format 5)
         if (mode == DiceMode.COUNT) {
             stats.countMistakes();
@@ -853,6 +866,7 @@ public class Dice implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         if (ring != null) {

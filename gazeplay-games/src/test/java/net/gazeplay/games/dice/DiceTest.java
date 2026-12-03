@@ -61,6 +61,9 @@ class DiceTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -71,6 +74,7 @@ class DiceTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -131,6 +135,24 @@ class DiceTest {
                 }
             }
         }
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the button, whose fixation
+     * does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheButtonWhenTheMenuOpens() throws Exception {
+        final Dice game = launched(DiceMode.COUNT, 2, DiceEnd.ENDLESS, DiceMistakes.SEARCH_AGAIN);
+        fx(() -> {
+            enter(game.getRollSpot());
+            steps(game, 0.4);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(game, 0.4);
+            assertEquals(Dice.Phase.READY, game.getPhase(), "not rolled without being looked at again");
+            return null;
+        });
     }
 
     @Test
