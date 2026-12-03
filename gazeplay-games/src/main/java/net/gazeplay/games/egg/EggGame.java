@@ -58,7 +58,7 @@ import java.util.List;
  * the main color goes round it during the fixation length of the settings): staying on it cracks it again and again,
  * there is no need to look away. After the number of fixations of the variant (2 to 5), it hatches: the top of the
  * shell flies off and what was inside comes out (an animal born from an egg, or an image of the user). Then a new egg,
- * without end (the game is left by the menu).
+ * or, after the last egg of the variant (3, 5 or 10, or never, 3/12/2026), "Bravo" and the statistics.
  */
 @Slf4j
 public class EggGame implements GameLifeCycle {
@@ -113,6 +113,11 @@ public class EggGame implements GameLifeCycle {
      */
     @Getter
     private int hatched;
+
+    /**
+     * When the game ends (3/12/2026).
+     */
+    private EggEnd end = EggEnd.ENDLESS;
 
     private double width;
     private double height;
@@ -181,6 +186,15 @@ public class EggGame implements GameLifeCycle {
         } else {
             random = new ReplayablePseudoRandom(gameSeed);
         }
+    }
+
+    /**
+     * @param end when the game ends, before the launch
+     * @return this game
+     */
+    public EggGame withEnd(final EggEnd end) {
+        this.end = end == null ? EggEnd.ENDLESS : end;
+        return this;
     }
 
     @Override
@@ -497,7 +511,7 @@ public class EggGame implements GameLifeCycle {
             fade.setOnFinished(e -> {
                 eggLayer.setOpacity(1);
                 if (phase == Phase.HATCHED) {
-                    newEgg();
+                    afterHatched();
                 }
             });
             gameContext.getPause().play(fade);
@@ -574,6 +588,18 @@ public class EggGame implements GameLifeCycle {
             next.stop();
         }
         if (phase == Phase.HATCHED) {
+            afterHatched();
+        }
+    }
+
+    /**
+     * After the egg hatched: a new egg, or, after the last egg of the game, "Bravo" then the statistics.
+     */
+    private void afterHatched() {
+        if (end.getEggs() > 0 && hatched >= end.getEggs()) {
+            phase = Phase.OVER;
+            gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
+        } else {
             newEgg();
         }
     }

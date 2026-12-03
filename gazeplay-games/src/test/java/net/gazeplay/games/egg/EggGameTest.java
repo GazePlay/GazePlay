@@ -15,7 +15,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import org.mockito.Answers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -32,6 +35,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -129,6 +133,39 @@ class EggGameTest {
         verify(stats, times(3)).incrementNumberOfGoalsReached();
         verify(stats, times(6)).incrementNumberOfGoalsToReach();
         verify(gameContext, never()).showRoundStats(any(), any());
+    }
+
+    /**
+     * After the last egg of the variant (3/12/2026): "Bravo", then the statistics, in place of a new egg.
+     */
+    @Test
+    void shouldEndWithBravoAfterTheLastEgg() throws Exception {
+        final EggGame game = fx(() -> {
+            gameArea.getChildren().clear();
+            final EggGame played = new EggGame(gameContext, stats, 2, EggContent.ANIMALS, 3).withEnd(EggEnd.EGGS_3);
+            games.add(played);
+            played.launch();
+            return played;
+        });
+        fx(() -> {
+            for (int egg = 0; egg < 3; egg++) {
+                game.crack();
+                game.crack();
+                game.skipPause();
+            }
+            assertEquals(3, game.getHatched());
+            assertEquals(EggGame.Phase.OVER, game.getPhase());
+            return null;
+        });
+        @SuppressWarnings("unchecked") final ArgumentCaptor<EventHandler<ActionEvent>> bravo =
+            ArgumentCaptor.forClass(EventHandler.class);
+        verify(gameContext).playWinTransition(anyLong(), bravo.capture());
+        verify(gameContext, never()).showRoundStats(any(), any());
+        fx(() -> {
+            bravo.getValue().handle(null);
+            return null;
+        });
+        verify(gameContext).showRoundStats(stats, game);
     }
 
     /**
@@ -232,12 +269,16 @@ class EggGameTest {
     @Test
     void shouldOfferTheStepsAndWhatComesOut() {
         final List<IGameVariant> variants = new ArrayList<>(new EggGameVariantGenerator().getVariants());
-        assertEquals(8, variants.size());
+        // With the 4 ends since 3/12/2026, 3 eggs first
+        assertEquals(8 * 4, variants.size());
+        assertEquals(EggEnd.EGGS_3, EggEnd.of(variants.getFirst()));
+        assertEquals(EggEnd.ENDLESS, EggEnd.of(variants.getLast()));
+        assertEquals(EggEnd.ENDLESS, EggEnd.of(new IntStringGameVariant(4, "ImageShrink")));
         final GroupedGameVariant first = (GroupedGameVariant) variants.getFirst();
         assertEquals("EggAnimals", first.getSubGroup());
         assertEquals("EggSteps2", first.getValue());
         assertEquals(2, EggGameGameLauncher.stepsOf(first));
-        assertEquals(4, variants.stream().filter(variant -> EggContent.USER_IMAGES_FOLDER
+        assertEquals(4 * 4, variants.stream().filter(variant -> EggContent.USER_IMAGES_FOLDER
             .equals(UserImagesVariant.folderOf(variant))).count());
         final IGameVariant former = new IntStringGameVariant(4, "ImageShrink");
         assertEquals(4, EggGameGameLauncher.stepsOf(former));

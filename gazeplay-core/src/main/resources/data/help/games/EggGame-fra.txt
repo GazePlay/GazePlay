@@ -8,7 +8,7 @@ Un œuf attend dans son nid. Regarde-le : il se fêle, puis il éclot. Qui va so
 - En haut, « Éclos » compte les œufs éclos.
 
 # Comment gagner
-Chaque œuf éclos est une réussite : un nouvel œuf arrive ensuite. Le jeu ne s'arrête pas tout seul : quitte par le menu (touche Échap).
+Chaque œuf éclos est une réussite : un nouvel œuf arrive ensuite. Selon la variante, la partie s'arrête après 3, 5 ou 10 œufs : « Bravo », puis les statistiques. Sans fin, le jeu ne s'arrête pas tout seul : quitte par le menu (touche Échap).
 
 # Les variantes
 Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
@@ -16,3 +16,4 @@ Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
 - En bas, ce qui sort des œufs :
 - Animaux : des animaux qui naissent d'un œuf.
 - Mes images : tes images. Ajoute-les dans les réglages (Dossiers, « Mes images », communes à tous les jeux) ou depuis la fenêtre des variantes.
+- Tout en bas, la fin : 3 œufs, 5 œufs, 10 œufs ou sans fin.

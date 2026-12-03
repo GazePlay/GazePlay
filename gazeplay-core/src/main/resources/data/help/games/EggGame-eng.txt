@@ -8,7 +8,7 @@ An egg waits in its nest. Look at it: it cracks, then it hatches. Who will come 
 - At the top, "Hatched" counts the eggs hatched.
 
 # How to win
-Each egg hatched is a success: a new egg comes next. The game does not stop by itself: leave it by the menu (Esc key).
+Each egg hatched is a success: a new egg comes next. Depending on the variant, the game ends after 3, 5 or 10 eggs: "Bravo", then the statistics. Without end, the game does not stop by itself: leave it by the menu (Esc key).
 
 # The variants
 Choose a variant (it is framed), then press "Start".
@@ -16,3 +16,4 @@ Choose a variant (it is framed), then press "Start".
 - At the bottom, what comes out of the eggs:
 - Animals: animals born from an egg.
 - My images: your images. Add them in the settings (Folders, "My images", shared by all the games) or from the window of the variants.
+- At the very bottom, the end: 3 eggs, 5 eggs, 10 eggs or without end.

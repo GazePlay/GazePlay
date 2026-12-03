@@ -35,13 +35,15 @@ public class EggGameGameLauncher implements IGameLauncher<Stats, IGameVariant> {
 
     @Override
     public GameLifeCycle createNewGame(IGameContext gameContext, IGameVariant gameVariant, Stats stats) {
-        return new EggGame(gameContext, stats, stepsOf(gameVariant), contentOf(gameVariant));
+        return new EggGame(gameContext, stats, stepsOf(gameVariant), contentOf(gameVariant))
+            .withEnd(EggEnd.of(gameVariant));
     }
 
     @Override
     public GameLifeCycle replayGame(IGameContext gameContext, IGameVariant gameVariant, Stats stats,
                                     double gameSeed) {
-        return new EggGame(gameContext, stats, stepsOf(gameVariant), contentOf(gameVariant), gameSeed);
+        return new EggGame(gameContext, stats, stepsOf(gameVariant), contentOf(gameVariant), gameSeed)
+            .withEnd(EggEnd.of(gameVariant));
     }
 
     /**
