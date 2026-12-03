@@ -324,8 +324,7 @@ public class GazeplayEval implements GameLifeCycle {
         if (definition != null) {
             information.put("EvalMenuEvaluation", definition.name());
             final String mode = gameContext.getConfiguration().getEvalOptions().translationKey();
-            final String translated = gameContext.getTranslator() == null ? null
-                : gameContext.getTranslator().translate(mode);
+            final String translated = gameContext.getTranslator().translate(mode);
             information.put("EvalOptions", translated == null ? mode : translated);
         }
         return information;

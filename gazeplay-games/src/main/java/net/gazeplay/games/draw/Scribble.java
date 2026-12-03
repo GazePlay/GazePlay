@@ -102,7 +102,7 @@ public class Scribble implements GameLifeCycle {
      */
     static double toolRows(final ScribbleTrace trace) {
         final int buttons = COLORS.length + 1 + 1 + (trace == ScribbleTrace.FIXATION ? 1 : 0) + WIDTHS.length + 1;
-        return (buttons + 1) / 2 + 1.5;
+        return Math.ceilDiv(buttons, 2) + 1.5;
     }
     /**
      * Line by fixation (point 48): how far the pen may move (part of the height of the screen) and still be a fixation.
