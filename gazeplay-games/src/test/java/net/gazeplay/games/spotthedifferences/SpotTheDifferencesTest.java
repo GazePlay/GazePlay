@@ -275,11 +275,16 @@ class SpotTheDifferencesTest {
     void shouldGiveEachLevelWithAndWithoutTheRing() {
         final List<GroupedGameVariant> variants = new SpotTheDifferencesVariantGenerator().getVariants().stream()
             .map(GroupedGameVariant.class::cast).toList();
-        assertEquals(List.of("Easy", "Normal", "Hard", "Easy", "Normal", "Hard"),
-            variants.stream().map(GroupedGameVariant::getValue).toList());
-        assertTrue(variants.subList(0, 3).stream().noneMatch(SpotDifferencesGameLauncher::ringShown));
-        assertTrue(variants.subList(3, 6).stream().allMatch(SpotDifferencesGameLauncher::ringShown));
+        // With the 4 ends since 3/12/2026, 1 picture first
+        assertEquals(2 * 4 * 3, variants.size());
+        assertEquals(List.of("Easy", "Normal", "Hard"),
+            variants.subList(0, 3).stream().map(GroupedGameVariant::getValue).toList());
+        assertTrue(variants.subList(0, 12).stream().noneMatch(SpotDifferencesGameLauncher::ringShown));
+        assertTrue(variants.subList(12, 24).stream().allMatch(SpotDifferencesGameLauncher::ringShown));
         assertEquals(SpotTheDifferencesVariant.HARD, SpotDifferencesGameLauncher.levelOf(variants.get(5)));
+        assertEquals(SpotTheDifferencesEnd.PICTURES_1, SpotTheDifferencesEnd.of(variants.getFirst()));
+        assertEquals(SpotTheDifferencesEnd.ENDLESS, SpotTheDifferencesEnd.of(variants.getLast()));
+        assertEquals(SpotTheDifferencesEnd.ENDLESS, SpotTheDifferencesEnd.of(null));
         for (final GroupedGameVariant variant : variants) {
             assertEquals(variant, IGameVariant.toGameVariant(variant.toString()));
         }
@@ -288,21 +293,57 @@ class SpotTheDifferencesTest {
     }
 
     /**
-     * All found: "Bravo", then the next picture.
+     * All found: "Bravo", then the arrow, which brings the next picture; no arrow before (3/12/2026: it used to skip the
+     * picture).
      */
     @Test
     void shouldGoToTheNextPictureWhenAllAreFound() throws Exception {
         final SpotTheDifferences game = launched(SpotTheDifferencesVariant.EASY, 3);
         final String scene = game.getScene();
+        assertNull(game.getNextButton(), "no arrow before all are found");
 
         WaitForAsyncUtils.asyncFx(() -> new ArrayList<>(game.getDifferences()).forEach(Difference::found)).get();
 
         final ArgumentCaptor<javafx.event.EventHandler<javafx.event.ActionEvent>> next =
             ArgumentCaptor.forClass(javafx.event.EventHandler.class);
         verify(gameContext).playWinTransition(anyLong(), next.capture());
+        assertNull(game.getNextButton(), "the arrow after the Bravo");
         WaitForAsyncUtils.asyncFx(() -> next.getValue().handle(null)).get();
+        assertEquals(scene, game.getScene(), "the picture stays until the arrow is chosen");
+        WaitForAsyncUtils.asyncFx(() -> game.getNextButton().fireEvent(click())).get();
         assertNotEquals(scene, game.getScene());
         assertEquals(3, game.getDifferences().stream().filter(d -> !d.isFound()).count());
+        assertNull(game.getNextButton());
+    }
+
+    /**
+     * The last picture of the game (3/12/2026): the arrow at once, without "Bravo"; chosen, the "Bravo", then the
+     * statistics.
+     */
+    @Test
+    void shouldShowTheArrowThenBravoThenTheStatisticsAfterTheLastPicture() throws Exception {
+        final SpotTheDifferences game = WaitForAsyncUtils.asyncFx(() -> {
+            final SpotTheDifferences played = new SpotTheDifferences(gameContext, stats,
+                SpotTheDifferencesVariant.EASY, false, 3).withEnd(SpotTheDifferencesEnd.PICTURES_1);
+            launchedGames.add(played).launch();
+            return played;
+        }).get();
+        WaitForAsyncUtils.asyncFx(() -> new ArrayList<>(game.getDifferences()).forEach(Difference::found)).get();
+        assertNotNull(game.getNextButton());
+        verify(gameContext, never()).playWinTransition(anyLong(), any());
+
+        WaitForAsyncUtils.asyncFx(() -> game.getNextButton().fireEvent(click())).get();
+        final ArgumentCaptor<javafx.event.EventHandler<javafx.event.ActionEvent>> bravo =
+            ArgumentCaptor.forClass(javafx.event.EventHandler.class);
+        verify(gameContext).playWinTransition(anyLong(), bravo.capture());
+        verify(gameContext, never()).showRoundStats(any(), any());
+        WaitForAsyncUtils.asyncFx(() -> bravo.getValue().handle(null)).get();
+        verify(gameContext).showRoundStats(stats, game);
+    }
+
+    private static MouseEvent click() {
+        return new MouseEvent(MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, MouseButton.PRIMARY, 1, false, false, false,
+            false, true, false, false, false, false, false, null);
     }
 
     /**

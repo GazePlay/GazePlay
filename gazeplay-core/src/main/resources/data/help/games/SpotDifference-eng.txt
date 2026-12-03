@@ -6,10 +6,10 @@ Two pictures almost the same: find what changes between them.
 - If it is a difference, it is circled in green on both pictures, with a sound.
 - At the top, "Differences" shows how many you found.
 - If you find nothing for 20 seconds, a difference blinks to help you.
-- The arrow at the bottom right goes to the next picture.
+- When all the differences are found, an arrow comes at the bottom right: look at it to go to the next picture (or the adult beside you clicks it).
 
 # How to win
-When all the differences of a picture are found: "Bravo", then a new picture (8 scenes, in random order). The game does not stop by itself: leave by the menu (Esc key).
+When all the differences of a picture are found: "Bravo", then the arrow to a new picture (8 scenes, in random order). Depending on the variant, the game ends after 1, 3 or 5 pictures: the last one done, the arrow comes at once; when you choose it, "Bravo", then the statistics. Without end, the game does not stop by itself: leave by the menu (Esc key).
 
 # The variants
 Choose a variant (it is framed), then press "Start".
@@ -17,3 +17,4 @@ Choose a variant (it is framed), then press "Start".
 - Medium: 5 differences.
 - Hard: 7 differences, some of them small (a color that changes, a small object).
 - At the bottom, "Without the fixation ring": nothing shows while you look. "With the fixation ring": a ring fills round the difference you look at (easier: it shows where it is).
+- At the bottom too, the end: 1 picture, 3 pictures, 5 pictures or without end.

@@ -29,9 +29,11 @@ import java.util.Objects;
 
 /**
  * Game "SpotDifference" (reviewed on 30/10/2026): two pictures side by side differ in 3, 5 or 7 places (the variant);
- * each difference found by a fixation is circled in green on both pictures. When all are found: "Bravo", then the next
- * picture (in an order drawn with the seed of the game, for the replay); the game does not stop by itself. After
- * {@link #HINT_DELAY} without finding, a difference left blinks. A round button skips the picture. A variant shows a
+ * each difference found by a fixation is circled in green on both pictures. When all are found: "Bravo", then a round
+ * button (the arrow) brings the next picture (in an order drawn with the seed of the game, for the replay). After the
+ * last picture of the variant (1, 3 or 5, or never), the arrow comes at once, and brings "Bravo", then the statistics.
+ * (Before 3/12/2026, maintainer's request: the arrow skipped the picture at any time, the next one came after "Bravo",
+ * and the game did not stop by itself.) After {@link #HINT_DELAY} without finding, a difference left blinks. A variant shows a
  * ring during the fixation on a difference (2/11/2026; it tells where the difference is). The scenes are drawn
  * by outils/ressources/make_spotdifferences_images.py, which writes instances.json.
  */
@@ -69,6 +71,22 @@ public class SpotTheDifferences implements GameLifeCycle {
     private GazeRoundButton nextButton;
     private Dimension2D dimension;
     private int found;
+
+    /**
+     * Where the arrow goes: its left, its top and its size, known at the launch.
+     */
+    private double buttonX;
+    private double buttonY;
+    private double buttonSize;
+
+    /**
+     * When the game ends (3/12/2026), the pictures finished so far, and whether the game is over (the arrow of the last
+     * picture chosen).
+     */
+    private SpotTheDifferencesEnd end = SpotTheDifferencesEnd.ENDLESS;
+    @Getter
+    private int picturesDone;
+    private boolean over;
 
     /**
      * The scene shown, for the tests.
@@ -112,6 +130,15 @@ public class SpotTheDifferences implements GameLifeCycle {
             Objects.requireNonNull(ClassLoader.getSystemResourceAsStream(FOLDER + "instances.json")),
             StandardCharsets.UTF_8));
         hintTimer.setOnFinished(event -> showHint());
+    }
+
+    /**
+     * @param end when the game ends, before the launch
+     * @return this game
+     */
+    public SpotTheDifferences withEnd(final SpotTheDifferencesEnd end) {
+        this.end = end == null ? SpotTheDifferencesEnd.ENDLESS : end;
+        return this;
     }
 
     @Override
@@ -171,12 +198,10 @@ public class SpotTheDifferences implements GameLifeCycle {
         // The rings above all the circles
         differences.stream().map(Difference::getRing).filter(Objects::nonNull).forEach(layer.getChildren()::add);
 
-        final double buttonSize = band * 0.8;
-        nextButton = new GazeRoundButton(gameContext, buttonSize, "arrow_forward",
-            gameContext.getTranslator().translate("Next"), this::nextPicture);
-        nextButton.setLayoutX(rightX + side - buttonSize);
-        nextButton.setLayoutY(top + side + (band - buttonSize) / 2);
-        layer.getChildren().add(nextButton);
+        // The arrow, shown once all the differences are found
+        buttonSize = band * 0.8;
+        buttonX = rightX + side - buttonSize;
+        buttonY = top + side + (band - buttonSize) / 2;
 
         updateScorePill();
         gameContext.getPause().playFromStart(hintTimer);
@@ -218,7 +243,8 @@ public class SpotTheDifferences implements GameLifeCycle {
     }
 
     /**
-     * Counts a difference found; when all are found, "Bravo", then the next picture.
+     * Counts a difference found; when all are found, "Bravo", then the arrow to the next picture; the last picture of
+     * the game: the arrow at once.
      */
     private void differenceFound() {
         found++;
@@ -227,11 +253,14 @@ public class SpotTheDifferences implements GameLifeCycle {
         gameContext.getSoundManager().add(FOLDER + "ding.wav");
         if (found == differences.size()) {
             hintTimer.stop();
-            nextButton.setEnabled(false);
+            picturesDone++;
+            if (isLastPicture()) {
+                showNextButton();
+                return;
+            }
             gameContext.playWinTransition(500, event -> {
-                dispose();
-                gameContext.clear();
-                launch();
+                gameContext.endWinTransition();
+                showNextButton();
             });
         } else {
             gameContext.getPause().playFromStart(hintTimer);
@@ -250,9 +279,46 @@ public class SpotTheDifferences implements GameLifeCycle {
     }
 
     /**
-     * The button: the next picture, without finding the differences left.
+     * Shows the arrow, at the right under the pictures.
+     */
+    void showNextButton() {
+        if (nextButton != null || layer == null) {
+            return;
+        }
+        nextButton = new GazeRoundButton(gameContext, buttonSize, "arrow_forward",
+            gameContext.getTranslator().translate("Next"), this::nextPicture);
+        nextButton.setLayoutX(buttonX);
+        nextButton.setLayoutY(buttonY);
+        layer.getChildren().add(nextButton);
+    }
+
+    /**
+     * @return the arrow, shown once all the differences are found, null before
+     */
+    GazeRoundButton getNextButton() {
+        return nextButton;
+    }
+
+    /**
+     * @return whether the picture finished is the last one of the game
+     */
+    private boolean isLastPicture() {
+        return end.getPictures() > 0 && picturesDone >= end.getPictures();
+    }
+
+    /**
+     * The arrow: the next picture, or, after the last one, "Bravo", then the statistics.
      */
     private void nextPicture() {
+        if (over) {
+            return;
+        }
+        if (isLastPicture()) {
+            over = true;
+            nextButton.setVisible(false);
+            gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
+            return;
+        }
         dispose();
         gameContext.clear();
         launch();

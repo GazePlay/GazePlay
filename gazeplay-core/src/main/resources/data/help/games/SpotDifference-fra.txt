@@ -6,10 +6,10 @@ Deux images presque pareilles : trouve ce qui change entre les deux.
 - Si c'est une différence, elle est entourée de vert sur les deux images, avec un son.
 - En haut, « Différences » montre combien tu en as trouvé.
 - Si tu ne trouves rien pendant 20 secondes, une différence clignote pour t'aider.
-- La flèche en bas à droite passe à l'image suivante.
+- Quand toutes les différences sont trouvées, une flèche apparaît en bas à droite : regarde-la pour passer à l'image suivante (ou l'adulte qui t'accompagne clique dessus).
 
 # Comment gagner
-Quand toutes les différences d'une image sont trouvées : « Bravo », puis une nouvelle image (8 scènes, dans le désordre). Le jeu ne s'arrête pas tout seul : quitte par le menu (touche Échap).
+Quand toutes les différences d'une image sont trouvées : « Bravo », puis la flèche vers une nouvelle image (8 scènes, dans le désordre). Selon la variante, la partie s'arrête après 1, 3 ou 5 images : la dernière finie, la flèche apparaît tout de suite ; quand tu la choisis, « Bravo », puis les statistiques. Sans fin, le jeu ne s'arrête pas tout seul : quitte par le menu (touche Échap).
 
 # Les variantes
 Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
@@ -17,3 +17,4 @@ Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
 - Moyen : 5 différences.
 - Difficile : 7 différences, dont des petites (une couleur qui change, un petit objet).
 - En bas, « Sans anneau de fixation » : rien ne s'affiche pendant que tu regardes. « Avec anneau de fixation » : un anneau se remplit autour de la différence regardée (plus facile : il montre où elle est).
+- En bas aussi, la fin : 1 image, 3 images, 5 images ou sans fin.

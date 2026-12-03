@@ -33,13 +33,15 @@ public class SpotDifferencesGameLauncher
     @Override
     public GameLifeCycle createNewGame(IGameContext gameContext, GroupedGameVariant gameVariant,
                                        SpotTheDifferencesStats stats) {
-        return new SpotTheDifferences(gameContext, stats, levelOf(gameVariant), ringShown(gameVariant), -1);
+        return new SpotTheDifferences(gameContext, stats, levelOf(gameVariant), ringShown(gameVariant), -1)
+            .withEnd(SpotTheDifferencesEnd.of(gameVariant));
     }
 
     @Override
     public GameLifeCycle replayGame(IGameContext gameContext, GroupedGameVariant gameVariant,
                                     SpotTheDifferencesStats stats, double gameSeed) {
-        return new SpotTheDifferences(gameContext, stats, levelOf(gameVariant), ringShown(gameVariant), gameSeed);
+        return new SpotTheDifferences(gameContext, stats, levelOf(gameVariant), ringShown(gameVariant), gameSeed)
+            .withEnd(SpotTheDifferencesEnd.of(gameVariant));
     }
 
     /**
