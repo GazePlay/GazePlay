@@ -63,6 +63,9 @@ class NinjaTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -74,6 +77,7 @@ class NinjaTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getElementSize()).thenReturn(100);
         when(configuration.getFixationLength()).thenReturn(500);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -192,6 +196,52 @@ class NinjaTest {
         verify(stats, times(2)).incrementNumberOfGoalsToReach();
         verify(stats, times(1)).incrementNumberOfGoalsReached();
         verify(gameContext.getSoundManager()).add(contains("data/ninja/sounds/slice"));
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the target. Cut at once, the
+     * target looked at is not cut when the menu closes; with the fixation, it starts again from zero, or keeps its
+     * progress with the setting of the moving targets, and goes on only when looked at again.
+     */
+    @Test
+    void shouldLeaveTheTargetWhenTheMenuOpens() throws Exception {
+        final Ninja atOnce = launched(NinjaTrajectory.RANDOM, NinjaSpeed.NORMAL, NinjaCut.AT_ONCE, NinjaEnd.ENDLESS);
+        fx(() -> {
+            enter(atOnce);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            atOnce.step(0.02);
+            assertEquals(0, atOnce.getCuts(), "not cut without being looked at again");
+            return null;
+        });
+        final Ninja fixation = launched(NinjaTrajectory.RANDOM, NinjaSpeed.NORMAL, NinjaCut.FIXATION, NinjaEnd.ENDLESS);
+        fx(() -> {
+            enter(fixation);
+            steps(fixation, 0.2);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertEquals(0, fixation.getFixationSeconds(), 1e-9);
+            assertFalse(fixation.getRing().isVisible());
+            steps(fixation, 0.6);
+            assertEquals(0, fixation.getCuts());
+            return null;
+        });
+        when(configuration.isMovingFixationKept()).thenReturn(true);
+        final Ninja kept = launched(NinjaTrajectory.RANDOM, NinjaSpeed.NORMAL, NinjaCut.FIXATION, NinjaEnd.ENDLESS);
+        fx(() -> {
+            enter(kept);
+            steps(kept, 0.2);
+            final double reached = kept.getFixationSeconds();
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(kept, 0.6);
+            assertEquals(0, kept.getCuts());
+            assertEquals(reached, kept.getFixationSeconds(), 1e-9, "kept, not going on");
+            enter(kept);
+            steps(kept, 0.4);
+            assertEquals(1, kept.getCuts());
+            return null;
+        });
     }
 
     @Test

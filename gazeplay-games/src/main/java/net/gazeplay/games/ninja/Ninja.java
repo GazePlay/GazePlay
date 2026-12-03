@@ -186,6 +186,30 @@ public class Ninja implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze and the mouse leaving the target (D8, maintainer's decision of 3/12/2026):
+     * it is not looked at any more (its entries and exits are not received while the menu is open, a target looked at
+     * would be cut when it closes), and its fixation starts again from zero once it is looked at again, or keeps its
+     * progress with the setting of the moving targets. The loop itself skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            leaveForTheMenu();
+        }
+    };
+
+    private void leaveForTheMenu() {
+        onGaze = false;
+        onMouse = false;
+        awaySeconds = 0;
+        if (!configuration.isMovingFixationKept()) {
+            fixationSeconds = 0;
+            if (ring != null) {
+                ring.stop();
+            }
+        }
+    }
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Ninja(final IGameContext gameContext, final Stats stats, final NinjaTrajectory trajectory, final NinjaSpeed speed,
@@ -214,6 +238,8 @@ public class Ninja implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -662,7 +688,8 @@ public class Ninja implements GameLifeCycle {
                 finished.handle(event);
             }
         });
-        transition.play();
+        // Paused with the menu Esc (D8)
+        gameContext.getPause().play(transition);
     }
 
     /**
@@ -715,6 +742,7 @@ public class Ninja implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         userImagesCache.dispose();
         phase = Phase.OVER;
         loop.stop();
