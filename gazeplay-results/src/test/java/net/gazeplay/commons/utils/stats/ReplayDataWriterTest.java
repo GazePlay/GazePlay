@@ -10,6 +10,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReplayDataWriterTest {
@@ -66,6 +67,27 @@ class ReplayDataWriterTest {
             + "\"inputMode\":\"tobii_and_mouse\",\"movingFixationKept\":false,\"animationSpeedRatio\":1.5},"
             + "\"selectionDelays\":[{\"start\":2000,\"end\":3000},{\"start\":5000,\"end\":5800}],"
             + "\"fixationSequence\":"), json);
+    }
+
+    /**
+     * The openings of the menu (3/12/2026, after D8), after the delays before a selection, for the replay to pause the
+     * game at the same moments; not written when unknown.
+     */
+    @Test
+    void shouldWriteTheOpeningsOfTheMenu() {
+        final ReplayDataWriter.Round base = round(null);
+        final ReplayDataWriter.Round round = new ReplayDataWriter.Round(base.gameSeed(), base.gameName(),
+            base.gameVariant(), base.gameStartedTime(), base.screenAspectRatio(), base.sceneAspectRatio(),
+            base.nbGoalsReached(), base.nbGoalsToReach(), base.nbUnCountedGoalsReached(), base.nbMistakes(),
+            base.lifeCycleStartTime(), base.lifeCycleStopTime(), base.lifeCycleMenuDuration(),
+            base.totalAdditiveDuration(), base.durationBetweenGoals(), null, base.coordinates(),
+            new GameSettings(1200, 1000, "tobii_and_mouse", false, 1.5), List.of(new long[]{2000L, 3000L}),
+            List.of(new long[]{4000L, 9000L}));
+
+        final String json = ReplayDataWriter.toJson(round).toString();
+        assertTrue(json.contains("\"selectionDelays\":[{\"start\":2000,\"end\":3000}],"
+            + "\"menuPeriods\":[{\"start\":4000,\"end\":9000}],\"fixationSequence\":"), json);
+        assertFalse(ReplayDataWriter.toJson(base).has("menuPeriods"));
     }
 
     /**

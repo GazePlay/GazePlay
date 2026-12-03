@@ -265,6 +265,11 @@ Plan retenu, jeu par jeu (même principe que GazePlay Eval, confirmé par le mai
    Jeu des petits chevaux. L'anneau à durée du Coloriage (`FixationRing.start`) est arrêté par le jeu. Un test par jeu
    vérifie qu'une fixation n'aboutit pas après le menu sans nouveau regard. Limite : au Piano, une note MIDI déjà jouée
    ne se met pas en pause. Défendre le château garde sa boutique ouverte.
+7. **Rejeu (3/12, décision du mainteneur, après la vérification de D8)** : les ouvertures du menu sont enregistrées
+   (`menuPeriods` de `replayData.json`, clé ajoutée à la v6 avant sa publication, comme `selectionDelays` ; `start` et
+   `end` en ms depuis `gameStartedTime`, comme les points ; `MenuTime.between`). Le rejeu met le jeu en pause aux mêmes
+   moments (`ReplayingGameFromJson.setMenuOpenInReplay` : boucles, animations, sons, cible quittée), sans montrer le
+   menu. Un fichier sans la clé (v1, ou v6 écrit avant) est rejoué sans pause, comme avant ; aucun fichier n'est réécrit.
 
 GazePlay Eval garde sa propre pause : il met déjà en pause ses écrans, sons et vidéos (`GazeplayEval.watchMenu`) ;
 vérifié par le mainteneur le 2/12 au soir, dans une vraie évaluation : Échap sur une vidéo l'arrête, elle reprend à la

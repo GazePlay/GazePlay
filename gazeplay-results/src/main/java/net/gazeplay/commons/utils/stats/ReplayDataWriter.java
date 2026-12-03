@@ -27,6 +27,9 @@ final class ReplayDataWriter {
      * @param selectionDelays  the delays before a selection of the round, each its start and its end in ms since
      *                         "gameStartedTime", as the "time" of the samples ("selectionDelays"), null when unknown (not
      *                         written)
+     * @param menuPeriods      the openings of the menu (Esc) during the round, each its start and its end in ms since
+     *                         "gameStartedTime", as the "time" of the samples ("menuPeriods"), null when unknown (not
+     *                         written)
      */
     record Round(
         double gameSeed,
@@ -47,8 +50,25 @@ final class ReplayDataWriter {
         List<LinkedList<FixationPoint>> fixationSequence,
         JsonArray coordinates,
         GameSettings settings,
-        List<long[]> selectionDelays
+        List<long[]> selectionDelays,
+        List<long[]> menuPeriods
     ) {
+
+        /**
+         * A round without the openings of the menu (tests of the other keys).
+         */
+        Round(final double gameSeed, final String gameName, final String gameVariant, final long gameStartedTime,
+              final String screenAspectRatio, final double sceneAspectRatio, final int nbGoalsReached,
+              final int nbGoalsToReach, final int nbUnCountedGoalsReached, final int nbMistakes,
+              final Long lifeCycleStartTime, final Long lifeCycleStopTime, final Long lifeCycleMenuDuration,
+              final long totalAdditiveDuration, final List<Long> durationBetweenGoals,
+              final List<LinkedList<FixationPoint>> fixationSequence, final JsonArray coordinates,
+              final GameSettings settings, final List<long[]> selectionDelays) {
+            this(gameSeed, gameName, gameVariant, gameStartedTime, screenAspectRatio, sceneAspectRatio, nbGoalsReached,
+                nbGoalsToReach, nbUnCountedGoalsReached, nbMistakes, lifeCycleStartTime, lifeCycleStopTime,
+                lifeCycleMenuDuration, totalAdditiveDuration, durationBetweenGoals, fixationSequence, coordinates,
+                settings, selectionDelays, null);
+        }
 
         /**
          * A round without its settings nor its delays before a selection (tests of the other keys).
@@ -62,7 +82,7 @@ final class ReplayDataWriter {
             this(gameSeed, gameName, gameVariant, gameStartedTime, screenAspectRatio, sceneAspectRatio, nbGoalsReached,
                 nbGoalsToReach, nbUnCountedGoalsReached, nbMistakes, lifeCycleStartTime, lifeCycleStopTime,
                 lifeCycleMenuDuration, totalAdditiveDuration, durationBetweenGoals, fixationSequence, coordinates, null,
-                null);
+                null, null);
         }
     }
 
@@ -127,6 +147,18 @@ final class ReplayDataWriter {
                 delaysArray.add(delayObject);
             }
             json.add("selectionDelays", delaysArray);
+        }
+        // Since 3/12/2026 (format 6, after D8): the openings of the menu, during which the game was paused, so that the
+        // replay pauses it at the same moments
+        if (round.menuPeriods() != null) {
+            final JsonArray periodsArray = new JsonArray();
+            for (final long[] period : round.menuPeriods()) {
+                final JsonObject periodObject = new JsonObject();
+                periodObject.addProperty("start", period[0]);
+                periodObject.addProperty("end", period[1]);
+                periodsArray.add(periodObject);
+            }
+            json.add("menuPeriods", periodsArray);
         }
 
         json.add("fixationSequence", fixationSequenceArray);

@@ -180,6 +180,17 @@ public class ReplayingGameFromJson {
     private SavedStatsInfo savedStatsInfo;
     private double sceneAspectRatio;
 
+    /**
+     * The openings of the menu during the recorded game ("menuPeriods", 3/12/2026), each its start and its end in ms
+     * since its start, as the samples; empty for a file without them (replayed without pause, as before).
+     */
+    private List<long[]> menuPeriods = List.of();
+
+    /**
+     * Whether the replay has paused the game as the menu did in the recorded game (JavaFX thread).
+     */
+    private boolean menuOpenInReplay;
+
     private Thread workingThread;
 
     private String fileName;
@@ -254,6 +265,8 @@ public class ReplayingGameFromJson {
         sceneAspectRatio = json.getSceneAspectRatio();
         lifeCycle = json.getLifeCycle();
         roundsDurationReport = json.getRoundsDurationReport();
+        menuPeriods = json.getMenuPeriods() == null ? List.of()
+            : json.getMenuPeriods().stream().map(period -> new long[]{period.getStart(), period.getEnd()}).toList();
         final String filePrefix = resultFilesPrefix(replayDataFile);
         final File gazeMetricsMouseFile = new File(filePrefix + "metricsMouse.png");
         final File gazeMetricsGazeFile = new File(filePrefix + "metricsGaze.png");
@@ -463,6 +476,9 @@ public class ReplayingGameFromJson {
      * Leaves the replay: shows the statistics of the replayed game and gives the gaze back to its normal mode.
      */
     private void exit(Stats statsSaved, GameLifeCycle currentGame) {
+        if (menuOpenInReplay) {
+            setMenuOpenInReplay(false);
+        }
         gameContext.exitReplayJsonGame(statsSaved, gazePlay, currentGame);
         gameContext.getGazeDeviceManager().setInReplayMode(false);
     }
@@ -481,13 +497,29 @@ public class ReplayingGameFromJson {
         double sceneHeight = dim2D.getHeight();
         final GraphicsContext graphics = canvas.getGraphicsContext2D();
         final long replayStart = System.nanoTime();
+        final List<long[]> menuChanges = menuChanges(menuPeriods);
+        int nextMenuChange = 0;
         synchronized (coordinatesAndTimeStamp) {
+            samples:
             for (JsonElement coordinateAndTimeStamp : coordinatesAndTimeStamp) {
                 JsonObject coordinateAndTimeObj = coordinateAndTimeStamp.getAsJsonObject();
                 String nextEvent = coordinateAndTimeObj.get("event").getAsString();
                 int nextX = (int) (Double.parseDouble(coordinateAndTimeObj.get("X").getAsString()) * sceneWidth);
                 int nextY = (int) (Double.parseDouble(coordinateAndTimeObj.get("Y").getAsString()) * sceneHeight);
                 final long sampleTime = Long.parseLong(coordinateAndTimeObj.get("time").getAsString());
+                // The menu opened or closed before this sample, at its recorded time: the game is paused as it was
+                while (nextMenuChange < menuChanges.size() && menuChanges.get(nextMenuChange)[0] <= sampleTime) {
+                    final long[] change = menuChanges.get(nextMenuChange++);
+                    try {
+                        TimeUnit.MILLISECONDS.sleep(delayBeforeSample(change[0],
+                            TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - replayStart)));
+                    } catch (InterruptedException e) {
+                        log.info("Game has been interrupted");
+                        break samples;
+                    }
+                    final boolean open = change[1] == 1;
+                    Platform.runLater(() -> setMenuOpenInReplay(open));
+                }
                 final long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - replayStart);
                 try {
                     TimeUnit.MILLISECONDS.sleep(delayBeforeSample(sampleTime, elapsed));
@@ -499,6 +531,30 @@ public class ReplayingGameFromJson {
                 Platform.runLater(() -> paint(graphics, canvas, nextX, nextY, event));
             }
         }
+    }
+
+    /**
+     * @param periods the openings of the menu, each its start and its end
+     * @return the openings and closings of the menu in time order, each its time and 1 (opening) or 0 (closing)
+     */
+    static List<long[]> menuChanges(final List<long[]> periods) {
+        final List<long[]> changes = new ArrayList<>();
+        periods.stream().sorted((a, b) -> Long.compare(a[0], b[0])).forEach(period -> {
+            changes.add(new long[]{period[0], 1});
+            changes.add(new long[]{period[1], 0});
+        });
+        return changes;
+    }
+
+    /**
+     * Pauses the replayed game, or ends its pause, as the menu (Esc) did at this moment of the recorded game: its loops
+     * skip their frames, its animations and sounds stop, the target looked at is left (D8). The menu itself is not
+     * shown.
+     */
+    private void setMenuOpenInReplay(final boolean open) {
+        menuOpenInReplay = open;
+        Stats.setConfigMenuOpen(open);
+        gameContext.getPause().setPaused(open);
     }
 
     /**
@@ -639,4 +695,18 @@ class JsonFile {
     private RoundsDurationReport roundsDurationReport;
     @Getter
     private ArrayList<LinkedList<FixationPoint>> fixationSequence;
+    /**
+     * The openings of the menu (since 3/12/2026), absent from the files written before.
+     */
+    @Getter
+    private ArrayList<MenuPeriod> menuPeriods;
+
+    /**
+     * An opening of the menu, in ms since the start of the game.
+     */
+    @Getter
+    static class MenuPeriod {
+        private long start;
+        private long end;
+    }
 }

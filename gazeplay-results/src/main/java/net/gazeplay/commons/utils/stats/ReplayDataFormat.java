@@ -48,6 +48,11 @@ import java.util.List;
  * "gameStartedTime", like the "time" of the samples: nothing could be chosen meanwhile, though the samples are
  * recorded. A file
  * of version 1 has neither key, nor the delays, which were then only run at the start of 3 games.</li>
+ * <li>(3/12/2026, key added to version 6 before its publication, maintainer's decision, after the pause of the game by
+ * the menu) "menuPeriods" lists the openings of the menu (Esc) during the round, each its "start" and "end" in ms since
+ * "gameStartedTime", like the "time" of the samples: the game was paused meanwhile (its animations, its sounds, its
+ * fixations left), and its replay pauses it at the same moments. A file without the key (version 1, or version 6 written
+ * before) is replayed without pause, as before.</li>
  * </ul>
  * <p>
  * In memory, {@link FixationPoint} keeps the convention of version 1 (Y in "x", X in "y"), which the drawing code

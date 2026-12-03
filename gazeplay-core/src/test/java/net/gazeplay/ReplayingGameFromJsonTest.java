@@ -31,6 +31,22 @@ class ReplayingGameFromJsonTest {
     /**
      * The other files of a replayed game: in its folder since 20/11/2026, next to it with its time prefix before.
      */
+    /**
+     * The openings of the menu of the recorded game (3/12/2026, after D8), in time order: the replay pauses the game at
+     * each opening and ends the pause at each closing.
+     */
+    @Test
+    void shouldPauseTheReplayAtTheOpeningsOfTheMenu() {
+        final java.util.List<long[]> changes = ReplayingGameFromJson.menuChanges(
+            java.util.List.of(new long[]{9000, 9500}, new long[]{2000, 5000}));
+        assertEquals(4, changes.size());
+        assertArrayEquals(new long[]{2000, 1}, changes.get(0));
+        assertArrayEquals(new long[]{5000, 0}, changes.get(1));
+        assertArrayEquals(new long[]{9000, 1}, changes.get(2));
+        assertArrayEquals(new long[]{9500, 0}, changes.get(3));
+        assertTrue(ReplayingGameFromJson.menuChanges(java.util.List.of()).isEmpty());
+    }
+
     @Test
     void shouldFindTheOtherFilesOfTheReplayedGame() {
         final File gameFolder = new File(new File("statistics", "2026-11-20"), "14-23-34_Farm");

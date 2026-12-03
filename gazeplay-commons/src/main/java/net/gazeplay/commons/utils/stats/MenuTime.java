@@ -1,5 +1,7 @@
 package net.gazeplay.commons.utils.stats;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.LongSupplier;
 
 /**
@@ -27,6 +29,12 @@ public final class MenuTime {
      */
     private static long closedTotal = 0;
 
+    /**
+     * The openings of the menu over, each its opening and its closing (times of the clock), written in the results so
+     * that the replay pauses the game at the same moments (3/12/2026, after D8).
+     */
+    private static final List<long[]> PERIODS = new ArrayList<>();
+
     private MenuTime() {
     }
 
@@ -40,6 +48,7 @@ public final class MenuTime {
                 openedAt = now;
             } else if (!open && openedAt >= 0) {
                 closedTotal += now - openedAt;
+                PERIODS.add(new long[]{openedAt, now});
                 openedAt = -1;
             }
         }
@@ -65,6 +74,28 @@ public final class MenuTime {
     }
 
     /**
+     * @return the openings of the menu between two times (those of a round), cut at these times, each its opening and
+     *   its closing; an opening not closed yet ends at {@code to}
+     */
+    public static List<long[]> between(final long from, final long to) {
+        synchronized (LOCK) {
+            final List<long[]> all = new ArrayList<>(PERIODS);
+            if (openedAt >= 0) {
+                all.add(new long[]{openedAt, to});
+            }
+            final List<long[]> result = new ArrayList<>();
+            for (final long[] period : all) {
+                final long start = Math.max(from, period[0]);
+                final long end = Math.min(to, period[1]);
+                if (end > start) {
+                    result.add(new long[]{start, end});
+                }
+            }
+            return result;
+        }
+    }
+
+    /**
      * Replaces the clock and forgets the time spent in the menu (tests only).
      */
     static void resetForTests(final LongSupplier testClock) {
@@ -72,6 +103,7 @@ public final class MenuTime {
             clock = testClock;
             openedAt = -1;
             closedTotal = 0;
+            PERIODS.clear();
         }
     }
 }

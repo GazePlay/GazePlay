@@ -1101,12 +1101,17 @@ public class Stats {
             : SelectionDelays.between(lifeCycle.getStartTime(),
                 lifeCycle.getStopTime() == null ? System.currentTimeMillis() : lifeCycle.getStopTime()).stream()
                 .map(delay -> new long[]{delay[0] - startTime, delay[1] - startTime}).toList();
+        // The openings of the menu (3/12/2026, after D8), the same way: the replay pauses the game at these moments
+        final List<long[]> menuPeriods = lifeCycle.getStartTime() == null ? null
+            : MenuTime.between(lifeCycle.getStartTime(),
+                lifeCycle.getStopTime() == null ? System.currentTimeMillis() : lifeCycle.getStopTime()).stream()
+                .map(period -> new long[]{period[0] - startTime, period[1] - startTime}).toList();
         return ReplayDataWriter.toJson(new ReplayDataWriter.Round(
             currentGameSeed, currentGameNameCode, currentGameVariant, startTime, getScreenRatio(), getSceneRatio(),
             nbGoalsReached, nbGoalsToReach, nbUnCountedGoalsReached, nbMistakes,
             lifeCycle.getStartTime(), lifeCycle.getStopTime(), lifeCycle.getMenuDuration(),
             roundsDurationReport.getTotalAdditiveDuration(), roundsDurationReport.getDurationBetweenGoals(),
-            fixationSequence, data, settingsAtStart, selectionDelays));
+            fixationSequence, data, settingsAtStart, selectionDelays, menuPeriods));
     }
 
     /**

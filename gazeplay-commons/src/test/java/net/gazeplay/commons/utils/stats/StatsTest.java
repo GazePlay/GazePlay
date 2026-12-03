@@ -326,8 +326,8 @@ class StatsTest {
         assertEquals(6, replayData.get("formatVersion").getAsInt());
         assertEquals(Set.of("formatVersion", "gameSeed", "gameName", "gameVariant", "gameStartedTime", "screenAspectRatio",
             "sceneAspectRatio", "statsNbGoalsReached", "statsNbGoalsToReach", "statsNbUnCountedGoalsReached",
-            "statsNbMistakes", "lifeCycle", "roundsDurationReport", "settings", "selectionDelays", "fixationSequence",
-            "coordinatesAndTimeStamp"),
+            "statsNbMistakes", "lifeCycle", "roundsDurationReport", "settings", "selectionDelays", "menuPeriods",
+            "fixationSequence", "coordinatesAndTimeStamp"),
             replayData.keySet());
         // The settings of the game and the delays before a selection (23/11/2026, point 22)
         assertEquals(Set.of("fixationLength", "selectionDelay", "inputMode", "movingFixationKept", "animationSpeedRatio"),
