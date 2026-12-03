@@ -9,7 +9,7 @@ A picture is hidden under panes of glass. Bubbles go by: each bubble burst takes
 - Nothing moves while the menu (Esc key) is open.
 
 # How to win
-When all the panes are taken away: "Bravo", then the picture stays, without the bubbles, as long as you want. To go to the next picture, look at the arrow on the right (or the adult beside you clicks it). The game does not stop by itself: leave it by the menu (Esc key).
+When all the panes are taken away: "Bravo", then the picture stays, without the bubbles, as long as you want. To go to the next picture, look at the arrow on the right (or the adult beside you clicks it). Depending on the variant, the game ends after 3, 5 or 10 pictures: the last picture found, the arrow comes at once; when you choose it, "Bravo", then the statistics. Without end, the game does not stop by itself: leave it by the menu (Esc key).
 
 # The variants
 Choose a variant (it is framed), then press "Start".
@@ -20,3 +20,4 @@ Choose a variant (it is framed), then press "Start".
 - Sea animals: an animal in each bubble; the same hidden pictures.
 - My images: your images in the bubbles, and they are the hidden pictures. Add them in the settings (Folders, "My images", shared by all the games) or from the window of the variants.
 - At the bottom at last, the difficulty: Easy (9 panes and big bubbles), Medium (16 panes, a little bigger bubbles) or Hard (36 panes).
+- At the very bottom, the end: 3 pictures, 5 pictures, 10 pictures or without end.

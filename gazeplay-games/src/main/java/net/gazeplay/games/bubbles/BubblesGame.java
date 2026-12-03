@@ -48,7 +48,8 @@ import java.util.List;
  * Game "Bubbles" (reviewed on 2/11/2026, maintainer's rules): a picture is hidden under panes of frosted glass (9, 16
  * or 36 by the level, 26/11/2026); 10 bubbles go across the screen (up, down, to the right, to the left, or stay still);
  * each bubble burst takes one pane away. The picture all found: "Bravo", the picture stays until the arrow is chosen,
- * then a new picture (the game goes on: it is left by the menu). A bubble
+ * then a new picture. After the last picture of the variant (3, 5 or 10, or never, 3/12/2026), the arrow comes without
+ * "Bravo", and brings it, then the statistics. A bubble
  * bursts as soon as the gaze (or the mouse) enters it, or after a fixation, as chosen in the variants. The bubbles show
  * colors, sea animals (OpenMoji) or the images of the user; with the images of the user, the hidden pictures are theirs
  * too, else drawn underwater scenes.
@@ -109,6 +110,12 @@ public class BubblesGame implements GameLifeCycle {
      */
     @Getter
     private BubblesLevel level = BubblesLevel.HARD;
+    /**
+     * When the game ends (3/12/2026), and the pictures found so far.
+     */
+    private BubblesEnd end = BubblesEnd.ENDLESS;
+    @Getter
+    private int picturesFound;
     private final ReplayablePseudoRandom random;
 
     /**
@@ -219,6 +226,15 @@ public class BubblesGame implements GameLifeCycle {
      */
     public BubblesGame withLevel(final BubblesLevel level) {
         this.level = level == null ? BubblesLevel.HARD : level;
+        return this;
+    }
+
+    /**
+     * @param end when the game ends, before the launch
+     * @return this game
+     */
+    public BubblesGame withEnd(final BubblesEnd end) {
+        this.end = end == null ? BubblesEnd.ENDLESS : end;
         return this;
     }
 
@@ -429,14 +445,20 @@ public class BubblesGame implements GameLifeCycle {
     /**
      * The picture all found: a chime, "Bravo", then the picture stays, without the bubbles, until the arrow at the right
      * is chosen (tester's feedback of 23/11/2026, point 51; maintainer's choice of 26/11/2026: no time limit): a fixation,
-     * or a click of the adult beside the player. Before, the next picture came at once.
+     * or a click of the adult beside the player. Before, the next picture came at once. The last picture of the game
+     * (3/12/2026): the arrow at once, its "Bravo" when it is chosen, then the statistics.
      */
     private void found() {
         phase = Phase.FOUND;
+        picturesFound++;
         stats.takeScreenShot();
         gameContext.getSoundManager().add(PICTURE_SOUND);
         bubbles.forEach(Bubble::stopFixation);
         bubblesLayer.setVisible(false);
+        if (isLastPicture()) {
+            showNextButton();
+            return;
+        }
         gameContext.playWinTransition(500, event -> {
             gameContext.endWinTransition();
             if (phase == Phase.FOUND) {
@@ -455,13 +477,24 @@ public class BubblesGame implements GameLifeCycle {
         final double size = height * 0.14;
         nextButton = new GazeRoundButton(gameContext, size, "arrow_forward",
             gameContext.getTranslator().translate("Next"), () -> {
-                if (phase == Phase.FOUND) {
+                if (phase == Phase.FOUND && isLastPicture()) {
+                    phase = Phase.OVER;
+                    nextButton.setVisible(false);
+                    gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
+                } else if (phase == Phase.FOUND) {
                     nextPicture();
                 }
             });
         nextButton.setLayoutX(width - size - height * 0.03);
         nextButton.setLayoutY((height - size) / 2);
         layer.getChildren().add(nextButton);
+    }
+
+    /**
+     * @return whether the picture found is the last one of the game
+     */
+    private boolean isLastPicture() {
+        return end.getPictures() > 0 && picturesFound >= end.getPictures();
     }
 
     /**

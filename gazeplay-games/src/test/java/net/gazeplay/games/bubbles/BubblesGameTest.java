@@ -161,6 +161,66 @@ class BubblesGameTest {
     }
 
     /**
+     * The last picture of the game (3/12/2026): the arrow at once, without "Bravo"; chosen, the "Bravo", then the
+     * statistics.
+     */
+    @Test
+    void shouldShowTheArrowThenBravoThenTheStatisticsAfterTheLastPicture() throws Exception {
+        final BubblesGame game = fx(() -> {
+            gameArea.getChildren().clear();
+            final BubblesGame played = new BubblesGame(gameContext, stats, BubblesContent.COLORS,
+                BubblesGameVariant.TOP, BubblesBurst.AT_ONCE, 7).withEnd(BubblesEnd.PICTURES_3);
+            played.setManual();
+            launchedGames.add(played).launch();
+            return played;
+        });
+        @SuppressWarnings("unchecked") final ArgumentCaptor<EventHandler<ActionEvent>> bravo =
+            ArgumentCaptor.forClass(EventHandler.class);
+        for (int picture = 1; picture <= 3; picture++) {
+            final int found = picture;
+            fx(() -> {
+                for (int i = 0; i < TILES; i++) {
+                    game.burst(game.getBubbles().get(i % BubblesGame.BUBBLES));
+                }
+                assertEquals(found, game.getPicturesFound());
+                return null;
+            });
+            if (picture < 3) {
+                verify(gameContext, times(picture)).playWinTransition(anyLong(), bravo.capture());
+                fx(() -> {
+                    bravo.getValue().handle(null);
+                    clickNext(game);
+                    return null;
+                });
+            }
+        }
+        fx(() -> {
+            // No "Bravo" before the arrow is chosen
+            assertNotNull(game.getNextButton());
+            return null;
+        });
+        verify(gameContext, times(2)).playWinTransition(anyLong(), any());
+        fx(() -> {
+            clickNext(game);
+            assertEquals(BubblesGame.Phase.OVER, game.getPhase());
+            return null;
+        });
+        verify(gameContext, times(3)).playWinTransition(anyLong(), bravo.capture());
+        verify(gameContext, never()).showRoundStats(any(), any());
+        fx(() -> {
+            bravo.getValue().handle(null);
+            return null;
+        });
+        verify(gameContext).showRoundStats(stats, game);
+    }
+
+    private static void clickNext(final BubblesGame game) {
+        game.getNextButton().fireEvent(new javafx.scene.input.MouseEvent(
+            javafx.scene.input.MouseEvent.MOUSE_CLICKED, 0, 0, 0, 0, javafx.scene.input.MouseButton.PRIMARY, 1,
+            false, false, false, false, true, false, false, false, false, false, null));
+    }
+
+    /**
      * Bursting at once: the gaze entering a bubble bursts it. After a fixation: only once the fixation is over.
      */
     @Test
@@ -361,13 +421,16 @@ class BubblesGameTest {
     @Test
     void shouldOfferTheContentsAndTheWaysOfBursting() {
         final List<IGameVariant> variants = new ArrayList<>(new BubblesGameVariantGenerator().getVariants());
-        // 30, each with the 3 levels since 26/11/2026
-        assertEquals(30 * 3, variants.size());
+        // 30, each with the 3 levels since 26/11/2026 and the 4 ends since 3/12/2026 (3 pictures first)
+        assertEquals(30 * 3 * 4, variants.size());
+        assertEquals(BubblesEnd.PICTURES_3, BubblesEnd.of(variants.getFirst()));
+        assertEquals(BubblesEnd.ENDLESS, BubblesEnd.of(variants.getLast()));
+        assertEquals(BubblesEnd.ENDLESS, BubblesEnd.of(new EnumGameVariant<>(BubblesGameVariant.FIX)));
         final GroupedGameVariant first = (GroupedGameVariant) variants.getFirst();
         assertEquals("BubblesBurstAtOnce", first.getGroup());
         assertEquals("BubblesColors", first.getSubGroup());
         assertEquals("ToTop", first.getValue());
-        assertEquals(10 * 3, variants.stream().filter(variant -> BubblesContent.USER_IMAGES_FOLDER
+        assertEquals(10 * 3 * 4, variants.stream().filter(variant -> BubblesContent.USER_IMAGES_FOLDER
             .equals(UserImagesVariant.folderOf(variant))).count());
         final IGameVariant former = new EnumGameVariant<>(BubblesGameVariant.FIX);
         assertEquals(BubblesContent.COLORS, BubblesGameLauncher.contentOf(former));

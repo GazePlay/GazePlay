@@ -36,14 +36,15 @@ public class BubblesGameLauncher implements IGameLauncher<Stats, IGameVariant> {
     public GameLifeCycle createNewGame(final IGameContext gameContext, final IGameVariant gameVariant,
                                        final Stats stats) {
         return new BubblesGame(gameContext, stats, contentOf(gameVariant), directionOf(gameVariant),
-            burstOf(gameVariant)).withLevel(BubblesLevel.of(gameVariant));
+            burstOf(gameVariant)).withLevel(BubblesLevel.of(gameVariant)).withEnd(BubblesEnd.of(gameVariant));
     }
 
     @Override
     public GameLifeCycle replayGame(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                                     double gameSeed) {
         return new BubblesGame(gameContext, stats, contentOf(gameVariant), directionOf(gameVariant),
-            burstOf(gameVariant), gameSeed).withLevel(BubblesLevel.of(gameVariant));
+            burstOf(gameVariant), gameSeed).withLevel(BubblesLevel.of(gameVariant))
+            .withEnd(BubblesEnd.of(gameVariant));
     }
 
     /**
