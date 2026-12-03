@@ -252,6 +252,10 @@ Plan retenu, jeu par jeu (même principe que GazePlay Eval, confirmé par le mai
    (`Stats.isConfigMenuOpen()`) ; seule La course des grenouilles ! ne le fait pas.
 4. Les animations JavaFX des jeux (41 fichiers, plus `gazeplay-games-commons`) déclarées à l'outil, en commençant par
    La course des grenouilles !, essai par groupes de jeux dans l'ordre du menu, validé par le mainteneur.
+5. **Règle des fixations (décision du mainteneur du 3/12, après l'essai de La course des grenouilles !)** : ouvrir le
+   menu Échap compte comme quitter la cible. Une fixation en cours repart de zéro, ou garde sa progression avec le
+   réglage des cibles mobiles, et ne reprend que si l'on regarde de nouveau la cible (avant : elle continuait seule à
+   la fermeture du menu). `GamePause` prévient le jeu (`pausedProperty`) avant de mettre en pause ses animations.
 
 GazePlay Eval garde sa propre pause : il met déjà en pause ses écrans, sons et vidéos (`GazeplayEval.watchMenu`) ;
 vérifié par le mainteneur le 2/12 au soir, dans une vraie évaluation : Échap sur une vidéo l'arrête, elle reprend à la

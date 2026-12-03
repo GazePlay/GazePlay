@@ -13,6 +13,7 @@ import net.gazeplay.commons.configuration.Configuration;
 import net.gazeplay.commons.gamevariants.EnumGameVariant;
 import net.gazeplay.commons.ui.Translator;
 import net.gazeplay.commons.utils.stats.Stats;
+import net.gazeplay.components.GamePause;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,9 @@ class RaceTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final GamePause pause = new GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -66,6 +70,7 @@ class RaceTest {
         when(gameContext.getAnimationSpeedRatioSource().getSpeedRatioProperty()).thenReturn(new SimpleDoubleProperty(1));
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.isBackgroundEnabled()).thenReturn(true);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     /**
@@ -78,6 +83,7 @@ class RaceTest {
         if (launched != null) {
             WaitForAsyncUtils.asyncFx(launched::dispose).get();
         }
+        WaitForAsyncUtils.asyncFx(pause::dispose).get();
     }
 
     private Race launchedRace(RaceVariant variant) throws Exception {
@@ -313,6 +319,77 @@ class RaceTest {
             assertTrue(race.centerX(b) - race.centerX(a) >= 2 * radius - 1e-6);
             return null;
         }).get();
+    }
+
+    /**
+     * Menu Esc open (D8, 3/12/2026): the bugs stop flying, the other frogs wait, and the menu counts as the gaze leaving
+     * the bug looked at: its fixation starts again from zero and does not go on by itself when the menu closes.
+     */
+    @Test
+    void shouldStopTheRaceWhileTheMenuIsOpen() throws Exception {
+        when(configuration.getFixationLength()).thenReturn(300);
+        launched = WaitForAsyncUtils.asyncFx(() -> {
+            final Race race = new Race(gameContext, stats, RaceVariant.HARD, 1234).withCatch(RaceCatch.FIXATION);
+            launchedGames.add(race).launch();
+            return race;
+        }).get();
+        final Race race = launched;
+        final Race.Bug looked = race.getBugs().get(0);
+        final Race.Bug flying = race.getBugs().get(1);
+        WaitForAsyncUtils.asyncFx(() -> looked.fireEvent(mouseEntered())).get();
+        WaitForAsyncUtils.sleep(100, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.asyncFx(() -> pause.setPaused(true)).get();
+        final double x = WaitForAsyncUtils.asyncFx(() -> race.centerX(flying)).get();
+        final double y = WaitForAsyncUtils.asyncFx(() -> race.centerY(flying)).get();
+        final int hops = WaitForAsyncUtils.asyncFx(() -> race.getRacers().get(1).hops).get();
+
+        // Longer than the fixation and than the interval between two hops of the hard variant
+        WaitForAsyncUtils.sleep(2000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(0, race.getCaught(), "the bug looked at is not caught during the pause");
+        assertEquals(0, looked.progress.get(), 1e-9, "the fixation is left");
+        assertEquals(x, race.centerX(flying), 1e-9, "the bugs stop flying");
+        assertEquals(y, race.centerY(flying), 1e-9);
+        assertEquals(hops, race.getRacers().get(1).hops, "the other frogs wait");
+
+        WaitForAsyncUtils.asyncFx(() -> pause.setPaused(false)).get();
+        WaitForAsyncUtils.sleep(400, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(0, race.getCaught(), "the fixation does not go on by itself");
+        assertNull(looked.fixation);
+    }
+
+    /**
+     * With the setting of the moving targets, the menu Esc keeps the progress of the fixation running, which goes on
+     * only when the bug is looked at again (maintainer's decision of 3/12/2026).
+     */
+    @Test
+    void shouldKeepTheProgressOfAFixationLeftByTheMenuWithTheSetting() throws Exception {
+        when(configuration.getFixationLength()).thenReturn(300);
+        when(configuration.isMovingFixationKept()).thenReturn(true);
+        launched = WaitForAsyncUtils.asyncFx(() -> {
+            final Race race = new Race(gameContext, stats, RaceVariant.EASY, 1234).withCatch(RaceCatch.FIXATION);
+            launchedGames.add(race).launch();
+            return race;
+        }).get();
+        final Race race = launched;
+        final Race.Bug looked = race.getBugs().get(0);
+        WaitForAsyncUtils.asyncFx(() -> looked.fireEvent(mouseEntered())).get();
+        WaitForAsyncUtils.sleep(150, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.asyncFx(() -> pause.setPaused(true)).get();
+        final double kept = WaitForAsyncUtils.asyncFx(looked.progress::get).get();
+        assertTrue(kept > 0.2, "kept " + kept);
+
+        WaitForAsyncUtils.asyncFx(() -> pause.setPaused(false)).get();
+        WaitForAsyncUtils.sleep(400, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(0, race.getCaught(), "not caught without looking at it again");
+        assertEquals(kept, looked.progress.get(), 1e-9);
+
+        WaitForAsyncUtils.asyncFx(() -> looked.fireEvent(mouseEntered())).get();
+        WaitForAsyncUtils.sleep(400, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(1, race.getCaught());
     }
 
     /**

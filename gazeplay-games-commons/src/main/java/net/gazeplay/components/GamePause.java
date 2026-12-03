@@ -90,7 +90,8 @@ public final class GamePause {
     }
 
     /**
-     * @return whether the game is paused, for a game which has more to stop
+     * @return whether the game is paused, for a game which has more to stop. When it becomes true, the declared
+     *   animations are still running: a game leaves there its fixations running, as if the gaze left their target
      */
     public ReadOnlyBooleanProperty pausedProperty() {
         return paused.getReadOnlyProperty();
@@ -104,6 +105,10 @@ public final class GamePause {
             return;
         }
         if (pause) {
+            // The game first, through pausedProperty: the menu open counts as the gaze leaving its target (maintainer's
+            // decision of 3/12/2026), so a fixation running is left by the game (from zero again, or kept until the
+            // target is looked at again) and must not go on by itself when the menu closes
+            paused.set(true);
             for (final Animation animation : declared) {
                 if (animation.getStatus() == Animation.Status.RUNNING) {
                     animation.pause();
@@ -111,7 +116,6 @@ public final class GamePause {
                 }
             }
             ForegroundSoundsUtils.pauseSounds();
-            paused.set(true);
         } else {
             paused.set(false);
             ForegroundSoundsUtils.resumeSounds();

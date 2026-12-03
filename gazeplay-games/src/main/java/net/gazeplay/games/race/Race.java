@@ -135,6 +135,21 @@ public class Race extends Parent implements GameLifeCycle {
     private Group scorePill;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the bugs (maintainer's decision of 3/12/2026): a fixation running
+     * starts again from zero, or keeps its progress with the setting of the moving targets, and only goes on when its bug
+     * is looked at again.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            for (final Bug bug : bugs) {
+                if (bug.fixation != null && bug.fixation.getStatus() == Animation.Status.RUNNING) {
+                    leaveFixation(bug);
+                }
+            }
+        }
+    };
+
+    /**
      * Creates the game with a new random seed.
      */
     public Race(final IGameContext gameContext, final Stats stats, final RaceVariant variant) {
@@ -206,10 +221,13 @@ public class Race extends Parent implements GameLifeCycle {
             }
         }
         startSky();
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
     }
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         if (sky != null) {
             sky.stop();
             sky = null;
@@ -448,7 +466,10 @@ public class Race extends Parent implements GameLifeCycle {
             public void handle(final long now) {
                 final double seconds = last < 0 ? 0 : Math.min(0.05, (now - last) / 1e9);
                 last = now;
-                stepSky(seconds * gameContext.getAnimationSpeedRatioSource().getSpeedRatioProperty().get());
+                // The bugs stay where they are while the menu is open (D8, 3/12/2026)
+                if (!gameContext.getPause().isPaused()) {
+                    stepSky(seconds * gameContext.getAnimationSpeedRatioSource().getSpeedRatioProperty().get());
+                }
             }
         };
         sky.start();
@@ -569,7 +590,7 @@ public class Race extends Parent implements GameLifeCycle {
             return;
         }
         if (bug.fixation != null && bug.fixation.getStatus() == Animation.Status.PAUSED) {
-            bug.fixation.play();
+            gameContext.getPause().play(bug.fixation);
             return;
         }
         bug.stopFixation();
@@ -577,7 +598,8 @@ public class Race extends Parent implements GameLifeCycle {
             new KeyFrame(Duration.millis(gameContext.getConfiguration().getFixationLength()),
                 new KeyValue(bug.progress, 1)));
         bug.fixation.setOnFinished(e -> catchBug(bug));
-        bug.fixation.playFromStart();
+        // Stopped with the menu (D8): a bug looked at when the menu opens is not caught meanwhile
+        gameContext.getPause().playFromStart(bug.fixation);
     }
 
     /**
@@ -733,11 +755,12 @@ public class Race extends Parent implements GameLifeCycle {
     }
 
     /**
-     * Plays an animation, kept to be stopped with the game.
+     * Plays an animation, kept to be stopped with the game, and paused with the menu (D8, 3/12/2026): the frogs, the
+     * tongue and the waits between the hops.
      */
     private void play(final Animation animation) {
         animations.add(animation);
-        animation.play();
+        gameContext.getPause().play(animation);
     }
 
     /**

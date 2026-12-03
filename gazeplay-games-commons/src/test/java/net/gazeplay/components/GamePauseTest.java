@@ -50,6 +50,32 @@ class GamePauseTest {
         }).get();
     }
 
+    /**
+     * The game is told first, while its animations still run: a fixation it leaves (paused, kept for when its target is
+     * looked at again) is not resumed when the menu closes.
+     */
+    @Test
+    void shouldLetTheGameLeaveItsFixationsBeforeThePause() throws Exception {
+        WaitForAsyncUtils.asyncFx(() -> {
+            final GamePause pause = new GamePause();
+            final PauseTransition fixation = new PauseTransition(Duration.minutes(1));
+            pause.play(fixation);
+            final AtomicBoolean runningWhenTold = new AtomicBoolean();
+            pause.pausedProperty().addListener((observable, before, open) -> {
+                if (open) {
+                    runningWhenTold.set(fixation.getStatus() == Animation.Status.RUNNING);
+                    fixation.pause();
+                }
+            });
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertTrue(runningWhenTold.get());
+            assertEquals(Animation.Status.PAUSED, fixation.getStatus(), "left by the game, not resumed");
+            fixation.stop();
+            return null;
+        }).get();
+    }
+
     @Test
     void shouldStartAtTheEndOfThePauseAnAnimationStartedDuringIt() throws Exception {
         WaitForAsyncUtils.asyncFx(() -> {
