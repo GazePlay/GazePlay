@@ -65,8 +65,11 @@ public class EggGame implements GameLifeCycle {
 
     static final String FOLDER = "data/egg/";
 
-    static final List<String> ANIMALS = List.of("chick", "duck", "turtle", "crocodile", "snake", "sauropod", "t-rex",
-        "penguin", "lizard", "bird", "owl", "parrot", "swan", "flamingo");
+    /**
+     * The animals coming out of the eggs, each with its cry (sounds/animals, make_egg_cries.py): only those whose cry the
+     * game has (maintainer's decision of 2/12/2026, D19; there were 14, all with the same sound).
+     */
+    static final List<String> ANIMALS = List.of("chick", "duck", "snake", "bird", "parrot");
 
     static final String CRACK_SOUND = FOLDER + "sounds/crack.wav";
     static final String HATCH_SOUND = FOLDER + "sounds/hatch.wav";
@@ -436,7 +439,9 @@ public class EggGame implements GameLifeCycle {
         stopFixation();
         hatched++;
         stats.takeScreenShot();
-        gameContext.getSoundManager().add(HATCH_SOUND);
+        // The cry of the animal coming out, or the sound of the egg opening for an image of the user (tester's feedback
+        // of 2/12/2026, D19: always the same sound)
+        gameContext.getSoundManager().add(hatchSound(nextInside()));
         gameContext.getGazeDeviceManager().removeEventFilter(egg);
         eggLayer.getChildren().remove(egg);
 
@@ -557,6 +562,18 @@ public class EggGame implements GameLifeCycle {
         if (phase == Phase.HATCHED) {
             newEgg();
         }
+    }
+
+    /**
+     * @return the sound of an egg hatching: the cry of the animal coming out, the sound of the egg opening for an image
+     *   of the user
+     */
+    String hatchSound(final String inside) {
+        if (userImages) {
+            return HATCH_SOUND;
+        }
+        final String name = inside.substring(inside.lastIndexOf('/') + 1, inside.lastIndexOf('.'));
+        return ANIMALS.contains(name) ? FOLDER + "sounds/animals/" + name + ".mp3" : HATCH_SOUND;
     }
 
     /**

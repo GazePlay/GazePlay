@@ -1,0 +1,15 @@
+Sounds of "Egg Game" (gazeplay-games: data/egg).
+
+The cries of the animals coming out of the eggs (sounds/animals, 2/12/2026) are short parts, faded out at their end, of
+free sounds already shipped with GazePlay Learning, cut by outils/ressources/make_egg_cries.py:
+
+File | Title | Author | Licence | Source
+sounds/animals/chick.mp3 | chicken.mp3 of "Which sound is it?" (data/whereIsTheSound) | La Sonothèque | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://lasonotheque.org
+sounds/animals/duck.mp3 | duck.mp3 of "Which sound is it?" (data/whereIsTheSound) | La Sonothèque | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://lasonotheque.org
+sounds/animals/bird.mp3 | bird.mp3 of "Which sound is it?" (data/whereIsTheSound) | La Sonothèque | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | https://lasonotheque.org
+sounds/animals/snake.mp3 | Rattlesnake.ogg | unknown | Public domain | https://commons.wikimedia.org/wiki/File:Rattlesnake.ogg
+sounds/animals/parrot.mp3 | Talking Parrot (Psittacula krameri).ogg | Amada44 | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0) | https://commons.wikimedia.org/wiki/File:Talking_Parrot_(Psittacula_krameri).ogg
+
+Made for GazePlay Learning (GPL-3.0-or-later): sounds/crack.wav and sounds/hatch.wav, by
+outils/ressources/make_egg_sounds.py. The animals (images/animals) are OpenMoji (CC BY-SA 4.0), by
+outils/ressources/make_egg_images.py.

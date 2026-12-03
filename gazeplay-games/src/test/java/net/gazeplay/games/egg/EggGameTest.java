@@ -128,6 +128,33 @@ class EggGameTest {
     }
 
     /**
+     * Tester's feedback of 2/12/2026 (D19): the animal coming out of the egg gives its cry, each animal its own; only
+     * the animals with a cry come out (maintainer's decision), their picture and their cry shipped.
+     */
+    @Test
+    void shouldGiveTheCryOfTheAnimalComingOut() throws Exception {
+        for (final String animal : EggGame.ANIMALS) {
+            assertNotNull(ClassLoader.getSystemResource(EggGame.FOLDER + "images/animals/" + animal + ".png"), animal);
+            assertNotNull(ClassLoader.getSystemResource(EggGame.FOLDER + "sounds/animals/" + animal + ".mp3"), animal);
+        }
+        assertEquals(5, EggGame.ANIMALS.size());
+        final EggGame game = launched(1, EggContent.ANIMALS);
+        final java.util.Set<String> cries = new java.util.HashSet<>();
+        for (int egg = 0; egg < EggGame.ANIMALS.size(); egg++) {
+            final String cry = game.hatchSound(game.nextInside());
+            assertNotEquals(EggGame.HATCH_SOUND, cry);
+            cries.add(cry);
+            fx(() -> {
+                game.crack();
+                game.skipPause();
+                return null;
+            });
+            verify(gameContext.getSoundManager()).add(cry);
+        }
+        assertEquals(EggGame.ANIMALS.size(), cries.size(), "each animal its own cry");
+    }
+
+    /**
      * Staying on the egg cracks it again and again until it hatches; looking away before the end of a fixation does
      * not crack it.
      */

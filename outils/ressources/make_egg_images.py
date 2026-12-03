@@ -17,10 +17,9 @@ from PIL import Image, ImageDraw, ImageFilter
 src, out = sys.argv[1], sys.argv[2]
 os.makedirs(os.path.join(out, 'animals'), exist_ok=True)
 
+# Only the animals whose cry the game has (maintainer's decision of 2/12/2026, D19; make_egg_cries.py)
 ANIMALS = {
-    'chick': '1F425', 'duck': '1F986', 'turtle': '1F422', 'crocodile': '1F40A', 'snake': '1F40D',
-    'sauropod': '1F995', 't-rex': '1F996', 'penguin': '1F427', 'lizard': '1F98E', 'bird': '1F426',
-    'owl': '1F989', 'parrot': '1F99C', 'swan': '1F9A2', 'flamingo': '1F9A9',
+    'chick': '1F425', 'duck': '1F986', 'snake': '1F40D', 'bird': '1F426', 'parrot': '1F99C',
 }
 
 
