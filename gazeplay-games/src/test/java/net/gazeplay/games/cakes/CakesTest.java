@@ -53,6 +53,9 @@ class CakesTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -63,6 +66,7 @@ class CakesTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -206,6 +210,25 @@ class CakesTest {
             assertEquals(-1, game.getLayers().get(0).cream, "the fixation counts from the end of the delay");
             steps(game, 0.22);
             assertEquals(game.getModel().get(0).cream, game.getLayers().get(0).cream);
+            return null;
+        });
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the button, whose fixation
+     * does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheButtonWhenTheMenuOpens() throws Exception {
+        final CakeFactory game = launched(CakesMode.COPY, CakesLevel.EASY, CakesEnd.ENDLESS);
+        fx(() -> {
+            final CakeFactory.Choice choice = game.choice(game.getModel().get(0).sponge);
+            game.lookAt(choice);
+            steps(game, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(game, 0.5);
+            assertEquals(-1, game.getLayers().get(0).sponge, "not chosen without being looked at again");
             return null;
         });
     }
