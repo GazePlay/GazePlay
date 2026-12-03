@@ -51,6 +51,9 @@ class CreamPieTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -62,6 +65,7 @@ class CreamPieTest {
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     /**
@@ -109,6 +113,36 @@ class CreamPieTest {
      * With the setting keeping the fixation of the moving targets (20/11/2026), a moving target left keeps the progress
      * of its fixation; a still target always starts again from zero.
      */
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the target, which is not hit
+     * when the menu closes, at once or after a fixation.
+     */
+    @Test
+    void shouldLeaveTheTargetWhenTheMenuOpens() throws Exception {
+        final CreamPie atOnce = launched(CreamPieThrow.LOOK, CreamPieMotion.STILL, CreamPieEnd.ENDLESS);
+        fx(() -> {
+            atOnce.lookAt();
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(atOnce, 0.1);
+            assertEquals(CreamPie.Phase.AIM, atOnce.getPhase(), "not thrown without being looked at again");
+            return null;
+        });
+        final CreamPie fixation = launched(CreamPieThrow.FIXATION, CreamPieMotion.STILL, CreamPieEnd.ENDLESS);
+        fx(() -> {
+            fixation.lookAt();
+            steps(fixation, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(fixation, 0.5);
+            assertEquals(CreamPie.Phase.AIM, fixation.getPhase());
+            fixation.lookAt();
+            steps(fixation, 0.3);
+            assertEquals(CreamPie.Phase.AIM, fixation.getPhase(), "from zero");
+            return null;
+        });
+    }
+
     @Test
     void shouldKeepTheFixationOfAMovingTargetWhenTheSettingSaysSo() throws Exception {
         when(configuration.isMovingFixationKept()).thenReturn(true);
