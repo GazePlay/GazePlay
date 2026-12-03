@@ -226,6 +226,25 @@ class DotToDotTest {
     }
 
     /**
+     * All the hearts again at each new drawing (maintainer's rule of 3/12/2026; they were for the whole game).
+     */
+    @Test
+    void shouldGiveAllTheHeartsBackAtEachNewDrawing() throws Exception {
+        final DotToDot game = launched(DotLevel.NORMAL, DotLabels.NUMBERS, DotEnd.DRAWINGS_5);
+        fx(() -> {
+            game.choose(game.getDots().get(2));
+            game.choose(game.getDots().get(2));
+            assertEquals(DotToDot.LIVES - 2, game.getLives());
+            finish(game);
+            assertEquals(DotToDot.Phase.SHOW, game.getPhase());
+            assertEquals(DotToDot.LIVES - 2, game.getLives(), "while the drawing is shown");
+            steps(game, DotToDot.SHOW + 0.05);
+            assertEquals(DotToDot.LIVES, game.getLives());
+            return null;
+        });
+    }
+
+    /**
      * 3 lives (maintainer's request of 16/11/2026): a dot out of order costs one, the third loses the game ("Lost!",
      * then the statistics); without end too since 17/11/2026, and never with "without hearts".
      */

@@ -33,7 +33,8 @@ import java.util.List;
  * "Point par point" (name code DotToDot; reviewed on 12/11/2026, maintainer's rules). The dots of a figure show
  * numbers (1, 2, 3...) or letters (A, B, C...); a fixation on the next one draws the line from the previous one (the
  * first one just starts). A wrong dot shakes and counts a mistake (with the hearts, it costs one of 3 lives, 16/11/2026,
- * with or without end since 17/11/2026; the last one loses the game: "Lost!", then the statistics); the dots already
+ * with or without end since 17/11/2026, all given back at each new drawing since 3/12/2026; the last one lost on a
+ * drawing loses the game: "Lost!", then the statistics); the dots already
  * joined are left alone. After the
  * last dot, the line back to the first one draws itself, the figure fills with its color and its name shows ("It's a
  * fish!"); then another figure. The game ends after 3, 5 or 10 drawings ("Bravo"), or never.
@@ -409,6 +410,8 @@ public class DotToDot implements GameLifeCycle {
                     if (end.getDrawings() > 0 && drawings >= end.getDrawings()) {
                         finish();
                     } else {
+                        // All the hearts again for each new drawing (maintainer's rule of 3/12/2026)
+                        lives = LIVES;
                         newFigure();
                         phase = Phase.PLAY;
                     }
