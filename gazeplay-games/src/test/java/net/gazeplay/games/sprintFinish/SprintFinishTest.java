@@ -60,6 +60,9 @@ class SprintFinishTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     /**
      * The games launched by a test, closed after it: else the countdown of the next map plays its sound after the end
      * of the test, on the mocks of the next class (see "Mémoire des tests" in docs/suivi/REVUE_DES_JEUX.md).
@@ -71,6 +74,7 @@ class SprintFinishTest {
         fx(() -> {
             games.forEach(SprintFinish::dispose);
             games.clear();
+            pause.dispose();
             return null;
         });
     }
@@ -85,6 +89,7 @@ class SprintFinishTest {
         when(gameContext.getPrimaryScene()).thenReturn(scene);
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(100);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -301,6 +306,27 @@ class SprintFinishTest {
     /**
      * With two players, a dog looked at stops; it runs again when no longer looked at.
      */
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the dog it stopped, which
+     * goes on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheDogWhenTheMenuOpens() throws Exception {
+        final SprintFinish game = launched(SprintMode.DUO, SprintDifficulty.EASY);
+        final List<Double> places = new ArrayList<>();
+        fx(() -> {
+            final SprintFinish.Dog dog = game.getDogs().getFirst();
+            dog.setLooked(true);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            places.add(dog.getX() + dog.getY());
+            game.step(0.3);
+            places.add(dog.getX() + dog.getY());
+            return null;
+        });
+        assertNotEquals(places.get(0), places.get(1), 1e-6);
+    }
+
     @Test
     void shouldStopADogLookedAtWithTwoPlayers() throws Exception {
         final SprintFinish game = launched(SprintMode.DUO, SprintDifficulty.EASY);

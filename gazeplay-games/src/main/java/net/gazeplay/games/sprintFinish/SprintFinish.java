@@ -185,6 +185,25 @@ public class SprintFinish implements GameLifeCycle {
     };
 
     private boolean manual;
+
+    /**
+     * The menu Esc opening counts as the gaze leaving what it looked at (D8, maintainer's decision of 3/12/2026): the
+     * dogs and the logs stopped by the gaze go on when the menu closes, until they are looked at again, and the fixation
+     * on a button starts again from zero once it is looked at again. The loop itself skips its frames while the menu is
+     * open; the countdown, the pause after a map and the animations wait with it.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            leaveForTheMenu();
+        }
+    };
+
+    private void leaveForTheMenu() {
+        dogs.forEach(dog -> dog.setLooked(false));
+        logs.forEach(log -> log.setLooked(false));
+        buttons.forEach(ButtonPiece::stopFixation);
+    }
+
     private Timeline countdown;
     private PauseTransition afterMap;
 
@@ -214,6 +233,8 @@ public class SprintFinish implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         final double width = dimension.getWidth();
         final double height = dimension.getHeight();
@@ -347,7 +368,8 @@ public class SprintFinish implements GameLifeCycle {
             hud.getChildren().remove(shown[0]);
             play();
         }));
-        countdown.playFromStart();
+        // Paused with the menu Esc (D8), as the other animations of the game
+        gameContext.getPause().playFromStart(countdown);
     }
 
     /**
@@ -559,10 +581,10 @@ public class SprintFinish implements GameLifeCycle {
         shake.setByX(cell * 0.12);
         shake.setAutoReverse(true);
         shake.setCycleCount(8);
-        shake.play();
+        gameContext.getPause().play(shake);
         afterMap = new PauseTransition(Duration.millis(1100));
         afterMap.setOnFinished(event -> startMap());
-        afterMap.play();
+        gameContext.getPause().play(afterMap);
     }
 
     /**
@@ -578,10 +600,10 @@ public class SprintFinish implements GameLifeCycle {
         jump.setByX(catView.getScaleX() * 0.25);
         jump.setAutoReverse(true);
         jump.setCycleCount(4);
-        jump.play();
+        gameContext.getPause().play(jump);
         afterMap = new PauseTransition(Duration.millis(1300));
         afterMap.setOnFinished(event -> nextMap());
-        afterMap.play();
+        gameContext.getPause().play(afterMap);
     }
 
     /**
@@ -770,6 +792,7 @@ public class SprintFinish implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         loop.stop();
         stopTransitions();
         unfollowAll();
@@ -1068,7 +1091,7 @@ public class SprintFinish implements GameLifeCycle {
                 new KeyFrame(Duration.millis(gameContext.getConfiguration().getFixationLength()),
                     new KeyValue(progress, 1)));
             fixation.setOnFinished(event -> open());
-            fixation.playFromStart();
+            gameContext.getPause().playFromStart(fixation);
         }
 
         void stopFixation() {
@@ -1095,7 +1118,7 @@ public class SprintFinish implements GameLifeCycle {
             for (final Group fence : fences) {
                 final FadeTransition fade = new FadeTransition(Duration.millis(400), fence);
                 fade.setToValue(0.12);
-                fade.play();
+                gameContext.getPause().play(fade);
             }
         }
     }
