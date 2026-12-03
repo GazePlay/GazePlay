@@ -58,6 +58,9 @@ class Math101Test {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -68,6 +71,7 @@ class Math101Test {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         when(gameContext.getGamePanelDimensionProvider().getDimension2D()).thenReturn(new Dimension2D(1920, 1080));
     }
 
@@ -223,6 +227,31 @@ class Math101Test {
         assertEquals(sum.family(), difference.family());
         assertEquals(new MathQuestion(7, MathOperation.MULTIPLY, 4, 28, 7).family(),
             new MathQuestion(28, MathOperation.DIVID, 7, 4, 7).family());
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the card, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheCardWhenTheMenuOpens() throws Exception {
+        final Math101 game = launched(MathTopic.ADDITION, MathLevel.UP_TO_10, MathEnd.ENDLESS,
+            MathMistakes.SEARCH_AGAIN, 3 * 7919.37);
+        untilPlay(game);
+        fx(() -> {
+            game.lookAt(card(game, true));
+            return null;
+        });
+        steps(game, 0.5);
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        assertEquals(0, game.getProgress(), 1e-9);
+        steps(game, 0.6);
+        assertEquals(Math101.Phase.PLAY, game.getPhase(), "not chosen without being looked at again");
+        assertEquals(0, game.getSolved());
     }
 
     @Test
