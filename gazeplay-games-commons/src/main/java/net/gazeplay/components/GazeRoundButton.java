@@ -4,6 +4,8 @@ import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.event.Event;
 import javafx.scene.Group;
 import javafx.scene.control.Tooltip;
@@ -47,6 +49,18 @@ public class GazeRoundButton extends Group {
     private boolean armed = true;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the button (D8, maintainer's decision of 3/12/2026): its fixation
+     * stops and starts again from zero once it is looked at again. Held here, listened to weakly: a game that forgets to
+     * dispose of the button does not keep it alive.
+     */
+    private final ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            stopFixation();
+            armed = true;
+        }
+    };
+
+    /**
      * @param size     diameter of the button
      * @param iconName name of an icon of data/icons (Material Symbols, without ".svg")
      * @param tooltip  text shown when the mouse stays on the button; none if null
@@ -86,6 +100,7 @@ public class GazeRoundButton extends Group {
         }
 
         gameContext.getGazeDeviceManager().addEventFilter(disc);
+        gameContext.getPause().pausedProperty().addListener(new WeakChangeListener<>(menuListener));
         addEventFilter(MouseEvent.ANY, this::handle);
         addEventFilter(GazeEvent.ANY, this::handle);
     }
@@ -141,7 +156,7 @@ public class GazeRoundButton extends Group {
         pulse.setToY(1.25);
         pulse.setAutoReverse(true);
         pulse.setCycleCount(2);
-        pulse.play();
+        gameContext.getPause().play(pulse);
         action.run();
     }
 

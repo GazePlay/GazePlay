@@ -179,6 +179,17 @@ public class BubblesGame implements GameLifeCycle {
 
     private boolean manual;
 
+    /**
+     * The menu Esc opening counts as the gaze leaving the bubble looked at (D8, maintainer's decision of 3/12/2026): its
+     * fixation starts again from zero, or keeps its progress with the setting of the moving targets, and only goes on
+     * when it is looked at again. The loop itself skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            bubbles.forEach(Bubble::leaveFixation);
+        }
+    };
+
     public BubblesGame(final IGameContext gameContext, final Stats stats, final BubblesContent content,
                        final BubblesGameVariant direction, final BubblesBurst burst) {
         this(gameContext, stats, content, direction, burst, -1);
@@ -234,6 +245,8 @@ public class BubblesGame implements GameLifeCycle {
             }
         });
         gameContext.getChildren().add(layer);
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
 
         // The pictures to find and the images of the bubbles
         if (content == BubblesContent.MY_IMAGES) {
@@ -403,7 +416,7 @@ public class BubblesGame implements GameLifeCycle {
             stats.incrementNumberOfGoalsReached();
             final List<Tile> closed = tiles.stream().filter(pane -> !pane.open).toList();
             if (!closed.isEmpty()) {
-                closed.get(random.nextInt(closed.size())).open();
+                closed.get(random.nextInt(closed.size())).open(gameContext.getPause());
             }
             showCount();
             if (panesLeft() == 0) {
@@ -469,7 +482,7 @@ public class BubblesGame implements GameLifeCycle {
             all.getChildren().addAll(fly, fade);
         }
         all.setOnFinished(event -> effects.getChildren().clear());
-        all.play();
+        gameContext.getPause().play(all);
     }
 
     /**
@@ -482,6 +495,7 @@ public class BubblesGame implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         loop.stop();
         phase = Phase.OVER;
         for (final Bubble bubble : bubbles) {
@@ -520,14 +534,17 @@ public class BubblesGame implements GameLifeCycle {
             node.setStrokeWidth(2);
         }
 
-        void open() {
+        /**
+         * Fades the pane away, paused with the menu Esc (D8).
+         */
+        void open(final net.gazeplay.components.GamePause pause) {
             if (open) {
                 return;
             }
             open = true;
             final FadeTransition fade = new FadeTransition(Duration.millis(450), node);
             fade.setToValue(0);
-            fade.play();
+            pause.play(fade);
         }
     }
 
@@ -578,19 +595,26 @@ public class BubblesGame implements GameLifeCycle {
                     startFixation();
                 }
             } else if (exited) {
-                if (fixation != null && gameContext.getConfiguration().isMovingFixationKept()) {
-                    // The setting keeps the progress of a moving target (20/11/2026): the ring waits on the bubble
-                    fixation.pause();
-                } else {
-                    stopFixation();
-                }
+                leaveFixation();
+            }
+        }
+
+        /**
+         * The gaze leaves the bubble, or the menu Esc opens (D8): its fixation stops, or waits on the bubble with the
+         * setting of the moving targets (20/11/2026).
+         */
+        private void leaveFixation() {
+            if (fixation != null && gameContext.getConfiguration().isMovingFixationKept()) {
+                fixation.pause();
+            } else {
+                stopFixation();
             }
         }
 
         private void startFixation() {
             if (fixation != null && fixation.getStatus() == javafx.animation.Animation.Status.PAUSED) {
                 // Back on a bubble whose fixation was kept: it goes on from where it stopped
-                fixation.play();
+                gameContext.getPause().play(fixation);
                 return;
             }
             stopFixation();
@@ -598,7 +622,8 @@ public class BubblesGame implements GameLifeCycle {
                 new KeyFrame(Duration.millis(gameContext.getConfiguration().getFixationLength()),
                     new KeyValue(progress, 1)));
             fixation.setOnFinished(event -> burst(this));
-            fixation.playFromStart();
+            // Stopped with the menu Esc (D8)
+            gameContext.getPause().playFromStart(fixation);
         }
 
         private void stopFixation() {

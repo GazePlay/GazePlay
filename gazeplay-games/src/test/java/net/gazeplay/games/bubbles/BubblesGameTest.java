@@ -70,6 +70,9 @@ class BubblesGameTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     private final List<File> created = new ArrayList<>();
 
     @BeforeEach
@@ -82,6 +85,7 @@ class BubblesGameTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(100);
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     @AfterEach
@@ -177,6 +181,29 @@ class BubblesGameTest {
         WaitForAsyncUtils.sleep(400, TimeUnit.MILLISECONDS);
         WaitForAsyncUtils.waitForFxEvents();
         assertEquals(TILES - 1, (int) fx(fixation::panesLeft), "after the fixation");
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the bubble looked at, whose
+     * fixation does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheFixationWhenTheMenuOpens() throws Exception {
+        when(configuration.getFixationLength()).thenReturn(300);
+        final BubblesGame game = launched(BubblesContent.COLORS, BubblesGameVariant.FIX, BubblesBurst.FIXATION);
+        fx(() -> {
+            game.getBubbles().getFirst().node().fireEvent(new GazeEvent(GazeEvent.GAZE_ENTERED, 0, 0, 0));
+            return null;
+        });
+        WaitForAsyncUtils.sleep(100, TimeUnit.MILLISECONDS);
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        WaitForAsyncUtils.sleep(500, TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        assertEquals(TILES, (int) fx(game::panesLeft), "not burst without being looked at again");
     }
 
     /**
