@@ -213,7 +213,7 @@ commité, puis le suivant.
 | D5 | Gribouille | Retirer le mode Arc-en-ciel | L'arc-en-ciel devient une couleur de la palette des autres variantes. **Codé le 2/12**, à vérifier : `ScribbleMode` retiré, bouton arc-en-ciel après les 8 couleurs ; variantes : le trait en haut, le stylo en bas, la feuille en boutons (8 variantes) ; barre d'outils de 8 rangées en trait par fixation (avec « Annuler »), 7 en trait libre ; aide du jeu mise à jour (D2 à D5) |
 | D6 | Menu Échap | Curseurs par crans avec − et + | Boutons − et + sur tous les curseurs, cran adapté : 0,10 s pour les durées, 5 % pour le volume et l'opacité, 1 pour l'épaisseur de l'anneau. **Codé le 2/12**, à vérifier : boutons ronds − et + de part et d'autre de chaque curseur du menu Échap et des réglages (`GameMenuControls.withStepButtons`), grisés au bout du curseur ; fixation 0,10 s, volumes et opacité 5 %, épaisseur 1 %, taille 5 %, vitesse par ses crans (× 0,5 au-dessus de × 1, × 0,1 en dessous) ; d'une valeur entre deux crans, le cran suivant |
 | D7 | La course des grenouilles ! | Les Biboules volantes se chevauchent | Elles rebondissent entre elles, pour ne pas perdre la fixation. **Codé le 2/12**, à vérifier : vol continu (`Race.stepSky`, une minuterie à la place d'un trajet par Biboule), nouveau cap toutes les 2,5 à 5 s, rebonds sur les bords du ciel et entre Biboules (cercle de l'anneau : deux anneaux ne se chevauchent plus), vitesse réglée par la vitesse des animations |
-| D8 | La course des grenouilles !, et tous les jeux | Le menu Échap ne met pas le jeu en pause | **Gros chantier, à faire à la fin** (voir ci-dessous) |
+| D8 | La course des grenouilles !, et tous les jeux | Le menu Échap ne met pas le jeu en pause | **Fait le 3/12** dans tous les jeux, chacun validé par le mainteneur puis commité (voir ci-dessous) |
 | D9 | Survivre contre des robots | La balle se voit mal sur certains fonds (nuages) | **Codé le 2/12**, à vérifier : étincelles jaune or et tirs rouge vif, un peu plus grands, contour sombre épais et liseré blanc (visibles sur le ciel, l'herbe et la cour) ; taille des collisions inchangée |
 | D10 | Invasion | Biboule jaune sur fond jaune | **Codé le 2/12**, à vérifier : les cibles passent par 5 couleurs sur leur trajet, toutes par le jaune ; pour les Biboules, violet et rose à la place du jaune et de l'orange (choix du mainteneur, `ShooterGame.BIBOULE_COLORS`, `Violet.png` et `Pink.png` dessinées par `make_shooter_images.py` ; `Yellow.png` et `Orange.png` gardées, sources des images d'Apprends les Maths et du Jeu de taquin) ; les robots gardent leurs couleurs |
 | D11 | Dés | Voix pour compter les points | Seulement dans la variante où l'on lance les dés et compte : la voix dit tout (« 1 + 1 = 2 ») ; la variante « trouver le résultat » reste telle quelle. **Abandonné le 2/12** (décision du mainteneur) : la synthèse Piper des mots isolés (nombres de 1 à 36, « plus », « égale ») est instable, surtout la voix anglaise d'homme (jusqu'à 3 s de babillage après « nine »), et les mots ne tiennent pas dans les 0,6 s entre deux éléments de la somme |
@@ -228,7 +228,7 @@ commité, puis le suivant.
 | D20 | Menu Échap d'une évaluation | Nom de l'évaluation et mode de passation | Affichés sans pouvoir les changer. **Codé le 2/12**, à vérifier : carte « Cette passation » en haut du menu Échap d'une évaluation (et de son test), le nom de l'évaluation et le mode de passation, en texte seulement (`GameLifeCycle.menuInformation`, `GazeplayEval`) |
 | D21 | GazePlay Eval | Cadres vides choisis visibles et sélectionnables | **En attente** : le mainteneur l'ajoute d'abord au site (nouvelles valeurs dans les fichiers importés) |
 
-### D8 : la pause du menu Échap (à faire à la fin)
+### D8 : la pause du menu Échap (faite le 3/12/2026)
 
 Constat (2/12/2026) : à l'ouverture du menu Échap, seuls le regard, la souris et le clavier sont coupés
 (`GameContextFactory.setMenuOpen`) ; les boucles et les animations des jeux continuent.
@@ -256,6 +256,15 @@ Plan retenu, jeu par jeu (même principe que GazePlay Eval, confirmé par le mai
    menu Échap compte comme quitter la cible. Une fixation en cours repart de zéro, ou garde sa progression avec le
    réglage des cibles mobiles, et ne reprend que si l'on regarde de nouveau la cible (avant : elle continuait seule à
    la fermeture du menu). `GamePause` prévient le jeu (`pausedProperty`) avant de mettre en pause ses animations.
+6. **Fait le 3/12 dans tous les jeux du menu**, dans l'ordre du menu, un commit par jeu (`retour D8`), chacun essayé et
+   validé par le mainteneur. Chaque jeu écoute `pausedProperty` et quitte sa cible ; ses animations passent par
+   `GamePause.play` ou `playFromStart`. Les composants s'en chargent eux-mêmes, par un écouteur faible : `GazeRoundButton`,
+   `ProgressButton` (Jeu des petits chevaux), et les cartes ou cibles de La fleur des nombres, Les cris des animaux,
+   Memory, Opinions, Où est… (avec « Où est-ce ? », Quel est ce son ? et Trouve l'intrus, même jeu), Trouve les
+   différences et les couleurs du Coloriage. Le dé (`DiceRoller.setPause`) roule par la pause dans Dés, Jeu de l'oie et
+   Jeu des petits chevaux. L'anneau à durée du Coloriage (`FixationRing.start`) est arrêté par le jeu. Un test par jeu
+   vérifie qu'une fixation n'aboutit pas après le menu sans nouveau regard. Limite : au Piano, une note MIDI déjà jouée
+   ne se met pas en pause. Défendre le château garde sa boutique ouverte.
 
 GazePlay Eval garde sa propre pause : il met déjà en pause ses écrans, sons et vidéos (`GazeplayEval.watchMenu`) ;
 vérifié par le mainteneur le 2/12 au soir, dans une vraie évaluation : Échap sur une vidéo l'arrête, elle reprend à la
