@@ -55,6 +55,9 @@ class FollowTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -65,6 +68,7 @@ class FollowTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -269,6 +273,29 @@ class FollowTest {
                     assertArrayEquals(start, now, "through the hedge towards " + direction);
                 }
             }
+            return null;
+        });
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): when it closes, the Biboule waits for the next place looked
+     * at, instead of going on towards the place looked at before the menu.
+     */
+    @Test
+    void shouldWaitForTheNextPlaceLookedAtWhenTheMenuCloses() throws Exception {
+        final Follow game = launched(FollowMode.COINS, FollowLevel.EASY, FollowEnd.ENDLESS, 4);
+        fx(() -> {
+            final double x0 = game.getX();
+            final double y0 = game.getY();
+            final double direction = boxOf(game)[1] == 0 ? 1 : -1;
+            game.aimAt(x0 + direction * game.getCell() * 0.12, y0);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(game, 0.1);
+            assertEquals(x0, game.getX(), 0.01, "still until looked at again");
+            game.aimAt(x0 + direction * game.getCell() * 0.12, y0);
+            steps(game, 0.1);
+            assertNotEquals(x0, game.getX(), 0.01);
             return null;
         });
     }

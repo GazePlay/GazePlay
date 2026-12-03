@@ -160,6 +160,18 @@ public class Follow implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze and the mouse leaving the screen (D8, maintainer's decision of 3/12/2026):
+     * when it closes, the Biboule waits for the next place looked at, instead of going on towards the place looked at
+     * before the menu (the mouse may have been moved to the menu meanwhile). The loop itself skips its frames while the
+     * menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            aimed = false;
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Follow(final IGameContext gameContext, final Stats stats, final FollowMode mode, final FollowLevel level,
@@ -180,6 +192,8 @@ public class Follow implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -929,6 +943,7 @@ public class Follow implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         if (area != null) {
