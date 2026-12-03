@@ -61,6 +61,9 @@ class PianoTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     /**
      * The notes played, instead of the synthesizer.
      */
@@ -77,6 +80,7 @@ class PianoTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
         heard.clear();
         closed = false;
     }
@@ -159,6 +163,26 @@ class PianoTest {
         // Black keys in two songs: F sharp, B flat
         assertTrue(java.util.Arrays.stream(Song.AU_CLAIR_DE_LA_LUNE.getNotes()).anyMatch(n -> n == 6));
         assertTrue(java.util.Arrays.stream(Song.JOYEUX_ANNIVERSAIRE.getNotes()).anyMatch(n -> n == 10));
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the key, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheKeyWhenTheMenuOpens() throws Exception {
+        final Piano game = launched(PianoMode.FREE, PianoEnd.FREE);
+        fx(() -> {
+            final Piano.Key key = game.key(4);
+            game.lookAt(key);
+            steps(game, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertNull(game.getLooked());
+            steps(game, 0.5);
+            assertTrue(heard.isEmpty(), "not played without being looked at again");
+            return null;
+        });
     }
 
     @Test
