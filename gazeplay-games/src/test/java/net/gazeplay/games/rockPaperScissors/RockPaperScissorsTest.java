@@ -53,6 +53,9 @@ class RockPaperScissorsTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -63,6 +66,7 @@ class RockPaperScissorsTest {
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         when(gameContext.getGamePanelDimensionProvider().getDimension2D()).thenReturn(new Dimension2D(1920, 1080));
     }
 
@@ -144,6 +148,27 @@ class RockPaperScissorsTest {
             assertEquals(1, sign.winner().fight(sign));
             assertEquals(1, sign.fight(sign.beaten()));
         }
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the card, whose fixation does
+     * not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheCardWhenTheMenuOpens() throws Exception {
+        final RockPaperScissorsGame game = playing(RockPaperScissorsMode.VERSUS, RockPaperScissorsEnd.ENDLESS, 3);
+        fx(() -> {
+            game.lookAt(HandSign.PAPER);
+            return null;
+        });
+        steps(game, 0.6);
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        steps(game, 0.6);
+        assertNull(game.getPlayerSign(), "not chosen without being looked at again");
     }
 
     @Test

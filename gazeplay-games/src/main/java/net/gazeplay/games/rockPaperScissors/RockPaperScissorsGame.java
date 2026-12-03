@@ -161,6 +161,17 @@ public class RockPaperScissorsGame implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the card looked at (D8, maintainer's decision of 3/12/2026): its
+     * fixation stops, and starts again from zero once it is looked at again. The loop itself (the countdown, the hands,
+     * the result) skips its frames while the menu is open; the round button handles the rule itself.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && looked != null) {
+            lookAway(looked);
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     RockPaperScissorsGame(final IGameContext gameContext, final Stats stats, final RockPaperScissorsMode mode,
@@ -181,6 +192,8 @@ public class RockPaperScissorsGame implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         // The game counts the mistakes in this mode: 0 until the first one (statistics, format 5)
         if (mode == RockPaperScissorsMode.LEARN) {
             stats.countMistakes();
@@ -881,6 +894,7 @@ public class RockPaperScissorsGame implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         if (ring != null) {
