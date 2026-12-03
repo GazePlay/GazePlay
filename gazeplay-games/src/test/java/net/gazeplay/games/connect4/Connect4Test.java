@@ -57,6 +57,9 @@ class Connect4Test {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -66,6 +69,7 @@ class Connect4Test {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getFixationLength()).thenReturn(1000);
+        when(gameContext.getPause()).thenReturn(pause);
         screen(1920, 1080);
     }
 
@@ -363,6 +367,28 @@ class Connect4Test {
         steps(game, 0.6);
         assertEquals(Connect4.Phase.PLAY, game.getPhase());
         verify(stats).notifyNewRoundReady();
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the column, whose fixation
+     * does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheColumnWhenTheMenuOpens() throws Exception {
+        final Connect4 game = playing(Connect4Opponent.NORMAL, Connect4End.ENDLESS, 5);
+        fx(() -> {
+            game.lookAt(2);
+            return null;
+        });
+        steps(game, 0.6);
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+            return null;
+        });
+        steps(game, 0.6);
+        assertEquals(0, game.getBoard().count(), "no token without being looked at again");
+        assertFalse(game.isGhostShown());
     }
 
     @Test

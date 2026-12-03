@@ -150,6 +150,17 @@ public class Connect4 implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the column looked at (D8, maintainer's decision of 3/12/2026): its
+     * fixation stops, and starts again from zero once it is looked at again. The loop itself (the tokens falling, the
+     * computer's turn, the line of four) skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && looked >= 0) {
+            lookAway(looked);
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Connect4(final IGameContext gameContext, final Stats stats, final Connect4Opponent opponent, final Connect4End end,
@@ -170,6 +181,8 @@ public class Connect4 implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -752,6 +765,7 @@ public class Connect4 implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         if (ring != null) {
