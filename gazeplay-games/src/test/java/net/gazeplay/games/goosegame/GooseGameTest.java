@@ -52,6 +52,9 @@ class GooseGameTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -63,6 +66,7 @@ class GooseGameTest {
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -118,6 +122,28 @@ class GooseGameTest {
         // Point 65: no more arrow back to the start
         assertEquals(GooseBoard.Kind.NORMAL, GooseBoard.kind(58, GooseRules.CLASSIC));
         assertEquals(12, GooseBoard.GEESE.size());
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the "Roll" button, whose
+     * fixation does not go on when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheRollButtonWhenTheMenuOpens() throws Exception {
+        final GooseGame game = launched(GooseRules.CLASSIC, GoosePlayers.PLAYERS_2);
+        fx(() -> {
+            game.lookAtButton(true);
+            for (int i = 0; i < 20; i++) {
+                game.step(0.02);
+            }
+            pause.setPaused(true);
+            pause.setPaused(false);
+            for (int i = 0; i < 20; i++) {
+                game.step(0.02);
+            }
+            assertEquals(GooseGame.Phase.READY, game.getPhase(), "not rolled without being looked at again");
+            return null;
+        });
     }
 
     @Test

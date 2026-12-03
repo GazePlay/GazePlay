@@ -239,6 +239,29 @@ public class GooseGame implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the "Roll" button or the color card looked at (D8, maintainer's
+     * decision of 3/12/2026): its fixation stops, and starts again from zero once it is looked at again. The loop itself
+     * (the dice, the Biboules going along the board) skips its frames while the menu is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            leaveForTheMenu();
+        }
+    };
+
+    private void leaveForTheMenu() {
+        if (ring == null) {
+            return;
+        }
+        if (lookingAtButton) {
+            lookAtButton(false);
+        }
+        if (lookedCard >= 0) {
+            lookAwayCard(lookedCard);
+        }
+    }
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     GooseGame(final IGameContext gameContext, final Stats stats, final GooseRules rules, final GoosePlayers players,
@@ -258,6 +281,8 @@ public class GooseGame implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -1255,6 +1280,7 @@ public class GooseGame implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         if (ring != null) {
