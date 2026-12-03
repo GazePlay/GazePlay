@@ -54,6 +54,9 @@ class BottleGameTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -64,6 +67,7 @@ class BottleGameTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -153,6 +157,44 @@ class BottleGameTest {
             game.lookAt(bottle);
             game.step(0.02);
             assertEquals(BottleGame.State.TARGETED, bottle.getState(), "thrown at the first step, no ring");
+            return null;
+        });
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the bottle, which is not aimed
+     * at when the menu closes, as soon as looked at or after a fixation.
+     */
+    @Test
+    void shouldLeaveTheBottleWhenTheMenuOpens() throws Exception {
+        final BottleGame atOnce = fx(() -> {
+            gameArea.getChildren().clear();
+            final BottleGame created = new BottleGame(gameContext, stats, BottleMode.ALL, BottleCount.FOUR,
+                BottleSize.LARGE, BottleEnd.ENDLESS, 8);
+            created.setThrowWay(BottleThrow.LOOK);
+            created.setManual();
+            launchedGames.add(created).launch();
+            created.step(0.02);
+            return created;
+        });
+        fx(() -> {
+            final BottleGame.Bottle bottle = atOnce.getBottles().getFirst();
+            atOnce.lookAt(bottle);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            atOnce.step(0.02);
+            assertEquals(BottleGame.State.STANDING, bottle.getState(), "not aimed at without being looked at again");
+            return null;
+        });
+        final BottleGame fixation = launched(BottleMode.ALL, BottleCount.FOUR, BottleSize.LARGE, BottleEnd.ENDLESS);
+        fx(() -> {
+            final BottleGame.Bottle bottle = fixation.getBottles().getFirst();
+            fixation.lookAt(bottle);
+            steps(fixation, 0.3);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(fixation, 0.5);
+            assertEquals(BottleGame.State.STANDING, bottle.getState());
             return null;
         });
     }

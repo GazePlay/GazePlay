@@ -157,6 +157,18 @@ public class BottleGame implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze leaving the bottle looked at (D8, maintainer's decision of 3/12/2026): it
+     * is not looked at any more (a bottle looked at would be aimed at when the menu closes, as soon as looked at), and
+     * its fixation starts again from zero once it is looked at again. The loop itself skips its frames while the menu
+     * is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open && looked != null) {
+            lookAway(looked);
+        }
+    };
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     BottleGame(final IGameContext gameContext, final Stats stats, final BottleMode mode, final BottleCount count,
@@ -178,6 +190,8 @@ public class BottleGame implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         // The game counts the mistakes: 0 until the first one (statistics, format 5)
         stats.countMistakes();
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
@@ -788,6 +802,7 @@ public class BottleGame implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         if (bottlesLayer != null) {
