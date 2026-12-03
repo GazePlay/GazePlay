@@ -66,6 +66,9 @@ class LettersTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -77,6 +80,7 @@ class LettersTest {
         when(translator.currentLocale()).thenReturn(Locale.of("fra", "FR"));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -215,6 +219,26 @@ class LettersTest {
         image.getPixelWriter().setColor(0, 0, Color.BLUE);
         image.getPixelWriter().setColor(39, 29, Color.BLUE);
         assertEquals(new Rectangle2D(0, 0, 40, 30), Letters.withoutMargins(image), "no margin: whole");
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the card, which is not turned
+     * when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheCardWhenTheMenuOpens() throws Exception {
+        final Letters game = launched(LettersLevel.EASY, LettersCase.CAPITALS, LettersEnd.ENDLESS);
+        fx(() -> {
+            final Letters.Card right = game.getCards().stream().filter(card -> card.getLetter() == game.getAsked())
+                .findFirst().orElseThrow();
+            enter(right.getSpot());
+            steps(game, 0.4);
+            pause.setPaused(true);
+            pause.setPaused(false);
+            steps(game, 0.4);
+            assertFalse(right.isFound(), "not turned without being looked at again");
+            return null;
+        });
     }
 
     @Test
