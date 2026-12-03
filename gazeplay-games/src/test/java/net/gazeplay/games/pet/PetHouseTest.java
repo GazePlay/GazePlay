@@ -49,6 +49,9 @@ class PetHouseTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     private PetHouse game;
 
     @BeforeEach
@@ -61,6 +64,7 @@ class PetHouseTest {
         when(gameContext.getAnimationSpeedRatioSource().getSpeedRatioProperty()).thenReturn(new SimpleDoubleProperty(0));
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(100);
+        when(gameContext.getPause()).thenReturn(pause);
         game = WaitForAsyncUtils.asyncFx(() -> {
             gameArea.getChildren().clear();
             final PetHouse house = new PetHouse(gameContext, stats, 5);
@@ -223,6 +227,23 @@ class PetHouseTest {
     /**
      * Point 80: three toys in the garden; a fixation on one takes it; each plays with the Biboule and fills the gauge.
      */
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the room; the toy looked at
+     * is not chosen when the menu closes without being looked at again.
+     */
+    @Test
+    void shouldLeaveTheToyWhenTheMenuOpens() throws Exception {
+        ticks(600);
+        fx(() -> game.open(PetHouse.Room.GARDEN));
+        fx(() -> game.pointerAt(game.toyCenter(PetHouse.Toy.HOOP)));
+        fx(() -> {
+            pause.setPaused(true);
+            pause.setPaused(false);
+        });
+        ticks(2);
+        assertEquals(PetHouse.Toy.BALL, game.getToy(), "not chosen without being looked at again");
+    }
+
     @Test
     void shouldChooseAToyByAFixationAndPlayWithIt() throws Exception {
         ticks(600);

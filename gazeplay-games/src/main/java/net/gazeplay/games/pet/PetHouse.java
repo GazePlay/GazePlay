@@ -208,6 +208,27 @@ public class PetHouse implements GameLifeCycle {
     private boolean washing;
     private boolean playing;
 
+    /**
+     * The menu Esc opening counts as the gaze and the mouse leaving the room (D8, maintainer's decision of 3/12/2026):
+     * a stroke stops, the fixation on a toy starts again from zero once it is looked at again, the shower and the
+     * spoon wait for the gaze to come back. Everything that moves is paused with the menu, the needs too.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            leaveForTheMenu();
+        }
+    };
+
+    private void leaveForTheMenu() {
+        if (toyRing == null) {
+            return;
+        }
+        pointerLeft();
+        lookedToy = null;
+        toyProgress = 0;
+        toyRing.stop();
+    }
+
     PetHouse(final IGameContext gameContext, final Stats stats) {
         this(gameContext, stats, new ReplayablePseudoRandom());
         this.stats.setGameSeed(random.getSeed());
@@ -228,6 +249,8 @@ public class PetHouse implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         final double width = dimension.getWidth();
         final double height = dimension.getHeight();
@@ -273,7 +296,7 @@ public class PetHouse implements GameLifeCycle {
 
         createGauges(roomX, margin, roomWidth, gaugeBand);
 
-        pet = new Mypet(roomWidth * 0.24, random);
+        pet = new Mypet(roomWidth * 0.24, random, gameContext.getPause());
         layer.getChildren().add(pet);
         createBubble();
 
@@ -327,7 +350,8 @@ public class PetHouse implements GameLifeCycle {
         ticker = new Timeline(new KeyFrame(TICK, event -> tick()));
         ticker.setCycleCount(Animation.INDEFINITE);
         ticker.rateProperty().bind(gameContext.getAnimationSpeedRatioSource().getSpeedRatioProperty());
-        ticker.play();
+        // The needs do not go down while the menu Esc is open (D8), and nothing moves
+        gameContext.getPause().play(ticker);
 
         open(Room.HOME);
 
@@ -440,7 +464,7 @@ public class PetHouse implements GameLifeCycle {
             final FadeTransition blink = gaugeBlinks.get(need);
             if (level < LOW) {
                 if (blink.getStatus() != Animation.Status.RUNNING) {
-                    blink.play();
+                    gameContext.getPause().play(blink);
                 }
                 if (lowest == null || level < levels.get(lowest)) {
                     lowest = need;
@@ -561,7 +585,7 @@ public class PetHouse implements GameLifeCycle {
         flight.getKeyFrames().add(new KeyFrame(Duration.millis(1500), new KeyValue(pet.layoutXProperty(), x),
             new KeyValue(pet.layoutYProperty(), y)));
         flight.rateProperty().bind(gameContext.getAnimationSpeedRatioSource().getSpeedRatioProperty());
-        flight.play();
+        gameContext.getPause().play(flight);
     }
 
     // ----------------------------------------------------------------------------------------------------------------
@@ -772,7 +796,7 @@ public class PetHouse implements GameLifeCycle {
         final TranslateTransition down = new TranslateTransition(Duration.millis(500), drop);
         down.setByY(Math.max(0, fall - objectSize * 0.3));
         down.setOnFinished(event -> layer.getChildren().remove(drop));
-        down.play();
+        gameContext.getPause().play(down);
         if (above) {
             if (!washing) {
                 washing = true;
@@ -861,11 +885,12 @@ public class PetHouse implements GameLifeCycle {
             refill(Need.PLAY);
         });
         animations.add(bounce);
-        bounce.play();
+        gameContext.getPause().play(bounce);
     }
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         if (ticker != null) {
             ticker.stop();
         }

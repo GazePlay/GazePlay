@@ -12,6 +12,7 @@ import javafx.scene.image.ImageView;
 import javafx.util.Duration;
 import lombok.Getter;
 import net.gazeplay.commons.random.ReplayablePseudoRandom;
+import net.gazeplay.components.GamePause;
 
 /**
  * The pet of the Pet game (reviewed on 30/10/2026): a Biboule (the one of Biboule Jump) flapping its wings and blinking.
@@ -47,6 +48,10 @@ class Mypet extends Group {
     private final double petHeight;
 
     private final ReplayablePseudoRandom random;
+    /**
+     * The pause of the menu Esc (D8): the wings, the blinks and the meals stop with it.
+     */
+    private final GamePause pause;
     private final ParallelTransition wings;
     private final PauseTransition blink = new PauseTransition();
     private Timeline eating;
@@ -63,10 +68,12 @@ class Mypet extends Group {
     private boolean busy;
 
     /**
-     * @param size width of the body of the pet
+     * @param size  width of the body of the pet
+     * @param pause the pause of the menu Esc of the game (D8)
      */
-    Mypet(final double size, final ReplayablePseudoRandom random) {
+    Mypet(final double size, final ReplayablePseudoRandom random, final GamePause pause) {
         this.random = random;
+        this.pause = pause;
         final Image bodyImage = new Image(FOLDER + "body.png");
         final double ratio = size / bodyImage.getWidth();
         final double bodyHeight = bodyImage.getHeight() * ratio;
@@ -106,7 +113,7 @@ class Mypet extends Group {
         wings = new ParallelTransition(left, right);
         wings.setAutoReverse(true);
         wings.setCycleCount(Animation.INDEFINITE);
-        wings.play();
+        pause.play(wings);
 
         blink.setOnFinished(event -> blinkOnce());
         waitToBlink();
@@ -127,7 +134,7 @@ class Mypet extends Group {
      */
     private void waitToBlink() {
         blink.setDuration(Duration.millis(2000 + random.nextDouble() * 6000));
-        blink.playFromStart();
+        pause.playFromStart(blink);
     }
 
     /**
@@ -142,7 +149,7 @@ class Mypet extends Group {
                     setEyes(eyeOpen);
                 }
             });
-            open.play();
+            pause.play(open);
         }
         waitToBlink();
     }
@@ -208,7 +215,7 @@ class Mypet extends Group {
             eating.getKeyFrames().add(new KeyFrame(Duration.millis(200 * i), event -> mouth.setImage(image)));
         }
         eating.getKeyFrames().add(new KeyFrame(Duration.millis(2000), event -> calm()));
-        eating.play();
+        pause.play(eating);
     }
 
     /**
