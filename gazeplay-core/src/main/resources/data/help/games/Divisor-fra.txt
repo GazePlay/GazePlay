@@ -11,7 +11,7 @@ Une grande image rebondit dans la prairie. Regarde-la : elle éclate en deux ima
 - La vitesse suit aussi la vitesse d'animation des réglages. Rien ne bouge quand le menu (touche Échap) est ouvert.
 
 # Comment gagner
-Il n'y a ni vies ni pénalité. Quand toutes les images ont éclaté, le temps mis s'affiche (sans compter le délai du début ni le temps où le menu était ouvert) : « Bravo », puis les statistiques.
+Il n'y a ni vies ni pénalité. Quand toutes les images ont éclaté, la manche est finie : « Bravo », puis une nouvelle grande image. Selon la variante, la partie s'arrête après 1, 2 ou 3 manches : après la dernière, le temps mis pour toute la partie s'affiche (sans compter les délais du début ni le temps où le menu était ouvert), « Bravo », puis les statistiques. Sans fin, le jeu ne s'arrête pas tout seul : quitte par le menu (touche Échap).
 
 # Les variantes
 Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
@@ -19,3 +19,4 @@ Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
 - La première image fait un tiers de la hauteur de l'écran. Chaque division rend les images un peu plus petites, sans descendre sous un dixième de la hauteur de l'écran.
 - En bas, ce que montrent les images : Lapins, Animaux, ou Mes images : tes images, découpées en rond (dossier « Mes images » des réglages). Avec les lapins, la prairie a des œufs de Pâques ; avec les animaux et tes images, c'est une prairie sans œufs.
 - En bas, comment les faire éclater : dès qu'on touche, ou après une fixation.
+- En bas aussi, la fin : 1 manche, 2 manches, 3 manches ou sans fin.

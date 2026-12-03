@@ -1285,6 +1285,10 @@ DivisorAtOnce,,,,,,,Burst as soon as touched,,Éclater dès qu'on touche,,,,,,,,
 DivisorFixation,,,,,,,Burst after a fixation,,Éclater après une fixation,,,,,,,,,,,,
 DivisorBurst,,,,,,,Burst:,,Éclatées :,,,,,,,,,,,,
 DivisorTime,,,,,,,Time:,,Temps :,,,,,,,,,,,,
+DivisorEnd1,,,,,,,1 round,,1 manche,,,,,,,,,,,,
+DivisorEnd2,,,,,,,2 rounds,,2 manches,,,,,,,,,,,,
+DivisorEnd3,,,,,,,3 rounds,,3 manches,,,,,,,,,,,,
+DivisorEndless,,,,,,,Without end,,Sans fin,,,,,,,,,,,,
 
 # Dés (reviewed on 12/11/2026)
 DiceCount,,,,,,,Count the points,,Compter les points,,,,,,,,,,,,

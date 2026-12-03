@@ -11,7 +11,7 @@ A big picture bounces in the meadow. Look at it: it bursts into two smaller pict
 - The speed also follows the animation speed of the settings. Nothing moves while the menu (Esc key) is open.
 
 # How to win
-There are no lives and no penalty. When all the pictures have burst, the time taken is shown (without the delay of the start nor the time the menu was open): "Bravo", then the statistics.
+There are no lives and no penalty. When all the pictures have burst, the round is over: "Bravo", then a new big picture. Depending on the variant, the game ends after 1, 2 or 3 rounds: after the last one, the time taken by the whole game is shown (without the delays of the start nor the time the menu was open), "Bravo", then the statistics. Without end, the game does not stop by itself: leave by the menu (Esc key).
 
 # The variants
 Choose a variant (it is framed), then press "Start".
@@ -19,3 +19,4 @@ Choose a variant (it is framed), then press "Start".
 - The first picture is a third of the height of the screen. Each division makes the pictures a little smaller, never under a tenth of the height of the screen.
 - At the bottom, what the pictures show: Rabbits, Animals, or My images: your images, cut into a circle ("My images" folder of the settings). With the rabbits, the meadow has Easter eggs; with the animals and your images, it is a meadow without eggs.
 - At the bottom, how to burst them: as soon as touched, or after a fixation.
+- At the bottom too, the end: 1 round, 2 rounds, 3 rounds or without end.

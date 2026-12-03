@@ -48,7 +48,7 @@ public class DivisorGameLauncher implements IGameLauncher<Stats, IGameVariant> {
     private static Divisor game(final IGameContext gameContext, final IGameVariant gameVariant, final Stats stats,
                                 final double gameSeed) {
         return new Divisor(gameContext, stats, themeOf(gameVariant), touchOf(gameVariant), levelOf(gameVariant),
-            gameSeed);
+            gameSeed).withEnd(DivisorEnd.of(gameVariant));
     }
 
     /**

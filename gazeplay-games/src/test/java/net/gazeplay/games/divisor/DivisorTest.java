@@ -19,7 +19,10 @@ import net.gazeplay.commons.utils.stats.Stats;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import org.mockito.Answers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -414,6 +417,57 @@ class DivisorTest {
         });
     }
 
+    /**
+     * Two rounds (3/12/2026): "Bravo", a new big target of the same level, then after the second round the time of the
+     * whole game, "Bravo" and the statistics.
+     */
+    @Test
+    void shouldPlayTheRoundsOfTheVariantThenShowTheTimeOfTheWholeGame() throws Exception {
+        final Divisor game = fx(() -> {
+            gameArea.getChildren().clear();
+            final Divisor played = new Divisor(gameContext, stats, DivisorTheme.RABBITS, DivisorTouch.AT_ONCE,
+                DivisorLevel.EASY, 5).withEnd(DivisorEnd.ROUNDS_2);
+            played.setManual();
+            launchedGames.add(played).launch();
+            played.step(0.01);
+            return played;
+        });
+        @SuppressWarnings("unchecked") final ArgumentCaptor<EventHandler<ActionEvent>> bravo =
+            ArgumentCaptor.forClass(EventHandler.class);
+        fx(() -> {
+            steps(game, 1.5);
+            while (!game.getTargets().isEmpty()) {
+                game.burst(game.getTargets().get(0));
+            }
+            assertEquals(1, game.getRoundsDone());
+            assertEquals(1, game.getHud().getChildren().size(), "no time after the first round");
+            return null;
+        });
+        verify(gameContext).playWinTransition(anyLong(), bravo.capture());
+        fx(() -> {
+            bravo.getValue().handle(null);
+            assertEquals(1, game.getTargets().size(), "a new big target");
+            assertEquals(0, game.getBurst());
+            assertEquals(DivisorLevel.EASY, game.getLevel());
+            game.step(0.01);
+            steps(game, 1.5);
+            while (!game.getTargets().isEmpty()) {
+                game.burst(game.getTargets().get(0));
+            }
+            assertTrue(game.getPlaySeconds() >= 2.9, "the time of the whole game");
+            assertEquals(2, game.getHud().getChildren().size(), "the time shown");
+            return null;
+        });
+        verify(gameContext, never()).showRoundStats(any(), any());
+        verify(gameContext, times(2)).playWinTransition(anyLong(), bravo.capture());
+        fx(() -> {
+            bravo.getValue().handle(null);
+            return null;
+        });
+        verify(gameContext).showRoundStats(stats, game);
+        verify(stats, times(14)).incrementNumberOfGoalsReached();
+    }
+
     @Test
     void shouldEndWithBravoWhenAllHaveBurst() throws Exception {
         final Divisor game = launched(DivisorTheme.RABBITS, DivisorTouch.AT_ONCE, DivisorLevel.EASY);
@@ -496,7 +550,9 @@ class DivisorTest {
     @Test
     void shouldOfferEachThemeWayAndLevel() {
         final Set<IGameVariant> variants = new DivisorGameVariantGenerator().getVariants();
-        assertEquals(3 * 2 * 3, variants.size());
+        // 3 themes, 2 ways, 4 ends (3/12/2026), 3 levels; one round first, as before
+        assertEquals(3 * 2 * 4 * 3, variants.size());
+        assertEquals(DivisorEnd.ROUNDS_1, DivisorEnd.of(variants.iterator().next()));
         for (final IGameVariant variant : variants) {
             final GroupedGameVariant grouped = (GroupedGameVariant) variant;
             final boolean myImages = grouped.getGroup().equals(DivisorTheme.MY_IMAGES.getKey());
@@ -515,6 +571,9 @@ class DivisorTest {
         assertEquals(DivisorTheme.RABBITS, DivisorGameLauncher.themeOf(none));
         assertEquals(DivisorTouch.AT_ONCE, DivisorGameLauncher.touchOf(none));
         assertEquals(DivisorLevel.NORMAL, DivisorGameLauncher.levelOf(null));
+        assertEquals(DivisorEnd.ROUNDS_1, DivisorEnd.of(none));
+        assertEquals(DivisorEnd.ENDLESS, DivisorEnd.of(new GroupedGameVariant("DivisorAnimals", "DivisorFixation",
+            "Hard", null, "DivisorEndless")));
         assertEquals(List.of("DivisorRabbits", "DivisorAnimals", "DivisorMyImages"),
             List.of(DivisorTheme.values()).stream().map(DivisorTheme::getKey).toList());
     }

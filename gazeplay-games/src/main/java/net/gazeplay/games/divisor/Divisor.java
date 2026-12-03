@@ -44,8 +44,10 @@ import java.util.Map;
 /**
  * "Diviseur" (name code Divisor; reviewed on 12/11/2026, maintainer's rules). A big target bounces across a meadow;
  * touched by the gaze or the mouse (at once, or after a fixation of the length of the settings, depending on the
- * variant), it bursts into two smaller targets going apart, and so on: 2, 3 or 4 divisions (7, 15 or 31 targets). The
- * game ends when they have all burst: "Bravo", the time taken, then the statistics. No life, no penalty. The targets
+ * variant), it bursts into two smaller targets going apart, and so on: 2, 3 or 4 divisions (7, 15 or 31 targets). A
+ * round ends when they have all burst: "Bravo", then a new big target, the same level and theme. The game ends after
+ * 1, 2 or 3 rounds, or never (the variant, 3/12/2026; one round before): after the last one, the time taken by the
+ * whole game, "Bravo", then the statistics. No life, no penalty. The targets
  * show the rabbits drawn for the game, the animals of the default images, or the images of the user.
  * <p>
  * One loop moves everything in real time, the speeds as parts of the height of the screen, at the animation speed of
@@ -122,7 +124,14 @@ public class Divisor implements GameLifeCycle {
     @Getter
     private int burst;
     /**
-     * The seconds played, without the delay at the start nor the time the menu of the game was open.
+     * When the game ends (3/12/2026), and the rounds done so far.
+     */
+    private DivisorEnd end = DivisorEnd.ROUNDS_1;
+    @Getter
+    private int roundsDone;
+    /**
+     * The seconds played in the whole game (all its rounds, 3/12/2026), without the delays at the start of the rounds
+     * nor the time the menu of the game was open.
      */
     @Getter
     private double playSeconds;
@@ -221,6 +230,15 @@ public class Divisor implements GameLifeCycle {
     }
 
     /**
+     * @param end when the game ends, before the launch
+     * @return this game
+     */
+    Divisor withEnd(final DivisorEnd end) {
+        this.end = end == null ? DivisorEnd.ROUNDS_1 : end;
+        return this;
+    }
+
+    /**
      * @return the meadow with Easter eggs drawn for the game, covering the screen and keeping its proportions
      */
     private Node easterMeadow() {
@@ -316,7 +334,6 @@ public class Divisor implements GameLifeCycle {
 
         stats.incrementNumberOfGoalsToReach(level.getTargets());
         burst = 0;
-        playSeconds = 0;
         final double radius = radiusOf(0);
         final double angle = firstAngle();
         addTarget(0, randomBetween(radius, width - radius), randomBetween(radius, height - radius), angle);
@@ -599,11 +616,21 @@ public class Divisor implements GameLifeCycle {
     }
 
     /**
-     * All burst: the time taken in the middle of the screen, "Bravo", then the statistics.
+     * All burst: "Bravo", then a new round; after the last round, the time taken by the whole game in the middle of the
+     * screen, "Bravo", then the statistics.
      */
     private void win() {
         phase = Phase.OVER;
         loop.stop();
+        roundsDone++;
+        if (end.getRounds() == 0 || roundsDone < end.getRounds()) {
+            gameContext.playWinTransition(500, event -> {
+                stopRound();
+                gameContext.clear();
+                launch();
+            });
+            return;
+        }
         final Group time = GameStyle.pill(gameContext.getTranslator().translate("DivisorTime") + " "
             + Math.max(1, Math.round(playSeconds)) + " s", height * 0.06);
         time.setLayoutX((width - time.getBoundsInLocal().getWidth()) / 2);
@@ -639,8 +666,15 @@ public class Divisor implements GameLifeCycle {
 
     @Override
     public void dispose() {
-        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        stopRound();
         userImagesCache.dispose();
+    }
+
+    /**
+     * Stops the round and takes it off the screen; the images of the user stay decoded for the next round.
+     */
+    private void stopRound() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         for (final Transition transition : List.copyOf(running)) {
