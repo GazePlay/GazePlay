@@ -46,7 +46,8 @@ import java.util.Map;
  * on a card of the letter asked turns it, uncovering a part of the picture; a card of another letter shakes in red, says
  * its letter, counts a mistake, then stays greyed and can no longer be chosen until the next letter; a bubble says the
  * letter can be heard again (16/11/2026); with the hearts (with or without end since 17/11/2026), it costs one of 3
- * lives, the last one loses the game ("Lost!", then the statistics). When all the cards of the letter are found, the whole picture shows: "Bravo", then
+ * lives, all given back at each new letter (3/12/2026), the last one lost on a letter loses the game ("Lost!", then
+ * the statistics). When all the cards of the letter are found, the whole picture shows: "Bravo", then
  * another letter. The game ends after 3, 5 or 10 pictures, or never.
  * <p>
  * Capitals, small letters (Andika, made for beginning readers) or both; Easy: 6 cards and one other letter which does not
@@ -767,6 +768,8 @@ public class Letters implements GameLifeCycle {
                     if (end.getPictures() > 0 && uncovered >= end.getPictures()) {
                         finish();
                     } else {
+                        // All the hearts again for each new letter (maintainer's rule of 3/12/2026)
+                        lives = LIVES;
                         newRound();
                         phase = Phase.PLAY;
                     }

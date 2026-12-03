@@ -336,6 +336,28 @@ class LettersTest {
         });
     }
 
+    /**
+     * All the hearts again at each new letter (maintainer's rule of 3/12/2026; they were for the whole game).
+     */
+    @Test
+    void shouldGiveAllTheHeartsBackAtEachNewLetter() throws Exception {
+        final Letters game = launched(LettersLevel.NORMAL, LettersCase.CAPITALS, LettersEnd.PICTURES_5);
+        fx(() -> {
+            final char asked = game.getAsked();
+            final List<Letters.Card> wrong = game.getCards().stream()
+                .filter(card -> card.getLetter() != asked).toList();
+            game.choose(wrong.get(0));
+            game.choose(wrong.get(1));
+            assertEquals(Letters.LIVES - 2, game.getLives());
+            game.getCards().stream().filter(card -> card.getLetter() == asked).toList().forEach(game::choose);
+            assertEquals(Letters.Phase.PICTURE, game.getPhase());
+            assertEquals(Letters.LIVES - 2, game.getLives(), "while the picture is shown");
+            steps(game, Letters.PICTURE + 0.05);
+            assertEquals(Letters.LIVES, game.getLives());
+            return null;
+        });
+    }
+
     @Test
     void shouldUncoverThePictureThenAskAnotherLetter() throws Exception {
         final Letters game = launched(LettersLevel.NORMAL, LettersCase.SMALL, LettersEnd.ENDLESS);
