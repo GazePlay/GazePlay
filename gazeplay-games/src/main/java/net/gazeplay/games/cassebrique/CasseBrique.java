@@ -35,11 +35,13 @@ import java.util.List;
  * "Casse-brique" (brick breaker, reviewed on 3/11/2026, maintainer's rules): the paddle goes along the bottom where the
  * gaze or the mouse is (as the setting of the inputs allows) and sends the ball back towards a wall of bricks (the
  * drawing of the variant, more and smaller bricks from level to level, see {@link CasseBriqueLevel}). A brick hit breaks
- * (with a little flash); all the bricks broken: "Bravo" then the statistics. Three lives: a fallen ball costs one, the ball comes back on the paddle; the
- * three lost: "Lost!" then the statistics. Without hearts (variant of 17/11/2026), a fallen ball just comes back on
+ * (with a little flash); all the bricks broken: "Bravo", then a new wall, the same drawing and level, with all the
+ * hearts again; after the last wall of the variant (1, 2 or 3, or never, 3/12/2026; one before), "Bravo" then the
+ * statistics. Three lives: a fallen ball costs one, the ball comes back on the paddle; the three lost on a wall:
+ * "Lost!" then the statistics. Without hearts (variant of 17/11/2026), a fallen ball just comes back on
  * the paddle and the game is never lost; each fallen ball is counted as a mistake, with or without hearts. Behind the
- * bricks, a soft background drawn by the game, or an image of the
- * user found little by little.
+ * bricks, a soft background drawn by the game, or an image of the user found little by little: a new one at each wall,
+ * the same ones again in the same order when all were shown.
  * <p>
  * One loop moves everything in real time, at the animation speed of the settings; nothing moves while the menu of the
  * game is open. (Before the review: a loop of 15 ms that never stopped, even after the win, which it started again
@@ -90,6 +92,18 @@ public class CasseBrique implements GameLifeCycle {
     private boolean withLives = true;
     @Getter
     private int broken;
+    /**
+     * When the game ends (3/12/2026), and the walls broken so far.
+     */
+    private CasseBriqueEnd end = CasseBriqueEnd.WALLS_1;
+    @Getter
+    private int wallsDone;
+    /**
+     * The image of the user of the wall, its place in the list of the images: drawn at the first wall, the next one at
+     * each new wall.
+     */
+    @Getter
+    private int userImageIndex = -1;
     @Getter
     private int toBreak;
 
@@ -175,6 +189,8 @@ public class CasseBrique implements GameLifeCycle {
         width = dimension.getWidth();
         height = dimension.getHeight();
         top = height * 0.1;
+        broken = 0;
+        veil = null;
 
         layer = new Group();
         area = new Rectangle(0, 0, width, height);
@@ -259,8 +275,8 @@ public class CasseBrique implements GameLifeCycle {
         // photo of 4000 x 3000 took 48 MB and time at the start); 1.5 times the largest side, so that a tall image still
         // covers a wide screen without being enlarged
         final double side = Math.max(width, height) * 1.5;
-        final Image image = new Image(images.get(random.nextInt(images.size())).toURI().toString(), side, side, true,
-            true);
+        userImageIndex = userImageIndex < 0 ? random.nextInt(images.size()) : (userImageIndex + 1) % images.size();
+        final Image image = new Image(images.get(userImageIndex).toURI().toString(), side, side, true, true);
         final ImageView view = new ImageView(image);
         // Covers the screen, keeping its proportions (cut at the edges if needed)
         final double scale = Math.max(width / Math.max(1, image.getWidth()), height / Math.max(1, image.getHeight()));
@@ -512,7 +528,7 @@ public class CasseBrique implements GameLifeCycle {
     }
 
     /**
-     * All the bricks are broken: the win animation, then the statistics screen, once.
+     * All the bricks are broken: the win animation, then a new wall, or after the last wall the statistics screen.
      */
     private void win() {
         if (phase != Phase.PLAY) {
@@ -520,8 +536,24 @@ public class CasseBrique implements GameLifeCycle {
         }
         phase = Phase.OVER;
         loop.stop();
+        wallsDone++;
+        if (end.getWalls() == 0 || wallsDone < end.getWalls()) {
+            gameContext.playWinTransition(500, event -> {
+                dispose();
+                gameContext.clear();
+                launch();
+            });
+            return;
+        }
         stats.takeScreenShot();
         gameContext.playWinTransition(500, event -> gameContext.showRoundStats(stats, this));
+    }
+
+    /**
+     * @param end when the game ends (see {@link CasseBriqueEnd}), before the launch
+     */
+    void setEnd(final CasseBriqueEnd end) {
+        this.end = end == null ? CasseBriqueEnd.WALLS_1 : end;
     }
 
     /**

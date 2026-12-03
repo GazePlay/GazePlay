@@ -10,15 +10,16 @@ Renvoie la balle avec la raquette pour casser toutes les briques du mur.
 - La vitesse suit la vitesse d'animation des réglages. Rien ne bouge quand le menu (touche Échap) est ouvert.
 
 # Comment gagner
-Casse toutes les briques : « Bravo », puis les statistiques. Si les 3 vies sont perdues : « Perdu ! », puis les statistiques. Avec « Sans cœurs », il n'y a pas de cœurs et on ne perd jamais : la balle tombée revient simplement sur la raquette, et chaque balle tombée reste comptée comme une erreur dans les statistiques.
+Casse toutes les briques : « Bravo », puis un nouveau mur, avec le même dessin, le même niveau et tous tes cœurs. Selon la variante, la partie s'arrête après 1, 2 ou 3 murs : après le dernier, « Bravo », puis les statistiques. Sans fin, le jeu ne s'arrête pas tout seul : quitte par le menu (touche Échap). Si les 3 vies sont perdues sur un mur : « Perdu ! », puis les statistiques. Avec « Sans cœurs », il n'y a pas de cœurs et on ne perd jamais : la balle tombée revient simplement sur la raquette, et chaque balle tombée reste comptée comme une erreur dans les statistiques.
 
 # Les variantes
 Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
 - Bloc, Extraterrestre, Arc-en-ciel ou Sourire : le dessin des briques.
-- En bas, le fond. Fond dessiné : un fond doux, en couleurs. Mes images : une de tes images est cachée derrière les briques et se découvre quand elles se cassent. Ajoute-les dans les réglages (Dossiers, « Mes images », communes à tous les jeux) ou depuis la fenêtre des variantes.
+- En bas, le fond. Fond dessiné : un fond doux, en couleurs. Mes images : une de tes images est cachée derrière les briques et se découvre quand elles se cassent, une nouvelle à chaque mur (les mêmes reviennent quand toutes ont été montrées). Ajoute-les dans les réglages (Dossiers, « Mes images », communes à tous les jeux) ou depuis la fenêtre des variantes.
 - En bas aussi, le niveau : il change le nombre et la taille des briques. La raquette (30 % de l'écran) et la balle, lente, sont les mêmes à tous les niveaux ; la vitesse se règle avec la vitesse des éléments.
 - Découverte : une ligne de 6 très grosses briques, pour apprendre le jeu.
 - Facile : 4 lignes de 8 grosses briques.
 - Moyen : 6 lignes de 13 briques.
 - Difficile : 8 lignes de 15 petites briques.
-- En bas, les cœurs : Sans cœurs ou Avec cœurs (3 cœurs).
+- En bas, la fin : 1 mur, 2 murs, 3 murs ou sans fin.
+- En bas, les cœurs : Sans cœurs ou Avec cœurs (3 cœurs, rendus à chaque nouveau mur).

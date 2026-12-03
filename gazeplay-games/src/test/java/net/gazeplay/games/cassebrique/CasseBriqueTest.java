@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Answers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -235,6 +236,55 @@ class CasseBriqueTest {
         });
     }
 
+    /**
+     * Two walls (3/12/2026): "Bravo", a new wall of the same drawing with all the hearts again, then after the second
+     * wall "Bravo" and the statistics.
+     */
+    @Test
+    void shouldBuildTheWallsOfTheVariantWithAllTheHeartsAgain() throws Exception {
+        final CasseBrique game = fx(() -> {
+            gameArea.getChildren().clear();
+            final CasseBrique created = new CasseBrique(gameContext, stats, CasseBriqueMap.SMILEY,
+                CasseBriqueLevel.NORMAL, CasseBriqueBackground.DRAWN, 5);
+            created.setEnd(CasseBriqueEnd.WALLS_2);
+            games.add(created);
+            created.setManual();
+            created.launch();
+            return created;
+        });
+        @SuppressWarnings("unchecked") final ArgumentCaptor<javafx.event.EventHandler<javafx.event.ActionEvent>>
+            bravo = ArgumentCaptor.forClass(javafx.event.EventHandler.class);
+        fx(() -> {
+            game.fall();
+            assertEquals(2, game.getLives());
+            for (final CasseBrique.Brick brick : java.util.List.copyOf(game.getBricks())) {
+                game.hit(brick);
+            }
+            assertEquals(1, game.getWallsDone());
+            return null;
+        });
+        verify(gameContext).playWinTransition(anyLong(), bravo.capture());
+        fx(() -> {
+            bravo.getValue().handle(null);
+            assertEquals(CasseBrique.LIVES, game.getLives(), "all the hearts again");
+            assertEquals(0, game.getBroken());
+            assertEquals(19, game.getBricks().size(), "the same drawing");
+            assertEquals(CasseBrique.Phase.PLAY, game.getPhase());
+            for (final CasseBrique.Brick brick : java.util.List.copyOf(game.getBricks())) {
+                game.hit(brick);
+            }
+            return null;
+        });
+        verify(gameContext, never()).showRoundStats(any(), any());
+        verify(gameContext, times(2)).playWinTransition(anyLong(), bravo.capture());
+        fx(() -> {
+            bravo.getValue().handle(null);
+            return null;
+        });
+        verify(gameContext).showRoundStats(stats, game);
+        verify(stats, times(38)).incrementNumberOfGoalsReached();
+    }
+
     @Test
     void shouldBreakTheBricksAndWinOnceWhenAllAreBroken() throws Exception {
         final CasseBrique game = launched(CasseBriqueMap.SMILEY, CasseBriqueLevel.NORMAL);
@@ -311,15 +361,18 @@ class CasseBriqueTest {
     @Test
     void shouldGiveTheVariantsWithMyImagesAndReadOnesOfBefore() {
         final Set<IGameVariant> variants = new CasseBriqueGameVariantGenerator().getVariants();
-        // With or without hearts (17/11/2026)
+        // The 4 ends (3/12/2026), with or without hearts (17/11/2026)
         assertEquals(CasseBriqueBackground.values().length * CasseBriqueLevel.values().length
-            * CasseBriqueMap.values().length * 2, variants.size());
+            * CasseBriqueMap.values().length * 4 * 2, variants.size());
+        assertEquals(CasseBriqueEnd.WALLS_1, CasseBriqueEnd.of(variants.iterator().next()));
         final GroupedGameVariant mine = new GroupedGameVariant(CasseBriqueBackground.MY_IMAGES.getKey(),
             CasseBriqueLevel.HARD.getKey(), CasseBriqueMap.ARC.getKey(), CasseBriqueBackground.USER_IMAGES_FOLDER,
-            LivesVariant.WITHOUT);
+            CasseBriqueEnd.ENDLESS.getKey(), LivesVariant.WITHOUT);
         assertTrue(variants.contains(mine));
+        assertEquals(CasseBriqueEnd.ENDLESS, CasseBriqueEnd.of(mine));
         assertTrue(variants.contains(new GroupedGameVariant(CasseBriqueBackground.DRAWN.getKey(),
-            CasseBriqueLevel.EASY.getKey(), CasseBriqueMap.BLOC.getKey(), null, LivesVariant.WITH)));
+            CasseBriqueLevel.EASY.getKey(), CasseBriqueMap.BLOC.getKey(), null, CasseBriqueEnd.WALLS_2.getKey(),
+            LivesVariant.WITH)));
         assertFalse(LivesVariant.withLives(mine));
         // A variant of before the hearts keeps them
         assertTrue(LivesVariant.withLives(new GroupedGameVariant(CasseBriqueBackground.DRAWN.getKey(),
@@ -332,6 +385,7 @@ class CasseBriqueTest {
         assertEquals(CasseBriqueMap.BLOC, CasseBriqueGameLauncher.mapOf(old));
         assertEquals(CasseBriqueLevel.NORMAL, CasseBriqueGameLauncher.levelOf(old));
         assertEquals(CasseBriqueBackground.DRAWN, CasseBriqueGameLauncher.backgroundOf(null));
+        assertEquals(CasseBriqueEnd.WALLS_1, CasseBriqueEnd.of(old), "one wall, as before");
         // Each drawing drawn on the grid of each level (20/11/2026)
         for (final CasseBriqueMap map : CasseBriqueMap.values()) {
             for (final CasseBriqueLevel level : CasseBriqueLevel.values()) {
@@ -385,6 +439,55 @@ class CasseBriqueTest {
             assertNull(launched(CasseBriqueMap.SMILEY, CasseBriqueLevel.NORMAL).getVeil());
         } finally {
             assertTrue(image.delete());
+        }
+    }
+
+    /**
+     * "My images" (3/12/2026): a new image at each wall, the first one again when all were shown.
+     */
+    @Test
+    void shouldShowANewImageOfTheUserAtEachWall() throws Exception {
+        final java.io.File folder = UserImagesVariant.directory(CasseBriqueBackground.USER_IMAGES_FOLDER);
+        final java.util.List<java.io.File> images = java.util.List.of(new java.io.File(folder, "test-mur-1.png"),
+            new java.io.File(folder, "test-mur-2.png"));
+        for (final java.io.File image : images) {
+            try (java.io.InputStream in = getClass().getClassLoader()
+                .getResourceAsStream("data/surviveAgainstRobots/images/sky.png")) {
+                java.nio.file.Files.copy(in, image.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+        try {
+            final CasseBrique game = fx(() -> {
+                gameArea.getChildren().clear();
+                final CasseBrique g = new CasseBrique(gameContext, stats, CasseBriqueMap.SMILEY,
+                    CasseBriqueLevel.DISCOVERY, CasseBriqueBackground.MY_IMAGES, 5);
+                g.setEnd(CasseBriqueEnd.ENDLESS);
+                games.add(g);
+                g.setManual();
+                g.launch();
+                return g;
+            });
+            @SuppressWarnings("unchecked") final ArgumentCaptor<javafx.event.EventHandler<javafx.event.ActionEvent>>
+                bravo = ArgumentCaptor.forClass(javafx.event.EventHandler.class);
+            final java.util.List<Integer> shown = new java.util.ArrayList<>();
+            for (int wall = 1; wall <= 3; wall++) {
+                shown.add(game.getUserImageIndex());
+                final int done = wall;
+                fx(() -> {
+                    java.util.List.copyOf(game.getBricks()).forEach(game::hit);
+                    return null;
+                });
+                verify(gameContext, times(done)).playWinTransition(anyLong(), bravo.capture());
+                fx(() -> {
+                    bravo.getValue().handle(null);
+                    return null;
+                });
+            }
+            assertNotEquals(shown.get(0), shown.get(1), "a new image");
+            assertEquals(shown.get(0), shown.get(2), "the first one again");
+            verify(gameContext, never()).showRoundStats(any(), any());
+        } finally {
+            images.forEach(image -> assertTrue(image.delete()));
         }
     }
 

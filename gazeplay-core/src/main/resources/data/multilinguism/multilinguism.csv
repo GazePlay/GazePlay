@@ -1249,6 +1249,10 @@ CasseBriqueDrawn,,,,,,,Drawn background,,Fond dessiné,,,,,,,,,,,,
 CasseBriqueMyImages,,,,,,,My images,,Mes images,,,,,,,,,,,,
 CasseBriqueScore,,,,,,,Bricks:,,Briques :,,,,,,,,,,,,
 CasseBriqueLost,,,,,,,Lost!,,Perdu !,,,,,,,,,,,,
+CasseBriqueEnd1,,,,,,,1 wall,,1 mur,,,,,,,,,,,,
+CasseBriqueEnd2,,,,,,,2 walls,,2 murs,,,,,,,,,,,,
+CasseBriqueEnd3,,,,,,,3 walls,,3 murs,,,,,,,,,,,,
+CasseBriqueEndless,,,,,,,Without end,,Sans fin,,,,,,,,,,,,
 
 # Sprint to the finish name
 SprintFinish,,,,,,, Sprint to the finish ,, Sprint jusqu'à l'arrivée ,,,,,,,,,,,,

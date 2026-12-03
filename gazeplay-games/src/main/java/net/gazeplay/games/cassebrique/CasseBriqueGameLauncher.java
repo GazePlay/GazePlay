@@ -45,10 +45,11 @@ public class CasseBriqueGameLauncher implements IGameLauncher<Stats, IGameVarian
     }
 
     /**
-     * @return the game, with the hearts or not as chosen in the variant (17/11/2026)
+     * @return the game, with the hearts or not as chosen in the variant (17/11/2026), and its end (3/12/2026)
      */
     static CasseBrique withLives(final CasseBrique game, final IGameVariant gameVariant) {
         game.setWithLives(LivesVariant.withLives(gameVariant));
+        game.setEnd(CasseBriqueEnd.of(gameVariant));
         return game;
     }
 
