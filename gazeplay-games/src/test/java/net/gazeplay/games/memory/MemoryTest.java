@@ -16,7 +16,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import org.mockito.Answers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.testfx.framework.junit5.ApplicationExtension;
@@ -29,6 +32,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -99,7 +104,9 @@ class MemoryTest {
     @Test
     void shouldOfferTheSixFormerGamesAndTheUserPictures() {
         Set<IGameVariant> variants = new MemoryGameVariantGenerator().getVariants();
-        assertEquals(4 * 2 * 6, variants.size());
+        // 4 contents, hidden or visible, 4 ends (3/12/2026), 5 sizes (the dynamic difficulty removed on 3/12/2026)
+        assertEquals(4 * 2 * 4 * 5, variants.size());
+        assertEquals(MemoryEnd.GRIDS_3, MemoryEnd.of((GroupedGameVariant) variants.iterator().next()));
         Map<String, Long> byGroup = variants.stream().map(GroupedGameVariant.class::cast)
             .collect(Collectors.groupingBy(GroupedGameVariant::getGroup, Collectors.counting()));
         assertEquals(Set.of("MemoryContentImages", "MemoryContentLetters", "MemoryContentNumbers",
@@ -259,29 +266,32 @@ class MemoryTest {
     }
 
     /**
-     * The dynamic difficulty looks at the 3 last rounds (it used to look 3 times at the last one): up when all of them
-     * took at most 2 tries per pair, down when all of them took at least 2.5, else unchanged.
+     * After the last grid of the variant (3/12/2026): "Bravo", then the statistics, in place of a new grid. A variant of
+     * the dynamic difficulty of before (removed on 3/12/2026) plays the smallest grid.
      */
     @Test
-    void shouldChangeTheLevelWithTheThreeLastRounds() {
-        Memory memory = new Memory(gameContext, stats, new GroupedGameVariant("MemoryContentImages",
-            MemoryGameVariantGenerator.HIDDEN, MemoryGameVariantGenerator.DYNAMIC, null), 1);
-        assertEquals(2, memory.getNbLines());
-        assertEquals(2, memory.getNbColumns());
+    void shouldEndWithBravoAfterTheLastGrid() throws Exception {
+        final Memory memory = new Memory(gameContext, stats, new GroupedGameVariant("MemoryContentImages",
+            MemoryGameVariantGenerator.HIDDEN, "2x2", null, MemoryEnd.GRIDS_3.getKey()), 1);
+        WaitForAsyncUtils.asyncFx(memory::launch).get();
+        @SuppressWarnings("unchecked") final ArgumentCaptor<EventHandler<ActionEvent>> bravo =
+            ArgumentCaptor.forClass(EventHandler.class);
+        for (int grid = 1; grid <= 3; grid++) {
+            WaitForAsyncUtils.asyncFx(memory::roundWon).get();
+            assertEquals(grid, memory.getGridsDone());
+            verify(gameContext, times(grid)).playWinTransition(anyLong(), bravo.capture());
+            WaitForAsyncUtils.asyncFx(() -> bravo.getValue().handle(null)).get();
+            if (grid < 3) {
+                verify(gameContext, never()).showRoundStats(any(), any());
+            }
+        }
+        verify(gameContext).showRoundStats(stats, memory);
+        WaitForAsyncUtils.asyncFx(memory::dispose).get();
 
-        memory.getRoundTries().addAll(List.of(4, 3, 4));
-        memory.updateLevel();
-        assertEquals(3, memory.getLevel());
-
-        memory.setLevel(4);
-        memory.adaptLevel();
-        memory.getRoundTries().addAll(List.of(10, 4, 10));
-        memory.updateLevel();
-        assertEquals(4, memory.getLevel(), "one good round of the three: unchanged");
-
-        memory.getRoundTries().addAll(List.of(10, 11, 12));
-        memory.updateLevel();
-        assertEquals(3, memory.getLevel());
+        final Memory former = new Memory(gameContext, stats, new GroupedGameVariant("MemoryContentImages",
+            MemoryGameVariantGenerator.HIDDEN, "Dynamic", null), 1);
+        assertEquals(2, former.getNbLines());
+        assertEquals(2, former.getNbColumns());
     }
 
     /**

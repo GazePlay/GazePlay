@@ -9,10 +9,11 @@ Retrouve les paires de cartes identiques.
 - En haut, « Paires » montre combien de paires tu as trouvées.
 
 # Comment gagner
-Quand toutes les paires sont trouvées : « Bravo », puis une nouvelle partie commence. Le jeu ne s'arrête pas tout seul : quitte par le menu (touche Échap).
+Quand toutes les paires sont trouvées : « Bravo », puis une nouvelle grille commence. Selon la variante, la partie s'arrête après 3, 5 ou 10 grilles : la dernière finie, « Bravo », puis les statistiques. Sans fin, le jeu ne s'arrête pas tout seul : quitte par le menu (touche Échap).
 
 # Les variantes
 Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
-- Les boutons, la taille : 4, 6 ou 12 cartes, ou Dynamique : le nombre de cartes change toutes les 3 parties selon tes essais (plus de cartes si tu trouves vite, moins si c'est difficile).
+- Les boutons, la taille : 4, 6 ou 12 cartes.
 - En bas, ce que montrent les cartes : Images, Lettres, Chiffres ou Mes images (tes propres images, à mettre dans les réglages, section Dossiers, « Mes images », communes à tous les jeux).
 - Tout en bas : Cartes cachées (il faut se souvenir) ou Cartes visibles (toutes les cartes sont retournées : il suffit de trouver les paires).
+- Tout en bas aussi, la fin : 3 grilles, 5 grilles, 10 grilles ou sans fin.

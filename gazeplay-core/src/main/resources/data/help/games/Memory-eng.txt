@@ -9,10 +9,11 @@ Find the pairs of identical cards.
 - At the top, "Pairs" shows how many pairs you found.
 
 # How to win
-When all the pairs are found: "Bravo", then a new game starts. The game does not stop by itself: leave by the menu (Esc key).
+When all the pairs are found: "Bravo", then a new grid starts. Depending on the variant, the game ends after 3, 5 or 10 grids: the last one done, "Bravo", then the statistics. Without end, the game does not stop by itself: leave by the menu (Esc key).
 
 # The variants
 Choose a variant (it is framed), then press "Start".
-- The buttons, the size: 4, 6 or 12 cards, or Dynamic: the number of cards changes every 3 games after your tries (more cards if you find them fast, fewer if it is hard).
+- The buttons, the size: 4, 6 or 12 cards.
 - At the bottom, what the cards show: Pictures, Letters, Digits or My pictures (your own pictures, to put in the settings, Folders section, "My images", shared by all the games).
 - At the very bottom: Hidden cards (you have to remember) or Visible cards (all the cards are face up: just find the pairs).
+- At the very bottom too, the end: 3 grids, 5 grids, 10 grids or without end.

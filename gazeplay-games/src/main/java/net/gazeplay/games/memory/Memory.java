@@ -28,8 +28,9 @@ import java.util.List;
  * Game "Memory" (reviewed on 30/10/2026, docs/suivi/REVUE_DES_JEUX.md; one card in the menu instead of six): pairs of cards
  * showing pictures, letters, digits or the pictures of the user, face down or face up. A fixation chooses a card; two
  * cards of a pair are framed in green and removed; two cards of different pairs are framed in the color "danger", then
- * turn back. When all the pairs are found: "Bravo", then a new round. With the dynamic difficulty, the size of the
- * grid changes every 3 rounds with the number of tries.
+ * turn back. When all the pairs are found: "Bravo", then a new round, or, after the last grid of the variant (3, 5 or
+ * 10, or never, 3/12/2026), the statistics. (The dynamic difficulty, the size of the grid changing every 3 rounds with
+ * the tries, was removed on 3/12/2026, maintainer's decision: it could disturb the child.)
  * <p>
  * Statistics: a goal to reach for each pair of a round, reached when the pair is found.
  */
@@ -71,28 +72,13 @@ public class Memory implements GameLifeCycle {
     private final boolean faceUp;
 
     @Getter
-    private final boolean dynamic;
-
-    @Getter
     private int nbLines;
 
     @Getter
     private int nbColumns;
 
-    /**
-     * Level of the dynamic difficulty: the number of pairs (2 to 10).
-     */
-    @Getter
-    private int level = 2;
-
     @Getter
     private final List<MemoryCard> cards = new ArrayList<>();
-
-    /**
-     * Tries (pairs turned over) of each round, for the dynamic difficulty.
-     */
-    @Getter
-    private final List<Integer> roundTries = new ArrayList<>();
 
     private final List<Animation> pauses = new ArrayList<>();
 
@@ -110,7 +96,12 @@ public class Memory implements GameLifeCycle {
     @Getter
     private int pairsFound;
 
-    private int tries;
+    /**
+     * When the game ends (3/12/2026), and the grids done so far.
+     */
+    private final MemoryEnd end;
+    @Getter
+    private int gridsDone;
 
     /**
      * Creates the game with a new random seed.
@@ -138,13 +129,10 @@ public class Memory implements GameLifeCycle {
         this.random = random;
         this.content = MemoryContent.ofKey(variant.getGroup());
         this.faceUp = MemoryGameVariantGenerator.VISIBLE.equals(variant.getSubGroup());
-        this.dynamic = !variant.isSize();
-        if (dynamic) {
-            adaptLevel();
-        } else {
-            this.nbLines = variant.getLines();
-            this.nbColumns = variant.getColumns();
-        }
+        this.end = MemoryEnd.of(variant);
+        // A variant of the dynamic difficulty of before 3/12/2026: the smallest grid
+        this.nbLines = variant.isSize() ? variant.getLines() : 2;
+        this.nbColumns = variant.isSize() ? variant.getColumns() : 2;
         if ((nbLines * nbColumns) % 2 != 0) {
             throw new IllegalArgumentException("Cards count must be an even number in this game");
         }
@@ -157,7 +145,6 @@ public class Memory implements GameLifeCycle {
         firstCard = null;
         comparing = false;
         pairsFound = 0;
-        tries = 0;
         dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
 
         final Rectangle background = new Rectangle(dimension.getWidth(), dimension.getHeight());
@@ -325,7 +312,6 @@ public class Memory implements GameLifeCycle {
         final MemoryCard other = firstCard;
         firstCard = null;
         comparing = true;
-        tries++;
         if (other.getPairId() == card.getPairId()) {
             pairsFound++;
             stats.incrementNumberOfGoalsReached();
@@ -356,75 +342,20 @@ public class Memory implements GameLifeCycle {
     }
 
     /**
-     * All the pairs are found: the dynamic difficulty is updated, then "Bravo" and a new round.
+     * All the pairs are found: "Bravo", then a new round, or the statistics after the last grid of the game.
      */
-    private void roundWon() {
-        if (dynamic) {
-            stats.getLevelsReport().addRoundLevel(level);
-            roundTries.add(tries);
-            if (roundTries.size() % 3 == 0) {
-                updateLevel();
-                stats.getLevelsReport().addRoundLevel(level);
-            }
-            adaptLevel();
-        }
+    void roundWon() {
+        gridsDone++;
+        final boolean last = end.getGrids() > 0 && gridsDone >= end.getGrids();
         gameContext.playWinTransition(500, event -> {
+            if (last) {
+                gameContext.showRoundStats(stats, this);
+                return;
+            }
             dispose();
             gameContext.clear();
             launch();
         });
-    }
-
-    /**
-     * Changes the level after 3 rounds: up when the 3 rounds took at most 2 tries per pair, down when they took at
-     * least 2.5 (30/10/2026: the same round used to be counted 3 times).
-     */
-    void updateLevel() {
-        int compare = 0;
-        for (final int roundTry : roundTries.subList(roundTries.size() - 3, roundTries.size())) {
-            if (roundTry <= 2 * level && nbColumns <= 6) {
-                compare++;
-            }
-            if (roundTry >= 2.5 * level && nbColumns > 2) {
-                compare--;
-            }
-        }
-        if (compare == 3) {
-            level += level == 6 ? 2 : 1;
-        } else if (compare == -3) {
-            level -= level == 8 ? 2 : 1;
-        }
-        level = Math.max(2, Math.min(10, level));
-    }
-
-    /**
-     * Sets the size of the grid for the current level: 2 lines of {@code level} cards, or 4 x 3, 4 x 4, 6 x 3 and
-     * 5 x 4 for the levels 6, 8, 9 and 10.
-     */
-    void adaptLevel() {
-        if (level == 6) {
-            nbColumns = 4;
-            nbLines = 3;
-        } else if (level == 8) {
-            nbColumns = 4;
-            nbLines = 4;
-        } else if (level == 9) {
-            nbColumns = 6;
-            nbLines = 3;
-        } else if (level == 10) {
-            nbColumns = 5;
-            nbLines = 4;
-        } else {
-            nbColumns = level;
-            nbLines = 2;
-        }
-    }
-
-    /**
-     * For the tests: the level of the dynamic difficulty.
-     */
-    void setLevel(final int level) {
-        this.level = level;
     }
 
     /**
