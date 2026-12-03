@@ -874,7 +874,8 @@ public class GazeRace implements GameLifeCycle {
         hud.getChildren().add(card);
         lostPause = new PauseTransition(Duration.seconds(2.5));
         lostPause.setOnFinished(event -> gameContext.showRoundStats(stats, this));
-        lostPause.play();
+        // Waits while the menu Esc is open (D8)
+        gameContext.getPause().play(lostPause);
     }
 
     /**

@@ -58,6 +58,17 @@ class GazeRaceTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
+    @org.junit.jupiter.api.AfterEach
+    void endThePause() throws Exception {
+        fx(() -> {
+            pause.dispose();
+            return null;
+        });
+    }
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -67,6 +78,7 @@ class GazeRaceTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getAnimationSpeedRatio()).thenReturn(1.0);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
         screen(1920, 1080);
     }
 
@@ -389,6 +401,33 @@ class GazeRaceTest {
             assertTrue(game.getMobiles().contains(barrier), "a barrier stays");
             return null;
         });
+    }
+
+    /**
+     * Menu Esc open (D8, 3/12/2026): the game lost waits for the menu to close before its statistics.
+     */
+    @Test
+    void shouldWaitForTheMenuToCloseBeforeTheStatisticsOfAGameLost() throws Exception {
+        final GazeRace game = launched(GazeRaceLevel.EASY, GazeRaceEnd.ENDLESS);
+        fx(() -> {
+            emptySteps(game, 1);
+            pause.setPaused(true);
+            for (int i = 0; i < 3; i++) {
+                game.hit(game.addCar());
+            }
+            assertEquals(GazeRace.Phase.OVER, game.getPhase());
+            return null;
+        });
+        WaitForAsyncUtils.sleep(3000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext, never()).showRoundStats(any(), any());
+        fx(() -> {
+            pause.setPaused(false);
+            return null;
+        });
+        WaitForAsyncUtils.sleep(3000, java.util.concurrent.TimeUnit.MILLISECONDS);
+        WaitForAsyncUtils.waitForFxEvents();
+        verify(gameContext).showRoundStats(any(), any());
     }
 
     @Test
