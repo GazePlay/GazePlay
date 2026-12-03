@@ -213,6 +213,29 @@ class LadderTest {
     }
 
     /**
+     * All the hearts again at each new ladder (maintainer's rule of 3/12/2026; they were for the whole game).
+     */
+    @Test
+    void shouldGiveAllTheHeartsBackAtEachNewLadder() throws Exception {
+        final Ladder game = launched(LadderMode.AIM, LadderLevel.HARD, LadderEnd.GAMES_5, 7);
+        fx(() -> {
+            final int right = game.startFor(game.getTarget());
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                go(game, (right + attempt) % LadderLevel.HARD.getLines());
+                steps(game, Ladder.RESULT + 0.04);
+            }
+            assertEquals(Ladder.LIVES - 2, game.getLives());
+            go(game, right);
+            assertEquals(Ladder.Phase.REWARD, game.getPhase());
+            assertEquals(Ladder.LIVES - 2, game.getLives(), "during the Bravo");
+            steps(game, Ladder.REWARD + 0.04);
+            assertEquals(Ladder.Phase.CHOOSE, game.getPhase());
+            assertEquals(Ladder.LIVES, game.getLives());
+            return null;
+        });
+    }
+
+    /**
      * 3 lives (maintainer's request of 16/11/2026): a wrong start costs one and is greyed, no longer chosen until the
      * next ladder; the third loses the game ("Lost!", then the statistics); without end too since 17/11/2026.
      */

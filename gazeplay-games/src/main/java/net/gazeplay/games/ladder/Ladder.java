@@ -46,7 +46,8 @@ import java.util.Set;
  * A picture is framed ("Amène la Biboule jusqu'à l'image entourée"); the right start gives "Bravo !" and another
  * ladder; another one shows where the Biboule went, the picture shakes, "Pas encore !", a mistake, the start greyed and
  * no longer chosen, the same ladder again (with the hearts, one of 3 lives lost, 16/11/2026, with or without end since
- * 17/11/2026; the last one loses the game: "Lost!", then the statistics); after two mistakes, the right start is
+ * 17/11/2026, all given back at each new ladder since 3/12/2026; the last one lost on a ladder loses the game:
+ * "Lost!", then the statistics); after two mistakes, the right start is
  * framed. (The free mode, where any picture reached gave "Bravo !", was removed on 17/11/2026.) The game ends after 3, 5 or 10 games ("Bravo", then the statistics), or has no
  * end.
  * <p>
@@ -603,6 +604,8 @@ public class Ladder implements GameLifeCycle {
                         finish();
                     } else {
                         setPhase(Phase.CHOOSE);
+                        // All the hearts again for each new ladder (maintainer's rule of 3/12/2026)
+                        lives = LIVES;
                         newLadder();
                     }
                 }
