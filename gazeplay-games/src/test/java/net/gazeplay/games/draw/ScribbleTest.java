@@ -54,6 +54,9 @@ class ScribbleTest {
 
     private final Pane gameArea = new Pane();
 
+    /** The pause of the menu Esc (D8). */
+    private final net.gazeplay.components.GamePause pause = new net.gazeplay.components.GamePause();
+
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
@@ -64,6 +67,7 @@ class ScribbleTest {
         when(translator.translate(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
         when(configuration.getFixationLength()).thenReturn(500);
         when(configuration.getGameStartDelay()).thenReturn(0);
+        when(gameContext.getPause()).thenReturn(pause);
     }
 
     private static <T> T fx(final Callable<T> action) throws Exception {
@@ -179,6 +183,36 @@ class ScribbleTest {
             game.draw(game.getGazePen(), 120, 100, Scribble.GAZE_SMOOTHING);
             assertEquals(100 + 20 * Scribble.GAZE_SMOOTHING, game.getGazePen().x, 1e-9);
             assertEquals(600, game.getMousePen().x, 1e-9);
+            return null;
+        });
+    }
+
+    /**
+     * Menu Esc open (D8, maintainer's decision of 3/12/2026): it counts as the gaze leaving the tool and the sheet; the
+     * fixation on the tool stops, and the pencil lifts, so that no line is drawn from where it was to where the gaze is
+     * when the menu closes.
+     */
+    @Test
+    void shouldLeaveTheToolAndTheSheetWhenTheMenuOpens() throws Exception {
+        final Scribble game = launched(ScribbleBackground.SHEET);
+        fx(() -> {
+            final Scribble.Tool red = game.getTools().stream()
+                .filter(tool -> tool.getKind() == Scribble.Tool.Kind.COLOR)
+                .skip(1).findFirst().orElseThrow();
+            game.lookAt(red);
+            game.step(0.3);
+            final Scribble.Pen pen = game.getGazePen();
+            game.draw(pen, 100, 200, 1);
+            assertTrue(pen.isDown());
+            pause.setPaused(true);
+            pause.setPaused(false);
+            assertNull(game.getLooked());
+            assertFalse(pen.isDown());
+            game.step(0.5);
+            assertNotEquals(red.getColor(), game.getColor(), "not chosen without being looked at again");
+            final Color before = pixel(game, 300, 200);
+            game.draw(pen, 500, 200, 1);
+            assertEquals(before, pixel(game, 300, 200), "no line across the sheet");
             return null;
         });
     }

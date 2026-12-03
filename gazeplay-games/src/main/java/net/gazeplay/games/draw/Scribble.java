@@ -257,6 +257,29 @@ public class Scribble implements GameLifeCycle {
     private boolean manual;
 
     /**
+     * The menu Esc opening counts as the gaze and the mouse leaving the tools and the sheet (D8, maintainer's decision
+     * of 3/12/2026): the fixation on a tool stops, the pencils lift (a line goes on from where they are when the menu
+     * closes, not from where they were), the fixation on the sheet stops. The loop itself skips its frames while the menu
+     * is open.
+     */
+    private final javafx.beans.value.ChangeListener<Boolean> menuListener = (observable, before, open) -> {
+        if (open) {
+            leaveForTheMenu();
+        }
+    };
+
+    private void leaveForTheMenu() {
+        if (layer == null) {
+            return;
+        }
+        if (looked != null) {
+            lookAway(looked);
+        }
+        leaveSheet(gazePen);
+        leaveSheet(mousePen);
+    }
+
+    /**
      * @param gameSeed the seed of the game to replay, or a negative value for a new game
      */
     Scribble(final IGameContext gameContext, final Stats stats, final ScribbleTrace trace,
@@ -277,6 +300,8 @@ public class Scribble implements GameLifeCycle {
 
     @Override
     public void launch() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
+        gameContext.getPause().pausedProperty().addListener(menuListener);
         final Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         width = dimension.getWidth();
         height = dimension.getHeight();
@@ -1217,6 +1242,7 @@ public class Scribble implements GameLifeCycle {
 
     @Override
     public void dispose() {
+        gameContext.getPause().pausedProperty().removeListener(menuListener);
         phase = Phase.OVER;
         loop.stop();
         if (ring != null) {
