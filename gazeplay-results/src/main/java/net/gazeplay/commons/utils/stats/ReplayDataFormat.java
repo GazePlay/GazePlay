@@ -53,6 +53,13 @@ import java.util.List;
  * "gameStartedTime", like the "time" of the samples: the game was paused meanwhile (its animations, its sounds, its
  * fixations left), and its replay pauses it at the same moments. A file without the key (version 1, or version 6 written
  * before) is replayed without pause, as before.</li>
+ * <li>(4/12/2026, change of version 6 before its publication, maintainer's decision) only the sources of the inputs of
+ * the game ("inputMode") are recorded and written: with "mouse_control", the mouse alone (samples "mouse",
+ * heatmapMouse.csv, metricsMouse.png); with "tobii", the gaze alone (samples "gaze", heatmapGaze.csv, metricsGaze.png),
+ * the mouse moved by someone else no longer recorded; with "tobii_and_mouse", both, and metricsMouseAndGaze.png.
+ * heatmap.csv is always written, with the sources recorded. Before, both sources were recorded in every mode, and the
+ * three images and the heatmaps of both sources always written, those of a source not used empty (an empty heatmap has
+ * no legend any more). Version 1 recorded both sources in every mode.</li>
  * </ul>
  * <p>
  * In memory, {@link FixationPoint} keeps the convention of version 1 (Y in "x", X in "y"), which the drawing code

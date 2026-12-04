@@ -255,6 +255,7 @@ class StatsTest {
         when(config.isAreaOfInterestDisabled()).thenReturn(false);
         when(config.getHeatMapOpacity()).thenReturn(0.7);
         when(config.getHeatMapColors()).thenReturn(List.of(javafx.scene.paint.Color.BLUE, javafx.scene.paint.Color.RED));
+        when(config.getEyeTracker()).thenReturn("tobii_and_mouse");
         ActiveConfigurationContext.setInstance(config);
         when(stats.gameContextScene.getRoot()).thenReturn(new Pane());
         when(mockScene.snapshot(null)).thenReturn(new WritableImage(40, 30));
@@ -276,6 +277,54 @@ class StatsTest {
         assertTrue(info.getReplayDataFile().isFile());
         assertTrue(info.getHeatMapCsvFile().isFile());
         assertTrue(info.getGazeMetricsFileGaze().isFile());
+    }
+
+    /**
+     * Decision of the maintainer of 4/12/2026: only the files of the inputs of the game, here Tobii alone (format 6:
+     * the three images and the heatmaps of both sources were always written, those of a source not used empty).
+     */
+    @Test
+    void shouldWriteOnlyTheFilesOfTheInputs() throws InterruptedException {
+        Configuration config = mock(Configuration.class);
+        when(config.getUserName()).thenReturn("");
+        when(config.getHeatMapOpacity()).thenReturn(0.7);
+        when(config.getHeatMapColors()).thenReturn(List.of(javafx.scene.paint.Color.BLUE, javafx.scene.paint.Color.RED));
+        when(config.getEyeTracker()).thenReturn("tobii");
+        // The areas of interest recorded (true: enabled), to see that the mouse is not
+        when(config.isAreaOfInterestDisabled()).thenReturn(true);
+        ActiveConfigurationContext.setInstance(config);
+        Pane root = new Pane();
+        when(stats.gameContextScene.getRoot()).thenReturn(root);
+        when(mockScene.snapshot(null)).thenReturn(new WritableImage(40, 30));
+
+        stats.start();
+        stats.takeScreenShot();
+        CompletableFuture<SavedStatsInfo> saved = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            try {
+                saved.complete(stats.saveStats());
+            } catch (Throwable e) {
+                saved.completeExceptionally(e);
+            }
+        });
+        TestingUtils.waitForRunLater();
+
+        SavedStatsInfo info = saved.join();
+        File folder = info.getReplayDataFile().getParentFile();
+        assertTrue(info.getGazeMetricsFileGaze().isFile());
+        assertNull(info.getGazeMetricsFileMouse());
+        assertNull(info.getGazeMetricsFileMouseAndGaze());
+        assertFalse(new File(folder, "metricsMouse.png").exists());
+        assertFalse(new File(folder, "metricsMouseAndGaze.png").exists());
+        assertTrue(new File(folder, "heatmapGaze.csv").isFile());
+        assertFalse(new File(folder, "heatmapMouse.csv").exists());
+        assertTrue(info.getHeatMapCsvFile().isFile());
+        // The mouse is not even listened to
+        Platform.runLater(() -> root.fireEvent(new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_MOVED,
+            10, 10, 10, 10, javafx.scene.input.MouseButton.NONE, 0, false, false, false, false, false, false, false,
+            false, false, false, null)));
+        TestingUtils.waitForRunLater();
+        assertEquals(0, stats.getMouseAreasOfInterest().getMovementHistory().size());
     }
 
     @Test

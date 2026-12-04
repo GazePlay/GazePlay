@@ -148,6 +148,69 @@ class EvalReaderTest {
         assertEquals(1.5, grid.fixationSeconds());
     }
 
+    /**
+     * D21 (website of 4/12/2026): "visible" decides; a cell shown can be empty (a frame, possibly a correct answer); a
+     * cell not shown is an empty slot, never a correct answer, its media neither shown nor played nor checked.
+     */
+    @Test
+    void shouldReadWhetherEachCellIsShown() throws IOException {
+        media("images", "rouge.png");
+        media("audio", "aigue.wav");
+        write("[" + stimuli(2, 3, "\"BonneReponse\"", 2,
+            "\"0\": {\"imageName\": \"rouge.png\", \"soundName\": \"aigue.wav\", \"goodAnswer\": true, \"visible\": true},"
+                + "\"1\": {\"imageName\": \"\", \"soundName\": \"\", \"goodAnswer\": true, \"visible\": true},"
+                + "\"2\": {\"imageName\": \"\", \"soundName\": \"aigue.wav\", \"goodAnswer\": false, \"visible\": true},"
+                + "\"3\": {\"imageName\": \"\", \"soundName\": \"\", \"goodAnswer\": false, \"visible\": false},"
+                + "\"4\": {\"imageName\": \"absente.png\", \"soundName\": \"aigue.wav\", \"goodAnswer\": true,"
+                + " \"visible\": false},"
+                + "\"5\": {\"imageName\": \"rouge.png\", \"soundName\": \"\", \"goodAnswer\": false, \"visible\": true}")
+            + "]");
+
+        EvalReader.Result result = EvalReader.read(folder);
+
+        assertFalse(result.hasErrors(), result.problems().toString());
+        // The media of the cells not shown are not checked, and the empty frame counts among the answers to select
+        assertTrue(result.warnings().stream().allMatch(p -> p.key().equals("EvalNoInfo")), result.problems().toString());
+        List<EvalScreen.Cell> cells = ((EvalScreen.Stimuli) result.definition().screens().get(0)).cells();
+        assertEquals("avec-image(rouge.png)+avec-son(aigue.wav)", cells.get(0).label());
+        assertTrue(cells.get(0).correct());
+        // An empty frame shown, a correct answer
+        assertFalse(cells.get(1).emptySlot());
+        assertTrue(cells.get(1).correct());
+        assertEquals("sans-image+sans-son", cells.get(1).label());
+        assertEquals("sans-image+avec-son(aigue.wav)", cells.get(2).label());
+        assertEquals("avec-image(rouge.png)+sans-son", cells.get(5).label());
+        for (int index : new int[]{3, 4}) {
+            EvalScreen.Cell slot = cells.get(index);
+            assertTrue(slot.emptySlot());
+            assertFalse(slot.correct(), "never a correct answer");
+            assertNull(slot.image());
+            assertNull(slot.sound());
+            assertEquals("-", slot.label());
+        }
+    }
+
+    /**
+     * The .zip files without "visible": "hidden" true is not shown, a cell with an image or a sound is shown, an empty
+     * one is not (the rule of the website for them).
+     */
+    @Test
+    void shouldReadTheOlderFilesWithoutVisible() throws IOException {
+        media("images", "a.png");
+        write("[" + stimuli(1, 3, "\"Tout\"", 1,
+            "\"0\": {\"imageName\": \"a.png\", \"soundName\": \"\", \"goodAnswer\": true},"
+                + "\"1\": {\"imageName\": \"a.png\", \"soundName\": \"\", \"goodAnswer\": false, \"hidden\": true},"
+                + "\"2\": {\"imageName\": \"\", \"soundName\": \"\", \"goodAnswer\": true}") + "]");
+
+        List<EvalScreen.Cell> cells = ((EvalScreen.Stimuli) EvalReader.read(folder).definition().screens().get(0))
+            .cells();
+
+        assertFalse(cells.get(0).emptySlot());
+        assertTrue(cells.get(1).emptySlot());
+        assertTrue(cells.get(2).emptySlot());
+        assertFalse(cells.get(2).correct());
+    }
+
     @Test
     void shouldFillTheMissingCellsWithEmptySlots() throws IOException {
         media("images", "a.png");

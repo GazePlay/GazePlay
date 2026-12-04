@@ -480,6 +480,27 @@ class StatsContextTest {
         assertEquals(List.of("Mouse", "Gaze", "MouseAndGaze"), StatsContext.metricsShown(EyeTracker.tobii_and_mouse));
     }
 
+    /**
+     * GazePlay Eval writes no image for a source without data (4/12/2026): only the images written are offered; when
+     * none of the inputs has one, the others written.
+     */
+    @Test
+    void shouldOfferOnlyTheImagesWritten(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder)
+        throws java.io.IOException {
+        final File mouse = java.nio.file.Files.createFile(folder.resolve("souris.png")).toFile();
+        final Stats stats = mock(Stats.class);
+        when(stats.getSavedStatsInfo()).thenReturn(new SavedStatsInfo(null, mouse, folder.resolve("absent.png").toFile(),
+            null, null, null, null));
+
+        assertEquals(List.of("Mouse"),
+            StatsContext.available(StatsContext.metricsShown(EyeTracker.tobii_and_mouse), stats));
+        // The gaze alone asked, the mouse alone written: the image of the mouse all the same
+        assertEquals(List.of("Mouse"), StatsContext.available(StatsContext.metricsShown(EyeTracker.tobii), stats));
+
+        when(stats.getSavedStatsInfo()).thenReturn(null);
+        assertEquals(List.of(), StatsContext.available(StatsContext.metricsShown(EyeTracker.mouse_control), stats));
+    }
+
     @Test
     void shouldGetChildren() throws Exception {
         final StatsContext context = screen(mockStats);

@@ -8,6 +8,7 @@ Each session has its own folder: Documents\GazePlayLearning_Eval\date\date_time_
 | Lists in a cell | Several values in one cell are separated by a vertical bar.
 | Names of the columns | The files are written in French: the names below are those found in the files.
 | Examples | The examples of this help are made up: they show the shape of the files, not real results.
+| Mouse and gaze | Only the source of the input mode (modeEntree in session.json) is recorded: the mouse alone with mouse_control, the gaze alone with tobii (a mouse moved by someone else is not recorded), both with tobii_and_mouse. The keys and the events of the software always are.
 ## Personal data
 The information about the participant is written in clear text in session.json and resultats.xlsx: protect this folder.
 
@@ -15,7 +16,7 @@ The information about the participant is written in clear text in session.json a
 ## What it is for
 Knowing who took which evaluation, when, for how long, and with which settings. It is a text file, opened with Notepad.
 ## What it holds
-| formatVersion | The version of the format of the files: 3 since 1/12/2026 (attendreFinSon, attendreFinVideo, and the events attente_fin_son and attente_fin_video); 2 since 27/11/2026 (the time spent on the cross of the transition screens, in evenements.csv). The files of version 1 have none of this information, those of version 2 not that of version 3.
+| formatVersion | The version of the format of the files: 4 since 4/12/2026 (the cells named by what they hold, the empty cells shown, the column Informations of resultats, only the source of the input mode); 3 since 1/12/2026 (attendreFinSon, attendreFinVideo, and the events attente_fin_son and attente_fin_video); 2 since 27/11/2026 (the time spent on the cross of the transition screens, in evenements.csv). The files of version 1 have none of this information; those of versions 2 and 3 not that of the next versions, and name a cell by its picture, else its sound, else -.
 | application | The software that wrote the files: GazePlay Learning.
 | evaluation | The name of the evaluation.
 | debut, fin | The date and time of the start and of the end.
@@ -57,22 +58,32 @@ It is the main file to analyse the answers. There is one row per screen shown. D
 | Lignes, Colonnes | The size of the grid (rows, columns).
 | Règle | The rule: Tout (every selection counts) or BonneReponse (only the right answers count).
 | À sélectionner | The number of selections asked.
-| Stimuli affichés | The pictures in their place. L1C2:cat.png means row 1, column 2.
+| Stimuli affichés | The cells in their place, named by what they hold (see "The names of the cells" below). L1C2:… means row 1, column 2.
 | Réponses attendues | The right answers.
-| Réponses données | The pictures selected, in their order.
+| Réponses données | The cells selected, in their order.
 | Sources des réponses | regard (gaze) or souris (mouse), for each answer.
 | Temps des réponses (ms) | The time of each answer, counted from the start of the screen, fixation included.
 | Bonnes réponses, Mauvaises réponses | The number of right and wrong answers.
 | Validé | oui (yes) if the grid ended with the number of selections asked, non (no) otherwise (time elapsed, for example).
 | Première réponse (ms) | The time of the first answer, counted from the start of the screen.
-## Example: a grid of 2 pictures
+## The last column
+| Informations | What the participant did not see or hear as planned in a grid: a picture that could not be read (the cell is then an empty frame), the sound of a selected cell that could not be read. For example L1C2:image non lue (cat.png) (picture not read; son non lu: sound not read). Empty if everything was read.
+## The names of the cells
+| avec-image(cat.png)+sans-son | A cell with a picture only (avec: with, sans: without).
+| avec-image(cat.png)+avec-son(meow.wav) | A cell with a picture and a sound.
+| sans-image+avec-son(meow.wav) | A cell with a sound only: an empty frame is seen.
+| sans-image+sans-son | An empty cell: an empty frame is seen, which can be selected and can be a right answer.
+| - | A place not shown: nothing is shown there, nothing can be selected there.
+To cut a name in a spreadsheet or a program, cut on ")+" or on "+s", not on every "+": a file name can hold one, as well as parentheses.
+## Example: a grid of 3 cells
 > Écran: 3   Essai: 1   Type: stimuli   Durée (ms): 4210   Fin de l'écran: validé
-> Stimuli affichés: L1C1:cat.png | L1C2:dog.png
-> Réponses attendues: L1C1:cat.png   Réponses données: L1C1:cat.png
+> Stimuli affichés: L1C1:avec-image(cat.png)+sans-son | L1C2:sans-image+sans-son | L1C3:-
+> Réponses attendues: L1C1:avec-image(cat.png)+sans-son   Réponses données: L1C1:avec-image(cat.png)+sans-son
 > Sources des réponses: regard   Temps des réponses (ms): 1830
-> Bonnes réponses: 1   Mauvaises réponses: 0   Validé: oui
+> Bonnes réponses: 1   Mauvaises réponses: 0   Validé: oui   Informations: (empty)
 ## Good to know
 With the rule Tout, a grid ended by a wrong answer is validated all the same: look also at the columns Bonnes réponses and Mauvaises réponses.
+All the cells of a grid have the same size: that of the largest picture of the screen, each picture centred in its cell; the empty frames too. The target of a cell is the whole cell: a look beside a smaller picture, in its cell, counts on the cell.
 Unreadable media: the video, the sound or the picture of an instruction could not be read. With a display time, a message is shown for 5 seconds, even when the display time is shorter, then the next screen comes.
 
 # evenements.csv: everything that happened, in order
@@ -88,9 +99,9 @@ For a fine analysis, for example the time spent on each picture or the order of 
 | Détail | A detail, for example bonne réponse (right answer) or mauvaise réponse (wrong answer).
 ## The events
 | entree, sortie | The gaze or the mouse enters a target, or leaves it. A mouse whose pointer has just been hidden leaves its target. The cross of a transition screen is followed, whether it is to be fixated or not: for it, the detail of the exit gives the length of the visit (for example 1240 ms). A visit not over at the end of the screen has its exit at that moment.
-| selection | A picture is selected. The detail says right answer or wrong answer.
+| selection | A cell is selected. The detail says right answer or wrong answer.
 | fixation_validee | A fixation triggered a button or a cross.
-| temps_croix | At the end of a screen with a cross, one line for the gaze and one for the mouse: the time spent on the cross and the number of visits (for example 3210 ms en 2 passages, or 0 ms en 0 passage).
+| temps_croix | At the end of a screen with a cross, one line for the gaze and one for the mouse (only the one of the source recorded with the mouse alone or Tobii alone): the time spent on the cross and the number of visits (for example 3210 ms en 2 passages, or 0 ms en 0 passage).
 | debut_session, fin_session | The start and the end of the session. The detail of fin_session says terminée (completed) or interrompue (interrupted).
 | debut_ecran, fin_ecran | The start and the end of a screen.
 | debut_video, fin_video | A video. A video cut by the end of its screen has no fin_video.
@@ -102,8 +113,8 @@ For a fine analysis, for example the time spent on each picture or the order of 
 | menu_ouvert, menu_ferme | The menu opened with Escape, which pauses the session.
 ## Example
 > Temps (ms);Écran;Essai;Type d'écran;Événement;Source;Cible;X;Y;Détail
-> 12040;3;1;stimuli;entree;regard;L1C1:cat.png;412;380;
-> 13870;3;1;stimuli;selection;regard;L1C1:cat.png;430;395;bonne réponse
+> 12040;3;1;stimuli;entree;regard;L1C1:avec-image(cat.png)+sans-son;412;380;
+> 13870;3;1;stimuli;selection;regard;L1C1:avec-image(cat.png)+sans-son;430;395;bonne réponse
 
 # echantillons.csv: all the positions
 ## What it is for
@@ -115,7 +126,7 @@ It is the raw data: one row per position of the gaze and per move of the mouse. 
 | Cible | The picture, the button or the cross (croix) under this point, or - if there is nothing.
 ## Example
 > Temps (ms);Écran;Essai;Source;X;Y;Cible
-> 12040;3;1;regard;412;380;L1C1:cat.png
+> 12040;3;1;regard;412;380;L1C1:avec-image(cat.png)+sans-son
 > 12071;3;1;regard;980;512;-
 
 # The heatmaps folder: the pictures
@@ -123,9 +134,9 @@ It is the raw data: one row per position of the gaze and per move of the mouse. 
 Seeing at a glance where the participant looked, screen by screen or over the whole session.
 ## The files
 | ecran-NN-type-essai-K-regard.png | The heat map of the gaze on a screen. The background is the screen at its end; when the option hiding the pictures is on, it is the full grid, when it was shown. The colour of the background of the screen is the one of the setting "Theme of the evaluations": cream with the light theme, very dark brown with the dark theme.
-| ecran-NN-type-essai-K-souris.png | The same for the mouse. Without any position on the screen, there is only the picture of the screen.
-| passation-regard.png, passation-souris.png | The whole session in one picture, with the path and the numbered fixations.
-| passation-regard-et-souris.png | The gaze and the mouse together. These are the pictures of the statistics screen; their background is white, as the screens are mixed in them.
+| ecran-NN-type-essai-K-souris.png | The same for the mouse. Each screen has the picture of each source recorded (the gaze with Tobii alone, the mouse with the mouse alone, both with Tobii and mouse), the picture of the screen alone for a source that did not move on it. Without any position on the screen, there is only the picture of the screen, without -regard or -souris in its name.
+| passation-regard.png, passation-souris.png | The whole session in one picture, with the path and the numbered fixations. Only the one of the source recorded with the mouse alone or Tobii alone, both with Tobii and mouse.
+| passation-regard-et-souris.png | The gaze and the mouse together, only with Tobii and mouse. These are the pictures of the statistics screen; their background is white, as the screens are mixed in them.
 ## Example
 > ecran-03-stimuli-essai-1-regard.png: screen 3, a grid, first attempt, for the gaze.
 

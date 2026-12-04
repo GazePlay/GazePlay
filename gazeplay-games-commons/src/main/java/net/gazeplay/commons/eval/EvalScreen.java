@@ -74,19 +74,25 @@ public sealed interface EvalScreen permits EvalScreen.Transition, EvalScreen.Ins
      * @param image     file name in images/, null when none
      * @param sound     file name in audio/, played when the cell is selected, null when none
      * @param correct   whether it is a correct answer
-     * @param emptySlot an empty slot of the grid: nothing is shown there (only exported by recent versions of the
-     *                  website, as "hidden")
+     * @param emptySlot a place of the grid not shown ("visible" false on the website): nothing is shown there, nothing
+     *                  can be selected; a cell shown without image nor sound is not an empty slot but an empty frame
      */
     record Cell(String image, String sound, boolean correct, boolean emptySlot) {
 
+        /** The name of an empty slot in the results. */
+        public static final String EMPTY_SLOT_LABEL = "-";
+
         /**
-         * @return the name of the cell in the results: its image, else its sound, else "-"
+         * @return the name of the cell in the results (format 4 of the results, D21, maintainer's decision of 4/12/2026):
+         * "avec-image(chat.png)" or "sans-image", then "+", then "avec-son(note.wav)" or "sans-son"; "-" for an empty
+         * slot. The file names are between parentheses: to cut a name, cut on ")+" or on "+s", not on any "+".
          */
         public String label() {
-            if (image != null) {
-                return image;
+            if (emptySlot) {
+                return EMPTY_SLOT_LABEL;
             }
-            return sound != null ? sound : "-";
+            return (image != null ? "avec-image(" + image + ")" : "sans-image") + "+"
+                + (sound != null ? "avec-son(" + sound + ")" : "sans-son");
         }
     }
 

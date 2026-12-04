@@ -58,6 +58,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.after;
@@ -230,11 +231,16 @@ class GazeplayEvalTest {
         assertTrue(results.get(1).startsWith("1;1;transition;"), results.get(1));
         assertTrue(results.get(1).contains(";délai écoulé;"), results.get(1));
         assertTrue(results.get(2).startsWith("2;1;stimuli;"), results.get(2));
-        assertTrue(results.get(2).contains(";validé;1;2;Tout;1;L1C1:rouge.png | L1C2:bleu.png;L1C2:bleu.png;"
-            + "L1C2:bleu.png;souris;"), results.get(2));
+        // The cells named by what they hold (format 4), the column Informations last, empty
+        String blue2 = "L1C2:avec-image(bleu.png)+sans-son";
+        assertTrue(results.get(2).contains(";validé;1;2;Tout;1;L1C1:avec-image(rouge.png)+sans-son | " + blue2 + ";"
+            + blue2 + ";" + blue2 + ";souris;"), results.get(2));
+        assertTrue(results.get(2).endsWith(";"), results.get(2));
+        assertTrue(results.get(0).endsWith(";Informations"), results.get(0));
         List<String> events = Files.readAllLines(session.resolve("evenements.csv"), StandardCharsets.UTF_8);
-        assertTrue(events.stream().anyMatch(line -> line.contains(";entree;souris;L1C2:bleu.png;")), events.toString());
-        assertTrue(events.stream().anyMatch(line -> line.contains(";selection;souris;L1C2:bleu.png;")), events.toString());
+        assertTrue(events.stream().anyMatch(line -> line.contains(";entree;souris;" + blue2 + ";")), events.toString());
+        assertTrue(events.stream().anyMatch(line -> line.contains(";selection;souris;" + blue2 + ";")),
+            events.toString());
         assertTrue(Files.exists(session.resolve("resultats.xlsx")));
         // A heatmap for each screen: of the mouse on the grid, the image alone on the transition (no position)
         assertTrue(Files.exists(session.resolve("heatmaps").resolve("ecran-02-stimuli-essai-1-souris.png")));
@@ -242,9 +248,104 @@ class GazeplayEvalTest {
         assertFalse(Files.exists(session.resolve("heatmaps").resolve("ecran-02-stimuli-essai-1-regard.png")));
         List<String> samples = Files.readAllLines(session.resolve("echantillons.csv"), StandardCharsets.UTF_8);
         assertTrue(samples.stream().anyMatch(line -> line.endsWith(";souris;" + Math.round(x) + ";" + Math.round(y)
-            + ";L1C2:bleu.png")), samples.toString());
+            + ";" + blue2)), samples.toString());
         assertTrue(Files.readString(session.resolve("session.json")).contains("\"terminee\": true"));
 
+        Platform.runLater(eval::dispose);
+        WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    /**
+     * D21 (website of 4/12/2026, format 4): an empty frame shown is a target, a correct answer here; a place not shown
+     * is no target, its image not shown; an image that cannot be read leaves an empty frame, without any icon, and is
+     * written in the column Informations.
+     */
+    @Test
+    void shouldShowAnEmptyFrameAndNoPlaceNotShown() throws Exception {
+        createEvaluation("[]", """
+            [{"Type": "stimuli", "Nombre de lignes": 1, "Nombre de colonnes": 3,
+              "Mettre un temps avant passage à l'écran suivant": false, "Combien de temps": 10,
+              "Combien de temps de fixation": 0.1, "Choix de sélection": "BonneReponse", "Combien à sélectionner": 1,
+              "Position stimuli aléatoire": false, "Caché stimuli après selection": false, "Mettre un son": false,
+              "Nom du fichier": "",
+              "Liste des stimuli": {
+                "0": {"imageName": "", "soundName": "", "goodAnswer": true, "visible": true},
+                "1": {"imageName": "rouge.png", "soundName": "", "goodAnswer": false, "visible": false},
+                "2": {"imageName": "illisible.png", "soundName": "", "goodAnswer": false, "visible": true}}}]
+            """);
+        Files.writeString(EvalLibrary.evaluationFolder(evaluationName).resolve("images").resolve("illisible.png"),
+            "not an image");
+        GazeplayEval eval = new GazeplayEval(gameContext, new GazeplayEvalGameVariant(evaluationName), stats);
+
+        Platform.runLater(eval::launch);
+
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> imageTargets().size() == 2);
+        assertTrue(find(ImageView.class).isEmpty(), "neither the image not shown nor the one not read");
+        assertTrue(find(javafx.scene.shape.SVGPath.class).isEmpty(), "no icon in the empty frames");
+        Rectangle empty = imageTargets().get(0);
+        Platform.runLater(() -> empty.fireEvent(mouse(MouseEvent.MOUSE_ENTERED)));
+
+        verify(gameContext, timeout(10_000)).showRoundStats(stats, eval);
+        List<String> results = Files.readAllLines(singleSession().resolve("resultats.csv"), StandardCharsets.UTF_8);
+        String row = results.get(1);
+        assertTrue(row.contains(";L1C1:sans-image+sans-son | L1C2:- | L1C3:avec-image(illisible.png)+sans-son;"
+            + "L1C1:sans-image+sans-son;L1C1:sans-image+sans-son;souris;"), row);
+        assertTrue(row.contains(";1;0;oui;"), row);
+        assertTrue(row.endsWith(";L1C3:image non lue (illisible.png)"), row);
+        Platform.runLater(eval::dispose);
+        WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    /**
+     * Maintainer's feedback of 4/12/2026: the empty frames were larger than the cards of the images. Every card of a
+     * screen takes the size of the largest one (the width of the widest image, the height of the highest), each image
+     * centred in its card; the target is the card.
+     */
+    @Test
+    void shouldGiveAllTheCardsOfAScreenTheSameSize() throws Exception {
+        createEvaluation("[]", """
+            [{"Type": "stimuli", "Nombre de lignes": 1, "Nombre de colonnes": 3,
+              "Mettre un temps avant passage à l'écran suivant": false, "Combien de temps": 10,
+              "Combien de temps de fixation": 0.1, "Choix de sélection": "Tout", "Combien à sélectionner": 1,
+              "Position stimuli aléatoire": false, "Caché stimuli après selection": false, "Mettre un son": false,
+              "Nom du fichier": "",
+              "Liste des stimuli": {
+                "0": {"imageName": "rouge.png", "soundName": "", "goodAnswer": true, "visible": true},
+                "1": {"imageName": "", "soundName": "", "goodAnswer": false, "visible": true},
+                "2": {"imageName": "haute.png", "soundName": "", "goodAnswer": false, "visible": true}}}]
+            """);
+        image(EvalLibrary.evaluationFolder(evaluationName).resolve("images").resolve("haute.png"),
+            java.awt.Color.GREEN, 40, 60);
+        GazeplayEval eval = new GazeplayEval(gameContext, new GazeplayEvalGameVariant(evaluationName), stats);
+
+        Platform.runLater(eval::launch);
+
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> imageTargets().size() == 3);
+        List<Rectangle> targets = imageTargets();
+        // A game of 800 x 600: three cells of 266 x 600, the images as wide as a cell, less high
+        double cellHeight = 600;
+        for (Rectangle target : targets) {
+            assertEquals(targets.get(0).getWidth(), target.getWidth(), 0.01);
+            assertEquals(targets.get(0).getHeight(), target.getHeight(), 0.01);
+        }
+        // Not the whole place of the cell: the size of the cards of the images
+        assertTrue(targets.get(1).getHeight() < cellHeight * 0.85, "the empty frame takes the whole cell");
+        // Wider than the tall image, higher than the wide one: the largest of each
+        ImageView red = onFx(() -> find(ImageView.class).stream()
+            .filter(view -> view.getImage().getUrl().endsWith("rouge.png")).findFirst().orElseThrow());
+        ImageView tall = onFx(() -> find(ImageView.class).stream()
+            .filter(view -> view.getImage().getUrl().endsWith("haute.png")).findFirst().orElseThrow());
+        assertTrue(targets.get(0).getHeight() > red.getImage().getHeight() + 1, "the height of the tall image");
+        assertTrue(targets.get(0).getWidth() > tall.getImage().getWidth() + 1, "the width of the wide image");
+        // Each image centred in its card
+        for (int i : new int[]{0, 2}) {
+            ImageView view = i == 0 ? red : tall;
+            Rectangle target = targets.get(i);
+            assertEquals(target.getX() + target.getWidth() / 2, view.getLayoutX() + view.getImage().getWidth() / 2,
+                0.01);
+            assertEquals(target.getY() + target.getHeight() / 2, view.getLayoutY() + view.getImage().getHeight() / 2,
+                0.01);
+        }
         Platform.runLater(eval::dispose);
         WaitForAsyncUtils.waitForFxEvents();
     }
@@ -292,8 +393,8 @@ class GazeplayEvalTest {
         String mouseTime = events.stream().filter(line -> line.contains(";temps_croix;souris;croix;")).findFirst()
             .orElseThrow();
         assertTrue(mouseTime.endsWith(";" + (first + second) + " ms en 2 passages"), mouseTime);
-        assertTrue(events.stream().anyMatch(line -> line.endsWith(";temps_croix;regard;croix;;;0 ms en 0 passage")),
-            events.toString());
+        // The mouse alone (mouse_control): no line of the gaze, not even 0 ms (decision of the maintainer, 4/12/2026)
+        assertTrue(events.stream().noneMatch(line -> line.contains(";regard;")), events.toString());
         // In order: the last exit, the times, then the end of the screen
         int lastExit = events.indexOf(exits.get(1));
         int end = events.indexOf(events.stream().filter(line -> line.contains(";fin_ecran;")).findFirst().orElseThrow());
@@ -301,7 +402,7 @@ class GazeplayEvalTest {
         List<String> samples = Files.readAllLines(session.resolve("echantillons.csv"), StandardCharsets.UTF_8);
         assertTrue(samples.stream().anyMatch(line -> line.endsWith(";souris;" + Math.round(x) + ";" + Math.round(y)
             + ";croix")), samples.toString());
-        assertTrue(Files.readString(session.resolve("session.json")).contains("\"formatVersion\": 3"));
+        assertTrue(Files.readString(session.resolve("session.json")).contains("\"formatVersion\": 4"));
         Platform.runLater(eval::dispose);
         WaitForAsyncUtils.waitForFxEvents();
     }
@@ -648,9 +749,86 @@ class GazeplayEvalTest {
      */
     @Test
     void shouldWriteTheStatisticsInTheFolderOfTheSession() throws Exception {
-        createEvaluation("[]", QUICK_EVALUATION);
         File statisticsOfTheGame = new File(GazePlayDirectories.getUserStatsFolder(""), "GazePlayEval");
         String[] filesBefore = statisticsOfTheGame.list();
+        GazeplayEvalGameStats evalStats = sessionWithStatistics("mouse_control", false, false);
+
+        Path session = singleSession();
+        assertEquals(session.toFile(), evalStats.getGameFolder());
+        Path heatmaps = session.resolve("heatmaps");
+        // The mouse alone, even without any position (4/12/2026)
+        assertEquals(heatmaps.resolve("passation-souris.png").toFile(),
+            evalStats.getSavedStatsInfo().getGazeMetricsFileMouse());
+        assertTrue(Files.exists(heatmaps.resolve("passation-souris.png")));
+        assertFalse(Files.exists(heatmaps.resolve("passation-regard.png")));
+        assertFalse(Files.exists(heatmaps.resolve("passation-regard-et-souris.png")));
+        // No file of the games: neither in the session, nor in their statistics
+        try (Stream<Path> files = Files.list(session)) {
+            assertEquals(List.of(), files.map(file -> file.getFileName().toString())
+                .filter(name -> name.endsWith(".json") && !name.equals("session.json") || name.contains("info-game"))
+                .toList());
+        }
+        assertArrayEquals(filesBefore, statisticsOfTheGame.list());
+    }
+
+    /**
+     * Maintainer's session of 4/12/2026 with the mouse alone: passation-regard.png was written empty, its legend
+     * broken, and passation-regard-et-souris.png was the image of the mouse. Decision of the maintainer: the images of
+     * the inputs only, whatever moved (the mouse moved by the examiner while the gaze is evaluated is not recorded).
+     */
+    @Test
+    void shouldWriteTheImageOfTheMouseAloneWithTheMouseAlone() throws Exception {
+        GazeplayEvalGameStats mouseOnly = sessionWithStatistics("mouse_control", true, true);
+        Path heatmaps = singleSession().resolve("heatmaps");
+        assertTrue(Files.exists(heatmaps.resolve("passation-souris.png")));
+        assertFalse(Files.exists(heatmaps.resolve("passation-regard.png")));
+        assertFalse(Files.exists(heatmaps.resolve("passation-regard-et-souris.png")));
+        assertNull(mouseOnly.getSavedStatsInfo().getGazeMetricsFileGaze());
+        assertNull(mouseOnly.getSavedStatsInfo().getGazeMetricsFileMouseAndGaze());
+    }
+
+    @Test
+    void shouldWriteTheImageOfTheGazeAloneWithTobiiAlone() throws Exception {
+        GazeplayEvalGameStats gazeOnly = sessionWithStatistics("tobii", true, true);
+        Path heatmaps = singleSession().resolve("heatmaps");
+        assertFalse(Files.exists(heatmaps.resolve("passation-souris.png")));
+        assertTrue(Files.exists(heatmaps.resolve("passation-regard.png")));
+        assertFalse(Files.exists(heatmaps.resolve("passation-regard-et-souris.png")));
+        assertNull(gazeOnly.getSavedStatsInfo().getGazeMetricsFileMouse());
+        assertNull(gazeOnly.getSavedStatsInfo().getGazeMetricsFileMouseAndGaze());
+    }
+
+    @Test
+    void shouldWriteTheThreeImagesOfTheSessionWithTheGazeAndTheMouse() throws Exception {
+        // The mouse alone moved: the three images all the same
+        GazeplayEvalGameStats both = sessionWithStatistics("tobii_and_mouse", true, false);
+        Path heatmaps = singleSession().resolve("heatmaps");
+        assertTrue(Files.exists(heatmaps.resolve("passation-souris.png")));
+        assertTrue(Files.exists(heatmaps.resolve("passation-regard.png")));
+        assertTrue(Files.exists(heatmaps.resolve("passation-regard-et-souris.png")));
+        assertEquals(heatmaps.resolve("passation-regard-et-souris.png").toFile(),
+            both.getSavedStatsInfo().getGazeMetricsFileMouseAndGaze());
+    }
+
+    /**
+     * Plays a short evaluation with its statistics in the inputs given (EYE_TRACKER), moves the mouse and the gaze if
+     * asked, then saves the statistics.
+     */
+    private GazeplayEvalGameStats sessionWithStatistics(String inputs, boolean mouse, boolean gaze) throws Exception {
+        // The statistics read the settings of the profile, the game its mock
+        Configuration settings = net.gazeplay.commons.configuration.ActiveConfigurationContext.getInstance();
+        String inputsBefore = settings.getEyeTracker();
+        settings.setEyeTracker(inputs);
+        when(config.getEyeTracker()).thenReturn(inputs);
+        try {
+            return playSessionWithStatistics(mouse, gaze);
+        } finally {
+            settings.setEyeTracker(inputsBefore);
+        }
+    }
+
+    private GazeplayEvalGameStats playSessionWithStatistics(boolean mouse, boolean gaze) throws Exception {
+        createEvaluation("[]", QUICK_EVALUATION);
         GazeplayEvalGameStats evalStats = new GazeplayEvalGameStats(scene);
         assertTrue(evalStats.isSavingDisabled());
         assertFalse(evalStats.startsTheVideoWithTheGame());
@@ -664,6 +842,17 @@ class GazeplayEvalTest {
         assertFalse(evalStats.isSavingDisabled());
 
         WaitForAsyncUtils.waitForAsyncFx(10_000, () -> {
+            for (int i = 1; i <= 5; i++) {
+                double x = 100 + 20 * i;
+                if (mouse) {
+                    scene.getRoot().fireEvent(new MouseEvent(MouseEvent.MOUSE_MOVED, x, 200, x, 200, MouseButton.NONE,
+                        0, false, false, false, false, false, false, false, false, false, false, null));
+                }
+                if (gaze) {
+                    javafx.event.Event.fireEvent(scene.getRoot(), new net.gazeplay.commons.gaze.devicemanager.GazeEvent(
+                        net.gazeplay.commons.gaze.devicemanager.GazeEvent.GAZE_MOVED, System.currentTimeMillis(), x, 300));
+                }
+            }
             evalStats.stop();
             try {
                 evalStats.saveStats();
@@ -671,25 +860,7 @@ class GazeplayEvalTest {
                 throw new java.io.UncheckedIOException(e);
             }
         });
-
-        Path session = singleSession();
-        assertEquals(session.toFile(), evalStats.getGameFolder());
-        Path heatmaps = session.resolve("heatmaps");
-        assertEquals(heatmaps.resolve("passation-regard-et-souris.png").toFile(),
-            evalStats.getSavedStatsInfo().getGazeMetricsFileMouseAndGaze());
-        assertTrue(Files.exists(heatmaps.resolve("passation-regard.png")));
-        assertTrue(Files.exists(heatmaps.resolve("passation-souris.png")));
-        assertTrue(Files.exists(heatmaps.resolve("passation-regard-et-souris.png")));
-        // No file of the games: neither in the session, nor in their statistics
-        try (Stream<Path> files = Files.list(session)) {
-            assertEquals(List.of(), files.map(file -> file.getFileName().toString())
-                .filter(name -> name.endsWith(".json") && !name.equals("session.json") || name.contains("info-game"))
-                .toList());
-        }
-        assertArrayEquals(filesBefore, statisticsOfTheGame.list());
-
-        Platform.runLater(eval::dispose);
-        WaitForAsyncUtils.waitForFxEvents();
+        return evalStats;
     }
 
     /**
@@ -1039,7 +1210,7 @@ class GazeplayEvalTest {
         assertTrue(events.stream().noneMatch(line -> line.contains(";attente_fin_son;")), events.toString());
         String json = Files.readString(session.resolve("session.json"));
         assertTrue(json.contains("\"attendreFinVideo\": true") && json.contains("\"attendreFinSon\": false"), json);
-        assertTrue(json.contains("\"formatVersion\": 3"), json);
+        assertTrue(json.contains("\"formatVersion\": 4"), json);
     }
 
     /**
@@ -1180,10 +1351,14 @@ class GazeplayEvalTest {
     }
 
     private static void image(Path file, java.awt.Color color) throws IOException {
-        BufferedImage image = new BufferedImage(60, 40, BufferedImage.TYPE_INT_RGB);
+        image(file, color, 60, 40);
+    }
+
+    private static void image(Path file, java.awt.Color color, int width, int height) throws IOException {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D graphics = image.createGraphics();
         graphics.setColor(color);
-        graphics.fillRect(0, 0, 60, 40);
+        graphics.fillRect(0, 0, width, height);
         graphics.dispose();
         ImageIO.write(image, "png", file.toFile());
     }

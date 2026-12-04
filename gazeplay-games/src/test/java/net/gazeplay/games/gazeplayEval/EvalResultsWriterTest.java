@@ -51,6 +51,7 @@ class EvalResultsWriterTest {
         recorder.sample(recorder.elapsed(), EvalSessionRecorder.GAZE, 120.4, 80.0, "L1C1:rouge.png");
         clock.addAndGet(1500);
         recorder.select("L1C1", "rouge.png", false, EvalSessionRecorder.GAZE, true, 120, 80);
+        recorder.note("L1C2:image non lue (bleu.png)");
         recorder.endScreen(EndReason.VALIDATED);
         clock.addAndGet(10);
         recorder.finish(true);
@@ -65,9 +66,11 @@ class EvalResultsWriterTest {
         assertTrue(results.get(0).startsWith("﻿Écran;Essai;Type;Début (ms);Fin (ms);Durée (ms);Fin de l'écran"),
             results.get(0));
         assertEquals(3, results.size());
-        assertEquals("1;1;transition;100;2100;2000;délai écoulé;;;;;;;;;;;;;", results.get(1));
+        assertTrue(results.get(0).endsWith(";Première réponse (ms);Informations"), results.get(0));
+        assertEquals("1;1;transition;100;2100;2000;délai écoulé;;;;;;;;;;;;;;", results.get(1));
+        // The column Informations last (format 4)
         assertEquals("2;1;stimuli;2100;3900;1800;validé;1;2;Tout;1;L1C1:rouge.png | L1C2:bleu.png;L1C2:bleu.png;"
-            + "L1C1:rouge.png;regard;1800;0;1;oui;1800", results.get(2));
+            + "L1C1:rouge.png;regard;1800;0;1;oui;1800;L1C2:image non lue (bleu.png)", results.get(2));
 
         List<String> events = Files.readAllLines(folder.resolve("evenements.csv"), StandardCharsets.UTF_8);
         assertTrue(events.contains("2400;2;1;stimuli;entree;regard;L1C1:rouge.png;120;80;"), events.toString());
@@ -120,8 +123,34 @@ class EvalResultsWriterTest {
         EvalResultsWriter.write(recorder, ResultFormat.CSV, folder);
 
         List<String> results = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
-        assertEquals("1;1;instruction;0;500;500;interrompu;;;;;;;;;;;;;", results.get(1));
+        assertEquals("1;1;instruction;0;500;500;interrompu;;;;;;;;;;;;;;", results.get(1));
         assertTrue(Files.readString(folder.resolve("session.json")).contains("\"terminee\": false"));
+    }
+
+    /**
+     * Decision of the maintainer of 4/12/2026: only the sources of the inputs are recorded, here Tobii alone; the
+     * keyboard and the system always are.
+     */
+    @Test
+    void shouldRecordOnlyTheSourcesOfTheInputs() throws IOException {
+        EvalSessionRecorder recorder = new EvalSessionRecorder("Couleurs", clock::get);
+        recorder.recordOnly(true, false);
+        recorder.beginScreen(1, 1, "transition");
+        recorder.event("entree", EvalSessionRecorder.MOUSE, "croix", 10.0, 10.0, "");
+        recorder.event("entree", EvalSessionRecorder.GAZE, "croix", 20.0, 20.0, "");
+        recorder.event("touche", "clavier", "espace", null, null, "écran suivant");
+        recorder.sample(5, EvalSessionRecorder.MOUSE, 10, 10, "croix");
+        recorder.sample(6, EvalSessionRecorder.GAZE, 20, 20, "croix");
+        recorder.endScreen(EndReason.EXAMINER);
+        recorder.finish(true);
+        EvalResultsWriter.write(recorder, ResultFormat.CSV, folder);
+
+        String events = Files.readString(folder.resolve("evenements.csv"), StandardCharsets.UTF_8);
+        assertFalse(events.contains(";souris;"), events);
+        assertTrue(events.contains(";entree;regard;croix;20;20;"), events);
+        assertTrue(events.contains(";touche;clavier;espace;"), events);
+        List<String> samples = Files.readAllLines(folder.resolve("echantillons.csv"), StandardCharsets.UTF_8);
+        assertEquals(List.of("6;1;1;regard;20;20;croix"), samples.subList(1, samples.size()));
     }
 
     @Test

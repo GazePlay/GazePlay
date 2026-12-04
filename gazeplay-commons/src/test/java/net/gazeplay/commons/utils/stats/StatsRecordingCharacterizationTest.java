@@ -304,6 +304,8 @@ class StatsRecordingCharacterizationTest {
         Configuration aoiEnabled = mock(Configuration.class);
         when(aoiEnabled.isAreaOfInterestDisabled()).thenReturn(true);
         when(aoiEnabled.getUserName()).thenReturn("");
+        // Both sources recorded (4/12/2026: only those of the inputs)
+        when(aoiEnabled.getEyeTracker()).thenReturn("tobii_and_mouse");
         ActiveConfigurationContext.setInstance(aoiEnabled);
         try {
             onFxThread(stats::start);
@@ -344,6 +346,7 @@ class StatsRecordingCharacterizationTest {
         Configuration aoiEnabled = mock(Configuration.class);
         when(aoiEnabled.isAreaOfInterestDisabled()).thenReturn(true);
         when(aoiEnabled.getUserName()).thenReturn("");
+        when(aoiEnabled.getEyeTracker()).thenReturn("tobii_and_mouse");
         ActiveConfigurationContext.setInstance(aoiEnabled);
         try {
             onFxThread(stats::start);

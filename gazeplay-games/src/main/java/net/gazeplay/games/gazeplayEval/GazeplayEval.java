@@ -497,6 +497,10 @@ public class GazeplayEval implements GameLifeCycle {
     private void startSession(Map<String, String> participant) {
         Configuration config = gameContext.getConfiguration();
         recorder = new EvalSessionRecorder(definition.name(), System::currentTimeMillis);
+        // Only the sources of the inputs chosen (4/12/2026): the gaze with Tobii alone, the mouse with the mouse alone
+        net.gazeplay.commons.gaze.EyeTracker inputs =
+            net.gazeplay.commons.gaze.EyeTracker.fromConfigValue(config.getEyeTracker());
+        recorder.recordOnly(inputs.usesGaze(), inputs.acceptsMouse());
         recorder.getParticipant().putAll(participant);
         Dimension2D dimension = gameContext.getGamePanelDimensionProvider().getDimension2D();
         Map<String, Object> context = recorder.getContext();
@@ -911,8 +915,8 @@ public class GazeplayEval implements GameLifeCycle {
     }
 
     /**
-     * Shows a grid: each cell as a target on its image (or a loudspeaker for a sound alone), and the sound of the
-     * screen.
+     * Shows a grid: each cell as a target on a card of the same size for the whole screen, its image centred in it or
+     * the card empty, and the sound of the screen.
      */
     private void showStimuli(EvalScreen.Stimuli stimuli, int token) {
         List<Cell> layout = layouts.computeIfAbsent(screenIndex, index -> arrange(stimuli));
@@ -920,6 +924,31 @@ public class GazeplayEval implements GameLifeCycle {
         double cellWidth = dimension.getWidth() / stimuli.columns();
         double cellHeight = dimension.getHeight() / stimuli.rows();
         double margin = Math.min(cellWidth, cellHeight) * 0.06;
+        double width = cellWidth - 2 * margin;
+        double height = cellHeight - 2 * margin;
+        double pad = margin / 2;
+
+        // The images of the screen read first: every card of the screen takes the size of the largest one (images,
+        // empty frames alike, maintainer's decision of 4/12/2026), the whole place of a cell when there is no image
+        Map<Integer, ImageView> views = new HashMap<>();
+        double cardWidth = 0;
+        double cardHeight = 0;
+        for (int index = 0; index < layout.size(); index++) {
+            Cell cell = layout.get(index);
+            if (cell.emptySlot() || cell.image() == null) {
+                continue;
+            }
+            ImageView view = imageView(MediaFolder.IMAGES, cell.image(), width, height, false);
+            if (view != null) {
+                views.put(index, view);
+                cardWidth = Math.max(cardWidth, view.getImage().getWidth() + 2 * pad);
+                cardHeight = Math.max(cardHeight, view.getImage().getHeight() + 2 * pad);
+            }
+        }
+        if (views.isEmpty()) {
+            cardWidth = width;
+            cardHeight = height;
+        }
 
         List<String> labels = new ArrayList<>();
         List<String> expected = new ArrayList<>();
@@ -928,46 +957,34 @@ public class GazeplayEval implements GameLifeCycle {
             int row = index / stimuli.columns();
             int column = index % stimuli.columns();
             String position = "L" + (row + 1) + "C" + (column + 1);
+            labels.add(position + ":" + cell.label());
             if (cell.emptySlot()) {
-                labels.add(position + ":-");
                 continue;
             }
-            labels.add(position + ":" + cell.label());
             if (cell.correct()) {
                 expected.add(position + ":" + cell.label());
             }
-            double x0 = column * cellWidth + margin;
-            double y0 = row * cellHeight + margin;
-            double width = cellWidth - 2 * margin;
-            double height = cellHeight - 2 * margin;
+            // The card, centred in the place of the cell; the target is the card, so that the fixation ring goes round
+            // it
+            double cardX = column * cellWidth + margin + (width - cardWidth) / 2;
+            double cardY = row * cellHeight + margin + (height - cardHeight) / 2;
 
             List<Node> visuals = new ArrayList<>();
-            Rectangle area = null;
-            ImageView view = cell.image() == null ? null : imageView(MediaFolder.IMAGES, cell.image(), width, height, false);
+            visuals.add(gridCard(cardX, cardY, cardWidth, cardHeight));
+            Rectangle area = transparentArea(cardX, cardY, cardWidth, cardHeight);
+            ImageView view = views.get(index);
+            if (cell.image() != null && view == null) {
+                recorder.note(position + ":image non lue (" + cell.image() + ")");
+            }
             if (view != null) {
-                double imageWidth = view.getImage().getWidth();
-                double imageHeight = view.getImage().getHeight();
-                view.setLayoutX(x0 + (width - imageWidth) / 2);
-                view.setLayoutY(y0 + (height - imageHeight) / 2);
+                // The image centred in its card
+                view.setLayoutX(cardX + (cardWidth - view.getImage().getWidth()) / 2);
+                view.setLayoutY(cardY + (cardHeight - view.getImage().getHeight()) / 2);
                 view.setMouseTransparent(true);
                 visuals.add(view);
-                // The target is the image shown, with a small margin; a light card is drawn exactly on it, so that the
-                // fixation ring goes round the picture
-                double pad = margin / 2;
-                area = transparentArea(view.getLayoutX() - pad, view.getLayoutY() - pad, imageWidth + 2 * pad,
-                    imageHeight + 2 * pad);
-                visuals.add(0, gridCard(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
             }
-            if (area == null) {
-                // A cell with a sound only (or whose image cannot be read): a card with a loudspeaker
-                area = transparentArea(x0, y0, width, height);
-                visuals.add(gridCard(x0, y0, width, height));
-                double iconSize = Math.min(width, height) * 0.4;
-                Group speaker = speakerIcon(iconSize);
-                speaker.setLayoutX(x0 + (width - iconSize) / 2);
-                speaker.setLayoutY(y0 + (height - iconSize) / 2);
-                visuals.add(speaker);
-            }
+            // Without a picture (an empty cell, a sound alone, a picture that cannot be read): the card empty,
+            // nothing in it (maintainer's decision of 4/12/2026, D21: an icon could disturb the evaluation)
             gameContext.getChildren().addAll(visuals);
             gameContext.getChildren().add(area);
             visuals.add(area);
@@ -989,30 +1006,19 @@ public class GazeplayEval implements GameLifeCycle {
     }
 
     /**
-     * @return the cells in the order shown: mixed among the non-empty places when the positions are random (the empty
-     * slots stay in place). Kept for the attempts after the first one.
+     * @return the cells in the order shown: all mixed when the positions are random, the empty slots too (rule of the
+     * website, D21, 4/12/2026; they stayed in place before). Kept for the attempts after the first one.
      */
     private List<Cell> arrange(EvalScreen.Stimuli stimuli) {
         List<Cell> cells = new ArrayList<>(stimuli.cells());
         if (!stimuli.randomPositions()) {
             return cells;
         }
-        List<Integer> places = new ArrayList<>();
-        List<Cell> shown = new ArrayList<>();
-        for (int i = 0; i < cells.size(); i++) {
-            if (!cells.get(i).emptySlot()) {
-                places.add(i);
-                shown.add(cells.get(i));
-            }
-        }
-        for (int i = shown.size() - 1; i > 0; i--) {
+        for (int i = cells.size() - 1; i > 0; i--) {
             int j = random.nextInt(i + 1);
-            Cell swapped = shown.get(i);
-            shown.set(i, shown.get(j));
-            shown.set(j, swapped);
-        }
-        for (int i = 0; i < places.size(); i++) {
-            cells.set(places.get(i), shown.get(i));
+            Cell swapped = cells.get(i);
+            cells.set(i, cells.get(j));
+            cells.set(j, swapped);
         }
         return cells;
     }
@@ -1062,7 +1068,7 @@ public class GazeplayEval implements GameLifeCycle {
                     soundBlocksSelection = false;
                     setTargetsActive(true);
                 }
-            });
+            }, () -> recorder.note(gridCell.position() + ":son non lu (" + cell.sound() + ")"));
         } else if (gridDone) {
             schedule(VALIDATION_PAUSE_MILLIS, token, () -> endScreen(EndReason.VALIDATED, token));
         }
@@ -1266,6 +1272,21 @@ public class GazeplayEval implements GameLifeCycle {
      * @return the player, null when the media cannot be played
      */
     private MediaPlayer play(MediaFolder folder, String fileName, String kind, int token, Runnable onEnd) {
+        return play(folder, fileName, kind, token, onEnd, null);
+    }
+
+    /**
+     * Same as {@link #play(MediaFolder, String, String, int, Runnable)}.
+     *
+     * @param onUnreadable called when the media cannot be read, before onEnd (null: nothing)
+     */
+    private MediaPlayer play(MediaFolder folder, String fileName, String kind, int token, Runnable onEnd,
+                             Runnable onUnreadable) {
+        Runnable unreadable = () -> {
+            if (token == screenToken && onUnreadable != null) {
+                onUnreadable.run();
+            }
+        };
         Runnable ended = () -> {
             if (token == screenToken && onEnd != null) {
                 onEnd.run();
@@ -1290,6 +1311,7 @@ public class GazeplayEval implements GameLifeCycle {
                 recorder.event("erreur_media", EvalSessionRecorder.SYSTEM, fileName, null, null,
                     String.valueOf(player.getError()));
                 reportUnreadableMedia(folder, fileName, token, INSTRUCTION_SOUND.equals(kind));
+                unreadable.run();
                 ended.run();
                 soundEnded(player, token);
             });
@@ -1304,6 +1326,7 @@ public class GazeplayEval implements GameLifeCycle {
             log.warn("Cannot play {}", fileName, e);
             recorder.event("erreur_media", EvalSessionRecorder.SYSTEM, fileName, null, null, e.toString());
             reportUnreadableMedia(folder, fileName, token, INSTRUCTION_SOUND.equals(kind));
+            unreadable.run();
             Platform.runLater(ended);
             return null;
         }
@@ -1726,8 +1749,10 @@ public class GazeplayEval implements GameLifeCycle {
     /**
      * Saves the heatmaps of the current screen in the heatmaps folder of the session: its image with the heatmap of the
      * gaze, and the one of the mouse, drawn as those of GazePlay (grid of {@link #HEAT_MAP_COLUMNS} columns, colors and
-     * opacity of the settings, legend on the right). A source without position on the screen has no heatmap; a screen
-     * without any position gets its image alone. The images are taken here, written in the background.
+     * opacity of the settings, legend on the right). One image per source of the inputs (4/12/2026: the mouse alone,
+     * the gaze alone, or both), the image of the screen alone, without legend, for a source without position on it; a
+     * screen without any position gets its image alone, without suffix. The images are taken here, written in the
+     * background.
      */
     private void saveHeatmaps() {
         if (sessionFolder == null || screenshotWriter == null || screenshotWriter.isShutdown()) {
@@ -1745,11 +1770,19 @@ public class GazeplayEval implements GameLifeCycle {
             Path folder = sessionFolder.resolve(HEATMAPS_FOLDER);
             String prefix = String.format("ecran-%02d-%s-essai-%d", screen.getScreen(), screen.getType(),
                 screen.getAttempt());
-            boolean written = false;
+            if (samples.isEmpty()) {
+                screenshotWriter.execute(() -> writeImage(screenshot, folder.resolve(prefix + ".png")));
+                return;
+            }
             for (String source : List.of(EvalSessionRecorder.GAZE, EvalSessionRecorder.MOUSE)) {
+                if (!recorder.records(source)) {
+                    continue;
+                }
                 List<EvalSessionRecorder.Sample> ofSource = samples.stream()
                     .filter(sample -> sample.source().equals(source)).toList();
+                Path file = folder.resolve(prefix + "-" + source + ".png");
                 if (ofSource.isEmpty()) {
+                    screenshotWriter.execute(() -> writeImage(screenshot, file));
                     continue;
                 }
                 HeatMapGrid grid = new HeatMapGrid(screenshot.getWidth(), screenshot.getHeight(),
@@ -1760,12 +1793,7 @@ public class GazeplayEval implements GameLifeCycle {
                 BufferedImage key = SwingFXUtils.fromFXImage(
                     heatMap.getColorKey(Math.max(20, screenshot.getWidth() / 20), Math.max(40, screenshot.getHeight() / 2)),
                     null);
-                Path file = folder.resolve(prefix + "-" + source + ".png");
                 screenshotWriter.execute(() -> writeImage(withHeatMap(screenshot, heat, key), file));
-                written = true;
-            }
-            if (!written) {
-                screenshotWriter.execute(() -> writeImage(screenshot, folder.resolve(prefix + ".png")));
             }
         } catch (RuntimeException e) {
             log.warn("Cannot save the heatmaps of the screen", e);

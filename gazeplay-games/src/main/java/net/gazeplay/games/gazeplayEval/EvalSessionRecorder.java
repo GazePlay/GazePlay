@@ -34,9 +34,14 @@ public final class EvalSessionRecorder {
      *     it); the events "attente_fin_son" and "attente_fin_video" at the time limit, with the files waited for; with
      *     one of these settings at true, the length of a screen can exceed its time. No column changed. The files of
      *     versions 1 and 2 were written as with both settings at false.</li>
+     *     <li>4 (4/12/2026, D21, maintainer's decisions): the cells of a grid are named by what they hold,
+     *     "avec-image(chat.png)" or "sans-image", "+", "avec-son(note.wav)" or "sans-son" (before: the image, else the
+     *     sound, else "-"); "-" is only a place not shown. A cell shown can be empty (an empty frame, selectable). With
+     *     random positions, the places not shown are mixed too. A last column "Informations" in resultats: the images
+     *     not read, and the sounds of cells not read, "L1C2:image non lue (chat.png)".</li>
      * </ul>
      */
-    public static final int FORMAT_VERSION = 3;
+    public static final int FORMAT_VERSION = 4;
 
     /** Sources of the events. */
     public static final String GAZE = "regard";
@@ -112,6 +117,8 @@ public final class EvalSessionRecorder {
         private final List<String> expected = new ArrayList<>();
         private final List<Selection> selections = new ArrayList<>();
         private int countedSelections;
+        /** What the participant did not see or hear as planned (column "Informations", format 4). */
+        private final List<String> informations = new ArrayList<>();
 
         ScreenRecord(int screen, int attempt, String type, long start) {
             this.screen = screen;
@@ -169,6 +176,13 @@ public final class EvalSessionRecorder {
     private ScreenRecord current;
 
     /**
+     * The sources of the inputs of the session: only they are recorded (maintainer's decision of 4/12/2026), both
+     * until {@link #recordOnly} says otherwise.
+     */
+    private boolean recordsGaze = true;
+    private boolean recordsMouse = true;
+
+    /**
      * Starts recording a session of an evaluation; its times are counted from now on the clock given
      * (System.currentTimeMillis in the game, a fake clock in the tests).
      */
@@ -177,6 +191,23 @@ public final class EvalSessionRecorder {
         this.clock = clock;
         this.startTime = clock.getAsLong();
         event("debut_session", SYSTEM, "", null, null, "");
+    }
+
+    /**
+     * Records only the sources of the inputs of the session (EYE_TRACKER): the gaze with Tobii alone, the mouse with
+     * the mouse alone, both with both. The events and the positions of another source are not recorded (the mouse
+     * moved by the examiner while the gaze is evaluated); the keyboard and the system always are.
+     */
+    public void recordOnly(boolean gaze, boolean mouse) {
+        this.recordsGaze = gaze;
+        this.recordsMouse = mouse;
+    }
+
+    /**
+     * @return whether the events and the positions of a source are recorded
+     */
+    public boolean records(String source) {
+        return GAZE.equals(source) ? recordsGaze : !MOUSE.equals(source) || recordsMouse;
     }
 
     /**
@@ -206,7 +237,7 @@ public final class EvalSessionRecorder {
     /**
      * Describes the grid of the current screen.
      *
-     * @param layout   the label of each cell, in the order shown (row by row), "-" for an empty slot
+     * @param layout   the label of each cell, in the order shown (row by row), "-" for a place not shown
      * @param expected the labels of the correct answers
      */
     public void describeGrid(int rows, int columns, String rule, int toSelect, List<String> layout, List<String> expected) {
@@ -229,6 +260,16 @@ public final class EvalSessionRecorder {
             current.countedSelections++;
         }
         event("selection", source, position + ":" + label, x, y, correct ? "bonne réponse" : "mauvaise réponse");
+    }
+
+    /**
+     * Adds an information to the current screen (column "Informations"), e.g. "L1C2:image non lue (chat.png)"; nothing
+     * before the first screen.
+     */
+    public void note(String information) {
+        if (current != null) {
+            current.informations.add(information);
+        }
     }
 
     /**
@@ -255,6 +296,9 @@ public final class EvalSessionRecorder {
      * sample).
      */
     public void eventAt(long time, String name, String source, String target, Double x, Double y, String detail) {
+        if (!records(source)) {
+            return;
+        }
         int screen = current == null ? 0 : current.screen;
         int attempt = current == null ? 0 : current.attempt;
         String type = current == null ? "" : current.type;
@@ -265,6 +309,9 @@ public final class EvalSessionRecorder {
      * Records a position of the gaze or of the mouse, with the target under it, on the current screen.
      */
     public void sample(long time, String source, double x, double y, String target) {
+        if (!records(source)) {
+            return;
+        }
         int screen = current == null ? 0 : current.screen;
         int attempt = current == null ? 0 : current.attempt;
         samples.add(new Sample(time, screen, attempt, source, x, y, target));

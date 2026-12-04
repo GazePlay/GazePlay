@@ -58,6 +58,8 @@ public final class EvalReader {
     static final String CELL_IMAGE = "imageName";
     static final String CELL_SOUND = "soundName";
     static final String CELL_CORRECT = "goodAnswer";
+    static final String CELL_VISIBLE = "visible";
+    /** Written by the website before "visible" (D21, 4/12/2026), still read in the older .zip files. */
     static final String CELL_HIDDEN = "hidden";
 
     // Keys of evalInfo.json
@@ -326,10 +328,13 @@ public final class EvalReader {
             String image = blankToNull(string(cell.get(CELL_IMAGE)));
             String sound = blankToNull(string(cell.get(CELL_SOUND)));
             boolean correct = bool(cell.get(CELL_CORRECT)).orElse(false);
-            boolean hidden = bool(cell.get(CELL_HIDDEN)).orElse(false);
-            // A cell without image nor sound shows nothing: it is an empty slot, also in the .zip files that do not
-            // export "hidden"
-            boolean emptySlot = hidden || (image == null && sound == null);
+            // "visible" (website since 4/12/2026, D21): a cell shown can have an image, a sound, both or nothing (then
+            // an empty frame, selectable, possibly a correct answer). Without it (older .zip files), the rule of the
+            // website: "hidden" true is not shown, a cell with an image or a sound is shown, an empty one is not.
+            boolean shown = bool(cell.get(CELL_VISIBLE)).orElseGet(
+                () -> !bool(cell.get(CELL_HIDDEN)).orElse(false) && (image != null || sound != null));
+            // A cell not shown is an empty slot: its image and its sound (imported) are neither shown nor played
+            boolean emptySlot = !shown;
             cells.add(new Cell(emptySlot ? null : image, emptySlot ? null : sound, !emptySlot && correct, emptySlot));
         }
         return List.copyOf(cells);

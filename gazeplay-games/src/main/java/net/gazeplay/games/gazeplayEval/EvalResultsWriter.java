@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
  * <ul>
  *     <li>session.json: the evaluation, the participant, the settings, the start and end, whether it was completed;</li>
  *     <li>resultats.csv and/or resultats.xlsx (format chosen on the website): one row per screen shown, with for
- *     the grids the cells shown, the expected and given answers;</li>
+ *     the grids the cells shown, the expected and given answers, and last the media of the cells not read;</li>
  *     <li>evenements.csv (and a sheet of resultats.xlsx): every event (entry in and exit from an image or the
  *     fixation cross, with the length of each visit on the cross and its total per screen, a selection, a sound, a key
  *     of the examiner...);</li>
@@ -53,7 +53,7 @@ public final class EvalResultsWriter {
     static final List<String> RESULTS_HEADER = List.of("Écran", "Essai", "Type", "Début (ms)", "Fin (ms)",
         "Durée (ms)", "Fin de l'écran", "Lignes", "Colonnes", "Règle", "À sélectionner", "Stimuli affichés",
         "Réponses attendues", "Réponses données", "Sources des réponses", "Temps des réponses (ms)",
-        "Bonnes réponses", "Mauvaises réponses", "Validé", "Première réponse (ms)");
+        "Bonnes réponses", "Mauvaises réponses", "Validé", "Première réponse (ms)", "Informations");
 
     static final List<String> EVENTS_HEADER = List.of("Temps (ms)", "Écran", "Essai", "Type d'écran", "Événement",
         "Source", "Cible", "X", "Y", "Détail");
@@ -136,10 +136,12 @@ public final class EvalResultsWriter {
                 row.add(screen.getEndReason() == EvalSessionRecorder.EndReason.VALIDATED ? "oui" : "non");
                 row.add(selections.isEmpty() ? "" : String.valueOf(selections.get(0).time() - screen.getStart()));
             } else {
-                while (row.size() < RESULTS_HEADER.size()) {
+                while (row.size() < RESULTS_HEADER.size() - 1) {
                     row.add("");
                 }
             }
+            // Last column (format 4): the media of the cells not read
+            row.add(String.join(LIST_SEPARATOR, screen.getInformations()));
             rows.add(row);
         }
         return rows;
