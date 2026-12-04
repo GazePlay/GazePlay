@@ -134,13 +134,16 @@ class ConfigurationContextTest {
                 "GameMenuSpeed", "GameMenuSize", "GameMenuRingThickness", "GameMenuRingColor")) {
                 assertInstanceOf(HBox.class, control(sections, fromTheMenu), fromTheMenu);
             }
-            // The volumes as in the menu Esc (maintainer's request of 18/11/2026): its slider, its value in percent
+            // The volumes as in the menu Esc (maintainer's request of 18/11/2026): its slider between its buttons - and +
+            // (tester's feedback of 2/12/2026), its value in percent
             for (String volume : List.of("GameMenuMusicVolume", "GameMenuEffectsVolume", "GameMenuSpeed")) {
                 HBox row = (HBox) control(sections, volume);
-                assertTrue(row.getChildren().get(0).getStyleClass().contains("gp-game-menu-slider"), volume);
-                assertTrue(row.getChildren().get(1).getStyleClass().contains("gp-game-menu-value"), volume);
+                assertTrue(row.getChildren().get(0).getStyleClass().contains("gp-game-menu-step"), volume);
+                assertTrue(row.getChildren().get(1).getStyleClass().contains("gp-game-menu-slider"), volume);
+                assertTrue(row.getChildren().get(2).getStyleClass().contains("gp-game-menu-step"), volume);
+                assertTrue(row.getChildren().get(3).getStyleClass().contains("gp-game-menu-value"), volume);
             }
-            assertTrue(((Label) ((HBox) control(sections, "GameMenuMusicVolume")).getChildren().get(1)).getText()
+            assertTrue(((Label) ((HBox) control(sections, "GameMenuMusicVolume")).getChildren().get(3)).getText()
                 .endsWith(" %"));
             // The music with its buttons previous, play or pause, next
             assertEquals(3, ((HBox) control(sections, "GameMenuMusic")).getChildren().stream()

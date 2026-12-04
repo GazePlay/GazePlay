@@ -80,6 +80,8 @@ public class ElementSizeControl {
         slider.setShowTickMarks(true);
         slider.setSnapToTicks(true);
         slider.setBlockIncrement(1);
+        // Its buttons - and + by 5 % (2/12/2026)
+        GameMenuControls.withStep(slider, 5);
         slider.setValue(initialElementSizeValue);
 
         elementSizeValueLabel.setText(formatValue(initialElementSizeValue));

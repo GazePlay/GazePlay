@@ -19,6 +19,7 @@ import net.gazeplay.commons.utils.games.BackgroundMusicManager;
 import net.gazeplay.ui.menus.MenuIcon;
 import net.gazeplay.ui.menus.MenuStyle;
 
+import java.util.function.DoubleBinaryOperator;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 
@@ -30,6 +31,81 @@ import java.util.function.DoubleFunction;
 public final class GameMenuControls {
 
     private GameMenuControls() {
+    }
+
+    /**
+     * Key, in the properties of a slider, of its step for its buttons - and + (a Double), when it is not its block
+     * increment.
+     */
+    static final String STEP = "gp-step";
+
+    /**
+     * Key, in the properties of a slider, of how its buttons - and + move it (a {@link DoubleBinaryOperator}: the value
+     * now and the direction, -1 or 1, give the next value), for a slider whose steps are not even (the speed).
+     */
+    static final String STEPPER = "gp-stepper";
+
+    /**
+     * @return the slider, whose buttons - and + move it by this step (tester's feedback of 2/12/2026)
+     */
+    public static Slider withStep(final Slider slider, final double step) {
+        slider.getProperties().put(STEP, step);
+        return slider;
+    }
+
+    /**
+     * @return the slider, whose buttons - and + move it as {@code stepper} says
+     */
+    public static Slider withStepper(final Slider slider, final DoubleBinaryOperator stepper) {
+        slider.getProperties().put(STEPPER, stepper);
+        return slider;
+    }
+
+    /**
+     * @return the value of a slider after a step in a direction (-1 or 1): by its stepper, or by its step (its block
+     *   increment by default), on the grid of its steps from its minimum, within its bounds
+     */
+    static double next(final Slider slider, final int direction) {
+        final double value;
+        if (slider.getProperties().get(STEPPER) instanceof DoubleBinaryOperator stepper) {
+            value = stepper.applyAsDouble(slider.getValue(), direction);
+        } else {
+            final double step = slider.getProperties().get(STEP) instanceof Double given ? given
+                : slider.getBlockIncrement();
+            final double steps = (slider.getValue() - slider.getMin()) / step;
+            // On the grid: from a value between two steps, the first step in the direction
+            final double target = direction > 0 ? Math.floor(steps + 1e-9) + 1 : Math.ceil(steps - 1e-9) - 1;
+            value = Math.round((slider.getMin() + target * step) * 1e6) / 1e6;
+        }
+        return Math.max(slider.getMin(), Math.min(slider.getMax(), value));
+    }
+
+    /**
+     * Puts the buttons - and + on each side of the slider in its row (tester's feedback of 2/12/2026: a slider alone
+     * was hard to set to a precise value); a button is greyed at its end of the slider.
+     *
+     * @return the row
+     */
+    public static HBox withStepButtons(final HBox row, final Slider slider) {
+        final int index = row.getChildren().indexOf(slider);
+        row.getChildren().add(index + 1, stepButton(slider, 1));
+        row.getChildren().add(index, stepButton(slider, -1));
+        return row;
+    }
+
+    /**
+     * @return the button - (direction -1) or + (direction 1) of a slider
+     */
+    static Button stepButton(final Slider slider, final int direction) {
+        final Button button = new Button(direction > 0 ? "+" : "\u2212");
+        button.getStyleClass().add("gp-game-menu-step");
+        button.setFocusTraversable(false);
+        button.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        button.setOnAction(event -> slider.setValue(next(slider, direction)));
+        button.disableProperty().bind(direction > 0
+            ? slider.valueProperty().greaterThanOrEqualTo(slider.maxProperty())
+            : slider.valueProperty().lessThanOrEqualTo(slider.minProperty()));
+        return button;
     }
 
     /**
@@ -65,7 +141,7 @@ public final class GameMenuControls {
      * @return a slider in the look of the menu Esc and its value on its right
      */
     public static HBox sliderWithValue(final Slider slider, final DoubleFunction<String> format) {
-        final HBox row = new HBox(12, styled(slider), value(slider, format));
+        final HBox row = withStepButtons(new HBox(12, styled(slider), value(slider, format)), slider);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPrefWidth(300);
         return row;
@@ -201,7 +277,8 @@ public final class GameMenuControls {
     private static HBox sliderRow(final Translator translator, final String key, final Slider slider,
                                   final double defaultValue) {
         final Label name = name(translator, key, () -> slider.setValue(defaultValue));
-        final HBox row = new HBox(12, name, styled(slider), value(slider, GameMenuControls::percent));
+        final HBox row = withStepButtons(new HBox(12, name, styled(slider), value(slider, GameMenuControls::percent)),
+            slider);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }

@@ -76,6 +76,8 @@ public class ProgressBarControl {
         slider.setMinorTickCount(4);
         slider.setShowTickMarks(true);
         slider.setSnapToTicks(true);
+        // Its buttons - and + by 1 % (tester's feedback of 2/12/2026)
+        GameMenuControls.withStep(slider, 1);
         slider.setValue(initialValue);
 
         thicknessLabel.setText(formatValue(initialValue));

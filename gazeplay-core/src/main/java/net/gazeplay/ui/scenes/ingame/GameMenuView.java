@@ -210,7 +210,7 @@ final class GameMenuView {
         resetOnClick(label, () -> slider.setValue(defaultValue));
         // The look shared with the settings of the main menu (GameMenuControls)
         final Label value = GameMenuControls.value(GameMenuControls.styled(slider), format);
-        final HBox row = new HBox(12, label, slider, value);
+        final HBox row = GameMenuControls.withStepButtons(new HBox(12, label, slider, value), slider);
         row.setAlignment(Pos.CENTER_LEFT);
         label.setPrefWidth(170);
         return row;
