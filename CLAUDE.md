@@ -6,7 +6,9 @@
   Son suivi est dans **`docs/suivi/PROJET_EMMANUEL.md`** : décisions, ménage, suite.
 - **Isolation stricte (décision du mainteneur).** On ne travaille ici que sur le projet Emmanuel. Rien n'est reporté
   sur `addClaudeCode` (la vraie version de GazePlay, GazePlay Learning) : pas de fusion, pas de cherry-pick, dans un
-  sens comme dans l'autre. Un push se fait sur `projetEmmanuel` seulement, et sur demande.
+  sens comme dans l'autre. Un push se fait sur `projetEmmanuel` seulement, et sur demande. Seule exception, accordée
+  par le mainteneur le 4/12/2026 : 5 améliorations d'`addClaudeCode` refaites ici à la main (section 4 quater de
+  `PROJET_EMMANUEL.md`) ; la pause commune du menu Échap (`GamePause`) est à reprendre au premier jeu qui en aura besoin.
 - **Ce qui diffère de GazePlay Learning**, décrit plus bas, qui reste la base héritée :
   - **Nom visible.** GazePlayEmmanuel (`gazeplay-emmanuel-*`), installeur `AppId=GazePlayEmmanuel` installé à côté de
     GazePlay Learning.

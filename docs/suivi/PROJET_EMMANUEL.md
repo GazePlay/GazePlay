@@ -3,12 +3,13 @@
 Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, créée le 1/12/2026 depuis `addClaudeCode`
 (commit `284bd0982`).
 
-## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du mercredi 2/12/2026)
+## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du vendredi 4/12/2026)
 
 **Fait le 1/12/2026** (poussé, CI verte, run 46675242586) :
 - branche créée depuis `addClaudeCode`, et grand ménage (section 1) ;
 - maquette d'Entraînement validée, puis le jeu Entraînement (section 2) ;
-- retours du mainteneur traités : plantage en quittant, fixation gardée ou reprise, plus de rappel « Espace » à l'écran ;
+- retours du mainteneur traités : plantage en quittant, fixation gardée ou reprise, plus de rappel « Espace » à l'écran
+  (revenu le 4/12/2026, voir plus bas) ;
 - fichiers de sortie d'Entraînement au format de GazePlay Eval, `formatVersion` 1 (section 3).
 
 **Fait le 2/12/2026**, essayé par le mainteneur, commité en 4 commits et poussé (`3cb4a7e4e` à `caa6fc823`) :
@@ -22,30 +23,43 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
   Emmanuel » à la place du logo, une ligne par jeu avec « Jouer » et « Guide », colonne « Les résultats », guides des
   jeux et aide sur les fichiers de résultats ; la Biboule des écrans de chargement est gardée (section 4 ter,
   `caa6fc823`) ;
-- installeur Windows construit après la CI verte, pour les essais.
+- installeur Windows construit après la CI verte, envoyé au client par le mainteneur.
 
-**Fait le 4/12/2026** : 5 reprises de GazePlay Learning, commitées (section 4 quater) ; puis, à la demande du client,
-« Appuyez sur [touche Espace dessinée] pour continuer » en bas à droite de tous les écrans hors jeu des deux jeux
-(`SpaceHint`), commité ; puis les consignes d'Entraînement données par le mainteneur (voir ordre du jour, point 1),
-non commitées, à essayer.
+**Fait le 4/12/2026**, chaque point vérifié par le mainteneur, commité et poussé (`f185bf48a` à `77a9d95e7`, CI verte,
+run 47363759614), installeur Windows construit après la CI :
+- **5 reprises de GazePlay Learning** (exception à l'isolation accordée par le mainteneur, section 4 quater) : fuite de
+  mémoire du menu, seule la source du mode enregistrée par `Stats`, rapport des licences vidé avant chaque génération,
+  boutons − et + sur tous les curseurs, notes de compilation. La **pause commune du menu Échap** (`GamePause`,
+  `98d0c5d45` d'`addClaudeCode`) est gardée pour le premier jeu d'Emmanuel qui aura des sons, des voix ou des
+  animations (décision du mainteneur).
+- **« Appuyez sur [Espace] pour continuer »** (demande du client, `632d0c675`) : en bas à droite de tous les écrans hors
+  jeu (consignes, « Bravo », fin de l'entraînement) d'Entraînement et des deux Suivre le chemin, la touche dessinée comme
+  une barre d'espace, encre douce du thème (`net.gazeplay.games.session.SpaceHint`). Rien pendant le jeu. Guides mis à
+  jour.
+- **Les consignes du mainteneur** (`604405645`, `4f804dc77`, `77a9d95e7`) :
+  - Entraînement : une consigne par étape ; « toute seule » corrigé ;
+  - Suivre le chemin : la même consigne pour les 3 niveaux et les deux versions, en attendant le choix du client
+    (« Victor doit récupérer la bonne clé… ») ; « récupérer » corrigé. Les clés restent une par niveau
+    (`FollowInstructionTitleN` pour la première phrase, `FollowInstructionTextN` pour la suite), pour pouvoir les
+    différencier plus tard ;
+  - **tout le texte dans un même style** (demande du mainteneur) : pas de titre, pas de gras, 40 px, encre du thème,
+    réduit seulement s'il descendrait sous le rappel « Appuyez sur Espace » (`TrainingInstructionLayoutTest`,
+    `FollowInstructionLayoutTest`, avec Andika, en français et en anglais) ; textes traduits en anglais ;
+  - dans `multilinguism.csv`, `\n` est un retour à la ligne et `\,` une virgule du texte (lecture de `I18N`, le fichier
+    étant coupé aux virgules ; « SorryButReplayInvalid » va désormais à la ligne).
+- **Guides** : Entraînement (enchaînement des écrans après l'étape 3) ; Suivre le chemin et Suivre le chemin 2 (Victor,
+  la pierre précieuse, enchaînement des écrans, réglage « Si le regard quitte la cible », menu Échap). L'aide des
+  fichiers de résultats dit encore « le garçon » : c'est la valeur écrite dans `echantillons.csv`, gardée (format).
 
-**Ordre du jour : en attente du mainteneur et du client**
-1. **Les textes des consignes** : ~~Entraînement~~ (fait le 4/12/2026 : tout le texte dans un même style, comme Suivre le chemin, demande du mainteneur :
-   40 px, encre du thème ; « toute seule » corrigé ; anglais traduit) ; ~~Suivre le chemin~~ (fait le 4/12/2026 : la même
-   consigne pour les 3 niveaux et les deux versions, en attendant le choix du client ; tout le texte dans un même
-   style, demande du mainteneur : 40 px, encre du thème, réduit seulement s'il descendrait sous le rappel ;
-   « récupérer » corrigé ; anglais traduit ; `FollowInstructionLayoutTest`). Les clés restent une par niveau
-   (titre et texte), pour pouvoir les différencier plus tard. Guides alignés : Victor, la pierre précieuse,
-   l'enchaînement des écrans, le réglage « Si le regard quitte la cible » et le menu Échap.
-   Dans `multilinguism.csv`, `
-` est un retour à la ligne et `\,` une virgule du texte (lecture de `I18N`, 4/12/2026 ;
-   le fichier est coupé aux virgules). Les tailles de la consigne d'Entraînement diminuent seulement si elle
-   descendrait sous le rappel « Appuyez sur Espace » (`TrainingInstructionLayoutTest`, avec Andika).
-2. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
-3. **Le choix du client** entre Suivre le chemin et Suivre le chemin 2 : l'autre sera retiré.
-4. **Essai avec l'oculomètre**, en particulier la taille des cases du niveau 3 de Suivre le chemin.
-5. Relecture par le mainteneur des textes des guides (`data/help/games/`) et de l'aide des fichiers
+**Ordre du jour : en attente du client**
+1. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
+2. **Le choix du client** entre Suivre le chemin et Suivre le chemin 2 : l'autre sera retiré. Ensuite, des consignes
+   différentes par niveau si le client le souhaite.
+3. **Essai avec l'oculomètre**, en particulier la taille des cases du niveau 3 de Suivre le chemin.
+4. Relecture par le mainteneur des textes des guides (`data/help/games/`) et de l'aide des fichiers
    (`data/help/results-files-*.txt`).
+5. Les prochains jeux : reprendre alors la pause commune du menu Échap (`GamePause`) s'ils ont des sons ou des
+   animations.
 
 **Suivre le chemin : décisions du mainteneur (1/12/2026)**
 - **3 variantes**, une par niveau, choisies dans le menu (1 le plus simple, 3 le plus dur). Chaque niveau a sa
