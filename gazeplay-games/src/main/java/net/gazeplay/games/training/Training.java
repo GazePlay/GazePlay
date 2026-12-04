@@ -91,6 +91,10 @@ public class Training implements GameLifeCycle {
     static final double INSTRUCTION_TOP = 40;
     static final double INSTRUCTION_BOTTOM = 630;
     static final double INSTRUCTION_WIDTH = 1120;
+    /**
+     * The size of the text of an instruction, before it is made smaller to fit (as in Suivre le chemin).
+     */
+    static final double INSTRUCTION_TEXT_SIZE = 40;
     static final int STEPS = 3;
 
     /**
@@ -469,29 +473,27 @@ public class Training implements GameLifeCycle {
         background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
         final Group progress = progress(step, true);
         final Group picture = instructionPicture();
-        // The texts of the maintainer (4/12/2026) have several lines: the sizes of the mock-up, made smaller only when
-        // the screen would go below the top of "Appuyez sur Espace pour continuer"
-        double titleSize = 64;
-        double bodySize = 38;
+        // The texts of the maintainer (4/12/2026), all in one style, the first sentence as the others (maintainer's
+        // request, as in Suivre le chemin): made smaller only when the screen would go below the top of
+        // "Appuyez sur Espace pour continuer"
+        final String instruction = translator.translate("TrainingInstructionTitle" + step)
+            + '\n' + translator.translate("TrainingInstructionText" + step);
+        double size = INSTRUCTION_TEXT_SIZE;
         double gap = 36;
-        Text title;
-        Text body;
+        Text text;
         while (true) {
-            title = text(translator.translate("TrainingInstructionTitle" + step), titleSize, false, ink);
-            body = text(translator.translate("TrainingInstructionText" + step), bodySize, false, softInk);
-            title.setWrappingWidth(INSTRUCTION_WIDTH);
-            body.setWrappingWidth(INSTRUCTION_WIDTH);
+            text = text(instruction, size, false, ink);
+            text.setWrappingWidth(INSTRUCTION_WIDTH);
             final double height = progress.getLayoutBounds().getHeight() + picture.getLayoutBounds().getHeight()
-                + title.getLayoutBounds().getHeight() + body.getLayoutBounds().getHeight() + 3 * gap;
-            if (height <= INSTRUCTION_BOTTOM - INSTRUCTION_TOP || bodySize <= 26) {
+                + text.getLayoutBounds().getHeight() + 2 * gap;
+            if (height <= INSTRUCTION_BOTTOM - INSTRUCTION_TOP || size <= 26) {
                 break;
             }
-            titleSize -= 4;
-            bodySize -= 2;
+            size -= 2;
             gap = Math.max(20, gap - 4);
         }
-        stack(INSTRUCTION_TOP, INSTRUCTION_BOTTOM, gap, progress, picture, title, body);
-        content.getChildren().setAll(progress, picture, title, body, spaceHint());
+        stack(INSTRUCTION_TOP, INSTRUCTION_BOTTOM, gap, progress, picture, text);
+        content.getChildren().setAll(progress, picture, text, spaceHint());
     }
 
     /**

@@ -30,8 +30,8 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
 non commitées, à essayer.
 
 **Ordre du jour : en attente du mainteneur et du client**
-1. **Les textes des consignes** : ~~Entraînement~~ (fait le 4/12/2026 : la première ligne du mainteneur en titre, sans gras, la
-   suite dessous ; « toute seule » corrigé ; anglais traduit) ; ~~Suivre le chemin~~ (fait le 4/12/2026 : la même
+1. **Les textes des consignes** : ~~Entraînement~~ (fait le 4/12/2026 : tout le texte dans un même style, comme Suivre le chemin, demande du mainteneur :
+   40 px, encre du thème ; « toute seule » corrigé ; anglais traduit) ; ~~Suivre le chemin~~ (fait le 4/12/2026 : la même
    consigne pour les 3 niveaux et les deux versions, en attendant le choix du client ; tout le texte dans un même
    style, demande du mainteneur : 40 px, encre du thème, réduit seulement s'il descendrait sous le rappel ;
    « récupérer » corrigé ; anglais traduit ; `FollowInstructionLayoutTest`). Les clés restent une par niveau
