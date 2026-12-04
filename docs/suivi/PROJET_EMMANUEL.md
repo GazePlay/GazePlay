@@ -24,6 +24,8 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
   `caa6fc823`) ;
 - installeur Windows construit après la CI verte, pour les essais.
 
+**Fait le 4/12/2026** (non commité, à essayer par le mainteneur) : 5 reprises de GazePlay Learning, section 4 quater.
+
 **Ordre du jour : en attente du mainteneur et du client**
 1. **Les textes des consignes** : Entraînement (3 étapes) et Suivre le chemin (3 niveaux, communs aux deux versions)
    affichent encore des textes provisoires entre crochets (`TrainingInstruction…`, `FollowInstruction…` dans
@@ -410,6 +412,33 @@ gardons la musique »).
   du 2/12/2026 : « pas besoin » de la remplacer).
 - Vérifié : tests ciblés (logo, menu, catalogue, aides, chargement) et lancement réel (`gradlew run`) : menu, guide
   d'Entraînement et aide des fichiers ouverts.
+
+## 4 quater. Reprises de GazePlay Learning (vendredi 4/12/2026)
+
+Exception à l'isolation, accordée par le mainteneur pour ces points seulement : le tour des 98 commits d'`addClaudeCode`
+faits depuis `284bd0982` a retenu 5 points du code commun. Ils ont été refaits ici à la main, sans fusion ni cherry-pick.
+- **Fuite de mémoire du menu** (`174a1b17d`) : sur GazePlay Learning, après environ 28 parties lancées du même menu,
+  `OutOfMemoryError` et plus aucun jeu. Les anciens menus restaient retenus par le traducteur, la musique et le bouton
+  plein écran ; ces écouteurs sont désormais tenus faiblement. `MenuMemoryTest` est réduit au menu des jeux (pas de
+  choix du mode ici). La partie « logo » de `667d37e8f` est sans objet : le titre écrit n'a pas d'écouteur.
+- **Seule la source du mode est enregistrée** (`8335c76d8`, partie `Stats` et `StatsContext` ; rien d'Eval) : en mode
+  oculomètre, la souris de l'examinateur n'est plus enregistrée dans `replayData.json`, ni dans les cartes de chaleur
+  et les images `metrics` ; l'écran des statistiques ne propose que les images écrites. Changement de la v6 avant toute
+  publication, documenté dans `ReplayDataFormat`. Les tests qui enregistraient les deux sources ont été adaptés aux deux
+  modes d'Emmanuel.
+- **Rapport des licences vidé avant chaque génération** (`7239825e7`) : plus de licences d'anciennes versions (POI,
+  xmlbeans) dans l'installeur.
+- **Boutons − et + sur tous les curseurs** des réglages et du menu Échap (`9ed5b502a`, `SliderStepButtonsTest`).
+- **Notes de compilation** (`f27a9145f`) : `URI.create(...).toURL()` dans `BackgroundMusicManager`, conversion
+  non vérifiée limitée dans `IGameVariant`.
+
+Gardé pour plus tard (décision du mainteneur) : la **pause commune du menu Échap** (`98d0c5d45`, `GamePause`), à
+reprendre au premier jeu d'Emmanuel qui aura des sons, des voix ou des animations. Non repris : les jeux, GazePlay Eval,
+le rejeu des moments du menu (`5b0988a1c`), le README.
+
+Vérifié : tests ciblés verts (`Stats`, `StatsRecordingCharacterization`, `StatsContext`, `MenuMemory`,
+`SliderStepButtons`, `ConfigurationContext`, `GameMenuView`, traducteur, musique, variantes, Entraînement, Suivre le
+chemin, dossiers de session).
 
 ## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 
