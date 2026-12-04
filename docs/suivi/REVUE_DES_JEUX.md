@@ -5,6 +5,70 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 (licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `outils/ressources/inventaire-images.csv`). Les colonnes
 « Graphisme » et « Gameplay » se remplissent pendant la revue.
 
+## AVANCEMENT DU VENDREDI 4/12/2026
+
+**Cœurs rendus à chaque nouvelle manche : série terminée** (chaque jeu essayé par le mainteneur, puis commité) :
+- Cartes magiques (`78d094cce`), Bouteille, Détruire les cibles : à chaque nouvelle série (`8a4ebee3c`), La Fabrique
+  à gâteaux, Copier le modèle : à chaque nouveau modèle, pas quand le même est refait après un gâteau faux
+  (`1bdd3f8aa`), Mélanger les couleurs : à chaque nouvelle couleur, pas quand la même est redemandée (`d67b40105`).
+  Les cœurs reviennent avec la manche suivante, après le « Bravo ! » ; perdre les 3 dans une même manche arrête
+  toujours la partie. Guides français et anglais mis à jour, un test par jeu.
+- **Recettes magiques inchangé** (décision du mainteneur) : l'étagère n'a que 2 mauvais ingrédients par recette, et un
+  ingrédient grisé ne se choisit plus ; avec les cœurs rendus, on n'aurait plus jamais perdu.
+- `RETOURS_TESTEUSE.md`, ligne D13 : l'extension à tous les jeux notée.
+- 19 commits locaux non poussés (de `5b0988a1c` à `d67b40105`), plus ces notes.
+
+**Reste de l'ordre du jour** : pousser sur accord du mainteneur et vérifier la CI ; puis à voir ensemble : D15 (jeu
+sur la quantité) et les jeux exclus du rejeu qui pourraient y entrer (sans coder) ; en attente : D21, point 20 ; 2.0
+au feu vert du mainteneur seulement.
+
+## REPRISE DU VENDREDI 4/12/2026 (fin de la séance du jeudi 3/12/2026)
+
+**Méthode inchangée** : un jeu à la fois ; je code, le mainteneur vérifie, puis commit (sur sa demande) et suite ;
+tests locaux ciblés seulement, build complet et all-games en CI. **Toujours répondre en français**, bilans compris.
+
+**Fait le 3/12/2026** (chaque point vérifié par le mainteneur, puis commité) :
+- D19 (cris de J'ai un œuf) et **D8, la pause du menu Échap, dans tous les jeux** (poussé jusqu'à `9dba2900d`).
+- **Rejeu** : les moments où le menu Échap était ouvert sont enregistrés (`menuPeriods` de `replayData.json`, ajouté à
+  la v6 avant publication) et le rejeu s'y met en pause, `5b0988a1c`.
+- **D12 et D13, Embouteillage** : variantes 2, 3, 4 et 5 coups ; en bas 1 fois, 3 fois, 5 fois ou Sans fin, `bf2e95674`.
+- **Une fin et un Sans fin dans chaque jeu** (demande du mainteneur, suite de D13). Règles : la fin sur la ligne du bas,
+  Sans fin à droite, la plus courte choisie à l'ouverture ; après la dernière manche, « Bravo » puis les statistiques.
+  - La course des grenouilles ! : 1, 3, 5 courses (`76182dd89`, `97a593ee4`).
+  - Bulles : 3, 5, 10 images ; à la dernière, la flèche, puis « Bravo », puis les statistiques (`e46287d9a`).
+  - Jeu de l'œuf : 3, 5, 10 œufs (`f3ff9988e`).
+  - La fleur des nombres : 3, 5, 10 nombres, cœurs rendus à chaque nombre (`2e23636d9`).
+  - Memory : mode Dynamique retiré (il pouvait perturber l'enfant), 3, 5, 10 grilles (`dc7a86a14`).
+  - Trouve les différences : la flèche seulement quand tout est trouvé ; 1, 3, 5 images ; dernière image comme
+    Bulles (`dd1401bee`).
+  - Diviseur : 1, 2, 3 manches (une manche = une grande image éclatée), temps de toute la partie à la fin
+    (`b7b86ed96`).
+  - Casse-brique : 1, 2, 3 murs, même dessin et même niveau, cœurs rendus à chaque mur, Mes images : une nouvelle
+    image par mur, en boucle (`acafd5628`).
+  - Pierre papier ciseaux (avait déjà ses fins) : à la dernière manche, le gagnant de la partie s'affiche avec la
+    flèche « Fin de la partie » ; choisie : « Bravo » puis les statistiques (statistiques seules si l'ordinateur a
+    gagné, comme avant) (`e6353f351`).
+- **Cœurs rendus à chaque nouvelle manche** (règle du mainteneur pour les jeux où une manche permet plusieurs
+  erreurs ; perdre les 3 cœurs dans une même manche arrête toujours la partie) : Point par point (`9d93efaae`),
+  Échelle (`beee3848b`), Identifier les lettres (`8eb730d46`).
+- **Cartes magiques : codé, NON commité, à vérifier** (cœurs rendus à chaque nouvelle manche, test et guide).
+- **15 commits locaux non poussés** (de `5b0988a1c` à `8eb730d46`), plus Cartes magiques et ces notes.
+- Inchangés (décision du mainteneur) : Ordre, Gobelets Pass Pass, Aiguillages, Dés, Apprends les Maths, Répète après
+  moi, les jeux d'action, toute la famille Où est… (Trouve l'intrus et Où est-ce ? compris), Opinions, Jeu de l'oie,
+  Petits chevaux, Sprint, les jeux libres.
+
+**Ordre du jour du vendredi 4/12/2026 :**
+1. **Cartes magiques** : le mainteneur essaie (9 cartes, Avec cœurs : une ou deux mauvaises cartes, puis la manche
+   suivante repart avec 3 cœurs), puis commit.
+2. **Cœurs rendus à chaque nouvelle manche**, un jeu à la fois, dans cet ordre : Recettes magiques, Bouteille
+   (Détruire les cibles), La Fabrique à gâteaux (copier le modèle), Mélanger les couleurs.
+3. **Pousser** les commits sur accord du mainteneur et vérifier la CI (relancer un job tombé sur un « 429 »).
+4. Noter dans `RETOURS_TESTEUSE.md` (ligne D13) l'extension à tous les jeux, une fois la série finie.
+5. À voir ensemble : **D15** (nouveau jeu sur la quantité) ; quels jeux exclus du rejeu pourraient le devenir (sans
+   coder pour l'instant).
+6. En attente : **D21** (cadres vides en Eval, après le site) ; point 20 des retours précédents.
+7. Notes de version, numéro et publication de la **2.0** : seulement au feu vert du mainteneur.
+
 ## REPRISE DU JEUDI 3/12/2026 (fin de la séance du mercredi 2/12/2026)
 
 **Méthode inchangée** : un point à la fois ; je code, le mainteneur vérifie, puis commit (sur sa demande) et suite ;
