@@ -34,6 +34,7 @@ import net.gazeplay.components.FixationRing;
 import net.gazeplay.games.session.SessionFolder;
 import net.gazeplay.games.session.SessionRecorder;
 import net.gazeplay.games.session.SessionResultsWriter;
+import net.gazeplay.games.session.SpaceHint;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -61,7 +62,8 @@ import java.util.stream.Collectors;
  * again.</li>
  * <li>The ruby reached, the level is done: "Bravo, vous avez terminé le niveau x", then the statistics.</li>
  * </ul>
- * Only the examiner goes from a screen to the next, with Space (also to pass the level); nothing on the screen tells it.
+ * Only the examiner goes from a screen to the next, with Space (also to pass the level); every screen but
+ * the level shows "Appuyez sur [Espace] pour continuer" at the bottom right (asked by the client on 4/12/2026).
  * No life, no time limit, no voice. Everything is drawn on a screen of 1280 × 720 pixels, scaled to the game area; the
  * instructions are placeholders until the texts of the maintainer.
  * <p>
@@ -545,7 +547,7 @@ public class FollowThePath implements GameLifeCycle {
         title.setWrappingWidth(1000);
         body.setWrappingWidth(1000);
         FollowDrawings.stack(WIDTH, HEIGHT, 110, 36, label, picture, title, body);
-        content.getChildren().setAll(label, picture, title, body);
+        content.getChildren().setAll(label, picture, title, body, spaceHint());
     }
 
     /**
@@ -608,7 +610,15 @@ public class FollowThePath implements GameLifeCycle {
         final Text done = FollowDrawings.text(translator.translate("FollowLevelDone")
             .replace("{0}", String.valueOf(level.getNumber())), 46, false, softInk);
         FollowDrawings.stack(WIDTH, HEIGHT, 150, 40, check, bravo, done);
-        content.getChildren().setAll(check, bravo, done);
+        content.getChildren().setAll(check, bravo, done, spaceHint());
+    }
+
+    /**
+     * @return "Appuyez sur [Espace] pour continuer" at the bottom right, on every screen but the level (asked by the
+     *   client on 4/12/2026)
+     */
+    private Group spaceHint() {
+        return SpaceHint.toContinue(translator, WIDTH, HEIGHT, softInk, dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
     }
 
     /**

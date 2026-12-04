@@ -41,6 +41,7 @@ import net.gazeplay.commons.utils.games.MenuUtils;
 import net.gazeplay.games.session.SessionFolder;
 import net.gazeplay.games.session.SessionRecorder;
 import net.gazeplay.games.session.SessionResultsWriter;
+import net.gazeplay.games.session.SpaceHint;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -60,7 +61,8 @@ import java.util.Set;
  * </ol>
  * Each step comes after its instruction and ends with "Bravo, vous avez terminé l'étape x"; after step 3, "Bravo, vous
  * avez terminé tout l'entraînement", then the statistics screen. Only the examiner goes from a screen to the next, with
- * Space, also to pass a step; nothing on the screen tells it to the participant (maintainer's request of 1/12/2026).
+ * Space, also to pass a step; every screen but the steps shows "Appuyez sur [Espace] pour continuer" at the bottom
+ * right (removed on 1/12/2026, asked again by the client on 4/12/2026).
  * When the gaze leaves the key during its fixation, the ring starts again from zero or keeps its progress, as chosen in
  * the settings ("Si le regard quitte la cible", MOVING_FIXATION_KEPT). No mistake, no time limit, no voice. Everything is drawn on a screen of 1280 × 720 pixels,
  * scaled to the game area; the instructions are placeholders until the texts of the maintainer.
@@ -465,7 +467,7 @@ public class Training implements GameLifeCycle {
         body.setWrappingWidth(980);
         title.setWrappingWidth(980);
         stack(130, 36, progress, picture, title, body);
-        content.getChildren().setAll(progress, picture, title, body);
+        content.getChildren().setAll(progress, picture, title, body, spaceHint());
     }
 
     /**
@@ -514,7 +516,7 @@ public class Training implements GameLifeCycle {
             false, softInk);
         final Group progress = progress(step, false);
         stack(150, 40, check, bravo, done, progress);
-        content.getChildren().setAll(check, bravo, done, progress);
+        content.getChildren().setAll(check, bravo, done, progress, spaceHint());
     }
 
     /**
@@ -534,7 +536,7 @@ public class Training implements GameLifeCycle {
         final Text bravo = text(translator.translate("TrainingBravo"), 80, true, ink);
         final Text done = text(translator.translate("TrainingAllDone"), 46, false, softInk);
         stack(170, 40, checks, bravo, done);
-        content.getChildren().setAll(checks, bravo, done);
+        content.getChildren().setAll(checks, bravo, done, spaceHint());
     }
 
     /**
@@ -978,6 +980,14 @@ public class Training implements GameLifeCycle {
             progress.getChildren().add(label);
         }
         return progress;
+    }
+
+    /**
+     * @return "Appuyez sur [Espace] pour continuer" at the bottom right, on every screen but the steps (asked by the
+     *   client on 4/12/2026)
+     */
+    private Group spaceHint() {
+        return SpaceHint.toContinue(translator, WIDTH, HEIGHT, softInk, dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
     }
 
     /**

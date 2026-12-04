@@ -18,6 +18,6 @@ Guider un garçon du regard dans un labyrinthe : ramasser la bonne clé, ouvrir 
 Le labyrinthe, la place des clés et la bonne clé sont tirés au hasard à chaque partie.
 
 # Pour l'examinateur
-- La touche Espace passe à l'écran suivant. Elle permet aussi de passer un niveau. Rien ne l'indique à l'écran.
+- La touche Espace passe à l'écran suivant. Elle permet aussi de passer un niveau. Tous les écrans en dehors du jeu le rappellent en bas à droite : « Appuyez sur Espace pour continuer ».
 - Il n'y a pas de vie, pas de limite de temps et pas de voix.
 - Le plan du labyrinthe joué est écrit dans session.json, avec le reste des résultats, dans Documents\GazePlay_Emmanuel\resultats.

@@ -18,6 +18,6 @@ Le même jeu que Suivre le chemin, dans un labyrinthe ouvert : la plupart des mu
 Le labyrinthe, la place des clés et la bonne clé sont tirés au hasard à chaque partie.
 
 # Pour l'examinateur
-- La touche Espace passe à l'écran suivant. Elle permet aussi de passer un niveau. Rien ne l'indique à l'écran.
+- La touche Espace passe à l'écran suivant. Elle permet aussi de passer un niveau. Tous les écrans en dehors du jeu le rappellent en bas à droite : « Appuyez sur Espace pour continuer ».
 - Il n'y a pas de vie, pas de limite de temps et pas de voix.
 - Les résultats sont ceux de Suivre le chemin, dans un dossier à part (SuivreLeChemin2), dans Documents\GazePlay_Emmanuel\resultats.

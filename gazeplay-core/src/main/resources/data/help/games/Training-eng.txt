@@ -9,7 +9,7 @@ Learn to use the eye tracker: look at a key until it is selected, then move it w
 Each step starts with its instruction and ends with "You have finished step…". After step 3, the statistics screen opens.
 
 # For the examiner
-- The Space key goes to the next screen. It also skips a step. Nothing on the screen tells it.
+- The Space key goes to the next screen. It also skips a step. Every screen out of the game reminds it at the bottom right: "Press Space to continue".
 - If the gaze leaves the key during its fixation, the ring starts again from zero or keeps its progress, as chosen in the setting "If the gaze leaves the target".
 - There is no mistake, no time limit and no voice.
 - The Esc key opens the menu of the game, to set the fixation or to quit.

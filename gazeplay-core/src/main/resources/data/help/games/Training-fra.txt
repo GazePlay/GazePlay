@@ -9,7 +9,7 @@ Apprendre à se servir de l'oculomètre : regarder une clé jusqu'à la sélecti
 Chaque étape commence par sa consigne et finit par « Vous avez terminé l’étape ». Après l'étape 3, l'écran des statistiques s'ouvre.
 
 # Pour l'examinateur
-- La touche Espace passe à l'écran suivant. Elle permet aussi de passer une étape. Rien ne l'indique à l'écran.
+- La touche Espace passe à l'écran suivant. Elle permet aussi de passer une étape. Tous les écrans en dehors du jeu le rappellent en bas à droite : « Appuyez sur Espace pour continuer ».
 - Si le regard quitte la clé pendant sa fixation, l'anneau repart de zéro ou garde son avancée, selon le réglage « Si le regard quitte la cible ».
 - Il n'y a pas d'erreur, pas de limite de temps et pas de voix.
 - La touche Échap ouvre le menu de la partie, pour régler la fixation ou quitter.

@@ -18,6 +18,6 @@ Guide a boy with the gaze in a maze: pick up the right key, open the door, and r
 The maze, the places of the keys and the right key are drawn at random for each game.
 
 # For the examiner
-- The Space key goes to the next screen. It also skips a level. Nothing on the screen tells it.
+- The Space key goes to the next screen. It also skips a level. Every screen out of the game reminds it at the bottom right: "Press Space to continue".
 - There is no life, no time limit and no voice.
 - The plan of the maze played is written in session.json, with the rest of the results, in Documents\GazePlay_Emmanuel\resultats.

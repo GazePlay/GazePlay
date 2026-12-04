@@ -347,20 +347,19 @@ class FollowThePathTest {
     }
 
     /**
-     * Nothing on the screen tells the participant that the examiner goes on with Space.
+     * "Appuyez sur [Espace] pour continuer" at the bottom right of every screen but the level (asked by the client on
+     * 4/12/2026).
      */
     @Test
-    void shouldNotShowTheKeyOfTheExaminer() throws Exception {
+    void shouldShowTheKeyToGoOnOnEveryScreenButTheLevel() throws Exception {
         final FollowThePath game = launched(FollowLevel.LEVEL_3, 2);
         for (int i = 0; i < 3; i++) {
-            final boolean shown = fx(() -> {
-                final boolean any = gameArea.lookupAll("Text").stream()
-                    .map(node -> ((javafx.scene.text.Text) node).getText())
-                    .anyMatch(text -> text.contains("Space") || text.contains("Espace"));
+            final String seen = fx(() -> {
+                final String screen = game.getScreen() + (gameArea.lookup("#spaceHint") == null ? "" : " hint");
                 game.next();
-                return any;
+                return screen;
             });
-            assertFalse(shown);
+            assertEquals(!seen.split(" ")[0].equals("LEVEL"), seen.endsWith(" hint"), seen);
         }
     }
 

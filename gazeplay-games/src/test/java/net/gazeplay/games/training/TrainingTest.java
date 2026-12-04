@@ -205,21 +205,25 @@ class TrainingTest {
     }
 
     /**
-     * Nothing on the screen tells the participant that the examiner goes on with Space (maintainer's request of
-     * 1/12/2026).
+     * "Appuyez sur [Espace] pour continuer" at the bottom right of every screen but the steps (removed on 1/12/2026,
+     * asked again by the client on 4/12/2026).
      */
     @Test
-    void shouldNotShowTheKeyOfTheExaminer() throws Exception {
+    void shouldShowTheKeyToGoOnOnEveryScreenButTheSteps() throws Exception {
         final Training game = launched();
         for (int i = 0; i < 10; i++) {
-            final boolean shown = fx(() -> {
-                final boolean any = gameArea.lookupAll("Text").stream()
-                    .map(node -> ((javafx.scene.text.Text) node).getText())
-                    .anyMatch(text -> text.contains("Space") || text.contains("Espace"));
+            final String seen = fx(() -> {
+                final javafx.scene.Node hint = gameArea.lookup("#spaceHint");
+                final String screen = game.getScreen() + (hint == null ? "" : " hint");
+                if (hint != null) {
+                    final javafx.geometry.Bounds bounds = hint.getBoundsInParent();
+                    assertTrue(bounds.getMaxX() <= Training.WIDTH && bounds.getMaxY() <= Training.HEIGHT);
+                    assertTrue(bounds.getMinX() > Training.WIDTH / 2 && bounds.getMinY() > Training.HEIGHT * 0.8);
+                }
                 game.next();
-                return any;
+                return screen;
             });
-            assertFalse(shown);
+            assertEquals(!seen.split(" ")[0].equals("STEP"), seen.endsWith(" hint"), seen);
         }
     }
 
@@ -384,7 +388,7 @@ class TrainingTest {
         final List<String> keys = List.of("Training", "TrainingStepOf", "TrainingInstructionTitle1",
             "TrainingInstructionText1", "TrainingInstructionTitle2", "TrainingInstructionText2",
             "TrainingInstructionTitle3", "TrainingInstructionText3", "TrainingBravo", "TrainingStepDone",
-            "TrainingAllDone");
+            "TrainingAllDone", "SpacePress", "SpaceKey", "SpaceToContinue");
         for (final String key : keys) {
             final String line = lines.stream().filter(l -> l.startsWith(key + ",")).findFirst()
                 .orElseThrow(() -> new AssertionError("No translation of " + key));

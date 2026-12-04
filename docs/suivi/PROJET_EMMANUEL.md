@@ -24,7 +24,9 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
   `caa6fc823`) ;
 - installeur Windows construit après la CI verte, pour les essais.
 
-**Fait le 4/12/2026** (non commité, à essayer par le mainteneur) : 5 reprises de GazePlay Learning, section 4 quater.
+**Fait le 4/12/2026** : 5 reprises de GazePlay Learning, commitées (section 4 quater) ; puis, à la demande du client,
+« Appuyez sur [touche Espace dessinée] pour continuer » en bas à droite de tous les écrans hors jeu des deux jeux
+(`SpaceHint`), non commité, à essayer par le mainteneur.
 
 **Ordre du jour : en attente du mainteneur et du client**
 1. **Les textes des consignes** : Entraînement (3 étapes) et Suivre le chemin (3 niveaux, communs aux deux versions)
@@ -39,7 +41,8 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
 **Suivre le chemin : décisions du mainteneur (1/12/2026)**
 - **3 variantes**, une par niveau, choisies dans le menu (1 le plus simple, 3 le plus dur). Chaque niveau a sa
   consigne au début et « Bravo, vous avez terminé le niveau x » à la fin. Ensuite, Espace ouvre l'écran des
-  statistiques. Espace sert seulement à l'examinateur, et rien ne l'indique à l'écran.
+  statistiques. Espace sert seulement à l'examinateur ; depuis le 4/12/2026 (demande du client), les écrans hors jeu
+  le rappellent en bas à droite.
 - **Le labyrinthe** : le garçon part du centre ; le rubis est protégé par **une seule porte**. Le labyrinthe est plus
   difficile à chaque niveau.
 - **Les clés** : 1 au niveau 1, 3 au niveau 2, 5 au niveau 3. La porte a la couleur de la bonne clé.
@@ -213,6 +216,12 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
   lui-même la fixation, dans sa boucle, et elle ne progresse pas pendant le délai avant sélection.
 - **Le rappel « Espace — examinateur » est retiré de tous les écrans.** Le participant ne doit pas le voir ; la touche
   Espace fonctionne toujours. Il reste visible sur la maquette, qui n'a pas été modifiée.
+  **4/12/2026 : le client le redemande**, avec une autre phrase : « Appuyez sur [touche Espace] pour continuer », la
+  touche dessinée comme une barre d'espace (cadre arrondi, bord du bas plus épais, « Espace » au milieu), en bas à
+  droite de **tous les écrans hors jeu** : consignes, « Bravo » et fin de l'entraînement (Entraînement et les deux
+  Suivre le chemin). 22 px, encre douce du thème (`net.gazeplay.games.session.SpaceHint`, clés `SpacePress`,
+  `SpaceKey`, `SpaceToContinue`). Vouvoiement (« Appuyez »). Guides mis à jour ; tests
+  `shouldShowTheKeyToGoOnOnEveryScreenButTheSteps` et `…ButTheLevel`.
 
 ## 3. Fichiers de sortie d'Entraînement (1/12/2026, `formatVersion` 1)
 
