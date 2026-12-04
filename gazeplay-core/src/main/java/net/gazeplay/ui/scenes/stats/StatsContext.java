@@ -455,7 +455,12 @@ public class StatsContext extends GraphicalContext<BorderPane> {
         image.setNodeOrientation(NodeOrientation.LEFT_TO_RIGHT);
         final StackPane holder = enlargeable(fit(image));
 
-        final List<String> shown = metricsShown(EyeTracker.fromConfigValue(config.getEyeTracker()));
+        final List<String> shown = available(metricsShown(EyeTracker.fromConfigValue(config.getEyeTracker())), stats);
+        if (shown.isEmpty()) {
+            final VBox box = new VBox(holder);
+            box.setUserData(new HBox());
+            return box;
+        }
         final HBox sources = new HBox(6);
         sources.setAlignment(Pos.CENTER_RIGHT);
         if (shown.size() > 1) {
@@ -517,18 +522,39 @@ public class StatsContext extends GraphicalContext<BorderPane> {
     }
 
     /**
-     * Shows a metrics image of the round in the image of the screen.
+     * @return the images among those of the inputs that were written (no image is written for a source without
+     *   data, 4/12/2026); when none of them was, the other images written, the one of both sources first
      */
-    private static void showMetrics(String metricsName, Stats stats, ImageView metrics) {
+    static List<String> available(List<String> shown, Stats stats) {
+        final List<String> written = shown.stream().filter(name -> metricsFile(name, stats) != null).toList();
+        if (!written.isEmpty()) {
+            return written;
+        }
+        return java.util.stream.Stream.of("Mouse", "Gaze", "MouseAndGaze")
+            .filter(name -> metricsFile(name, stats) != null).toList();
+    }
+
+    /**
+     * @return the file of a metrics image of the round, or null if it was not written
+     */
+    private static File metricsFile(String metricsName, Stats stats) {
         SavedStatsInfo savedStatsInfo = stats.getSavedStatsInfo();
         if (savedStatsInfo == null) {
-            return;
+            return null;
         }
         final File file = switch (metricsName) {
             case "Mouse" -> savedStatsInfo.getGazeMetricsFileMouse();
             case "Gaze" -> savedStatsInfo.getGazeMetricsFileGaze();
             default -> savedStatsInfo.getGazeMetricsFileMouseAndGaze();
         };
+        return file != null && file.isFile() ? file : null;
+    }
+
+    /**
+     * Shows a metrics image of the round in the image of the screen.
+     */
+    private static void showMetrics(String metricsName, Stats stats, ImageView metrics) {
+        final File file = metricsFile(metricsName, stats);
         if (file != null) {
             metrics.setImage(new Image(file.toURI().toString()));
         }

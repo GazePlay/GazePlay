@@ -48,6 +48,13 @@ import java.util.List;
  * "gameStartedTime", like the "time" of the samples: nothing could be chosen meanwhile, though the samples are
  * recorded. A file
  * of version 1 has neither key, nor the delays, which were then only run at the start of 3 games.</li>
+ * <li>(4/12/2026, change of version 6 before its publication, maintainer's decision, taken from GazePlay Learning) only
+ * the source of the inputs of the game ("inputMode") is recorded and written: with "mouse_control", the mouse alone
+ * (samples "mouse", heatmapMouse.csv, metricsMouse.png); with "tobii", the gaze alone (samples "gaze",
+ * heatmapGaze.csv, metricsGaze.png), the mouse moved by the examiner no longer recorded (GazePlayEmmanuel has no mode
+ * with both). heatmap.csv is always written, with the source recorded. Before, both sources were recorded in every
+ * mode, and the three images and the heatmaps of both sources always written, those of a source not used empty (an
+ * empty heatmap has no legend any more). Version 1 recorded both sources in every mode.</li>
  * </ul>
  * <p>
  * In memory, {@link FixationPoint} keeps the convention of version 1 (Y in "x", X in "y"), which the drawing code

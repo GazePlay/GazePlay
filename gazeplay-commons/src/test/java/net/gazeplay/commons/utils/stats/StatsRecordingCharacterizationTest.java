@@ -83,6 +83,21 @@ class StatsRecordingCharacterizationTest {
             false, false, false, false, false, false, false, false, false, false, null)));
     }
 
+    /**
+     * Runs a check with the inputs of a mode, then puts back those of the settings: only the source of the mode is
+     * recorded (4/12/2026), and GazePlayEmmanuel has no mode with both sources.
+     */
+    private static void inMode(String mode, Runnable check) {
+        Configuration config = ActiveConfigurationContext.getInstance();
+        String former = config.getEyeTracker();
+        config.setEyeTracker(mode);
+        try {
+            check.run();
+        } finally {
+            config.setEyeTracker(former);
+        }
+    }
+
     private List<JsonObject> samples() {
         return StreamSupport.stream(stats.coordinateData.spliterator(), false)
             .map(element -> element.getAsJsonObject())
@@ -160,22 +175,24 @@ class StatsRecordingCharacterizationTest {
     }
 
     /**
-     * R1, version 6: heatmap.csv and metricsMouseAndGaze.png keep both sources together (as in version 1), and each
-     * source has its own matrix (heatmapGaze.csv, heatmapMouse.csv, metricsGaze.png, metricsMouse.png). Version 1
-     * used the mixed matrix for the three metrics images.
+     * R1, version 6: each source has its own matrix (heatmapGaze.csv, heatmapMouse.csv), beside heatmap.csv. Since
+     * 4/12/2026 only the source of the mode is recorded: with the gaze, the mouse moved by the examiner is not. Version
+     * 1 used the mixed matrix for the three metrics images, and recorded both sources in every mode.
      */
     @Test
-    void r1ShouldKeepAHeatMapPerSourceBesidesTheMixedOne() {
-        onFxThread(stats::start);
+    void r1ShouldKeepTheHeatMapOfTheSourceOfTheModeBesidesTheMixedOne() {
+        inMode("tobii", () -> {
+            onFxThread(stats::start);
 
-        gaze(400, 300);
-        mouse(MouseEvent.MOUSE_MOVED, 400, 300);
-        mouse(MouseEvent.MOUSE_MOVED, 400, 300);
+            gaze(400, 300);
+            mouse(MouseEvent.MOUSE_MOVED, 400, 300);
+            mouse(MouseEvent.MOUSE_MOVED, 400, 300);
 
-        assertEquals(3, heatMapCellAt(400, 300));
-        assertEquals(1, cellAt(stats.getHeatMapData(true), 400, 300));
-        assertEquals(2, cellAt(stats.getHeatMapData(false), 400, 300));
-        assertEquals(List.of("gaze", "mouse", "mouse"), sampleSources());
+            assertEquals(1, heatMapCellAt(400, 300));
+            assertEquals(1, cellAt(stats.getHeatMapData(true), 400, 300));
+            assertEquals(0, cellAt(stats.getHeatMapData(false), 400, 300));
+            assertEquals(List.of("gaze"), sampleSources());
+        });
     }
 
     /**
@@ -184,16 +201,18 @@ class StatsRecordingCharacterizationTest {
      */
     @Test
     void r1ShouldNotRecordMouseButtonEventsAsSamples() {
-        onFxThread(stats::start);
+        inMode("mouse_control", () -> {
+            onFxThread(stats::start);
 
-        mouse(MouseEvent.MOUSE_MOVED, 100, 100);
-        mouse(MouseEvent.MOUSE_PRESSED, 100, 100);
-        mouse(MouseEvent.MOUSE_RELEASED, 100, 100);
-        mouse(MouseEvent.MOUSE_CLICKED, 100, 100);
-        mouse(MouseEvent.MOUSE_DRAGGED, 120, 100);
+            mouse(MouseEvent.MOUSE_MOVED, 100, 100);
+            mouse(MouseEvent.MOUSE_PRESSED, 100, 100);
+            mouse(MouseEvent.MOUSE_RELEASED, 100, 100);
+            mouse(MouseEvent.MOUSE_CLICKED, 100, 100);
+            mouse(MouseEvent.MOUSE_DRAGGED, 120, 100);
 
-        assertEquals(List.of("mouse", "mouse"), sampleSources());
-        assertEquals(1, heatMapCellAt(100, 100));
+            assertEquals(List.of("mouse", "mouse"), sampleSources());
+            assertEquals(1, heatMapCellAt(100, 100));
+        });
     }
 
     /**
@@ -202,12 +221,17 @@ class StatsRecordingCharacterizationTest {
      */
     @Test
     void shouldNotFilterMouseAndGazeSamplesTheSameWay() {
-        onFxThread(stats::start);
-
-        gaze(0, 100);
-        mouse(MouseEvent.MOUSE_MOVED, 0, 100);
-
-        assertEquals(List.of("mouse"), sampleSources());
+        inMode("tobii", () -> {
+            onFxThread(stats::start);
+            gaze(0, 100);
+            assertEquals(List.of(), sampleSources());
+            onFxThread(stats::stop);
+        });
+        inMode("mouse_control", () -> {
+            onFxThread(stats::reset);
+            mouse(MouseEvent.MOUSE_MOVED, 0, 100);
+            assertEquals(List.of("mouse"), sampleSources());
+        });
     }
 
     /**
@@ -304,6 +328,8 @@ class StatsRecordingCharacterizationTest {
         Configuration aoiEnabled = mock(Configuration.class);
         when(aoiEnabled.isAreaOfInterestDisabled()).thenReturn(true);
         when(aoiEnabled.getUserName()).thenReturn("");
+        // Only the source of the mode is recorded (4/12/2026): the mouse first, then the gaze
+        when(aoiEnabled.getEyeTracker()).thenReturn("mouse_control");
         ActiveConfigurationContext.setInstance(aoiEnabled);
         try {
             onFxThread(stats::start);
@@ -315,15 +341,18 @@ class StatsRecordingCharacterizationTest {
             mouse(MouseEvent.MOUSE_MOVED, 20, 40);
             // Same position: not kept
             mouse(MouseEvent.MOUSE_MOVED, 20, 40);
+            assertEquals(List.of("10,10", "20,10", "20,20", "20,30", "20,40"),
+                stats.getMouseAreasOfInterest().getMovementHistory().stream()
+                    .map(p -> p.getXValue() + "," + p.getYValue()).collect(Collectors.toList()));
 
+            onFxThread(stats::stop);
+            when(aoiEnabled.getEyeTracker()).thenReturn("tobii");
+            onFxThread(stats::reset);
             gaze(100, 100);
             gaze(100, 110);
             gaze(100, 110);
             gaze(100, 120);
 
-            assertEquals(List.of("10,10", "20,10", "20,20", "20,30", "20,40"),
-                stats.getMouseAreasOfInterest().getMovementHistory().stream()
-                    .map(p -> p.getXValue() + "," + p.getYValue()).collect(Collectors.toList()));
             assertEquals(List.of("100,100", "100,110", "100,120"),
                 stats.getGazeAreasOfInterest().getMovementHistory().stream()
                     .map(p -> p.getXValue() + "," + p.getYValue()).collect(Collectors.toList()));
@@ -344,6 +373,7 @@ class StatsRecordingCharacterizationTest {
         Configuration aoiEnabled = mock(Configuration.class);
         when(aoiEnabled.isAreaOfInterestDisabled()).thenReturn(true);
         when(aoiEnabled.getUserName()).thenReturn("");
+        when(aoiEnabled.getEyeTracker()).thenReturn("tobii");
         ActiveConfigurationContext.setInstance(aoiEnabled);
         try {
             onFxThread(stats::start);

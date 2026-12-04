@@ -255,6 +255,7 @@ class StatsTest {
         when(config.isAreaOfInterestDisabled()).thenReturn(false);
         when(config.getHeatMapOpacity()).thenReturn(0.7);
         when(config.getHeatMapColors()).thenReturn(List.of(javafx.scene.paint.Color.BLUE, javafx.scene.paint.Color.RED));
+        when(config.getEyeTracker()).thenReturn("tobii");
         ActiveConfigurationContext.setInstance(config);
         when(stats.gameContextScene.getRoot()).thenReturn(new Pane());
         when(mockScene.snapshot(null)).thenReturn(new WritableImage(40, 30));
@@ -303,6 +304,54 @@ class StatsTest {
         assertTrue(info.getReplayDataFile().isFile());
     }
 
+    /**
+     * Decision of the maintainer of 4/12/2026: only the files of the inputs of the game, here Tobii alone (format 6:
+     * the three images and the heatmaps of both sources were always written, those of a source not used empty).
+     */
+    @Test
+    void shouldWriteOnlyTheFilesOfTheInputs() throws InterruptedException {
+        Configuration config = mock(Configuration.class);
+        when(config.getUserName()).thenReturn("");
+        when(config.getHeatMapOpacity()).thenReturn(0.7);
+        when(config.getHeatMapColors()).thenReturn(List.of(javafx.scene.paint.Color.BLUE, javafx.scene.paint.Color.RED));
+        when(config.getEyeTracker()).thenReturn("tobii");
+        // The areas of interest recorded (true: enabled), to see that the mouse is not
+        when(config.isAreaOfInterestDisabled()).thenReturn(true);
+        ActiveConfigurationContext.setInstance(config);
+        Pane root = new Pane();
+        when(stats.gameContextScene.getRoot()).thenReturn(root);
+        when(mockScene.snapshot(null)).thenReturn(new WritableImage(40, 30));
+
+        stats.start();
+        stats.takeScreenShot();
+        CompletableFuture<SavedStatsInfo> saved = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            try {
+                saved.complete(stats.saveStats());
+            } catch (Throwable e) {
+                saved.completeExceptionally(e);
+            }
+        });
+        TestingUtils.waitForRunLater();
+
+        SavedStatsInfo info = saved.join();
+        File folder = info.getReplayDataFile().getParentFile();
+        assertTrue(info.getGazeMetricsFileGaze().isFile());
+        assertNull(info.getGazeMetricsFileMouse());
+        assertNull(info.getGazeMetricsFileMouseAndGaze());
+        assertFalse(new File(folder, "metricsMouse.png").exists());
+        assertFalse(new File(folder, "metricsMouseAndGaze.png").exists());
+        assertTrue(new File(folder, "heatmapGaze.csv").isFile());
+        assertFalse(new File(folder, "heatmapMouse.csv").exists());
+        assertTrue(info.getHeatMapCsvFile().isFile());
+        // The mouse is not even listened to
+        Platform.runLater(() -> root.fireEvent(new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_MOVED,
+            10, 10, 10, 10, javafx.scene.input.MouseButton.NONE, 0, false, false, false, false, false, false, false,
+            false, false, false, null)));
+        TestingUtils.waitForRunLater();
+        assertEquals(0, stats.getMouseAreasOfInterest().getMovementHistory().size());
+    }
+
     @Test
     void shouldSaveStats() throws InterruptedException {
         // Default configuration of the temporary user.home: heatmap and fixation sequence enabled
@@ -326,18 +375,19 @@ class StatsTest {
 
         SavedStatsInfo info = saved.join();
         assertTrue(info.getHeatMapCsvFile().isFile());
-        assertTrue(info.getGazeMetricsFileMouse().isFile());
+        // The gaze alone, the default mode of GazePlayEmmanuel: only its image (4/12/2026)
+        assertNull(info.getGazeMetricsFileMouse());
         assertTrue(info.getGazeMetricsFileGaze().isFile());
-        assertTrue(info.getGazeMetricsFileMouseAndGaze().isFile());
+        assertNull(info.getGazeMetricsFileMouseAndGaze());
         assertTrue(info.getScreenshotFile().isFile());
         assertTrue(info.getReplayDataFile().isFile());
         // In the folder of the game, without the time in their names (20/11/2026)
         assertEquals(stats.getGameFolder(), info.getHeatMapCsvFile().getParentFile());
         assertEquals("heatmap.csv", info.getHeatMapCsvFile().getName());
         assertEquals(Stats.REPLAY_DATA_FILE, info.getReplayDataFile().getName());
-        // Format version 6: one heatmap per source next to heatmap.csv
+        // Format version 6: the heatmap of the source of the mode next to heatmap.csv
         assertTrue(new File(info.getHeatMapCsvFile().getParentFile(), "heatmapGaze.csv").isFile());
-        assertTrue(new File(info.getHeatMapCsvFile().getParentFile(), "heatmapMouse.csv").isFile());
+        assertFalse(new File(info.getHeatMapCsvFile().getParentFile(), "heatmapMouse.csv").exists());
 
         // replayData.json is a persistent format (read by the replay and by researchers): pin its structure
         JsonObject replayData;

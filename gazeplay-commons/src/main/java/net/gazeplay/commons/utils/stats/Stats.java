@@ -15,6 +15,7 @@ import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 import net.gazeplay.commons.configuration.ActiveConfigurationContext;
 import net.gazeplay.commons.configuration.Configuration;
+import net.gazeplay.commons.gaze.EyeTracker;
 import net.gazeplay.commons.gaze.devicemanager.GazeEvent;
 import net.gazeplay.commons.utils.FixationPoint;
 import net.gazeplay.commons.utils.FixationSequence;
@@ -142,6 +143,12 @@ public class Stats {
 
     @Getter
     private ArrayList<LinkedList<FixationPoint>> fixationSequence;
+
+    /**
+     * The inputs of the game (EYE_TRACKER) at the start of the round: only their sources are recorded and written
+     * (4/12/2026). Until a round starts, those of the settings.
+     */
+    private EyeTracker inputs;
 
     /**
      * The settings at the start of the round ("settings" of replayData.json, 23/11/2026), null before it starts.
@@ -547,9 +554,17 @@ public class Stats {
                 }
             };
 
+            // Only the sources of the inputs of the game are recorded (maintainer's decision of 4/12/2026): the gaze
+            // with Tobii alone, the mouse with the mouse alone (the mouse moved by someone else while the gaze is
+            // evaluated was recorded too), both with both
+            inputs = EyeTracker.fromConfigValue(config.getEyeTracker());
             recordingRoot = gameContextScene.getRoot();
-            recordingRoot.addEventFilter(GazeEvent.ANY, recordGazeMovements);
-            recordingRoot.addEventFilter(MouseEvent.ANY, recordMouseMovements);
+            if (inputs.usesGaze()) {
+                recordingRoot.addEventFilter(GazeEvent.ANY, recordGazeMovements);
+            }
+            if (inputs.acceptsMouse()) {
+                recordingRoot.addEventFilter(MouseEvent.ANY, recordMouseMovements);
+            }
 
         });
         // The rounds are timed on the clock of the game, which stops while the menu is open (format 6)
@@ -671,9 +686,15 @@ public class Stats {
 
 
     /**
-     * Draws a heatmap, smoothed, over the screenshot of a metrics image, and its legend on the right.
+     * Draws a heatmap, smoothed, over the screenshot of a metrics image, and its legend on the right. An empty heatmap
+     * (no position of its source) draws nothing: its legend had no values (",00" at the top, "∞" at the bottom,
+     * 4/12/2026).
      */
-    private void addHeatMapToMetrics(HeatMap hm, BufferedImage bImage, Graphics graphics, BufferedImage screenshotImage) {
+    private void addHeatMapToMetrics(HeatMap hm, double[][] counts, BufferedImage bImage, Graphics graphics,
+                                     BufferedImage screenshotImage) {
+        if (isEmpty(counts)) {
+            return;
+        }
         BufferedImage heatmapImage = SwingFXUtils.fromFXImage(hm.getImage(), null);
         final Kernel kernel = new Kernel(3, 3,
             new float[]{1 / 16f, 1 / 8f, 1 / 16f, 1 / 8f, 1 / 4f, 1 / 8f, 1 / 16f, 1 / 8f, 1 / 16f});
@@ -746,35 +767,57 @@ public class Stats {
             bf.flush();
         }
 
-        final SavedStatsInfo savedStatsInfo = new SavedStatsInfo(heatMapCsvFile, gazeMetricsFileMouse, gazeMetricsFileGaze, gazeMetricsFileMouseAndGaze, screenShotFile,
-            colorBandsFile, replayDataFile);
-
-        this.savedStatsInfo = savedStatsInfo;
+        // Only the files of the inputs of the game (maintainer's decision of 4/12/2026): heatmapMouse.csv and
+        // metricsMouse.png with the mouse, heatmapGaze.csv and metricsGaze.png with the gaze, metricsMouseAndGaze.png
+        // with both; heatmap.csv always, of the sources recorded
+        final EyeTracker inputs = inputs();
         if (this.heatMapGrid != null) {
             saveHeatMapAsCsv(heatMapGrid, heatMapCsvFile);
-            saveHeatMapAsCsv(gazeHeatMapGrid, gazeHeatMapCsvFile);
-            saveHeatMapAsCsv(mouseHeatMapGrid, mouseHeatMapCsvFile);
+            if (inputs.usesGaze()) {
+                saveHeatMapAsCsv(gazeHeatMapGrid, gazeHeatMapCsvFile);
+            }
+            if (inputs.acceptsMouse()) {
+                saveHeatMapAsCsv(mouseHeatMapGrid, mouseHeatMapCsvFile);
+            }
         }
 
-        writeMetricsImages(screenshotImage, gazeMetricsFileMouse, gazeMetricsFileGaze, gazeMetricsFileMouseAndGaze);
+        final File[] written = writeMetricsImages(screenshotImage, gazeMetricsFileMouse, gazeMetricsFileGaze,
+            gazeMetricsFileMouseAndGaze);
+        final SavedStatsInfo savedStatsInfo = new SavedStatsInfo(heatMapCsvFile, written[0], written[1], written[2],
+            screenShotFile, colorBandsFile, replayDataFile);
+        this.savedStatsInfo = savedStatsInfo;
         return savedStatsInfo;
     }
 
     /**
-     * Writes only the three metrics images, read by the statistics screen, for a game keeping its data elsewhere
+     * Writes only the metrics images, read by the statistics screen, for a game keeping its data elsewhere
      * (GazePlay Eval): the other files of {@link SavedStatsInfo} are then null.
      */
     protected final void saveMetricsImagesOnly(final File mouse, final File gaze, final File mouseAndGaze) throws IOException {
-        writeMetricsImages(SwingFXUtils.fromFXImage(gameScreenShot, null), mouse, gaze, mouseAndGaze);
-        this.savedStatsInfo = new SavedStatsInfo(null, mouse, gaze, mouseAndGaze, null, null, null);
+        final File[] written = writeMetricsImages(SwingFXUtils.fromFXImage(gameScreenShot, null), mouse, gaze,
+            mouseAndGaze);
+        this.savedStatsInfo = new SavedStatsInfo(null, written[0], written[1], written[2], null, null, null);
     }
 
     /**
-     * Draws the heatmaps and the fixation sequences over the screenshot, and writes the three metrics images.
+     * @return the inputs of the game: those of the round, else those of the settings
      */
-    private void writeMetricsImages(final BufferedImage screenshotImage, final File mouse, final File gaze,
-                                    final File mouseAndGaze) throws IOException {
+    private EyeTracker inputs() {
+        return inputs != null ? inputs
+            : EyeTracker.fromConfigValue(ActiveConfigurationContext.getInstance().getEyeTracker());
+    }
+
+    /**
+     * Draws the heatmaps and the fixation sequences over the screenshot, and writes the metrics images of the inputs
+     * of the game (maintainer's decision of 4/12/2026): the mouse alone, the gaze alone, or the three images with
+     * both. Until then the three were always written, the image of a source not used empty, its legend broken.
+     *
+     * @return the files written, in the order mouse, gaze, both; null for an image not written
+     */
+    private File[] writeMetricsImages(final BufferedImage screenshotImage, final File mouse, final File gaze,
+                                      final File mouseAndGaze) throws IOException {
         final Configuration config = ActiveConfigurationContext.getInstance();
+        final EyeTracker inputs = inputs();
 
         final BufferedImage bImageMouse = newBufferImage(screenshotImage);
         final BufferedImage bImageGaze = newBufferImage(screenshotImage);
@@ -787,10 +830,10 @@ public class Stats {
         if (this.heatMapGrid != null) {
             final HeatMap hm = new HeatMap(heatMapGrid.counts(), config.getHeatMapOpacity(), config.getHeatMapColors());
             addHeatMapToMetrics(new HeatMap(mouseHeatMapGrid.counts(), config.getHeatMapOpacity(), config.getHeatMapColors()),
-                bImageMouse, gMouse, screenshotImage);
+                mouseHeatMapGrid.counts(), bImageMouse, gMouse, screenshotImage);
             addHeatMapToMetrics(new HeatMap(gazeHeatMapGrid.counts(), config.getHeatMapOpacity(), config.getHeatMapColors()),
-                bImageGaze, gGaze, screenshotImage);
-            addHeatMapToMetrics(hm, bImageMouseAndGaze, gMouseAndGaze, screenshotImage);
+                gazeHeatMapGrid.counts(), bImageGaze, gGaze, screenshotImage);
+            addHeatMapToMetrics(hm, heatMapGrid.counts(), bImageMouseAndGaze, gMouseAndGaze, screenshotImage);
         }
 
         if (this.fixationSequence != null) {
@@ -798,9 +841,33 @@ public class Stats {
             addFixationSequence(FixationSequence.GAZE_FIXATION_SEQUENCE, gGaze, gMouseAndGaze, screenshotImage);
         }
 
-        saveImageAsPng(bImageMouse, mouse);
-        saveImageAsPng(bImageGaze, gaze);
-        saveImageAsPng(bImageMouseAndGaze, mouseAndGaze);
+        final boolean writeMouse = inputs.acceptsMouse();
+        final boolean writeGaze = inputs.usesGaze();
+        final boolean writeBoth = writeMouse && writeGaze;
+        if (writeMouse) {
+            saveImageAsPng(bImageMouse, mouse);
+        }
+        if (writeGaze) {
+            saveImageAsPng(bImageGaze, gaze);
+        }
+        if (writeBoth) {
+            saveImageAsPng(bImageMouseAndGaze, mouseAndGaze);
+        }
+        return new File[]{writeMouse ? mouse : null, writeGaze ? gaze : null, writeBoth ? mouseAndGaze : null};
+    }
+
+    /**
+     * @return whether a heatmap has no position at all
+     */
+    private static boolean isEmpty(final double[][] counts) {
+        for (final double[] row : counts) {
+            for (final double count : row) {
+                if (count > 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
