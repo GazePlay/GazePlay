@@ -26,12 +26,17 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
 
 **Fait le 4/12/2026** : 5 reprises de GazePlay Learning, commitées (section 4 quater) ; puis, à la demande du client,
 « Appuyez sur [touche Espace dessinée] pour continuer » en bas à droite de tous les écrans hors jeu des deux jeux
-(`SpaceHint`), non commité, à essayer par le mainteneur.
+(`SpaceHint`), commité ; puis les consignes d'Entraînement données par le mainteneur (voir ordre du jour, point 1),
+non commitées, à essayer.
 
 **Ordre du jour : en attente du mainteneur et du client**
-1. **Les textes des consignes** : Entraînement (3 étapes) et Suivre le chemin (3 niveaux, communs aux deux versions)
-   affichent encore des textes provisoires entre crochets (`TrainingInstruction…`, `FollowInstruction…` dans
-   `multilinguism.csv`).
+1. **Les textes des consignes** : ~~Entraînement~~ (fait le 4/12/2026 : la première ligne du mainteneur en titre, sans gras, la
+   suite dessous ; « toute seule » corrigé ; anglais traduit) ; reste Suivre le chemin (3 niveaux, communs aux deux
+   versions, `FollowInstruction…` dans `multilinguism.csv`, encore entre crochets).
+   Dans `multilinguism.csv`, `
+` est un retour à la ligne et `\,` une virgule du texte (lecture de `I18N`, 4/12/2026 ;
+   le fichier est coupé aux virgules). Les tailles de la consigne d'Entraînement diminuent seulement si elle
+   descendrait sous le rappel « Appuyez sur Espace » (`TrainingInstructionLayoutTest`, avec Andika).
 2. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
 3. **Le choix du client** entre Suivre le chemin et Suivre le chemin 2 : l'autre sera retiré.
 4. **Essai avec l'oculomètre**, en particulier la taille des cases du niveau 3 de Suivre le chemin.
@@ -195,8 +200,8 @@ Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, cr
   - **Statistiques** : un but par étape.
   - **Thème** : clair ou sombre, selon le thème des jeux.
   - **Menu Échap** : durée de fixation, vitesse, épaisseur et couleur de l'anneau.
-  - **Textes** dans `multilinguism.csv` (`Training*`), en français au vouvoiement et en anglais. Les consignes sont des
-    placeholders entre crochets, en attendant les textes du mainteneur.
+  - **Textes** dans `multilinguism.csv` (`Training*`), en français au vouvoiement et en anglais. Les consignes sont
+    celles du mainteneur depuis le 4/12/2026.
   - **Police** : Andika, déjà livrée et faite pour être lue facilement (Atkinson Hyperlegible de la maquette n'est pas
     livrée).
   - **Vignette** : `data/common/Thumbnails/training.png`, dessinée par `outils/ressources/make_training_thumbnail.py`.

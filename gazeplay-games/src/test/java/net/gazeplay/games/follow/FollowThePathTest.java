@@ -475,7 +475,7 @@ class FollowThePathTest {
         for (final String key : keys) {
             final String line = lines.stream().filter(l -> l.startsWith(key + ",")).findFirst()
                 .orElseThrow(() -> new AssertionError("No translation of " + key));
-            final String[] columns = line.split(",", -1);
+            final String[] columns = line.split("(?<!\\\\),", -1);
             assertFalse(columns[7].isBlank(), key + " in English");
             assertFalse(columns[9].isBlank(), key + " in French");
         }

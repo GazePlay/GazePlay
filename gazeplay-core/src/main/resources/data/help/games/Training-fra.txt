@@ -6,7 +6,7 @@ Apprendre à se servir de l'oculomètre : regarder une clé jusqu'à la sélecti
 - Étape 2 : sélectionner la clé de la même façon, puis l'amener du regard jusqu'à la serrure, au bout d'un couloir droit.
 - Étape 3 : la même chose, dans un couloir coupé par un mur : la clé passe par-dessous.
 
-Chaque étape commence par sa consigne et finit par « Vous avez terminé l’étape ». Après l'étape 3, l'écran des statistiques s'ouvre.
+Chaque étape commence par sa consigne, à l'écrit, et finit par « Bravo ! Vous avez terminé l'étape x. ». Après l'étape 3, l'écran « Vous avez terminé tout l'entraînement » s'affiche, puis Espace ouvre l'écran des statistiques.
 
 # Pour l'examinateur
 - La touche Espace passe à l'écran suivant. Elle permet aussi de passer une étape. Tous les écrans en dehors du jeu le rappellent en bas à droite : « Appuyez sur Espace pour continuer ».

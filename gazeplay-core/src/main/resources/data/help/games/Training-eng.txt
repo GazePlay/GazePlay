@@ -6,7 +6,7 @@ Learn to use the eye tracker: look at a key until it is selected, then move it w
 - Step 2: select the key the same way, then bring it with the gaze to the lock, at the end of a straight corridor.
 - Step 3: the same, in a corridor cut by a wall: the key goes underneath.
 
-Each step starts with its instruction and ends with "You have finished step…". After step 3, the statistics screen opens.
+Each step starts with its written instruction and ends with "Well done! You have finished step x.". After step 3, the screen "You have finished the whole training" is shown, then Space opens the statistics screen.
 
 # For the examiner
 - The Space key goes to the next screen. It also skips a step. Every screen out of the game reminds it at the bottom right: "Press Space to continue".

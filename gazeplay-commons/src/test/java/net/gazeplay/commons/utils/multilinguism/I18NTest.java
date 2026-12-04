@@ -85,4 +85,22 @@ class I18NTest {
         assertEquals("One", translator.translate("shifted", "eng"));
         assertEquals("Un", translator.translate("shifted", "fra"));
     }
+
+    /**
+     * The instructions of GazePlayEmmanuel (4/12/2026): \n is a new line, \, a comma of the text; any other backslash
+     * stays (a folder of Windows).
+     */
+    @Test
+    void shouldReadNewLinesAndCommasWrittenWithABackslash(@TempDir Path tempDir) throws IOException {
+        final Path file = tempDir.resolve("escapes.csv");
+        Files.writeString(file, ",eng,fra\n"
+            + "lines,First\\nSecond,Première\\, puis\\nseconde\n"
+            + "folder,Documents\\GazePlay,Documents\\GazePlay\n", StandardCharsets.UTF_8);
+
+        final I18N translator = new I18N(file.toString());
+
+        assertEquals("First\nSecond", translator.translate("lines", "eng"));
+        assertEquals("Première, puis\nseconde", translator.translate("lines", "fra"));
+        assertEquals("Documents\\GazePlay", translator.translate("folder", "fra"));
+    }
 }

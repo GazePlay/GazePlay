@@ -84,6 +84,13 @@ public class Training implements GameLifeCycle {
 
     static final double WIDTH = 1280;
     static final double HEIGHT = 720;
+
+    /**
+     * The room of an instruction: from its top to above "Appuyez sur Espace pour continuer" (at 654), and its width.
+     */
+    static final double INSTRUCTION_TOP = 40;
+    static final double INSTRUCTION_BOTTOM = 630;
+    static final double INSTRUCTION_WIDTH = 1120;
     static final int STEPS = 3;
 
     /**
@@ -462,11 +469,28 @@ public class Training implements GameLifeCycle {
         background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
         final Group progress = progress(step, true);
         final Group picture = instructionPicture();
-        final Text title = text(translator.translate("TrainingInstructionTitle" + step), 64, true, ink);
-        final Text body = text(translator.translate("TrainingInstructionText" + step), 38, false, softInk);
-        body.setWrappingWidth(980);
-        title.setWrappingWidth(980);
-        stack(130, 36, progress, picture, title, body);
+        // The texts of the maintainer (4/12/2026) have several lines: the sizes of the mock-up, made smaller only when
+        // the screen would go below the top of "Appuyez sur Espace pour continuer"
+        double titleSize = 64;
+        double bodySize = 38;
+        double gap = 36;
+        Text title;
+        Text body;
+        while (true) {
+            title = text(translator.translate("TrainingInstructionTitle" + step), titleSize, false, ink);
+            body = text(translator.translate("TrainingInstructionText" + step), bodySize, false, softInk);
+            title.setWrappingWidth(INSTRUCTION_WIDTH);
+            body.setWrappingWidth(INSTRUCTION_WIDTH);
+            final double height = progress.getLayoutBounds().getHeight() + picture.getLayoutBounds().getHeight()
+                + title.getLayoutBounds().getHeight() + body.getLayoutBounds().getHeight() + 3 * gap;
+            if (height <= INSTRUCTION_BOTTOM - INSTRUCTION_TOP || bodySize <= 26) {
+                break;
+            }
+            titleSize -= 4;
+            bodySize -= 2;
+            gap = Math.max(20, gap - 4);
+        }
+        stack(INSTRUCTION_TOP, INSTRUCTION_BOTTOM, gap, progress, picture, title, body);
         content.getChildren().setAll(progress, picture, title, body, spaceHint());
     }
 
@@ -1046,11 +1070,19 @@ public class Training implements GameLifeCycle {
      * Lays nodes out one under the other, centered on the screen of 1280 × 720, from the top given.
      */
     private static void stack(final double top, final double gap, final Node... nodes) {
+        stack(top, HEIGHT, gap, nodes);
+    }
+
+    /**
+     * Lays nodes out one under the other, centered on the screen of 1280 × 720 if they can, else between the top and
+     * the bottom given (above "Appuyez sur Espace pour continuer").
+     */
+    private static void stack(final double top, final double bottom, final double gap, final Node... nodes) {
         double totalHeight = -gap;
         for (final Node node : nodes) {
             totalHeight += node.getLayoutBounds().getHeight() + gap;
         }
-        double y = Math.max(top, (HEIGHT - totalHeight) / 2);
+        double y = Math.max(top, Math.min((HEIGHT - totalHeight) / 2, bottom - totalHeight));
         for (final Node node : nodes) {
             final javafx.geometry.Bounds bounds = node.getBoundsInParent();
             node.setLayoutX(node.getLayoutX() + WIDTH / 2 - (bounds.getMinX() + bounds.getWidth() / 2));

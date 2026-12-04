@@ -71,7 +71,8 @@ public class I18N {
                     languages = line.split(",");
                     firstline = false;
                 } else {
-                    data = line.split(",");
+                    // A comma written \, belongs to the text (4/12/2026)
+                    data = line.split("(?<!\\\\),");
                     String key = data[0].strip();
                     if (data.length > languages.length) {
                         // A malformed line must not prevent the whole file (and the game using it) from loading
@@ -79,7 +80,7 @@ public class I18N {
                             key, resourceLocation, data.length, languages.length);
                     }
                     for (int i = 1; i < Math.min(data.length, languages.length); i++) {
-                        translations.put(new Entry(key, languages[i].strip()), data[i].strip());
+                        translations.put(new Entry(key, languages[i].strip()), unescape(data[i].strip()));
                     }
                 }
             }
@@ -89,6 +90,14 @@ public class I18N {
             log.error("Exception while loading resource {}", resourceLocation, e);
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * @return a text of the file with its two escapes read (4/12/2026, instructions of GazePlayEmmanuel): \n a new
+     *   line, \, a comma; any other backslash is kept (e.g. Documents\GazePlay_Emmanuel)
+     */
+    static String unescape(final String text) {
+        return text.replace("\\n", "\n").replace("\\,", ",");
     }
 
     /**
