@@ -36,6 +36,15 @@ licenseReport {
     configurations = ['runtimeClasspath']
 }
 
+// The plugin never empties its folder: after an update, the licenses of the former versions stayed in it, and in the
+// distributions (POI 5.5.1 and xmlbeans 5.3.0 beside 6.0.0 and 5.4.1, found on 4/12/2026)
+tasks.named('generateLicenseReport') {
+    def reportFolder = layout.buildDirectory.dir('reports/dependency-license')
+    doFirst {
+        delete reportFolder
+    }
+}
+
 // Name of the product in the files delivered (archives, launch scripts, installer): GazePlay Learning (decision of the
 // maintainer, October 2026). The Gradle projects, the Java packages and the files of the GazePlay folder keep their
 // names
