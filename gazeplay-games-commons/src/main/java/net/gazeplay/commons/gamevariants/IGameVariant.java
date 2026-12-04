@@ -49,7 +49,10 @@ public interface IGameVariant {
                 try {
                     Class enumClass = Class.forName(split[1]);
                     if (enumClass.isEnum()) {
-                        return new EnumGameVariant<>(Enum.valueOf(enumClass, split[2]));
+                        // The class is only known by its name: the compiler cannot check its type, isEnum() does
+                        @SuppressWarnings("unchecked")
+                        IGameVariant variant = new EnumGameVariant<>(Enum.valueOf(enumClass, split[2]));
+                        return variant;
                     }
                     return null;
                 } catch (ClassNotFoundException ignored) {

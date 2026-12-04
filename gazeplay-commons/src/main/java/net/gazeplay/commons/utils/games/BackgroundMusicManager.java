@@ -380,8 +380,8 @@ public class BackgroundMusicManager {
             // in order to fail early if the URL is invalid
             URL resourceURL;
             try {
-                resourceURL = new URL(resourceUrlAsString);
-            } catch (MalformedURLException e) {
+                resourceURL = URI.create(resourceUrlAsString).toURL();
+            } catch (MalformedURLException | IllegalArgumentException e) {
                 throw new RuntimeException("Invalid URL provided as sound resource : " + resourceUrlAsString, e);
             }
 
