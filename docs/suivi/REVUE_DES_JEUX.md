@@ -35,10 +35,19 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
   du mode (retenu par la fenêtre) : corrigé, `MenuMemoryTest` complété (import, profils, mode).
 - **Seule la source du mode d'entrée est enregistrée et écrite, jeux et évaluations** (souris seule, regard seul, ou les deux et
   l'image commune) ; plus d'images vides à légende cassée ; format v6 des jeux modifié avant publication (`ReplayDataFormat`).
-- Nouvel installeur Windows construit à la fin de la séance (demande du mainteneur).
+- Nouvel installeur Windows construit à la fin de la séance (demande du mainteneur), après le nettoyage du rapport des
+  licences : `build.gradle` vide `build/reports/dependency-license` avant chaque génération (les licences de POI 5.5.1
+  et xmlbeans 5.3.0, versions remplacées, partaient dans les distributions).
+- **Poussé jusqu'à `7239825e7`, CI verte après relance** (run 47347540857). Au premier passage : `package-linux` refusé
+  par Maven Central (429, réseau), et **`GazeplayEvalTest.shouldEraseALetterOfTheForm` en échec sous JDK 26 seulement**
+  (`AssertionFailedError` ligne 554 : la lettre n'est pas effacée), passé sous JDK 25 et à la relance. **Test
+  intermittent**, sans lien avec les changements du jour (formulaire et touches non modifiés). Hypothèse non vérifiée : le
+  focus clavier demandé par `requestFocus` n'est pas toujours donné au champ dans la CI sans fenêtre, et Retour arrière
+  arrive alors avant. S'il revient : ne plus dépendre du focus (envoyer la touche au champ par son comportement, ou
+  attendre `isFocused()` avant la touche).
 
-**Reprise** : pousser et vérifier la CI (les jeux utilisent `Stats` : le lancement des 61 entrées le vérifie) ; point 20 en réunion
-le 10/12 ; D15 et rejeu toujours de côté.
+**Reprise** : point 20 en réunion le 10/12 ; D15 et rejeu toujours de côté ; surveiller
+`shouldEraseALetterOfTheForm` sous JDK 26.
 
 ## REPRISE DU VENDREDI 4/12/2026 (fin de la séance du jeudi 3/12/2026)
 
