@@ -2,13 +2,15 @@
 Le même jeu que Suivre le chemin, dans un labyrinthe ouvert : la plupart des murs sont retirés, et la personne peut se promener plus librement.
 
 # Comment jouer
-- Le garçon part du centre. On le sélectionne en le regardant jusqu'à ce que son anneau soit plein ; il suit ensuite le regard, et les murs l'arrêtent.
+- Victor part du centre. On le sélectionne en le regardant jusqu'à ce que son anneau soit plein ; il suit ensuite le regard, et les murs l'arrêtent.
 - Il ramasse une clé en passant dessus. Il ne porte qu'une clé à la fois : en passant sur une autre, il l'échange.
-- La porte a la couleur de la bonne clé. Avec elle, la porte s'ouvre, et le rubis termine le niveau. Le rubis est toujours dans un coin fermé, derrière la seule porte.
+- La porte a la couleur de la bonne clé. Avec elle, la porte s'ouvre, et la pierre précieuse termine le niveau. La pierre précieuse est toujours dans un coin fermé, derrière la seule porte.
+
+Chaque niveau commence par sa consigne, à l'écrit, et finit par « Bravo ! Vous avez terminé le niveau x. ». Espace ouvre ensuite l'écran des statistiques.
 
 # Les erreurs
 - Ramasser une mauvaise clé compte une erreur.
-- Aller à la porte avec cette clé compte une erreur de plus : un rond rouge avec une croix s'affiche, le garçon retourne au départ, et cette clé est retirée du jeu. Il faut alors le sélectionner de nouveau.
+- Aller à la porte avec cette clé compte une erreur de plus : un rond rouge avec une croix s'affiche, Victor retourne au départ, et cette clé est retirée du jeu. Il faut alors le sélectionner de nouveau.
 
 # Les 3 niveaux
 - Niveau 1 : un petit labyrinthe, une seule clé.
@@ -19,5 +21,7 @@ Le labyrinthe, la place des clés et la bonne clé sont tirés au hasard à chaq
 
 # Pour l'examinateur
 - La touche Espace passe à l'écran suivant. Elle permet aussi de passer un niveau. Tous les écrans en dehors du jeu le rappellent en bas à droite : « Appuyez sur Espace pour continuer ».
+- Si le regard quitte Victor pendant sa fixation, l'anneau repart de zéro ou garde son avancée, selon le réglage « Si le regard quitte la cible ».
 - Il n'y a pas de vie, pas de limite de temps et pas de voix.
+- La touche Échap ouvre le menu de la partie, pour régler la fixation et la vitesse de Victor, ou quitter.
 - Les résultats sont ceux de Suivre le chemin, dans un dossier à part (SuivreLeChemin2), dans Documents\GazePlay_Emmanuel\resultats.

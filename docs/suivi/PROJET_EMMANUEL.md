@@ -31,8 +31,12 @@ non commitées, à essayer.
 
 **Ordre du jour : en attente du mainteneur et du client**
 1. **Les textes des consignes** : ~~Entraînement~~ (fait le 4/12/2026 : la première ligne du mainteneur en titre, sans gras, la
-   suite dessous ; « toute seule » corrigé ; anglais traduit) ; reste Suivre le chemin (3 niveaux, communs aux deux
-   versions, `FollowInstruction…` dans `multilinguism.csv`, encore entre crochets).
+   suite dessous ; « toute seule » corrigé ; anglais traduit) ; ~~Suivre le chemin~~ (fait le 4/12/2026 : la même
+   consigne pour les 3 niveaux et les deux versions, en attendant le choix du client ; tout le texte dans un même
+   style, demande du mainteneur : 40 px, encre du thème, réduit seulement s'il descendrait sous le rappel ;
+   « récupérer » corrigé ; anglais traduit ; `FollowInstructionLayoutTest`). Les clés restent une par niveau
+   (titre et texte), pour pouvoir les différencier plus tard. Guides alignés : Victor, la pierre précieuse,
+   l'enchaînement des écrans, le réglage « Si le regard quitte la cible » et le menu Échap.
    Dans `multilinguism.csv`, `
 ` est un retour à la ligne et `\,` une virgule du texte (lecture de `I18N`, 4/12/2026 ;
    le fichier est coupé aux virgules). Les tailles de la consigne d'Entraînement diminuent seulement si elle

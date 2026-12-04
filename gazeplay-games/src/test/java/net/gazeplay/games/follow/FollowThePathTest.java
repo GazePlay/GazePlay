@@ -480,6 +480,6 @@ class FollowThePathTest {
             assertFalse(columns[9].isBlank(), key + " in French");
         }
         assertTrue(lines.stream().anyMatch(l -> l.startsWith("FollowLevelDone,") && l.contains("Vous avez")));
-        assertTrue(lines.stream().anyMatch(l -> l.startsWith("FollowInstructionText1,") && l.contains("regardez")));
+        assertTrue(lines.stream().anyMatch(l -> l.startsWith("FollowInstructionText1,") && l.contains("Aidez")));
     }
 }

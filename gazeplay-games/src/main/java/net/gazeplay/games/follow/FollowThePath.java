@@ -83,6 +83,17 @@ public class FollowThePath implements GameLifeCycle {
     static final double HEIGHT = 720;
 
     /**
+     * The room of an instruction: from its top to above "Appuyez sur Espace pour continuer" (at 654), and its width.
+     */
+    static final double INSTRUCTION_TOP = 40;
+    static final double INSTRUCTION_BOTTOM = 630;
+    static final double INSTRUCTION_WIDTH = 1120;
+    /**
+     * The size of the text of an instruction, before it is made smaller to fit.
+     */
+    static final double INSTRUCTION_TEXT_SIZE = 40;
+
+    /**
      * In pixels of the screen of 1280 × 720 per second, at the speed ratio 1 of the settings: the speed of the boy who
      * follows the gaze (that of the key of "Entraînement").
      */
@@ -540,14 +551,28 @@ public class FollowThePath implements GameLifeCycle {
             FollowDrawings.door(32, 88, right, ink, floorColor),
             FollowDrawings.arrow(softInk),
             FollowDrawings.ruby(84, ink));
-        final Text title = FollowDrawings.text(translator.translate("FollowInstructionTitle" + level.getNumber()), 64,
-            true, ink);
-        final Text body = FollowDrawings.text(translator.translate("FollowInstructionText" + level.getNumber()), 36,
-            false, softInk);
-        title.setWrappingWidth(1000);
-        body.setWrappingWidth(1000);
-        FollowDrawings.stack(WIDTH, HEIGHT, 110, 36, label, picture, title, body);
-        content.getChildren().setAll(label, picture, title, body, spaceHint());
+        // The texts of the maintainer (4/12/2026, the same for every level and both versions for now), all in one
+        // style, its first sentence as the others (maintainer's request): made smaller only when the screen would go
+        // below the top of "Appuyez sur Espace pour continuer"
+        final String instruction = translator.translate("FollowInstructionTitle" + level.getNumber())
+            + '\n'
+            + translator.translate("FollowInstructionText" + level.getNumber());
+        double size = INSTRUCTION_TEXT_SIZE;
+        double gap = 36;
+        Text text;
+        while (true) {
+            text = FollowDrawings.text(instruction, size, false, ink);
+            text.setWrappingWidth(INSTRUCTION_WIDTH);
+            final double height = label.getBoundsInParent().getHeight() + picture.getBoundsInParent().getHeight()
+                + text.getBoundsInParent().getHeight() + 2 * gap;
+            if (height <= INSTRUCTION_BOTTOM - INSTRUCTION_TOP || size <= 26) {
+                break;
+            }
+            size -= 2;
+            gap = Math.max(20, gap - 4);
+        }
+        FollowDrawings.stack(WIDTH, HEIGHT, INSTRUCTION_TOP, INSTRUCTION_BOTTOM, gap, label, picture, text);
+        content.getChildren().setAll(label, picture, text, spaceHint());
     }
 
     /**

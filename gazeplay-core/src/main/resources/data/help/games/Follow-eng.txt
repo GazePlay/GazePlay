@@ -1,14 +1,16 @@
 # The principle
-Guide a boy with the gaze in a maze: pick up the right key, open the door, and reach the ruby.
+Guide Victor with the gaze in a maze: pick up the right key, open the door, and reach the gem.
 
 # How to play
-- The boy starts in the middle. Select him by looking at him until his ring is full; he then follows the gaze, and the walls stop him.
+- Victor starts in the middle. Select him by looking at him until his ring is full; he then follows the gaze, and the walls stop him.
 - He picks up a key by walking over it. He carries one key at a time: walking over another one, he swaps them.
-- The door has the color of the right key. With it, the door opens, and the ruby ends the level.
+- The door has the color of the right key. With it, the door opens, and the gem ends the level.
+
+Each level starts with its written instruction and ends with "Well done! You have finished level x.". Space then opens the statistics screen.
 
 # The mistakes
 - Picking up a wrong key counts one mistake.
-- Going to the door with that key counts one more: a red circle with a cross is shown, the boy goes back to the start, and that key is taken out of the game. He must then be selected again.
+- Going to the door with that key counts one more: a red circle with a cross is shown, Victor goes back to the start, and that key is taken out of the game. He must then be selected again.
 
 # The 3 levels
 - Level 1: a small maze with several ways, and one key.
@@ -19,5 +21,7 @@ The maze, the places of the keys and the right key are drawn at random for each 
 
 # For the examiner
 - The Space key goes to the next screen. It also skips a level. Every screen out of the game reminds it at the bottom right: "Press Space to continue".
+- If the gaze leaves Victor during his fixation, the ring starts again from zero or keeps its progress, as set in "If the gaze leaves the target".
 - There is no life, no time limit and no voice.
+- The Esc key opens the menu of the game, to set the fixation and the speed of Victor, or to quit.
 - The plan of the maze played is written in session.json, with the rest of the results, in Documents\GazePlay_Emmanuel\resultats.

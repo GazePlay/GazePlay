@@ -252,11 +252,20 @@ final class FollowDrawings {
      */
     static void stack(final double width, final double height, final double top, final double gap,
                       final Node... nodes) {
+        stack(width, height, top, height, gap, nodes);
+    }
+
+    /**
+     * Lays nodes out one under the other, centered on the screen if they can, else between the top and the bottom
+     * given (above "Appuyez sur Espace pour continuer").
+     */
+    static void stack(final double width, final double height, final double top, final double bottom,
+                      final double gap, final Node... nodes) {
         double totalHeight = -gap;
         for (final Node node : nodes) {
             totalHeight += node.getBoundsInParent().getHeight() + gap;
         }
-        double y = Math.max(top, (height - totalHeight) / 2);
+        double y = Math.max(top, Math.min((height - totalHeight) / 2, bottom - totalHeight));
         for (final Node node : nodes) {
             final Bounds bounds = node.getBoundsInParent();
             node.setLayoutX(node.getLayoutX() + width / 2 - (bounds.getMinX() + bounds.getWidth() / 2));
