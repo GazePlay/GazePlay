@@ -5,9 +5,11 @@ import net.gazeplay.commons.configuration.ActiveConfigurationContext;
 import net.gazeplay.commons.configuration.Configuration;
 import net.gazeplay.commons.utils.multilinguism.Multilinguism;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Translator reading the language of a configuration and the translations of a {@link Multilinguism}.
@@ -19,7 +21,13 @@ public class DefaultTranslator implements Translator {
 
     private Configuration config;
 
-    private final List<LanguageChangeListener> languageChangeListeners = new CopyOnWriteArrayList<>();
+    /**
+     * The components to tell when the language changes, held weakly: each text of a page registers itself, and a page
+     * built again (the menu and the settings after each game) must let the former texts go with it. Held strongly, they
+     * kept every former page in memory, until the menu ran out of memory (maintainer's report of 2/12/2026).
+     */
+    private final Set<LanguageChangeListener> languageChangeListeners =
+        Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     /**
      * @param config the settings giving the language, {@code multilinguism} the translations
@@ -76,7 +84,11 @@ public class DefaultTranslator implements Translator {
     }
 
     private void notifyAllListeners() {
-        for (final LanguageChangeListener l : languageChangeListeners) {
+        final List<LanguageChangeListener> listeners;
+        synchronized (languageChangeListeners) {
+            listeners = List.copyOf(languageChangeListeners);
+        }
+        for (final LanguageChangeListener l : listeners) {
             l.languageChanged();
         }
     }

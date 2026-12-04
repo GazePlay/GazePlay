@@ -1,5 +1,7 @@
 package net.gazeplay.ui.menus;
 
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.WeakChangeListener;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
@@ -47,7 +49,11 @@ public final class MenuButtons {
             button.getTooltip().setText(text);
         };
         update.run();
-        gazePlay.getFullScreenProperty().addListener((observable, oldValue, newValue) -> update.run());
+        // The window lives as long as the application, the menu is built again after each game: held weakly by the
+        // window and strongly by the button, the listener goes with the former menu (report of 2/12/2026)
+        final ChangeListener<Boolean> fullScreenListener = (observable, oldValue, newValue) -> update.run();
+        button.getProperties().put(ChangeListener.class, fullScreenListener);
+        gazePlay.getFullScreenProperty().addListener(new WeakChangeListener<>(fullScreenListener));
         return button;
     }
 
