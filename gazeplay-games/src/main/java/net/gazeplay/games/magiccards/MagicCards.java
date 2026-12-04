@@ -39,8 +39,9 @@ import java.util.List;
  * down: 1 of 3, 2 of 4, 3 of 6, 4 of 9; rule of 17/11/2026) have a picture, each its own. The pictures are first shown
  * on their cards, the cards turn over and are shuffled before the eyes (two by two, on arcs), then the cards of the
  * pictures are to be found again. A fixation of the length of the settings turns a card over: a wrong card shows an
- * empty face with a cross, counts a mistake (with the hearts, with or without end, one of 3 lives, 16/11 and 17/11/2026;
- * the last one loses the game: "Lost!", then the statistics) and stays turned over, greyed; a card of a picture stays
+ * empty face with a cross, counts a mistake (with the hearts, with or without end, one of 3 lives, 16/11 and 17/11/2026,
+ * all given back at each new round since 3/12/2026; the last one lost in a round loses the game: "Lost!", then the
+ * statistics) and stays turned over, greyed; a card of a picture stays
  * face up. All of them found: the others fade (a single picture grows in the middle), a star and "Bravo !", then
  * another round. The game ends after 3, 5 or 10 rounds ("Bravo", then the statistics), or has no end. (The search, a
  * picture hidden under one card found by chance, was removed on 17/11/2026.)
@@ -644,6 +645,8 @@ public class MagicCards implements GameLifeCycle {
             if (end.getPictures() > 0 && found >= end.getPictures()) {
                 finish();
             } else {
+                // All the hearts again for each new round (maintainer's rule of 3/12/2026)
+                lives = LIVES;
                 newRound();
                 startRound();
             }

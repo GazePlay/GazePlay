@@ -451,6 +451,32 @@ class MagicCardsTest {
         });
     }
 
+    /**
+     * All the hearts again at each new round (maintainer's rule of 3/12/2026; they were for the whole game).
+     */
+    @Test
+    void shouldGiveAllTheHeartsBackAtEachNewRound() throws Exception {
+        final MagicCards game = launched(MagicCardsMode.MAGIC, MagicCardsCount.NINE, MagicCardsEnd.PICTURES_5);
+        fx(() -> {
+            untilPlay(game);
+            for (int mistake = 1; mistake <= 2; mistake++) {
+                game.choose(wrongCard(game));
+                steps(game, MagicCards.FLIP + 0.1);
+            }
+            assertEquals(MagicCards.LIVES - 2, game.getLives());
+            for (final MagicCards.Card winner : List.copyOf(game.getWinners())) {
+                game.choose(winner);
+                steps(game, MagicCards.FLIP + 0.05);
+            }
+            assertEquals(MagicCards.Phase.REVEAL, game.getPhase());
+            assertEquals(MagicCards.LIVES - 2, game.getLives(), "during the Bravo");
+            steps(game, MagicCards.FLIP + MagicCards.GROW + MagicCards.REWARD + 0.05);
+            assertEquals(MagicCards.Phase.SHOW, game.getPhase());
+            assertEquals(MagicCards.LIVES, game.getLives());
+            return null;
+        });
+    }
+
     @Test
     void shouldEndWithBravoAfterTheRoundsOfTheVariant() throws Exception {
         final MagicCards game = launched(MagicCardsMode.MAGIC, MagicCardsCount.FOUR, MagicCardsEnd.PICTURES_3);
