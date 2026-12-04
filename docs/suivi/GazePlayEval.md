@@ -1148,3 +1148,69 @@ fichiers incompatibles déjà présents sont gardés et signalés : ils bloquent
 
 **Risque** : GazePlay Learning ne contrôle pas le nombre de bits d'un WAV, alors que JavaFX Media n'a pas lu un WAV de 24 bits (section
 20). Le refus des WAV autres que 16 bits par le site est donc à garder.
+
+## 25. Cases affichées ou non, cadres vides (4/12/2026, D21)
+
+**Fait (site)** : dans `evalData.json`, chaque case de « Liste des stimuli » a la clé `visible` (booléen, toujours présente), à la
+place de `hidden`, plus écrite. `visible: false` : la case n'est pas montrée, son emplacement reste vide, elle n'est ni sélectionnable,
+ni suivie par le regard, son son n'est jamais joué, jamais une bonne réponse ; ses fichiers sont dans le `.zip`. `visible: true` : la
+case peut avoir une image, un son, les deux ou rien (un cadre vide, sélectionnable, qui peut être une bonne réponse). Avec « Position
+stimuli aléatoire », toutes les cases sont mélangées, emplacements vides compris. Le `.gpSave` n'est pas lu. Archive d'essai :
+`Documents\Tests\Eval-test-Learning\Test-Learning-affichage-cases-gazeplayEval.zip`.
+
+**Fait (GazePlay Learning)**, décisions du mainteneur du 4/12/2026 :
+- `EvalReader` lit `visible`. Sans elle (anciens `.zip`), la règle du site : `hidden: true` non affichée, une case avec image ou son
+  affichée, une case vide non affichée. Les médias d'une case non affichée ne sont ni vérifiés ni gardés (import sans erreur).
+- Une case affichée sans image lisible (vide, son seul, image illisible) est un **cadre vide, sans icône** : le haut-parleur des cases à
+  son seul est retiré (il pourrait perturber l'évaluation). Le son d'une case reste joué à sa sélection.
+- **Tout est mélangé** avec « Position stimuli aléatoire », emplacements vides compris (ils restaient en place) ; pas d'option pour
+  les garder en place (proposée, écartée par le mainteneur).
+- **Noms des cases** dans tous les fichiers (`EvalScreen.Cell.label`) : `avec-image(chat.png)` ou `sans-image`, `+`, `avec-son(x.wav)`
+  ou `sans-son` ; `-` pour un emplacement non affiché. Découpage : sur `)+` ou `+s`, pas sur tout `+` (un nom de fichier peut en
+  contenir) ; `:` et `|` sont interdits dans les noms de fichiers sous Windows.
+- **Colonne « Informations »**, la dernière de `resultats.csv/.xlsx` (`EvalSessionRecorder.note`) : `L1C2:image non lue (chat.png)`,
+  `L1C2:son non lu (x.wav)` (un son de case n'est lu qu'à sa sélection). L'événement `erreur_media` reste dans `evenements.csv`.
+- **`formatVersion` 4** ; aide « Comprendre les fichiers de résultats » mise à jour (français et anglais). Impact : aucune donnée
+  gardée en bêta ; les fichiers des versions 1 à 3 nomment une case par son image, sinon son son, sinon `-`.
+- Tests : `EvalReaderTest.shouldReadWhetherEachCellIsShown`, `shouldReadTheOlderFilesWithoutVisible`,
+  `GazeplayEvalTest.shouldShowAnEmptyFrameAndNoPlaceNotShown`, `EvalResultsWriterTest` (colonne Informations).
+
+**Vérifié par le mainteneur le 4/12** : l'archive d'essai fonctionne. Retour : les cadres vides étaient plus grands que les cases avec
+image (le cadre d'une image suivait l'image, un cadre vide prenait toute la place de la case).
+
+**Fait, décision du mainteneur du 4/12/2026 (proposition B)** : **toutes les cases d'un écran ont la même taille**, celle du plus grand
+cadre d'image de l'écran (largeur de l'image la plus large, hauteur de la plus haute, plus la petite marge), centrée dans la place de
+la case ; chaque image est centrée dans sa case ; un écran sans image lisible garde des cadres de toute la place. La cible (regard,
+souris, anneau) est toute la case : pour une image plus petite que la plus grande, la zone suivie est un peu plus grande qu'avant.
+Proposition A écartée (toutes les cases de toute la place : zones bien plus grandes que les images). Pas de nouveau `formatVersion`
+(déjà 4 avec D21, rien de publié) ; aide des fichiers de résultats complétée (« Bon à savoir »). Test :
+`GazeplayEvalTest.shouldGiveAllTheCardsOfAScreenTheSameSize`.
+
+**Aussi le 4/12** : une évaluation importée depuis le menu des évaluations n'apparaissait dans les réglages (liste, suppression)
+qu'après un redémarrage ; la page des réglages est désormais reconstruite après un import réussi (`GazePlay.refreshSettingsPage`,
+`GazePlayModeTest`, `MenuMemoryTest`). Et le logo de la page des profils et du choix du mode était retenu par la fenêtre (fuite de
+mémoire à chaque retour sur ces pages, même famille que D14) : taille liée à la fenêtre au lieu d'un écouteur (`LogoFactory`,
+`MenuMemoryTest.shouldLetTheFormerProfileAndModePagesGo`).
+
+**Passation du mainteneur à la souris seule (4/12, après la taille commune des cases)** : résultats, événements, échantillons et
+captures des 5 écrans vérifiés, conformes à l'archive (cases de même taille sur les 3 grilles). Défaut trouvé, antérieur à D21 :
+`passation-regard.png` écrit vide, sa légende cassée (« ,00 », « ∞ »), et `passation-regard-et-souris.png` identique à l'image de la
+souris. Une première correction (une image seulement pour une source qui a des données) a été remplacée, à la demande du mainteneur,
+par **la règle du mode d'entrée, dans tout le projet** (décision du 4/12/2026) : **seule la source du mode est enregistrée et écrite**.
+- `mouse_control` : la souris seule ; `tobii` : le regard seul (la souris bougée par quelqu'un d'autre, l'examinateur, n'est plus
+  enregistrée : elle ne sert pas à évaluer l'usage du Tobii) ; `tobii_and_mouse` : les deux, et l'image commune.
+- **Jeux** (`Stats`) : seule la source du mode est écoutée (`start`), donc `replayData.json`, les zones d'intérêt et les fixations
+  aussi ; `heatmapMouse.csv` et `metricsMouse.png` avec la souris, `heatmapGaze.csv` et `metricsGaze.png` avec le regard,
+  `metricsMouseAndGaze.png` avec les deux ; `heatmap.csv` toujours. Format **v6 modifié avant publication** (`ReplayDataFormat`).
+  Avant : les deux sources enregistrées dans tous les modes, les trois images et les deux cartes toujours écrites.
+- **Évaluations** : `EvalSessionRecorder.recordOnly` (échantillons, entrées, sorties, sélections, `temps_croix` de la seule source du
+  mode ; clavier et système toujours) ; images de chaque écran : une par source du mode, l'image de l'écran seule pour une source qui
+  n'a pas bougé dessus, une image sans suffixe pour un écran sans aucune position ; images de la passation : celles du mode.
+  `formatVersion` 4 (pas encore publiée).
+- Une carte de chaleur vide n'a plus de légende (« ,00 », « ∞ »). L'écran des statistiques ne propose que les images écrites
+  (`StatsContext.available`).
+- Aide des fichiers de résultats complétée (ligne « Souris et regard », images). Tests : `StatsTest.shouldWriteOnlyTheFilesOfTheInputs`,
+  `EvalResultsWriterTest.shouldRecordOnlyTheSourcesOfTheInputs`, `GazeplayEvalTest.shouldWriteTheImageOfTheMouseAloneWithTheMouseAlone`,
+  `shouldWriteTheImageOfTheGazeAloneWithTobiiAlone`, `shouldWriteTheThreeImagesOfTheSessionWithTheGazeAndTheMouse`,
+  `shouldWriteTheStatisticsInTheFolderOfTheSession`, `shouldFollowTheGazeOnACrossNotToBeFixated` (plus de ligne du regard en souris
+  seule), `StatsContextTest.shouldOfferOnlyTheImagesWritten`.

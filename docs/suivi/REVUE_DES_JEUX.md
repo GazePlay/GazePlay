@@ -18,9 +18,27 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 - `RETOURS_TESTEUSE.md`, ligne D13 : l'extension à tous les jeux notée.
 - 19 commits locaux non poussés (de `5b0988a1c` à `d67b40105`), plus ces notes.
 
-**Reste de l'ordre du jour** : pousser sur accord du mainteneur et vérifier la CI ; puis à voir ensemble : D15 (jeu
-sur la quantité) et les jeux exclus du rejeu qui pourraient y entrer (sans coder) ; en attente : D21, point 20 ; 2.0
-au feu vert du mainteneur seulement.
+**Poussé le 4/12** jusqu'à `5dc8233ca` (CI : run 47312098220).
+
+**Décisions du mainteneur du 4/12/2026 : priorité à la sortie de la 2.0.**
+- **D15** (jeu sur la quantité) et **jeux exclus du rejeu** : mis de côté, pas avant la 2.0.
+- **D21** (cadres vides en Eval) : le mainteneur termine ce qu'il faut sur le site GazePlay Eval, puis revient.
+- **Point 20** : réunion le 10/12/2026.
+- Notes de version, numéro et publication de la 2.0 : toujours au feu vert du mainteneur seulement.
+
+**Après-midi du 4/12 : D21 et ses suites, tout essayé par le mainteneur, commité, non poussé** (détail : `GazePlayEval.md` 25) :
+- **D21** : clé `visible` du site lue, cadres vides sans icône, tout mélangé, cases nommées `avec-image(…)`/`sans-image` +
+  `avec-son(…)`/`sans-son` (`-` non affiché), colonne « Informations », Eval `formatVersion` 4.
+- **Toutes les cases d'un écran de la même taille** (proposition B) : celle du plus grand cadre d'image, images centrées.
+- **Évaluation importée depuis le menu absente des réglages** jusqu'au redémarrage : page des réglages reconstruite après un import.
+- **Fuites de mémoire vérifiées dans tout le projet** : correction D14 bonne partout, sauf le logo de la page des profils et du choix
+  du mode (retenu par la fenêtre) : corrigé, `MenuMemoryTest` complété (import, profils, mode).
+- **Seule la source du mode d'entrée est enregistrée et écrite, jeux et évaluations** (souris seule, regard seul, ou les deux et
+  l'image commune) ; plus d'images vides à légende cassée ; format v6 des jeux modifié avant publication (`ReplayDataFormat`).
+- Nouvel installeur Windows construit à la fin de la séance (demande du mainteneur).
+
+**Reprise** : pousser et vérifier la CI (les jeux utilisent `Stats` : le lancement des 61 entrées le vérifie) ; point 20 en réunion
+le 10/12 ; D15 et rejeu toujours de côté.
 
 ## REPRISE DU VENDREDI 4/12/2026 (fin de la séance du jeudi 3/12/2026)
 
