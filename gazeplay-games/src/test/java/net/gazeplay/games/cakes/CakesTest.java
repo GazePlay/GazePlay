@@ -329,6 +329,28 @@ class CakesTest {
     }
 
     /**
+     * All the hearts again at each new model (maintainer's rule of 3/12/2026; they were for the whole game).
+     */
+    @Test
+    void shouldGiveAllTheHeartsBackAtEachNewModel() throws Exception {
+        final CakeFactory game = launched(CakesMode.COPY, CakesLevel.EASY, CakesEnd.CAKES_3);
+        fx(() -> {
+            for (int cake = 1; cake <= 2; cake++) {
+                makeWithAWrongSponge(game);
+                steps(game, CakeFactory.CHECK + 0.04);
+            }
+            assertEquals(CakeFactory.LIVES - 2, game.getLives());
+            copyModel(game);
+            assertEquals(CakeFactory.Phase.REWARD, game.getPhase());
+            assertEquals(CakeFactory.LIVES - 2, game.getLives(), "during the Bravo");
+            steps(game, CakeFactory.REWARD + 0.04);
+            assertEquals(CakeFactory.Phase.CHOOSE, game.getPhase());
+            assertEquals(CakeFactory.LIVES, game.getLives());
+            return null;
+        });
+    }
+
+    /**
      * The third wrong cake loses the game: "Lost!", then the statistics; without end too since 17/11/2026, never with
      * "without hearts".
      */

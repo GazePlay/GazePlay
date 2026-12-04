@@ -52,7 +52,8 @@ import java.util.Random;
  * the whole cake is made without any check, then compared with the model (maintainer's request of 16/11/2026). A
  * wrong cake: a mistake for each wrong part, "Pas tout à fait !", the model shown with its wrong layers blinking, then
  * the cake is taken away and the same model made again, its wrong choices no longer offered; with the hearts (with or
- * without end since 17/11/2026), it costs one of 3 lives, the last one loses the game ("Lost!", then the statistics). In the free mode, one's own cake, up to
+ * without end since 17/11/2026), it costs one of 3 lives, all given back at each new model since 3/12/2026; the last
+ * one lost on a model loses the game ("Lost!", then the statistics). In the free mode, one's own cake, up to
  * three layers (after the cream: "Encore un étage", then the accessory, or "Décorer", then the sweets and the
  * decoration). A finished cake: a star and "Bravo !", then another; the game ends
  * after 1, 3 or 5 cakes ("Bravo", then the statistics), or has no end.
@@ -1042,6 +1043,8 @@ public class CakeFactory implements GameLifeCycle {
                     if (end.getCakes() > 0 && cakes >= end.getCakes()) {
                         finish();
                     } else {
+                        // All the hearts again for each new model (maintainer's rule of 3/12/2026)
+                        lives = LIVES;
                         newCake();
                         phase = Phase.CHOOSE;
                         phaseTime = 0;
