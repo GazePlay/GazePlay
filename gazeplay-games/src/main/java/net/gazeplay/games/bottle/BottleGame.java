@@ -38,7 +38,8 @@ import java.util.Locale;
  * <p>
  * Tout casser (back on 24/11/2026, first, the easier): a series ends when all the bottles are broken, no mistake, no
  * life. Détruire les cibles: a card asks for a color ("Casse les bouteilles rouges"); a bottle of another color shakes without breaking and counts a mistake (with the hearts, with or without end, it costs
- * one of 3 lives, 16/11 and 17/11/2026, the last one loses the game: "Lost!", then the statistics); the series
+ * one of 3 lives, 16/11 and 17/11/2026, all given back at each new series since 3/12/2026; the last one lost in a
+ * series loses the game: "Lost!", then the statistics); the series
  * ends when the bottles of that color are broken, the next one asks for another color. The bottles are red, blue, green
  * or yellow, each with its symbol on its label (round, star, heart, triangle). A series finished: a star and
  * "Bravo !", then new bottles; the game ends after 1, 3 or 5 series ("Bravo", then the statistics), or has no end.
@@ -564,6 +565,8 @@ public class BottleGame implements GameLifeCycle {
                         finish();
                     } else {
                         setPhase(Phase.PLAY);
+                        // All the hearts again for each new series (maintainer's rule of 3/12/2026)
+                        lives = LIVES;
                         newSeries();
                     }
                 }

@@ -10,7 +10,7 @@ Au stand de la fête foraine, casse des bouteilles avec une balle ! Casse-les t
 - Au début, rien ne se choisit pendant le délai des réglages (Jeux, « Délai avant de pouvoir sélectionner de nouveaux choix »). Rien ne bouge quand le menu (touche Échap) est ouvert.
 
 # Comment gagner
-En « Tout casser », il n’y a pas d’erreur possible, donc pas de cœurs. En « Détruire les cibles », une bouteille de la mauvaise couleur tremble et compte une erreur. Avec « Avec cœurs », avec ou sans fin, tu as 3 cœurs en haut à gauche : chaque bouteille de la mauvaise couleur en coûte un ; sans cœur, « Perdu ! », puis les statistiques. Avec « Sans cœurs », il n’y a pas de cœurs et on ne perd jamais : les erreurs restent comptées dans les statistiques. Une série finie donne une étoile et « Bravo ! », puis de nouvelles bouteilles et une autre couleur à casser. Selon ton choix, le jeu s’arrête après 1, 3 ou 5 séries (« Bravo », puis les statistiques), ou il est sans fin (quitte par le menu (touche Échap)).
+En « Tout casser », il n’y a pas d’erreur possible, donc pas de cœurs. En « Détruire les cibles », une bouteille de la mauvaise couleur tremble et compte une erreur. Avec « Avec cœurs », avec ou sans fin, tu as 3 cœurs en haut à gauche : chaque bouteille de la mauvaise couleur en coûte un, et tu les retrouves tous à chaque nouvelle série ; sans cœur dans une série,« Perdu ! », puis les statistiques. Avec « Sans cœurs », il n’y a pas de cœurs et on ne perd jamais : les erreurs restent comptées dans les statistiques. Une série finie donne une étoile et « Bravo ! », puis de nouvelles bouteilles et une autre couleur à casser. Selon ton choix, le jeu s’arrête après 1, 3 ou 5 séries (« Bravo », puis les statistiques), ou il est sans fin (quitte par le menu (touche Échap)).
 
 # Les variantes
 Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
@@ -18,4 +18,4 @@ Choisis une variante (elle est entourée), puis appuie sur « Commencer ».
 - En « Tout casser », en bas : la balle part « Dès qu’on regarde » (le plus facile, proposé d’abord : le regard fait se passer quelque chose) ou « Après une fixation » (pour s’entraîner à fixer). « Détruire les cibles » est toujours après une fixation.
 - Le nombre de bouteilles : 4, 8, 12 ou 16, sur deux étagères.
 - En bas, la fin (1, 3 ou 5 séries, ou sans fin) et la taille des bouteilles (petites, moyennes ou grosses).
-- En bas, les cœurs (Détruire les cibles seulement) : Avec cœurs (3 cœurs) ou Sans cœurs.
+- En bas, les cœurs (Détruire les cibles seulement) : Avec cœurs (3 cœurs, rendus à chaque nouvelle série) ou Sans cœurs.

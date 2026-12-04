@@ -264,6 +264,28 @@ class BottleGameTest {
         });
     }
 
+    /**
+     * All the hearts again at each new series (maintainer's rule of 3/12/2026; they were for the whole game).
+     */
+    @Test
+    void shouldGiveAllTheHeartsBackAtEachNewSeries() throws Exception {
+        final BottleGame game = launched(BottleMode.COLOR, BottleCount.EIGHT, BottleSize.MEDIUM, BottleEnd.SERIES_3);
+        fx(() -> {
+            final BottleGame.Bottle wrong = game.getBottles().stream().filter(b -> b.getColor() != game.getTarget())
+                .findFirst().orElseThrow();
+            game.choose(wrong);
+            game.choose(wrong);
+            assertEquals(BottleGame.LIVES - 2, game.getLives());
+            breakSeries(game);
+            assertEquals(BottleGame.Phase.REWARD, game.getPhase());
+            assertEquals(BottleGame.LIVES - 2, game.getLives(), "during the Bravo");
+            steps(game, BottleGame.REWARD + 0.04);
+            assertEquals(BottleGame.Phase.PLAY, game.getPhase());
+            assertEquals(BottleGame.LIVES, game.getLives());
+            return null;
+        });
+    }
+
     @Test
     void shouldBreakOnlyTheColorAskedAndShakeTheOthers() throws Exception {
         final BottleGame game = launched(BottleMode.COLOR, BottleCount.TWELVE, BottleSize.MEDIUM, BottleEnd.ENDLESS);
