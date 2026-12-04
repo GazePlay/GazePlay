@@ -62,6 +62,65 @@ class MenuMemoryTest {
     }
 
     /**
+     * An evaluation imported from the menu of the evaluations builds the settings page again (4/12/2026): the former
+     * page, shown then left, must be let go, even after several imports.
+     */
+    @Test
+    void shouldLetTheFormerSettingsPageGoAfterAnImport() throws Exception {
+        final GazePlay gazePlay = startIn(AppMode.EVALUATIONS);
+        WaitForAsyncUtils.asyncFx(gazePlay::onDisplayConfigurationManagement).get();
+        WaitForAsyncUtils.waitForFxEvents();
+        final WeakReference<Object> firstSettings = new WeakReference<>(gazePlay.configurationContext);
+
+        for (int i = 0; i < GAMES; i++) {
+            WaitForAsyncUtils.asyncFx(() -> {
+                gazePlay.onReturnToMenu();
+                gazePlay.refreshSettingsPage();
+                gazePlay.onDisplayConfigurationManagement();
+            }).get();
+            WaitForAsyncUtils.waitForFxEvents();
+        }
+        // The settings page left, as when the user goes back to the menu
+        WaitForAsyncUtils.asyncFx(gazePlay::onReturnToMenu).get();
+        WaitForAsyncUtils.waitForFxEvents();
+
+        collectGarbage(firstSettings);
+        assertNull(firstSettings.get(), "the settings page of before the imports is still in memory");
+    }
+
+    /**
+     * The profile page and the page choosing the mode are built again each time they are shown: the former ones must
+     * be let go (4/12/2026: their logo followed the height of the window by a listener, which kept the whole page).
+     */
+    @Test
+    void shouldLetTheFormerProfileAndModePagesGo() throws Exception {
+        final GazePlay gazePlay = startIn(AppMode.GAMES);
+        final WeakReference<Object> firstModePage = WaitForAsyncUtils.asyncFx(() -> {
+            gazePlay.goToModePage();
+            return new WeakReference<Object>(stage.getScene().getRoot());
+        }).get();
+        final WeakReference<Object> firstProfilePage = WaitForAsyncUtils.asyncFx(() -> {
+            gazePlay.chooseMode(AppMode.GAMES);
+            return new WeakReference<Object>(stage.getScene().getRoot());
+        }).get();
+        WaitForAsyncUtils.waitForFxEvents();
+
+        for (int i = 0; i < GAMES; i++) {
+            WaitForAsyncUtils.asyncFx(() -> {
+                gazePlay.goToModePage();
+                gazePlay.chooseMode(AppMode.GAMES);
+            }).get();
+            WaitForAsyncUtils.waitForFxEvents();
+        }
+        WaitForAsyncUtils.asyncFx(gazePlay::onReturnToMenu).get();
+        WaitForAsyncUtils.waitForFxEvents();
+
+        collectGarbage(firstModePage, firstProfilePage);
+        assertNull(firstModePage.get(), "the former page choosing the mode is still in memory");
+        assertNull(firstProfilePage.get(), "the former profile page is still in memory");
+    }
+
+    /**
      * @return the application started as by a user: the mode, the default profile, the menu
      */
     private GazePlay startIn(final AppMode mode) throws Exception {

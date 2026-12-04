@@ -22,19 +22,16 @@ public class LogoFactory {
     final static String staticLogoImagePath = "data/common/images/logos/gazeplay-learning-top-logo.png";
 
     /**
-     * @return the static logo, which follows the size of the window
+     * @return the static logo, which follows the size of the window: in half of its width and a tenth of its height.
+     *   Bound, not listened to: a binding holds the window weakly, a listener held the logo, and through it its whole
+     *   screen (profiles, choice of the mode), for as long as the window (4/12/2026)
      */
     public Node createLogoStatic(Stage stage) {
         final Image logoImage = new Image(staticLogoImagePath);
         final ImageView logoView = new ImageView(logoImage);
         logoView.setPreserveRatio(true);
-        fitStaticLogo(logoView, stage);
-
-        stage.heightProperty().addListener((observable, oldValue, newValue) -> {
-            fitStaticLogo(logoView, stage);
-        });
-
-        return logoView;
+        logoView.fitWidthProperty().bind(stage.widthProperty().multiply(0.5d));
+        logoView.fitHeightProperty().bind(stage.heightProperty().multiply(0.1d));        return logoView;
     }
 
     /**
@@ -46,17 +43,6 @@ public class LogoFactory {
         logoView.setSmooth(true);
         logoView.setFitHeight(height);
         return logoView;
-    }
-
-    /**
-     * Fits the logo in half of the width and a tenth of the height of the window.
-     */
-    private static void fitStaticLogo(ImageView logoView, Stage stage) {
-        final double preferredWidth = stage.getWidth() * 0.5d;
-        final double preferredHeight = stage.getHeight() * 0.1d;
-        logoView.setFitHeight(preferredHeight);
-        logoView.setFitWidth(preferredWidth);
-
     }
 
 }

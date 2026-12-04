@@ -102,6 +102,24 @@ class GazePlayModeTest {
     }
 
     /**
+     * Maintainer's feedback of 4/12/2026: an evaluation imported from the menu of the evaluations was missing from the
+     * settings page (built once, with the list of the evaluations of that moment) until GazePlay was started again.
+     */
+    @Test
+    void shouldBuildTheSettingsPageAgainAfterAnImport() throws Exception {
+        WaitForAsyncUtils.asyncFx(() -> {
+            gazePlay.chooseMode(AppMode.EVALUATIONS);
+            gazePlay.onReturnToMenu();
+            gazePlay.onDisplayConfigurationManagement();
+            gazePlay.onDisplayConfigurationManagement();
+            gazePlay.refreshSettingsPage();
+            gazePlay.onDisplayConfigurationManagement();
+        }).get();
+
+        verify(screens, times(2)).newConfigurationContext();
+    }
+
+    /**
      * Maintainer's feedback of 26/11/2026: the menu built again (after a game, or a change of the orientation of the
      * cards) emptied the search bar. It keeps the search, the "Favorites" switch and the scrolling; another profile
      * starts with an empty menu.

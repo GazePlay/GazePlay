@@ -40,11 +40,11 @@ class LogoFactoryTest {
 
     @Test
     void shouldCreateStaticLogo() {
-        ReadOnlyDoubleProperty mockHeightProperty = new SimpleDoubleProperty();
+        ReadOnlyDoubleProperty mockHeightProperty = new SimpleDoubleProperty(100d);
+        ReadOnlyDoubleProperty mockWidthProperty = new SimpleDoubleProperty(100d);
 
-        when(stage.getHeight()).thenReturn(100d);
-        when(stage.getWidth()).thenReturn(100d);
         when(stage.heightProperty()).thenReturn(mockHeightProperty);
+        when(stage.widthProperty()).thenReturn(mockWidthProperty);
 
         LogoFactory logoFactory = LogoFactory.getInstance();
         ImageView result = (ImageView) logoFactory.createLogoStatic(stage);
@@ -52,13 +52,17 @@ class LogoFactoryTest {
         assertTrue(result.getImage().getUrl().contains(LogoFactory.staticLogoImagePath));
     }
 
+    /**
+     * The logo follows the height and, since 4/12/2026, also the width of the window (it followed the width only when
+     * the height changed).
+     */
     @Test
     void shouldResizeStaticLogo() {
-        DoubleProperty mockHeightProperty = new SimpleDoubleProperty();
+        DoubleProperty mockHeightProperty = new SimpleDoubleProperty(100d);
+        DoubleProperty mockWidthProperty = new SimpleDoubleProperty(100d);
 
-        when(stage.getHeight()).thenReturn(100d).thenReturn(50d);
-        when(stage.getWidth()).thenReturn(100d);
         when(stage.heightProperty()).thenReturn(mockHeightProperty);
+        when(stage.widthProperty()).thenReturn(mockWidthProperty);
 
         LogoFactory logoFactory = LogoFactory.getInstance();
         ImageView result = (ImageView) logoFactory.createLogoStatic(stage);
@@ -70,5 +74,9 @@ class LogoFactoryTest {
 
         assertEquals(5d, result.getFitHeight());
         assertEquals(50d, result.getFitWidth());
+
+        mockWidthProperty.set(200d);
+
+        assertEquals(100d, result.getFitWidth());
     }
 }

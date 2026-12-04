@@ -89,8 +89,10 @@ public final class EvalSettings {
 
     /**
      * Asks for a .zip of the website, checks it, asks before replacing an evaluation of the same name, then imports it.
+     *
+     * @return whether an evaluation was imported
      */
-    public static void importEvaluation(Translator translator, Stage owner) {
+    public static boolean importEvaluation(Translator translator, Stage owner) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(translator.translate("EvalImportButton"));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("GazePlay Eval (.zip)", "*.zip", "*.ZIP"));
@@ -100,7 +102,7 @@ public final class EvalSettings {
         }
         File zip = chooser.showOpenDialog(owner);
         if (zip == null) {
-            return;
+            return false;
         }
         String title = translator.translate("EvalImportButton");
         EvalImporter.Prepared prepared;
@@ -109,18 +111,18 @@ public final class EvalSettings {
         } catch (IOException | RuntimeException e) {
             log.warn("Cannot import {}", zip, e);
             inform(translator, owner, true, title, translator.translate("EvalImportFailed") + "\n" + e.getMessage());
-            return;
+            return false;
         }
         if (prepared.hasErrors()) {
             EvalImporter.discard(prepared);
             inform(translator, owner, true, title, translator.translate("EvalImportFailed") + "\n\n"
                 + problems(prepared.problems(), translator));
-            return;
+            return false;
         }
         if (prepared.replacesExisting() && !confirm(translator, owner, title,
             format(translator.translate("EvalReplaceConfirm"), prepared.name()), "EvalReplace")) {
             EvalImporter.discard(prepared);
-            return;
+            return false;
         }
         try {
             EvalImporter.commit(prepared);
@@ -128,7 +130,7 @@ public final class EvalSettings {
             log.error("Cannot put the evaluation {} in place", prepared.name(), e);
             EvalImporter.discard(prepared);
             inform(translator, owner, true, title, translator.translate("EvalImportFailed") + "\n" + e.getMessage());
-            return;
+            return false;
         }
         log.info("Evaluation {} imported from {} ({} warnings)", prepared.name(), zip, prepared.problems().size());
         String message = format(translator.translate("EvalImportSuccess"), prepared.name());
@@ -137,6 +139,7 @@ public final class EvalSettings {
         }
         inform(translator, owner, false, title,
             message);
+        return true;
     }
 
     /**

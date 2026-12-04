@@ -312,6 +312,14 @@ public class GazePlay {
     }
 
     /**
+     * Builds the settings page again when it is shown next, e.g. after an evaluation imported from the menu of the
+     * evaluations: its list of the imported evaluations is read when the page is built (4/12/2026).
+     */
+    public void refreshSettingsPage() {
+        this.loadedSettingsPage = false;
+    }
+
+    /**
      * Creates the settings page at the first call.
      */
     public void loadSettingsPage() {

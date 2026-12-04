@@ -126,6 +126,8 @@ class UserProfileContextTest {
         when(mockGazePlay.getPrimaryStage()).thenReturn(mockStage);
         // The static logo follows the height of the window
         when(mockStage.heightProperty()).thenReturn(new ReadOnlyDoubleWrapper(1080).getReadOnlyProperty());
+        // The logo follows the width too (bound since 4/12/2026)
+        when(mockStage.widthProperty()).thenReturn(new ReadOnlyDoubleWrapper(1920).getReadOnlyProperty());
         when(mockGazePlay.getPrimaryScene()).thenReturn(mockScene);
         when(mockGazePlay.getTranslator()).thenReturn(mockTranslator);
         when(mockTranslator.translate(anyString())).thenReturn("UserName");

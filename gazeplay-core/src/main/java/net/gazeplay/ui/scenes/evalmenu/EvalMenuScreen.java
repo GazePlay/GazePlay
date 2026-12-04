@@ -157,7 +157,12 @@ public class EvalMenuScreen extends GraphicalContext<BorderPane> {
         testButton.setOnAction(e -> openChooser(testSpec));
 
         importButton = secondaryCard(MenuIcon.UPLOAD_FILE, translator.translate("EvalImportButton"));
-        importButton.setOnAction(e -> EvalSettings.importEvaluation(translator, gazePlay.getPrimaryStage()));
+        importButton.setOnAction(e -> {
+            if (EvalSettings.importEvaluation(translator, gazePlay.getPrimaryStage())) {
+                // The settings page lists the imported evaluations: built again, it shows this one too
+                gazePlay.refreshSettingsPage();
+            }
+        });
 
         resultsButton = secondaryCard(MenuIcon.FOLDER, translator.translate("EvalResults"));
         resultsButton.setOnAction(e -> EvalSettings.openResultsFolder());
