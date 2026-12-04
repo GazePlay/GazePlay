@@ -46,7 +46,7 @@ import java.util.List;
  * one, a mistake is counted, the pot is emptied after 2 s and the same color is asked again; after two
  * mistakes on a color, the pots of its recipe are framed. The game ends after 5, 10 or 20 colors ("Bravo", then the
  * statistics), or has no end; with the hearts, with or without end, a wrong mix costs one of 3 lives (16/11 and
- * 17/11/2026), the last one loses the
+ * 17/11/2026), all given back at each new color since 3/12/2026; the last one lost on a color loses the
  * game ("Lost!", then the statistics). (The free mode, one's own mixes with a button to empty the pot, was removed on
  * 17/11/2026.)
  * <p>
@@ -602,6 +602,8 @@ public class ColorBlend implements GameLifeCycle {
                     if (end.getColors() > 0 && done >= end.getColors()) {
                         finish();
                     } else {
+                        // All the hearts again for each new color (maintainer's rule of 3/12/2026)
+                        lives = LIVES;
                         newTarget();
                         setPhase(Phase.CHOOSE);
                     }

@@ -296,6 +296,30 @@ class ColorBlendTest {
     }
 
     /**
+     * All the hearts again at each new color (maintainer's rule of 3/12/2026; they were for the whole game).
+     */
+    @Test
+    void shouldGiveAllTheHeartsBackAtEachNewColor() throws Exception {
+        final ColorBlend game = launched(ColorBlendMode.CHALLENGE, ColorBlendLevel.EASY, ColorBlendEnd.COLORS_10);
+        fx(() -> {
+            final List<Pot> recipe = game.getTarget().getRecipe();
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                pour(game, recipe.get(0));
+                pour(game, wrongPot(game, recipe));
+                steps(game, ColorBlend.RESULT + 0.04);
+            }
+            assertEquals(ColorBlend.LIVES - 2, game.getLives());
+            recipe.forEach(pot -> pour(game, pot));
+            assertEquals(ColorBlend.Phase.REWARD, game.getPhase());
+            assertEquals(ColorBlend.LIVES - 2, game.getLives(), "during the Bravo");
+            steps(game, ColorBlend.REWARD + 0.04);
+            assertEquals(ColorBlend.Phase.CHOOSE, game.getPhase());
+            assertEquals(ColorBlend.LIVES, game.getLives());
+            return null;
+        });
+    }
+
+    /**
      * Without end too since 17/11/2026: with the hearts, the third wrong mix loses the game; without them, never.
      */
     @Test
