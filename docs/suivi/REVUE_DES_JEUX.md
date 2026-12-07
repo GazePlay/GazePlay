@@ -12,8 +12,13 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 - **D21 terminé** : site GazePlay Eval et application alignés, la dernière archive du site le confirme (`GazePlayEval.md` 25).
 - Nouvel installeur Windows construit le 7/12 depuis `dc0dfe908` (même code que celui du 4/12 ; SHA-256 `940a54c0…9c3491`).
 
-**Reste** : pousser `dc0dfe908` et ces notes (sur accord), surveiller `shouldEraseALetterOfTheForm` sous JDK 26 ;
-point 20 en réunion le 10/12 ; D15 et rejeu de côté jusqu'après la 2.0 ; 2.0 au feu vert du mainteneur.
+- **Poussé jusqu'à `a1c0cce51`, CI verte après relance** (run 47792692049) : au premier passage, le job des tests sous
+  JDK 26 refusé par Maven Central (429, avant la compilation) ; relancé, tout passe, `shouldEraseALetterOfTheForm`
+  compris (pas d'échec intermittent cette fois).
+- Fin de la séance sur `addClaudeCode` (le mainteneur passe à autre chose).
+
+**Reprise** : point 20 en réunion le 10/12 ; D15 et rejeu de côté jusqu'après la 2.0 ; surveiller
+`shouldEraseALetterOfTheForm` sous JDK 26 ; notes de version, numéro et publication de la 2.0 au feu vert du mainteneur.
 
 ## AVANCEMENT DU VENDREDI 4/12/2026
 
