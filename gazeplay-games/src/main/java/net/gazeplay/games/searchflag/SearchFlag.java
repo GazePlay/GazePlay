@@ -687,8 +687,11 @@ public class SearchFlag implements GameLifeCycle {
         cards.clear();
         final List<Node> nodes = new ArrayList<>();
         for (int place = 0; place < lines * columns; place++) {
-            final Card card = card(place, left + (place % columns) * (width + CARD_GAP),
-                top + (place / columns) * (height + CARD_GAP), width, height);
+            // The line and the column of the place (integer division, wanted)
+            final int line = place / columns;
+            final int column = place % columns;
+            final Card card = card(place, left + column * (width + CARD_GAP), top + line * (height + CARD_GAP), width,
+                height);
             cards.add(card);
             nodes.add(card.node);
         }

@@ -612,8 +612,11 @@ public class OddOneOut implements GameLifeCycle {
         cards.clear();
         final List<javafx.scene.Node> nodes = new ArrayList<>();
         for (int place = 0; place < lines * columns; place++) {
-            final double x = left + (place % columns) * (size + CARD_GAP);
-            final double y = top + (place / columns) * (size + CARD_GAP);
+            // The line and the column of the place (integer division, wanted)
+            final int line = place / columns;
+            final int column = place % columns;
+            final double x = left + column * (size + CARD_GAP);
+            final double y = top + line * (size + CARD_GAP);
             final Card card = card(place, x, y, size);
             cards.add(card);
             nodes.add(card.node);
