@@ -233,6 +233,10 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
             .add("GameMenuRingThickness", GameMenuControls.sliderWithValue(net.gazeplay.ui.ProgressBarControl
                 .getInstance().createRingThicknessSlider(config, new Label()), value -> Math.round(value) + " %"))
             // No color: the rings are always orange (7/12/2026, client's request: the instructions name it)
+            // The settings of a game: "Trouvez l'intrus" shows the progress of its series or not (maintainer's
+            // decision of 7/12/2026: a setting, not a variant)
+            .group("OddOneOut")
+            .add("OddOneOutProgressSetting", buildCheckBox(config.getOddOneOutProgressShownProperty()))
             .build();
     }
 

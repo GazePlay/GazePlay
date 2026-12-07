@@ -333,6 +333,12 @@ make_follow_sounds.py (this folder), under the license of GazePlay Learning (GPL
 sound of the goose game. The thumbnail (gazeplay-core: data/common/Thumbnails/follow.png, 960 x 540) is a capture of the
 game; it replaces a thumbnail of unknown source.
 
+"Trouvez l'intrus" of GazePlayEmmanuel (name code OddOneOut; gazeplay-games: package oddoneout, 7/12/2026): the 66
+images of the 6 themes (data/oddoneout/images/<theme>/<name>.png, 400 x 400, transparent) are emojis of OpenMoji
+(https://openmoji.org/, release 17.0.0), CC BY-SA 4.0, resized by make_oddoneout_images.py (this folder), which also
+draws the thumbnail (gazeplay-core: data/common/Thumbnails/oddoneout.png, 960 x 540) from them: four cards, the ring of
+the fixation on the odd one out. The cards, the crosses and the checks are drawn by the game.
+
 Images and voices of "Identifier les lettres" (name code Letters; gazeplay-games: data/literacy): the cards and the
 letters are drawn by the game (12/11/2026), the hidden pictures are the default images (OpenMoji) or those of the user;
 the 26 pictures of letters of data/common/letters (unknown source, read by no code) are removed. The 208 voices

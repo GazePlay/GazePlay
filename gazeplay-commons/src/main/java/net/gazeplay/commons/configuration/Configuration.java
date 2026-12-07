@@ -84,6 +84,7 @@ public class Configuration {
     private static final String PROPERTY_NAME_RING_THICKNESS = "RING_THICKNESS";
     private static final String PROPERTY_NAME_VOICE = "VOICE";
     private static final String PROPERTY_NAME_MOVING_FIXATION_KEPT = "MOVING_FIXATION_KEPT";
+    private static final String PROPERTY_NAME_ODD_ONE_OUT_PROGRESS_SHOWN = "ODD_ONE_OUT_PROGRESS_SHOWN";
     private static final String PROPERTY_NAME_COLORING_PRINT_ENABLED = "COLORING_PRINT_ENABLED";
     private static final String PROPERTY_NAME_COLORING_SAVE_ENABLED = "COLORING_SAVE_ENABLED";
     /* Menu settings */
@@ -165,6 +166,11 @@ public class Configuration {
      * Follow the path.
      */
     public static final boolean DEFAULT_VALUE_MOVING_FIXATION_KEPT = true;
+    /**
+     * Whether "Trouvez l'intrus" shows the progress of the series ("Série 2 sur 5") next to the level: shown by default
+     * (maintainer's decision of 7/12/2026, a setting of the games and not a variant).
+     */
+    public static final boolean DEFAULT_VALUE_ODD_ONE_OUT_PROGRESS_SHOWN = true;
     /**
      * Whether the coloring game shows its buttons "Print" and "Keep my drawing" (tester's feedback of 24/11/2026,
      * points 74 and 75: a child alone could print many times; maintainer's choice of 26/11/2026: both shown by default).
@@ -249,6 +255,8 @@ public class Configuration {
     @Getter
     private final BooleanProperty movingFixationKeptProperty;
     @Getter
+    private final BooleanProperty oddOneOutProgressShownProperty;
+    @Getter
     private final BooleanProperty coloringPrintEnabledProperty;
     @Getter
     private final BooleanProperty coloringSaveEnabledProperty;
@@ -320,6 +328,7 @@ public class Configuration {
         ringThicknessProperty = new ApplicationConfigBackedIntegerProperty(applicationConfig, PROPERTY_NAME_RING_THICKNESS, DEFAULT_VALUE_RING_THICKNESS, propertyChangeListener);
         voiceProperty = new ApplicationConfigBackedStringProperty(applicationConfig, PROPERTY_NAME_VOICE, DEFAULT_VALUE_VOICE, propertyChangeListener);
         movingFixationKeptProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_MOVING_FIXATION_KEPT, DEFAULT_VALUE_MOVING_FIXATION_KEPT, propertyChangeListener);
+        oddOneOutProgressShownProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_ODD_ONE_OUT_PROGRESS_SHOWN, DEFAULT_VALUE_ODD_ONE_OUT_PROGRESS_SHOWN, propertyChangeListener);
         coloringPrintEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_COLORING_PRINT_ENABLED, DEFAULT_VALUE_COLORING_PRINT_ENABLED, propertyChangeListener);
         coloringSaveEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_COLORING_SAVE_ENABLED, DEFAULT_VALUE_COLORING_SAVE_ENABLED, propertyChangeListener);
 
@@ -684,6 +693,14 @@ public class Configuration {
      */
     public boolean isMovingFixationKept() {
         return Boolean.TRUE.equals(movingFixationKeptProperty.getValue());
+    }
+
+    /**
+     * @return whether "Trouvez l'intrus" shows the progress of the series (see
+     *   {@link #DEFAULT_VALUE_ODD_ONE_OUT_PROGRESS_SHOWN})
+     */
+    public boolean isOddOneOutProgressShown() {
+        return !Boolean.FALSE.equals(oddOneOutProgressShownProperty.getValue());
     }
 
     /**

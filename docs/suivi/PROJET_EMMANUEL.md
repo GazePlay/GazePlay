@@ -3,7 +3,7 @@
 Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, créée le 1/12/2026 depuis `addClaudeCode`
 (commit `284bd0982`).
 
-## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du lundi 7/12/2026)
+## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du lundi 7/12/2026 au soir)
 
 **Fait le 1/12/2026** (poussé, CI verte, run 46675242586) :
 - branche créée depuis `addClaudeCode`, et grand ménage (section 1) ;
@@ -60,6 +60,10 @@ le chemin rangés dans un dossier par niveau. Tests ciblés verts.
 **Fait le lundi 7/12/2026 après-midi**, essayé et validé par le mainteneur, commité et poussé (section 4 sexies) :
 fixation « garde sa progression » par défaut, consigne de Suivre le chemin sans la couleur de la bonne clé, clés
 rouge, bleue, verte, noire et jaune, fenêtre des variantes corrigée (« Enchaîner les niveaux »).
+
+**Fait le lundi 7/12/2026 soir**, essayé et validé par le mainteneur, commité (non poussé) : le jeu **Trouvez
+l'intrus** (section 4 septies), avancement de la série en réglage, vignette. La consigne parle d'un « cadre orange » autour de
+l'image (demande du mainteneur, à la place du « disque »).
 
 **Ordre du jour : en attente du client**
 1. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
@@ -553,6 +557,53 @@ Essayés et validés par le mainteneur, commités et poussés le même jour.
 
 Vérifié : tests ciblés verts (`ConfigurationTest`, tests de `net.gazeplay.games.follow`, `TrainingTest`,
 `GameVariantDialogTest`, `GameHelpTest`), captures de la fenêtre des variantes, de la consigne et des niveaux 2 et 3.
+
+## 4 septies. Trouvez l'intrus (lundi 7/12/2026 soir)
+
+Un nouveau jeu, refait pour GazePlayEmmanuel (nom de code `OddOneOut`, paquet `net.gazeplay.games.oddoneout`), rien
+repris du jeu de GazePlay Learning. Maquette : planche Design `aecd2231-8181-41fa-9e74-a4a03d095f56`. **Essayé et
+validé par le mainteneur, commité (non poussé).**
+
+**Décisions du mainteneur (7/12/2026)**
+- **4 niveaux**, affichés « Niveau 1 » à « Niveau 4 » seulement : 2 × 2, 2 lignes de 3, 3 lignes de 2 (images plus
+  petites), 3 × 3 (`OddOneOutLevel`). Dessous, « Niveau uniquement » ou « Enchaîner les niveaux » comme Suivre le
+  chemin (pas d'enchaînement depuis le niveau 4). « Niveau 1 · Série 2 sur 5 » en haut à gauche, ou seulement
+  « Niveau 1 » : c'est un **réglage**, pas une variante (décision du mainteneur, d'abord codé en variante) :
+  « Afficher l'avancement de la série », section Jeux des paramètres, carte « Trouvez l'intrus », coché par défaut
+  (clé `ODD_ONE_OUT_PROGRESS_SHOWN`, lu à chaque série).
+- **Vignette** : `oddoneout.png`, déclarée dans `ThumbnailImage` (oubliée au premier essai : le menu n'affichait
+  rien).
+- **5 séries par niveau**. Une série : des images d'un thème et une d'un autre thème, l'intrus.
+- **6 thèmes** (`OddOneOutTheme`) : fruits, outils, vêtements, objets de la maison, fleurs, animaux de la ferme ; 66
+  images OpenMoji (CC BY-SA 4.0, `make_oddoneout_images.py`), sans ce qui irait dans deux thèmes (balai, seau, ciseaux).
+  Thème tiré au hasard : tous passent une fois avant qu'un revienne, jamais deux fois de suite, sur toute la partie
+  (`OddOneOutDeck`, graine gardée pour le rejeu).
+- **Choix par fixation** : l'anneau orange fait le **tour de la carte** (comme dans l'ancien GazePlay, demande du
+  mainteneur), épaisseur des réglages. Regard qui sort : avancée gardée ou reprise de zéro (« Si le regard quitte la
+  cible ») ; une autre image commence son propre anneau.
+- **Mauvaise image** : 1 erreur, croix rouge dans le coin haut droit, image pâle, plus sélectionnable. Pas de limite,
+  pas de cœurs.
+- **Intrus** : V vert dans le coin, bord vert, 2,5 s, puis la série suivante toute seule. Après la 5ᵉ : « Bravo ! Vous
+  avez terminé le niveau x. ». Croix et V dans le coin (et non au centre comme sur la maquette) pour que l'image reste
+  visible.
+- **Consigne** du mainteneur, la même aux 4 niveaux, une clé par niveau (`OddOneOutInstruction1` à `4`). Elle parle
+  d'un « cadre orange » qui se dessine autour de l'image (changé à la demande du mainteneur : le « disque » datait
+  d'avant l'anneau autour de la carte).
+- Comme les autres jeux d'Emmanuel : engrenage, flèche, maison, Espace (passe aussi une série), Entrée sur « Bravo »,
+  pas d'écran des statistiques, pas de voix.
+
+**Résultats** (comme Suivre le chemin) : `resultats\<date>\<date_heure>_TrouvezLIntrus[_Enchainement]_Niveau<n>\`,
+`session.json` et un récapitulatif (une ligne par niveau), puis un dossier par niveau : une ligne par écran
+(`consigne`, `serie` × 5, `fin_niveau`, `niveau_suivant`) avec, pour chaque série, le thème, le thème de l'intrus,
+l'intrus et sa place, les images, le premier regard sur l'intrus et le temps passé dessus, les images regardées et
+choisies dans l'ordre, le temps de fixation, les erreurs et le moment où l'intrus est trouvé ; la ligne de fin de niveau
+donne les séries jouées, les intrus trouvés, les erreurs et le temps des séries ; `series.json` donne les séries
+tirées. Aide des fichiers et guides (`OddOneOut-fra/eng.txt`) écrits, crédits dans `licence.txt` et
+`outils/ressources/README.txt`.
+
+Vérifié : `OddOneOutTest` (9 tests : tirage des thèmes, images présentes, grilles, croix puis intrus et série suivante,
+anneau gardé ou non, avancement affiché ou non, variantes, résultats, enchaînement jusqu'au niveau 4), lancement réel
+(`allGamesTest -PallGamesOnly=OddOneOut`), captures des 4 niveaux, de la consigne et de « Bravo ».
 
 ## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 

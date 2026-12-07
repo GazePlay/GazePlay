@@ -1,0 +1,35 @@
+# The principle
+Among images of the same theme, find the only one that has no link with the others: the odd one out. The themes are fruits, tools, clothes, objects of the house, flowers and farm animals; the odd one out always comes from another theme.
+
+# How to play
+- An image is chosen by looking steadily at it: an orange ring goes round its card. When the ring is complete, the image is chosen.
+- If the gaze leaves the image before the end, the ring keeps its progress (by default) or starts again from zero, depending on the setting "If the gaze leaves the target". Looking at another image starts its own ring, from zero.
+- A right answer: a green disc with a check mark appears on the image, its card gets a green border, and a new series comes by itself after two and a half seconds.
+- A wrong answer: a red cross stays on the image, which turns pale and can no longer be chosen. Another image can be chosen.
+
+# Mistakes
+- Each wrong image chosen counts as a mistake. There is no limit: the player searches until the odd one out is found.
+
+# The 4 levels
+Each level has 5 series of images.
+- Level 1: 2 rows of 2 images.
+- Level 2: 2 rows of 3 images.
+- Level 3: 3 rows of 2 images, smaller.
+- Level 4: 3 rows of 3 images.
+
+The theme of each series is drawn at random: every theme comes once before a theme comes again, and never twice in a row. The images, the odd one out and its place are drawn at random too.
+
+# One level or the levels in a row
+After "Play", choose at the top "One level only" or "Chain the levels", then the level.
+- The current series is written at the top left, next to the level: "Level 1 · Series 2 of 5". To write the level only, untick "Show the progress of the series" in the settings, section Games, card "Find the odd one out" (ticked by default).
+- One level only: the chosen level alone. It starts with its written instruction and ends with "Well done! You have finished level x.". The arrow or Space then goes back to the menu.
+- Chain the levels (from level 1, 2 or 3): after "Well done!", a page announces the next level ("To go on to the next level, press the arrow."), then comes its instruction. On the "Well done!" screen, the house button, next to the arrow, or the Enter key, stops the game at this level and goes back to the menu. After level 4, the arrow goes back to the menu.
+
+There is no statistics screen at the end.
+
+# For the examiner
+- The Space key, or the round arrow at the bottom right of the screens outside the series, goes to the next screen. During a series, Space passes the series.
+- The blue gear at the bottom left, on every screen, opens the menu of the game, as the Esc key: set the fixation, resume (or the cross at the top right), or quit and go back to the menu.
+- These buttons are used with a finger (tablet) or the mouse. The gaze never triggers them.
+- There are no lives, no time limit and no voice.
+- The results are in Documents\GazePlay_Emmanuel\resultats, one folder per game (TrouvezLIntrus_Niveau2, or TrouvezLIntrus_Enchainement_Niveau1 when the levels are chained), and inside it a folder per level played (Niveau1, Niveau2…), with a row per series: the theme, the odd one out, the images, the images looked at and chosen in order, the mistakes and the time to find the odd one out; a summary file gives a row per level.

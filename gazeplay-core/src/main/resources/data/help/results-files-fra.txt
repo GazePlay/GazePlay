@@ -1,33 +1,36 @@
 # Où sont les fichiers
-Chaque passation a son propre dossier : Documents\GazePlay_Emmanuel\resultats\date\date_heure_jeu (par exemple 2026-12-02_10-38-02_Entrainement, 2026-12-02_11-05-40_SuivreLeChemin_Niveau2, ou 2026-12-02_11-20-12_SuivreLeChemin_Enchainement_Niveau1 quand les niveaux sont enchaînés). Une passation quittée avant la fin est aussi enregistrée.
+Chaque passation a son propre dossier : Documents\GazePlay_Emmanuel\resultats\date\date_heure_jeu (par exemple 2026-12-02_10-38-02_Entrainement, 2026-12-02_11-05-40_SuivreLeChemin_Niveau2, 2026-12-07_14-02-10_TrouvezLIntrus_Niveau1, ou 2026-12-02_11-20-12_SuivreLeChemin_Enchainement_Niveau1 quand les niveaux sont enchaînés). Une passation quittée avant la fin est aussi enregistrée.
 
-Pour Suivre le chemin et Suivre le chemin 2, le dossier de la passation contient session.json et un resultats.csv récapitulatif, avec une ligne par niveau (son dossier, son début, sa durée, comment il a fini et ses mesures). Ensuite, chaque niveau joué a son propre dossier (Niveau1, Niveau2, Niveau3), même quand un seul niveau est joué : resultats.csv et resultats.xlsx, evenements.csv, echantillons.csv, labyrinthe.json (le plan du labyrinthe) et heatmaps. Dans le dossier d'un niveau, les temps partent du début du niveau et les écrans sont numérotés à partir de 1. La page « Pour passer au niveau supérieur » est rangée dans le dossier du niveau qu'elle annonce.
+Pour Suivre le chemin, Suivre le chemin 2 et Trouvez l'intrus, le dossier de la passation contient session.json et un resultats.csv récapitulatif, avec une ligne par niveau (son dossier, son début, sa durée, comment il a fini et ses mesures). Ensuite, chaque niveau joué a son propre dossier (Niveau1, Niveau2, Niveau3), même quand un seul niveau est joué : resultats.csv et resultats.xlsx, evenements.csv, echantillons.csv, labyrinthe.json (le plan du labyrinthe ; series.json, les séries tirées, pour Trouvez l'intrus) et heatmaps. Dans le dossier d'un niveau, les temps partent du début du niveau et les écrans sont numérotés à partir de 1. La page « Pour passer au niveau supérieur » est rangée dans le dossier du niveau qu'elle annonce.
 
 ## Ce qu'il faut savoir pour tous les fichiers
-| Temps | En millisecondes (1 000 ms = 1 seconde), comptés depuis le début de la passation (depuis le début du niveau dans le dossier d'un niveau de Suivre le chemin), sauf indication contraire.
+| Temps | En millisecondes (1 000 ms = 1 seconde), comptés depuis le début de la passation (depuis le début du niveau dans le dossier d'un niveau), sauf indication contraire.
 | Positions X et Y | En pixels d'un écran de référence de 1280 × 720 : X va de gauche à droite, Y de haut en bas, quelle que soit la taille de l'écran.
 | Fichiers .csv | Colonnes séparées par un point-virgule : ils s'ouvrent directement dans un tableur en français.
 | Source | Le regard en mode oculomètre, la souris en mode souris (pour un essai rapide).
 
 # session.json : la fiche de la passation
 Le jeu, la date et l'heure, la durée, si la passation est allée au bout (terminee), le mode d'entrée et les réglages (durée de fixation, délai avant sélection, vitesse…), la taille de l'écran de jeu. C'est un fichier texte, qui s'ouvre avec le Bloc-notes.
-Pour Suivre le chemin, il dit aussi si un seul niveau a été joué ou si les niveaux ont été enchaînés (modeNiveaux), le niveau de départ (niveauDepart), les niveaux joués (niveauxJoues) et, pour chacun (niveaux), son dossier, son début et sa fin depuis le début de la passation.
+Pour Suivre le chemin et Trouvez l'intrus, il dit aussi si un seul niveau a été joué ou si les niveaux ont été enchaînés (modeNiveaux), le niveau de départ (niveauDepart), les niveaux joués (niveauxJoues) et, pour chacun (niveaux), son dossier, son début et sa fin depuis le début de la passation. Pour Trouvez l'intrus, il donne aussi le nombre de séries par niveau (seriesParNiveau), si l'avancement de la série est affiché (avancementAffiche) et la pause après l'intrus trouvé (pauseApresIntrusMs).
 
 # labyrinthe.json : le plan du labyrinthe (Suivre le chemin)
 Dans le dossier de chaque niveau : le niveau, la version (ouvert ou labyrinthe), la graine du tirage, les cases, le départ, le rubis, la porte, les clés et la bonne clé, et chaque passage entre deux cases.
 La version du format (formatVersion) est 2 depuis le 7/12/2026.
 
+# series.json : les séries tirées (Trouvez l'intrus)
+Dans le dossier de chaque niveau, une entrée par série : le niveau, le numéro de la série, le thème, le thème de l'intrus, les images ligne par ligne, l'intrus et sa place (de 1 au nombre d'images).
+
 # resultats.csv et resultats.xlsx : une ligne par écran
-| Écran, Type, Étape | Le numéro de l'écran, son type (consigne, étape ou niveau, fin, niveau suivant) et son étape ou son niveau.
+| Écran, Type, Étape | Le numéro de l'écran, son type (consigne, étape, niveau ou série, fin, niveau suivant) et son étape ou son niveau.
 | Début, Fin, Durée | Les temps de l'écran.
 | Fin de l'écran | réussi, passé par l'examinateur (touche Espace), espace ou bouton (écran suivant), arrêt demandé (niveaux enchaînés arrêtés par la touche Entrée ou le bouton maison) ou interrompu.
-Viennent ensuite les mesures du jeu : par exemple, pour Entraînement, le premier regard sur la clé, le temps de fixation, la sélection, la clé à la serrure, la distance parcourue et les contacts avec les murs ; pour Suivre le chemin, les erreurs, les clés ramassées dans l'ordre, la porte ouverte, le rubis atteint, les retours au départ et les contacts avec les murs. Le fichier Excel contient aussi la fiche de la passation et les événements.
+Viennent ensuite les mesures du jeu : par exemple, pour Entraînement, le premier regard sur la clé, le temps de fixation, la sélection, la clé à la serrure, la distance parcourue et les contacts avec les murs ; pour Suivre le chemin, les erreurs, les clés ramassées dans l'ordre, la porte ouverte, le rubis atteint, les retours au départ et les contacts avec les murs ; pour Trouvez l'intrus, sur la ligne de chaque série, son numéro, le thème, le thème de l'intrus, l'intrus et sa place, les images, le premier regard sur l'intrus et le temps passé à le regarder, les images regardées dans l'ordre, le temps de fixation, les erreurs, les images choisies dans l'ordre et le moment où l'intrus a été trouvé, et sur la ligne de fin du niveau (reprise dans le récapitulatif) les séries jouées, les intrus trouvés, les erreurs et le temps des séries. Le fichier Excel contient aussi la fiche de la passation et les événements.
 
 # evenements.csv : tout ce qui s'est passé, dans l'ordre
-Une ligne par événement : le début et la fin de chaque écran, les entrées et sorties du regard sur la cible, les sélections, les clés ramassées, la porte, les erreurs, les contacts avec les murs, les touches Espace et Entrée, les boutons de l'écran (flèche, maison, engrenage ; source « bouton »), le menu Échap. Chaque ligne donne le temps, l'écran, la source, la cible et la position.
+Une ligne par événement : le début et la fin de chaque écran, les entrées et sorties du regard sur la cible, les sélections, les clés ramassées, la porte, les images choisies (Trouvez l'intrus), les erreurs, les contacts avec les murs, les touches Espace et Entrée, les boutons de l'écran (flèche, maison, engrenage ; source « bouton »), le menu Échap. Chaque ligne donne le temps, l'écran, la source, la cible et la position.
 
 # echantillons.csv : chaque position du regard
-Une ligne par position enregistrée : le temps, l'écran, la source, X et Y, ce qui était regardé (la clé, le garçon, un couloir, un mur…) et la position de l'objet déplacé.
+Une ligne par position enregistrée : le temps, l'écran, la source, X et Y, ce qui était regardé (la clé, le garçon, un couloir, un mur, une image…) et la position de l'objet déplacé.
 
 # heatmaps : les cartes de chaleur
-Pour chaque écran, une carte de chaleur du regard : l'une sur l'image du jeu (par exemple ecran-02-etape-1-regard.png), l'autre sur fond blanc (ecran-02-etape-1-regard-fond-blanc.png). Pour Suivre le chemin, elles sont dans le dossier de chaque niveau (par exemple Niveau2\heatmaps\ecran-02-niveau-regard.png). Les couleurs et l'opacité sont celles des réglages.
+Pour chaque écran, une carte de chaleur du regard : l'une sur l'image du jeu (par exemple ecran-02-etape-1-regard.png), l'autre sur fond blanc (ecran-02-etape-1-regard-fond-blanc.png). Pour Suivre le chemin et Trouvez l'intrus, elles sont dans le dossier de chaque niveau (par exemple Niveau2\heatmaps\ecran-02-niveau-regard.png). Les couleurs et l'opacité sont celles des réglages.

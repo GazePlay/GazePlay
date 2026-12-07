@@ -101,7 +101,9 @@ public final class MenuScreenshots {
             });
             capture(gazePlay, output, "2-parametres-" + (i + 1));
         }
-        captureVariants(gazePlay, output);
+        captureVariants(gazePlay, output, "net.gazeplay.games.follow.FollowGameSpecSource", "4-variantes");
+        captureVariants(gazePlay, output, "net.gazeplay.games.oddoneout.OddOneOutGameSpecSource",
+            "5-variantes-intrus");
         captureStatistics(gazePlay, output);
         System.exit(0);
     }
@@ -161,10 +163,12 @@ public final class MenuScreenshots {
     }
 
     /**
-     * The window of the variants of "Suivre le chemin", with its first group, then with "Enchaîner les niveaux".
+     * The window of the variants of a game ("Suivre le chemin", "Trouvez l'intrus"), with its first group, then with
+     * "Enchaîner les niveaux" (its last switch).
      */
-    private static void captureVariants(final GazePlay gazePlay, final File output) throws Exception {
-        final GameSpec spec = ((GameSpecSource) Class.forName("net.gazeplay.games.follow.FollowGameSpecSource")
+    private static void captureVariants(final GazePlay gazePlay, final File output, final String specSource,
+                                        final String name) throws Exception {
+        final GameSpec spec = ((GameSpecSource) Class.forName(specSource)
             .getDeclaredConstructor().newInstance()).getGameSpec();
         final net.gazeplay.ui.scenes.gamemenu.GameVariantDialog dialog = onFx(() -> {
             final net.gazeplay.ui.scenes.gamemenu.GameVariantDialog window =
@@ -175,14 +179,14 @@ public final class MenuScreenshots {
             window.show();
             return window;
         });
-        captureWindow(dialog, output, "4-variantes");
+        captureWindow(dialog, output, name);
         onFx(() -> {
             final List<javafx.scene.control.RadioButton> switches = dialog.getScene().getRoot()
                 .lookupAll(".radio-button").stream().map(javafx.scene.control.RadioButton.class::cast).toList();
             switches.get(switches.size() - 1).fire();
             return null;
         });
-        captureWindow(dialog, output, "4-variantes-enchainer");
+        captureWindow(dialog, output, name + "-enchainer");
         onFx(() -> {
             dialog.close();
             return null;
