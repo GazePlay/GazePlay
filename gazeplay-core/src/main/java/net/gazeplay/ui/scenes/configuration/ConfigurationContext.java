@@ -237,6 +237,9 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
             // decision of 7/12/2026: a setting, not a variant)
             .group("OddOneOut")
             .add("OddOneOutProgressSetting", buildCheckBox(config.getOddOneOutProgressShownProperty()))
+            // "Chercher le drapeau", its own setting (maintainer's decision of 7/12/2026)
+            .group("SearchFlag")
+            .add("SearchFlagProgressSetting", buildCheckBox(config.getSearchFlagProgressShownProperty()))
             .build();
     }
 

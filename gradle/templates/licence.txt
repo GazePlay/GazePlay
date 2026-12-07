@@ -118,6 +118,9 @@ Ressources d'autres auteurs, livrées avec GazePlay Learning sous leur propre li
 - Images de « Trouvez l'intrus » (data/oddoneout/images : fruits, outils, vêtements, objets de la maison, fleurs,
   animaux de la ferme) et sa vignette : OpenMoji (https://openmoji.org/), licence CC BY-SA 4.0 ; redimensionnées
   (outils/ressources/make_oddoneout_images.py).
+- Drapeaux de « Chercher le drapeau » (data/searchflag/flags, 39 pays) et sa vignette : OpenMoji
+  (https://openmoji.org/), licence CC BY-SA 4.0 ; recadrés et redimensionnés
+  (outils/ressources/make_searchflag_images.py).
 - Images de La course des grenouilles (grenouilles et décor de la mare) : dessinées pour GazePlay Learning
   (outils/ressources/make_race_images.py), sous la licence du projet. Elles remplacent depuis octobre 2026 une
   grenouille animée et un décor de source inconnue. Le coassement d'une mouche attrapée (data/race/sounds/frog.mp3)

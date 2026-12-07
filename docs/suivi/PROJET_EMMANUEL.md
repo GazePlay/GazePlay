@@ -61,9 +61,12 @@ le chemin rangés dans un dossier par niveau. Tests ciblés verts.
 fixation « garde sa progression » par défaut, consigne de Suivre le chemin sans la couleur de la bonne clé, clés
 rouge, bleue, verte, noire et jaune, fenêtre des variantes corrigée (« Enchaîner les niveaux »).
 
-**Fait le lundi 7/12/2026 soir**, essayé et validé par le mainteneur, commité (non poussé) : le jeu **Trouvez
+**Fait le lundi 7/12/2026 soir**, essayé et validé par le mainteneur, commité et poussé : le jeu **Trouvez
 l'intrus** (section 4 septies), avancement de la série en réglage, vignette. La consigne parle d'un « cadre orange » autour de
 l'image (demande du mainteneur, à la place du « disque »).
+
+**Fait le lundi 7/12/2026 soir**, essayé et validé par le mainteneur, commité et poussé : le jeu **Chercher le
+drapeau** (section 4 octies) et l'ordre du menu.
 
 **Ordre du jour : en attente du client**
 1. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
@@ -562,7 +565,7 @@ Vérifié : tests ciblés verts (`ConfigurationTest`, tests de `net.gazeplay.gam
 
 Un nouveau jeu, refait pour GazePlayEmmanuel (nom de code `OddOneOut`, paquet `net.gazeplay.games.oddoneout`), rien
 repris du jeu de GazePlay Learning. Maquette : planche Design `aecd2231-8181-41fa-9e74-a4a03d095f56`. **Essayé et
-validé par le mainteneur, commité (non poussé).**
+validé par le mainteneur, commité et poussé.**
 
 **Décisions du mainteneur (7/12/2026)**
 - **4 niveaux**, affichés « Niveau 1 » à « Niveau 4 » seulement : 2 × 2, 2 lignes de 3, 3 lignes de 2 (images plus
@@ -604,6 +607,39 @@ tirées. Aide des fichiers et guides (`OddOneOut-fra/eng.txt`) écrits, crédits
 Vérifié : `OddOneOutTest` (9 tests : tirage des thèmes, images présentes, grilles, croix puis intrus et série suivante,
 anneau gardé ou non, avancement affiché ou non, variantes, résultats, enchaînement jusqu'au niveau 4), lancement réel
 (`allGamesTest -PallGamesOnly=OddOneOut`), captures des 4 niveaux, de la consigne et de « Bravo ».
+
+## 4 octies. Chercher le drapeau (lundi 7/12/2026 soir)
+
+Un nouveau jeu sur le principe de celui de l'ancien GazePlay, refait à la main (nom de code `SearchFlag`, paquet
+`net.gazeplay.games.searchflag`), sur le modèle de Trouvez l'intrus, sans maquette (décision du mainteneur). **Essayé et
+validé par le mainteneur, commité et poussé.**
+
+**Décisions du mainteneur (7/12/2026)**
+- **3 niveaux** : 1 = 2 × 2 drapeaux d'Europe ; 2 = 3 lignes de 2, Europe et Amérique mélangées (au moins un drapeau
+  de chaque) ; 3 = 3 × 3, tous les continents (au moins un d'Europe, un d'Amérique, un d'ailleurs). « Niveau
+  uniquement » ou « Enchaîner les niveaux » (depuis 1 ou 2).
+- **Une série** : le nom du pays seul, en grand, au milieu (2 s), puis il glisse en bas (1 s), où il reste, et les
+  drapeaux apparaissent au-dessus. 5 séries par niveau, 5 pays différents.
+- **Comme Trouvez l'intrus** : cadre orange autour de la carte, croix rouge et drapeau pâle non sélectionnable, V vert
+  2,5 s puis le pays suivant ; « Bravo ! » après la 5ᵉ série ; écran de consigne (texte du mainteneur, une clé par
+  niveau) ; avancement de la série en **réglage propre** (« Chercher le drapeau », section Jeux, clé
+  `SEARCH_FLAG_PROGRESS_SHOWN`, coché par défaut).
+- **39 pays connus aux drapeaux distincts** (liste validée) : 15 d'Europe, 10 d'Amérique, 14 d'Asie, d'Afrique et
+  d'Océanie ; sans Irlande, Luxembourg, Tunisie ni Nouvelle-Zélande (trop proches d'Italie, Pays-Bas, Turquie,
+  Australie). Drapeaux OpenMoji (CC BY-SA 4.0), `make_searchflag_images.py`.
+
+**Résultats** (comme Trouvez l'intrus) : `resultats\<date>\<date_heure>_ChercherLeDrapeau[_Enchainement]_Niveau<n>\`,
+une ligne par série (pays demandé, continent, place du bon drapeau, drapeaux, moment d'apparition des drapeaux, puis
+depuis cette apparition : premier regard sur le bon drapeau, temps passé dessus, drapeaux regardés et choisis, erreurs,
+moment où il est trouvé), ligne de fin de niveau, `series.json`. Guides, aide des fichiers et crédits écrits.
+
+**Ordre du menu** (demande du mainteneur) : Entraînement, Suivre le chemin, Suivre le chemin 2, Trouvez l'intrus,
+Chercher le drapeau (`GameSummaryComparator.MENU_ORDER`) ; un jeu absent de cette liste vient après, par ordre
+alphabétique (avant : tout le menu par ordre alphabétique).
+
+Vérifié : `SearchFlagTest` (9 tests : tirage, drapeaux présents, nom au milieu puis en bas avant les drapeaux, grilles,
+croix puis bon drapeau et pays suivant, réglage d'avancement, variantes, résultats, enchaînement), captures des 3
+niveaux.
 
 ## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 

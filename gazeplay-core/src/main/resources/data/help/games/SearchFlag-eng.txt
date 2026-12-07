@@ -1,0 +1,34 @@
+# The principle
+Find the flag of a country whose name is shown on the screen. At the start of each series, the name of the country appears alone, large, in the middle of the screen; after 2 seconds, it slides down to the bottom of the screen, where it stays, and the flags appear above it.
+
+# How to play
+- A flag is chosen by looking steadily at it: an orange frame is drawn around its card. When the frame is complete, the flag is chosen.
+- If the gaze leaves the flag before the end, the frame keeps its progress (by default) or starts again from zero, depending on the setting "If the gaze leaves the target". Looking at another flag starts its own frame, from zero.
+- A right answer: a green disc with a check mark appears in the corner of the flag, its card gets a green border, and the name of another country comes by itself after two and a half seconds.
+- A wrong answer: a red cross stays in the corner of the flag, which turns pale and can no longer be chosen. Another flag can be chosen.
+
+# Mistakes
+- Each wrong flag chosen counts as a mistake. There is no limit: the player searches until the right flag is found.
+
+# The 3 levels
+Each level has 5 series, with 5 different countries.
+- Level 1: 2 rows of 2 flags, countries of Europe.
+- Level 2: 3 rows of 2 flags, countries of Europe and America mixed.
+- Level 3: 3 rows of 3 flags, countries of all the continents.
+
+The countries are known countries whose flags are easy to tell apart: 15 in Europe, 10 in America, 14 in Asia, Africa and Oceania. The country asked, the other flags and their places are drawn at random.
+
+# One level or the levels in a row
+After "Play", choose at the top "One level only" or "Chain the levels", then the level.
+- The current series is written at the top left, next to the level: "Level 1 · Series 2 of 5". To write the level only, untick "Show the progress of the series" in the settings, section Games, card "Find the flag" (ticked by default).
+- One level only: the chosen level alone. It starts with its written instruction and ends with "Well done! You have finished level x.". The arrow or Space then goes back to the menu.
+- Chain the levels (from level 1 or 2): after "Well done!", a page announces the next level ("To go on to the next level, press the arrow."), then comes its instruction. On the "Well done!" screen, the house button, next to the arrow, or the Enter key, stops the game at this level and goes back to the menu. After level 3, the arrow goes back to the menu.
+
+There is no statistics screen at the end.
+
+# For the examiner
+- The Space key, or the round arrow at the bottom right of the screens outside the series, goes to the next screen. During a series, Space passes the series.
+- The blue gear at the bottom left, on every screen, opens the menu of the game, as the Esc key: set the fixation, resume (or the cross at the top right), or quit and go back to the menu.
+- These buttons are used with a finger (tablet) or the mouse. The gaze never triggers them.
+- There are no lives, no time limit and no voice.
+- The results are in Documents\GazePlay_Emmanuel\resultats, one folder per game (ChercherLeDrapeau_Niveau2, or ChercherLeDrapeau_Enchainement_Niveau1 when the levels are chained), and inside it a folder per level played (Niveau1, Niveau2…), with a row per series: the country asked, its continent, the flags, the flags looked at and chosen in order, the mistakes and the time to find the right flag; a summary file gives a row per level.

@@ -339,6 +339,12 @@ images of the 6 themes (data/oddoneout/images/<theme>/<name>.png, 400 x 400, tra
 draws the thumbnail (gazeplay-core: data/common/Thumbnails/oddoneout.png, 960 x 540) from them: four cards, the ring of
 the fixation on the odd one out. The cards, the crosses and the checks are drawn by the game.
 
+"Chercher le drapeau" of GazePlayEmmanuel (name code SearchFlag; gazeplay-games: package searchflag, 7/12/2026): the 39
+flags (data/searchflag/flags/<code>.png, 480 pixels wide) are emojis of OpenMoji (https://openmoji.org/, release
+17.0.0), CC BY-SA 4.0, cropped to the flag and resized by make_searchflag_images.py (this folder), which also draws the
+thumbnail (gazeplay-core: data/common/Thumbnails/searchflag.png, 960 x 540): four flags, the name "France" (Andika
+Bold) and the ring of the fixation. The cards, the crosses and the checks are drawn by the game.
+
 Images and voices of "Identifier les lettres" (name code Letters; gazeplay-games: data/literacy): the cards and the
 letters are drawn by the game (12/11/2026), the hidden pictures are the default images (OpenMoji) or those of the user;
 the 26 pictures of letters of data/common/letters (unknown source, read by no code) are removed. The 208 voices

@@ -31,6 +31,8 @@ public class ThumbnailImage {
         new AbstractMap.SimpleEntry<>("gazeRace", "data/common/Thumbnails/gazeRace.png"),
         // GazePlayEmmanuel, "Trouvez l'intrus" (7/12/2026), made by outils/ressources/make_oddoneout_images.py
         new AbstractMap.SimpleEntry<>("oddoneout", "data/common/Thumbnails/oddoneout.png"),
+        // GazePlayEmmanuel, "Chercher le drapeau" (7/12/2026), made by outils/ressources/make_searchflag_images.py
+        new AbstractMap.SimpleEntry<>("searchflag", "data/common/Thumbnails/searchflag.png"),
         new AbstractMap.SimpleEntry<>("goosegame", "data/common/Thumbnails/goosegame.png"),
         new AbstractMap.SimpleEntry<>("horses", "data/common/Thumbnails/horses.png"),
         new AbstractMap.SimpleEntry<>("labyrinth", "data/common/Thumbnails/labyrinth.png"),

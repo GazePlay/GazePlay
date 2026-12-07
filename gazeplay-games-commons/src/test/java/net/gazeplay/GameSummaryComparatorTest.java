@@ -75,6 +75,28 @@ class GameSummaryComparatorTest {
         assertEquals(List.of("Dice", "Ladder", "Rush hour"), order);
     }
 
+    /**
+     * GazePlayEmmanuel (7/12/2026): Entraînement, the two Suivre le chemin, Trouvez l'intrus, Chercher le drapeau, in
+     * that order whatever their names, then the other games in the alphabetical order.
+     */
+    @Test
+    void shouldPutTheGamesOfGazePlayEmmanuelFirstInTheirOrder() {
+        final Map<String, String> names = Map.of("Training", "Entraînement", "Follow", "Suivre le chemin",
+            "Follow2", "Suivre le chemin 2", "OddOneOut", "Trouvez l'intrus", "SearchFlag", "Chercher le drapeau",
+            "Bubbles", "Bulles", "Ninja", "Ninja");
+        final List<String> order = sorted(Locale.FRENCH, names, List.of(
+            game("Ninja", GameCategories.Category.ACTION_REACTION, 0),
+            game("SearchFlag", GameCategories.Category.SELECTION, 0),
+            game("OddOneOut", GameCategories.Category.SELECTION, 0),
+            game("Bubbles", GameCategories.Category.ACTION_REACTION, 0),
+            game("Follow2", GameCategories.Category.ACTION_REACTION, 0),
+            game("Follow", GameCategories.Category.ACTION_REACTION, 0),
+            game("Training", GameCategories.Category.ACTION_REACTION, 0)));
+
+        assertEquals(List.of("Entraînement", "Suivre le chemin", "Suivre le chemin 2", "Trouvez l'intrus",
+            "Chercher le drapeau", "Bulles", "Ninja"), order);
+    }
+
     @Test
     void shouldGiveTheSameOrderToTheGameSpecsAsTheLocator() {
         final Map<String, String> names = Map.of("B", "Bulles", "A", "Aiguillages");
