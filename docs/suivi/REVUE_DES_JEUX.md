@@ -5,6 +5,16 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 (licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `outils/ressources/inventaire-images.csv`). Les colonnes
 « Graphisme » et « Gameplay » se remplissent pendant la revue.
 
+## AVANCEMENT DU LUNDI 7/12/2026
+
+- **Installeur du 4/12 essayé par le mainteneur : tout est bon** (D21, cases de même taille, seule la source du mode,
+  réglages après import, logo des profils).
+- **D21 terminé** : site GazePlay Eval et application alignés, la dernière archive du site le confirme (`GazePlayEval.md` 25).
+- Nouvel installeur Windows construit le 7/12 depuis `dc0dfe908` (même code que celui du 4/12 ; SHA-256 `940a54c0…9c3491`).
+
+**Reste** : pousser `dc0dfe908` et ces notes (sur accord), surveiller `shouldEraseALetterOfTheForm` sous JDK 26 ;
+point 20 en réunion le 10/12 ; D15 et rejeu de côté jusqu'après la 2.0 ; 2.0 au feu vert du mainteneur.
+
 ## AVANCEMENT DU VENDREDI 4/12/2026
 
 **Cœurs rendus à chaque nouvelle manche : série terminée** (chaque jeu essayé par le mainteneur, puis commité) :

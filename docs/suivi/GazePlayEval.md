@@ -1207,6 +1207,9 @@ par **la règle du mode d'entrée, dans tout le projet** (décision du 4/12/2026
   mode ; clavier et système toujours) ; images de chaque écran : une par source du mode, l'image de l'écran seule pour une source qui
   n'a pas bougé dessus, une image sans suffixe pour un écran sans aucune position ; images de la passation : celles du mode.
   `formatVersion` 4 (pas encore publiée).
+
+**Validé le 7/12/2026 par le mainteneur** : le site GazePlay Eval et l'application sont alignés ; la dernière archive exportée du
+site le confirme. D21 est terminé.
 - Une carte de chaleur vide n'a plus de légende (« ,00 », « ∞ »). L'écran des statistiques ne propose que les images écrites
   (`StatsContext.available`).
 - Aide des fichiers de résultats complétée (ligne « Souris et regard », images). Tests : `StatsTest.shouldWriteOnlyTheFilesOfTheInputs`,
