@@ -4,7 +4,7 @@ Le même jeu que Suivre le chemin, dans un vrai labyrinthe, plus difficile : gui
 # Comment jouer
 - Victor part du centre. On le sélectionne en le regardant jusqu'à ce que son anneau orange soit plein ; il suit ensuite le regard, et les murs l'arrêtent.
 - Il ramasse une clé en passant dessus. Il ne porte qu'une clé à la fois : en passant sur une autre, il l'échange.
-- La porte a la couleur de la bonne clé. Avec elle, la porte s'ouvre, et la pierre précieuse termine le niveau.
+- Les clés sont rouge, bleue, verte, noire ou jaune, et la porte a la couleur de la bonne clé. La consigne ne la dit pas : elle montre une clé et une porte grises. Avec la bonne clé, la porte s'ouvre, et la pierre précieuse termine le niveau.
 
 # Les erreurs
 - Ramasser une mauvaise clé compte une erreur.
@@ -28,6 +28,6 @@ Il n'y a plus d'écran des statistiques à la fin.
 - La touche Espace, ou la flèche ronde en bas à droite des écrans en dehors du jeu, passe à l'écran suivant. La touche Espace permet aussi de passer un niveau.
 - L'engrenage bleu en bas à gauche, présent sur tous les écrans, ouvre le menu de la partie, comme la touche Échap : régler la fixation et la vitesse de Victor, reprendre (ou la croix en haut à droite), ou quitter et revenir au menu.
 - Ces boutons s'utilisent au doigt (tablette) ou à la souris. Le regard ne les déclenche jamais.
-- Si le regard quitte Victor pendant sa fixation, l'anneau orange repart de zéro ou garde son avancée, selon le réglage « Si le regard quitte la cible ».
+- Si le regard quitte Victor pendant sa fixation, l'anneau orange garde son avancée (par défaut) ou repart de zéro, selon le réglage « Si le regard quitte la cible ».
 - Il n'y a pas de vie, pas de limite de temps et pas de voix.
 - Les résultats sont ceux de Suivre le chemin, dans un dossier à part (SuivreLeChemin2_Niveau2, ou SuivreLeChemin2_Enchainement_Niveau1), avec un dossier par niveau joué, dans Documents\GazePlay_Emmanuel\resultats.

@@ -12,7 +12,7 @@ Chaque étape commence par sa consigne, à l'écrit, et finit par « Bravo ! Vou
 - La touche Espace, ou la flèche ronde en bas à droite des écrans en dehors du jeu, passe à l'écran suivant. La touche Espace permet aussi de passer une étape.
 - L'engrenage bleu en bas à gauche, présent sur tous les écrans, ouvre le menu de la partie, comme la touche Échap : régler la fixation, reprendre (ou la croix en haut à droite), ou quitter et revenir au menu.
 - Ces boutons s'utilisent au doigt (tablette) ou à la souris. Le regard ne les déclenche jamais.
-- Si le regard quitte la clé pendant sa fixation, le disque repart de zéro ou garde son avancée, selon le réglage « Si le regard quitte la cible ».
+- Si le regard quitte la clé pendant sa fixation, le disque garde son avancée (par défaut) ou repart de zéro, selon le réglage « Si le regard quitte la cible ».
 - Il n'y a pas d'erreur, pas de limite de temps et pas de voix.
 
 # Les résultats

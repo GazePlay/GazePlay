@@ -57,6 +57,10 @@ chemin 2 échangés, plus d'écran des statistiques, variantes « Niveau uniquem
 ronds pour une tablette (engrenage, flèche, maison, croix du menu Échap), rappel « Espace » retiré ; résultats de Suivre
 le chemin rangés dans un dossier par niveau. Tests ciblés verts.
 
+**Fait le lundi 7/12/2026 après-midi**, essayé et validé par le mainteneur, commité et poussé (section 4 sexies) :
+fixation « garde sa progression » par défaut, consigne de Suivre le chemin sans la couleur de la bonne clé, clés
+rouge, bleue, verte, noire et jaune, fenêtre des variantes corrigée (« Enchaîner les niveaux »).
+
 **Ordre du jour : en attente du client**
 1. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
 2. ~~Le choix du client entre Suivre le chemin et Suivre le chemin 2~~ : **le client garde les deux** (confirmé par le
@@ -528,6 +532,27 @@ Vérifié : tests ciblés verts (`FollowThePathTest` dont les variantes, l'encha
 la croix, `GameMenuPanelTest` avec l'engrenage, `ConfigurationContextTest`, `GameContextFactory*`, variantes) ;
 captures des écrans regardées (consigne, labyrinthe du niveau 3, « Bravo » enchaîné, page du niveau suivant).
 À essayer par le mainteneur, puis par le client sur une tablette : le toucher de Windows arrive comme la souris.
+
+## 4 sexies. Retours du client, suite (lundi 7/12/2026 après-midi)
+
+Essayés et validés par le mainteneur, commités et poussés le même jour.
+- **Fixation : « Garde sa progression » par défaut** (`Configuration.DEFAULT_VALUE_MOVING_FIXATION_KEPT = true`) :
+  Entraînement et les deux Suivre le chemin. Un fichier de réglages qui a déjà la clé `MOVING_FIXATION_KEPT` garde sa
+  valeur ; les valeurs par défaut des jeux la remettent à « garde ». Guides : « (par défaut) ».
+- **La consigne ne dit plus la couleur de la bonne clé** : la clé et la porte de son dessin sont grises
+  (`FollowThePath.INSTRUCTION_GREY`, `#9A9FA8`) ; dans le labyrinthe, la porte garde la couleur de la bonne clé.
+- **Clés rouge, bleue, verte, noire et jaune** (`FollowKeyColor`, à la place de jaune, orange, bleue, violette, noire),
+  plus visibles ; noms écrits dans les résultats : `rouge`, `bleue`, `verte`, `noire`, `jaune` (format inchangé,
+  bêta). Vignettes `follow.png` et `follow2.png` refaites (`make_follow_thumbnail.py` : clé et porte bleues, anneau
+  orange). Guides : la liste des couleurs, la consigne grise.
+- **Fenêtre des variantes** : choisir « Enchaîner les niveaux » collait les interrupteurs aux boutons des niveaux. Les
+  `FlowPane` des variantes mesuraient leur hauteur à 400 px de large (valeur par défaut) : les 3 niveaux comptaient deux
+  rangées, les 2 niveaux d'« Enchaîner » une seule. Leur largeur de calcul suit désormais celle de la fenêtre, et un
+  écart fixe (`GameVariantDialog.GROUP_SWITCHES_GAP`, 48 px) sépare les interrupteurs des variantes.
+  `MenuScreenshots` capture aussi cette fenêtre (`4-variantes`, `4-variantes-enchainer`).
+
+Vérifié : tests ciblés verts (`ConfigurationTest`, tests de `net.gazeplay.games.follow`, `TrainingTest`,
+`GameVariantDialogTest`, `GameHelpTest`), captures de la fenêtre des variantes, de la consigne et des niveaux 2 et 3.
 
 ## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 

@@ -174,16 +174,16 @@ class ConfigurationTest {
     }
 
     /**
-     * The fixation of the moving targets (20/11/2026): starts again from zero by default, keeps its progress when
-     * chosen; put back to zero by the default values of the games.
+     * The fixation of the moving targets: keeps its progress by default (GazePlayEmmanuel, client's request of
+     * 7/12/2026), starts again from zero when chosen; put back to "keeps" by the default values of the games.
      */
     @Test
-    void shouldStartTheFixationOfTheMovingTargetsAgainByDefault() {
-        assertFalse(configuration.isMovingFixationKept(), "from zero by default");
-        configuration.getMovingFixationKeptProperty().set(true);
-        assertTrue(configuration.isMovingFixationKept());
-        configuration.resetGameSettings();
+    void shouldKeepTheProgressOfTheFixationOfTheMovingTargetsByDefault() {
+        assertTrue(configuration.isMovingFixationKept(), "kept by default");
+        configuration.getMovingFixationKeptProperty().set(false);
         assertFalse(configuration.isMovingFixationKept());
+        configuration.resetGameSettings();
+        assertTrue(configuration.isMovingFixationKept());
     }
 
     /**

@@ -1,6 +1,6 @@
 """Makes the thumbnail of "Suivre le chemin" (Follow, GazePlayEmmanuel; gazeplay-core: data/common/Thumbnails/follow.png),
 drawn for the project on 2/12/2026 from the mockups of the game: a small maze, the boy (version A of the mockups) in his ring in the square of the
-start, an orange key, the orange door and the ruby behind it. It replaces the thumbnail of the former game (with Biboule).
+start, a blue key, the blue door and the ruby behind it (orange before 7/12/2026: no longer a color of the keys). It replaces the thumbnail of the former game (with Biboule).
 Same license as GazePlay Learning (GPL-3.0-or-later).
 
 Also the thumbnail of the open maze (2/12/2026): the same, most of its walls taken away.
@@ -22,8 +22,8 @@ FLOOR = (246, 243, 236)
 WALL = (58, 70, 86)
 START = (227, 220, 203)
 INK = (27, 34, 48)
-KEY = (232, 120, 30)
-ACCENT = (31, 95, 175)
+KEY = (31, 99, 214)
+RING = (242, 100, 58)  # the ring, always orange (#F2643A) since 7/12/2026
 RUBY = (194, 38, 58)
 FACETS = (232, 121, 138)
 
@@ -148,7 +148,7 @@ def main(folder, walls=WALLS, name="follow.png"):
     r = 47
     draw.ellipse([s(cx - r), s(cy - r), s(cx + r), s(cy + r)], fill=(255, 255, 255), outline=(221, 214, 200),
                  width=s(8))
-    draw.arc([s(cx - r), s(cy - r), s(cx + r), s(cy + r)], start=-90, end=150, fill=ACCENT, width=s(8))
+    draw.arc([s(cx - r), s(cy - r), s(cx + r), s(cy + r)], start=-90, end=150, fill=RING, width=s(8))
     boy(draw, cx, cy + 1, 84)
     # The key, the door (on the edge between the boxes (5, 3) and (6, 3), the only way to the ruby) and the ruby
     kx, ky = center(0, 3)

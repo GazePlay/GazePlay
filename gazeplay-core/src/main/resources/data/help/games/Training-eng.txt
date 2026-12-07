@@ -12,7 +12,7 @@ Each step starts with its written instruction and ends with "Well done! You have
 - The Space key, or the round arrow at the bottom right of the screens out of the game, goes to the next screen. The Space key also skips a step.
 - The blue gear at the bottom left, on every screen, opens the menu of the game, as the Esc key: set the fixation, resume (or the cross at the top right), or quit and go back to the menu.
 - These buttons work with a finger (tablet) or the mouse. The gaze never presses them.
-- If the gaze leaves the key during its fixation, the disc starts again from zero or keeps its progress, as chosen in the setting "If the gaze leaves the target".
+- If the gaze leaves the key during its fixation, the disc keeps its progress (by default) or starts again from zero, as chosen in the setting "If the gaze leaves the target".
 - There is no mistake, no time limit and no voice.
 
 # The results

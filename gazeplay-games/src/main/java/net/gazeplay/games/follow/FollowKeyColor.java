@@ -4,16 +4,16 @@ import javafx.scene.paint.Color;
 import lombok.Getter;
 
 /**
- * The colors of the keys of "Suivre le chemin" (decision of the maintainer of 1/12/2026): they also differ by their
- * lightness, not only by their hue, from the light yellow to the black.
+ * The colors of the keys of "Suivre le chemin": red, blue, green, black and yellow, plainer to see (client's request of
+ * 7/12/2026, in place of yellow, orange, blue, purple and black); they still differ by their lightness too.
  */
 @Getter
 public enum FollowKeyColor {
-    YELLOW("jaune", "#F2C230"),
-    ORANGE("orange", "#E8781E"),
-    BLUE("bleue", "#4A90D9"),
-    PURPLE("violette", "#6B3FA0"),
-    BLACK("noire", "#1B2230");
+    RED("rouge", "#D62828"),
+    BLUE("bleue", "#1F63D6"),
+    GREEN("verte", "#2E9E46"),
+    BLACK("noire", "#1B2230"),
+    YELLOW("jaune", "#F5C518");
 
     /**
      * The name of the color in the results ("la clé jaune"...).

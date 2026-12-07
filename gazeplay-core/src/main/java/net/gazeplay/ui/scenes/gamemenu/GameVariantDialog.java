@@ -65,6 +65,11 @@ public class GameVariantDialog extends Stage {
     static final double SWITCH_ROWS_GAP = 28;
 
     /**
+     * Space between the buttons of the variants and the switches of the groups under them.
+     */
+    static final double GROUP_SWITCHES_GAP = 48;
+
+    /**
      * Height of a row of switches.
      */
     private static final double SWITCH_ROW_HEIGHT = 50;
@@ -474,7 +479,14 @@ public class GameVariantDialog extends Stage {
                 close();
                 gameMenuController.chooseAndStartNewGameProcess(gazePlay, gameSpec, variant);
             });
-            panes.computeIfAbsent(String.join("|", values), key -> createFlowPane()).getChildren().add(button);
+            panes.computeIfAbsent(String.join("|", values), key -> {
+                // Its height measured at the real width of the window, not at the 400 px of a FlowPane by default
+                // (7/12/2026, "Suivre le chemin": the 3 levels counted as two rows, the 2 levels of "Enchaîner les
+                // niveaux" as one, so the switches jumped up against the variants when changing the group)
+                final FlowPane pane = createFlowPane();
+                pane.prefWrapLengthProperty().bind(scroller.widthProperty());
+                return pane;
+            }).getChildren().add(button);
         }
         final String[] chosen = new String[rowCount];
         // What the user chose in each row (the first values at the start): given back when a row offers it again
@@ -545,7 +557,8 @@ public class GameVariantDialog extends Stage {
                 showOtherRows[0].run();
                 show.run();
             });
-            switchRow.setPadding(new Insets(16, 0, 0, 0));
+            // The same clear space under the variants, whatever the group chosen (7/12/2026)
+            switchRow.setPadding(new Insets(GROUP_SWITCHES_GAP, 0, 0, 0));
             centerPane.getChildren().add(switchRow);
         }
         otherRowsIndex[0] = centerPane.getChildren().size();

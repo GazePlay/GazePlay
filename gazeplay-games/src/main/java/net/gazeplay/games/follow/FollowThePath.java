@@ -167,6 +167,10 @@ public class FollowThePath implements GameLifeCycle {
     /**
      * The colors of the mockups (those of "Entraînement"), in the light and the dark themes of the games.
      */
+    /**
+     * The color of the key and the door drawn on the instruction: a grey that is none of the keys.
+     */
+    static final Color INSTRUCTION_GREY = Color.web("#9A9FA8");
     private static final Color LIGHT_BACKGROUND = Color.web("#F6F3EC");
     private static final Color LIGHT_WALL = Color.web("#3A4656");
     private static final Color LIGHT_START = Color.web("#E3DCCB");
@@ -630,7 +634,7 @@ public class FollowThePath implements GameLifeCycle {
     // --- The screens ---
 
     /**
-     * The instruction of the level, with the boy, the right key, the door and the ruby.
+     * The instruction of the level, with the boy, a key, the door and the ruby, the key and the door in grey.
      */
     void showInstruction() {
         screen = Screen.INSTRUCTION;
@@ -645,13 +649,14 @@ public class FollowThePath implements GameLifeCycle {
         beginScreen(INSTRUCTION_TYPE);
         background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
         final Text label = FollowDrawings.text(levelText(), 28, true, softInk);
-        final Color right = maze.getRightKey().getColor();
+        // The key and the door in a plain grey, never in the color of the right key: the instruction must not tell it
+        // (client's request of 7/12/2026)
         final Group picture = FollowDrawings.row(22,
             FollowDrawings.boy(130, ink),
             FollowDrawings.arrow(softInk),
-            FollowDrawings.key(124, right, ink, floorColor),
+            FollowDrawings.key(124, INSTRUCTION_GREY, ink, floorColor),
             FollowDrawings.arrow(softInk),
-            FollowDrawings.door(32, 88, right, ink, floorColor),
+            FollowDrawings.door(32, 88, INSTRUCTION_GREY, ink, floorColor),
             FollowDrawings.arrow(softInk),
             FollowDrawings.ruby(84, ink));
         // The texts of the maintainer (4/12/2026, the same for every level and both versions for now), all in one

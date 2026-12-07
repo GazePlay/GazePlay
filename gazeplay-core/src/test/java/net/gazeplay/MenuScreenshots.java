@@ -101,6 +101,7 @@ public final class MenuScreenshots {
             });
             capture(gazePlay, output, "2-parametres-" + (i + 1));
         }
+        captureVariants(gazePlay, output);
         captureStatistics(gazePlay, output);
         System.exit(0);
     }
@@ -157,6 +158,43 @@ public final class MenuScreenshots {
         capture(gazePlay, output, "3-statistiques-avance-positions");
         clickToggle(gazePlay, gazePlay.getTranslator().translate("StatsTabChi2"));
         capture(gazePlay, output, "3-statistiques-avance-khi2");
+    }
+
+    /**
+     * The window of the variants of "Suivre le chemin", with its first group, then with "Enchaîner les niveaux".
+     */
+    private static void captureVariants(final GazePlay gazePlay, final File output) throws Exception {
+        final GameSpec spec = ((GameSpecSource) Class.forName("net.gazeplay.games.follow.FollowGameSpecSource")
+            .getDeclaredConstructor().newInstance()).getGameSpec();
+        final net.gazeplay.ui.scenes.gamemenu.GameVariantDialog dialog = onFx(() -> {
+            final net.gazeplay.ui.scenes.gamemenu.GameVariantDialog window =
+                new net.gazeplay.ui.scenes.gamemenu.GameVariantDialog(gazePlay,
+                    org.mockito.Mockito.mock(net.gazeplay.ui.scenes.gamemenu.GameMenuController.class),
+                    gazePlay.getPrimaryStage(), spec, gazePlay.getPrimaryScene().getRoot(),
+                    spec.getGameVariantGenerator().getVariantChooseText());
+            window.show();
+            return window;
+        });
+        captureWindow(dialog, output, "4-variantes");
+        onFx(() -> {
+            final List<javafx.scene.control.RadioButton> switches = dialog.getScene().getRoot()
+                .lookupAll(".radio-button").stream().map(javafx.scene.control.RadioButton.class::cast).toList();
+            switches.get(switches.size() - 1).fire();
+            return null;
+        });
+        captureWindow(dialog, output, "4-variantes-enchainer");
+        onFx(() -> {
+            dialog.close();
+            return null;
+        });
+    }
+
+    private static void captureWindow(final Stage window, final File output, final String name) throws Exception {
+        Thread.sleep(SETTLE_MILLIS);
+        final WritableImage image = onFx(() -> window.getScene().snapshot(null));
+        final File file = new File(output, name + ".png");
+        ImageIO.write(SwingFXUtils.fromFXImage(image, null), "png", file);
+        System.out.println("Capture : " + file);
     }
 
     private static void clickToggle(final GazePlay gazePlay, final String text) throws Exception {

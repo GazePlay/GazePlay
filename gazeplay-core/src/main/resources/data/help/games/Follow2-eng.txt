@@ -4,7 +4,7 @@ The same game as Follow the path, in a real maze, harder: guide Victor with the 
 # How to play
 - Victor starts in the middle. Select him by looking at him until his orange ring is full; he then follows the gaze, and the walls stop him.
 - He picks up a key by walking over it. He carries one key at a time: walking over another one, he swaps them.
-- The door has the color of the right key. With it, the door opens, and the gem ends the level.
+- The keys are red, blue, green, black or yellow, and the door has the color of the right key. The instruction does not tell it: it shows a grey key and a grey door. With the right key, the door opens, and the gem ends the level.
 
 # The mistakes
 - Picking up a wrong key counts one mistake.
@@ -28,6 +28,6 @@ There is no statistics screen at the end any more.
 - The Space key, or the round arrow at the bottom right of the screens out of the game, goes to the next screen. The Space key also skips a level.
 - The blue gear at the bottom left, on every screen, opens the menu of the game, as the Esc key: set the fixation and the speed of Victor, resume (or the cross at the top right), or quit and go back to the menu.
 - These buttons work with a finger (tablet) or the mouse. The gaze never presses them.
-- If the gaze leaves Victor during his fixation, the orange ring starts again from zero or keeps its progress, as set in "If the gaze leaves the target".
+- If the gaze leaves Victor during his fixation, the orange ring keeps its progress (by default) or starts again from zero, as set in "If the gaze leaves the target".
 - There is no life, no time limit and no voice.
 - The results are those of Follow the path, in a folder of their own (SuivreLeChemin2_Niveau2, or SuivreLeChemin2_Enchainement_Niveau1), with a folder per level played, in Documents\GazePlay_Emmanuel\resultats.

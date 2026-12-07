@@ -160,11 +160,11 @@ public class Configuration {
     public static final String DEFAULT_VALUE_VOICE = VOICE_FEMALE;
     /**
      * When the gaze leaves a moving target during its fixation (maintainer's decision of 20/11/2026, after a tester's
-     * feedback): false, the fixation starts again from zero (the base rule of the games, by default); true, it keeps its
-     * progress and goes on when the gaze comes back on the same target. Only for the fixations of moving targets
-     * (Ninja, Bubbles, Cream pie with moving targets, Divisor).
+     * feedback): false, the fixation starts again from zero; true, it keeps its progress and goes on when the gaze comes
+     * back on the same target. GazePlayEmmanuel: true by default (client's request of 7/12/2026); used by Training and
+     * Follow the path.
      */
-    public static final boolean DEFAULT_VALUE_MOVING_FIXATION_KEPT = false;
+    public static final boolean DEFAULT_VALUE_MOVING_FIXATION_KEPT = true;
     /**
      * Whether the coloring game shows its buttons "Print" and "Keep my drawing" (tester's feedback of 24/11/2026,
      * points 74 and 75: a child alone could print many times; maintainer's choice of 26/11/2026: both shown by default).
