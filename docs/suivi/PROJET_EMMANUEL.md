@@ -51,17 +51,17 @@ run 47363759614), installeur Windows construit après la CI :
   la pierre précieuse, enchaînement des écrans, réglage « Si le regard quitte la cible », menu Échap). L'aide des
   fichiers de résultats dit encore « le garçon » : c'est la valeur écrite dans `echantillons.csv`, gardée (format).
 
-**Fait le lundi 7/12/2026, NON commité et PAS ENCORE ESSAYÉ** (le mainteneur fait d'abord un essai de l'ensemble,
-puis commit sur demande) : les retours du client,
-section 4 quinquies : nouvelles consignes d'Entraînement et anneau toujours orange, Suivre le chemin et Suivre le
+**Fait le lundi 7/12/2026**, commité (`1501b1383`), **essayé et validé par le mainteneur** le soir même, puis poussé :
+les retours du client, section 4 quinquies : nouvelles consignes d'Entraînement et anneau toujours orange, Suivre le chemin et Suivre le
 chemin 2 échangés, plus d'écran des statistiques, variantes « Niveau uniquement » et « Enchaîner les niveaux », boutons
 ronds pour une tablette (engrenage, flèche, maison, croix du menu Échap), rappel « Espace » retiré ; résultats de Suivre
 le chemin rangés dans un dossier par niveau. Tests ciblés verts.
 
 **Ordre du jour : en attente du client**
 1. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
-2. **Le choix du client** entre Suivre le chemin et Suivre le chemin 2 : l'autre sera retiré. Ensuite, des consignes
-   différentes par niveau si le client le souhaite.
+2. ~~Le choix du client entre Suivre le chemin et Suivre le chemin 2~~ : **le client garde les deux** (confirmé par le
+   mainteneur le 7/12/2026) ; aucun n'est retiré. Reste : des consignes différentes par niveau si le client le
+   souhaite.
 3. **Essai avec l'oculomètre**, en particulier la taille des cases du niveau 3 de Suivre le chemin.
 4. Relecture par le mainteneur des textes des guides (`data/help/games/`) et de l'aide des fichiers
    (`data/help/results-files-*.txt`).
