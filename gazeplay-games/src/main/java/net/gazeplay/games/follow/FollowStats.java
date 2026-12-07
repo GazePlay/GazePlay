@@ -11,17 +11,11 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 
 /**
- * The statistics of "Suivre le chemin" (folder "Follow") and of "Suivre le chemin 2" (folder "Follow2"): one goal per level, the mistakes counted (a wrong key picked
- * up, then brought to the door).
+ * The statistics of "Suivre le chemin" (folder "Follow", the open maze since 7/12/2026) and of "Suivre le chemin 2"
+ * (folder "Follow2", the maze): one goal per level, the mistakes counted (a wrong key picked up, then brought to the
+ * door).
  */
 public class FollowStats extends Stats {
-
-    /**
-     * Statistics of a game being played.
-     */
-    public FollowStats(final Scene scene) {
-        this(scene, FollowVersion.MAZE);
-    }
 
     /**
      * Statistics of a game being played, of a version of the game.

@@ -32,7 +32,7 @@ import static org.mockito.Mockito.withSettings;
 
 /**
  * The instructions of Suivre le chemin and Suivre le chemin 2 with the texts of the maintainer (4/12/2026, several
- * lines) and the font of the game (Andika): nothing goes below the top of "Appuyez sur Espace pour continuer", nothing
+ * lines) and the font of the game (Andika): nothing goes below the top of the touch buttons (7/12/2026), nothing
  * out of the screen, at every level.
  */
 @ExtendWith(ApplicationExtension.class)
@@ -78,7 +78,7 @@ class FollowInstructionLayoutTest {
         final FollowThePath game = new FollowThePath(gameContext, mock(Stats.class), version, level, 1);
         game.launch();
         final String screen = version + " " + level;
-        final Node hint = gameArea.lookup("#spaceHint");
+        final Node hint = gameArea.lookup("#touchNext");
         final double hintTop = hint.localToScene(hint.getBoundsInLocal()).getMinY();
         for (final Node node : gameArea.lookupAll("Text")) {
             if (hint.lookupAll("Text").contains(node)) {

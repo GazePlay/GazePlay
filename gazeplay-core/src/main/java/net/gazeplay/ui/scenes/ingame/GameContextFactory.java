@@ -115,14 +115,14 @@ public class GameContextFactory implements Supplier<GameContext> {
         applyInputMode(gamingRoot, EyeTracker.fromConfigValue(config.getEyeTracker()));
 
         // The background of the theme (24/11/2026, maintainer's decision: the setting "Background color" is removed):
-        // in a game or an evaluation, -gp-bg in the style of the area (applyRingColor), which follows a change of theme
-        // at once
+        // in a game, -gp-bg in the style of the area, which follows a change of theme at once. The rings of the
+        // fixations are always orange (-gp-ring of base-light.css and base-dark.css; 7/12/2026, client's request: the
+        // setting of their color is removed)
         gamingRoot.setBackground(new Background(new BackgroundFill(
             Color.web(CssUtil.backgroundColor(CssUtil.isDarkTheme(config))), null, null)));
-        // The color of the rings of the fixations (menu Esc, 17/11/2026), followed at once, even during a fixation
-        applyRingColor(gamingRoot, config.getProgressBarColor());
-        config.getProgressBarColorProperty().addListener(
-            (observable, before, now) -> applyRingColor(gamingRoot, now));
+        if (CssUtil.usesTheThemeOfTheGames()) {
+            gamingRoot.setStyle(GAME_AREA_BACKGROUND);
+        }
 
         // The menu (Esc, refonte of 17/11/2026): a darkened layer over the whole game, its window in the middle
         // (GameMenuView, filled by GameContext.createControlPanel); nothing of it is on the screen while it is closed
@@ -161,40 +161,15 @@ public class GameContextFactory implements Supplier<GameContext> {
         final GameContext gameContext = new GameContext(gazePlay, translator, root, gamingRoot, bravo, menuOverlay,
             gazeDeviceManager, soundsManagerFactory.get(), menuLayer);
         gameContext.setMenuCloser(menu::close);
+        gameContext.setMenuOpener(menu::open);
         return gameContext;
     }
 
     /**
-     * Gives the rings of the games (style {@code -gp-ring}) the color of the settings: the main color of the menus for
-     * {@link Configuration#RING_COLOR_ACCENT} (by default) or an unknown value.
-     */
-    static void applyRingColor(final Pane gamingRoot, final String colorName) {
-        Color ring = null;
-        if (colorName != null && !Configuration.RING_COLOR_ACCENT.equals(colorName)) {
-            try {
-                ring = Color.web(colorName);
-            } catch (final IllegalArgumentException e) {
-                log.warn("Unknown color of the rings: {}", colorName);
-            }
-        }
-        // In a game, the background of the theme in the style too (an inline style wins over setBackground, which an
-        // evaluation still uses for its own color)
-        final String background = CssUtil.usesTheThemeOfTheGames() ? GAME_AREA_BACKGROUND : "";
-        gamingRoot.setStyle(background + (ring == null ? "" : "-gp-ring: " + toWeb(ring) + ";"));
-    }
-
-    /**
-     * The background of the game area in a game: the one of the theme, followed when the theme changes (24/11/2026).
+     * The background of the game area in a game: the one of the theme, followed when the theme changes (24/11/2026; an
+     * inline style wins over setBackground).
      */
     static final String GAME_AREA_BACKGROUND = "-fx-background-color: -gp-bg; ";
-
-    /**
-     * @return a color as a web color, e.g. "#2E8B47"
-     */
-    private static String toWeb(final Color color) {
-        return String.format("#%02X%02X%02X", Math.round(color.getRed() * 255), Math.round(color.getGreen() * 255),
-            Math.round(color.getBlue() * 255));
-    }
 
     /**
      * @return what hides the pointer of the mouse with the eye tracker; null with the mouse alone, where it is always

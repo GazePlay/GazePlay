@@ -1,27 +1,33 @@
 # The principle
-Guide Victor with the gaze in a maze: pick up the right key, open the door, and reach the gem.
+Guide Victor with the gaze in an open maze: pick up the right key, open the door, and reach the gem. Most of the walls are taken away: the person can wander freely. It is the easier of the two games; Follow the path 2 is the same game in a real maze.
 
 # How to play
-- Victor starts in the middle. Select him by looking at him until his ring is full; he then follows the gaze, and the walls stop him.
+- Victor starts in the middle. Select him by looking at him until his orange ring is full; he then follows the gaze, and the walls stop him.
 - He picks up a key by walking over it. He carries one key at a time: walking over another one, he swaps them.
-- The door has the color of the right key. With it, the door opens, and the gem ends the level.
-
-Each level starts with its written instruction and ends with "Well done! You have finished level x.". Space then opens the statistics screen.
+- The door has the color of the right key. With it, the door opens, and the gem ends the level. The gem is always in a closed corner, behind the only door.
 
 # The mistakes
 - Picking up a wrong key counts one mistake.
 - Going to the door with that key counts one more: a red circle with a cross is shown, Victor goes back to the start, and that key is taken out of the game. He must then be selected again.
 
 # The 3 levels
-- Level 1: a small maze with several ways, and one key.
-- Level 2: a larger maze, and 3 keys.
-- Level 3: the largest, one way only, and 5 keys.
+- Level 1: a small maze, one key.
+- Level 2: a larger maze, 3 keys.
+- Level 3: the largest, 5 keys.
 
 The maze, the places of the keys and the right key are drawn at random for each game.
 
+# One level or the levels one after the other
+After "Play", choose at the top "One level only" or "Chain the levels", then the level.
+- One level only: the level chosen alone. It starts with its written instruction and ends with "Well done! You have finished level x.". The arrow or Space then goes back to the menu.
+- Chain the levels (from level 1 or 2): after "Well done!", a page announces the next level ("To go on to the next level, press the arrow."), then comes its instruction. On the screen "Well done!", the house button, next to the arrow, or the Enter key, stops the game at this level and goes back to the menu. After level 3, the arrow goes back to the menu.
+
+There is no statistics screen at the end any more.
+
 # For the examiner
-- The Space key goes to the next screen. It also skips a level. Every screen out of the game reminds it at the bottom right: "Press Space to continue".
-- If the gaze leaves Victor during his fixation, the ring starts again from zero or keeps its progress, as set in "If the gaze leaves the target".
+- The Space key, or the round arrow at the bottom right of the screens out of the game, goes to the next screen. The Space key also skips a level.
+- The blue gear at the bottom left, on every screen, opens the menu of the game, as the Esc key: set the fixation and the speed of Victor, resume (or the cross at the top right), or quit and go back to the menu.
+- These buttons work with a finger (tablet) or the mouse. The gaze never presses them.
+- If the gaze leaves Victor during his fixation, the orange ring starts again from zero or keeps its progress, as set in "If the gaze leaves the target".
 - There is no life, no time limit and no voice.
-- The Esc key opens the menu of the game, to set the fixation and the speed of Victor, or to quit.
-- The plan of the maze played is written in session.json, with the rest of the results, in Documents\GazePlay_Emmanuel\resultats.
+- The results are in Documents\GazePlay_Emmanuel\resultats, a folder per game (SuivreLeChemin_Niveau2, or SuivreLeChemin_Enchainement_Niveau1 when the levels are chained), and in it a folder per level played (Niveau1, Niveau2…), with its files, its heatmaps and the plan of its maze; a summary file gives a row per level.

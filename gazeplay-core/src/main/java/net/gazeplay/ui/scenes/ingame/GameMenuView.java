@@ -75,6 +75,12 @@ final class GameMenuView {
     private final Button quitButton;
 
     /**
+     * The cross at the top right, closing the menu (7/12/2026, for a tablet without keyboard).
+     */
+    @Getter(AccessLevel.PACKAGE)
+    private final Button closeButton;
+
+    /**
      * The row "Theme of the games" (light or dark, 24/11/2026), above the buttons of the games; null when the menu has
      * none (a replay, an evaluation, or the JVM of the menus).
      */
@@ -111,7 +117,10 @@ final class GameMenuView {
         note.setWrapText(true);
         final Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        final HBox header = new HBox(14, title, gap, note);
+        // A cross closing the menu, as Esc and Resume do (GazePlayEmmanuel, 7/12/2026: a tablet may have no keyboard)
+        closeButton = net.gazeplay.ui.menus.MenuStyle.iconButton(MenuIcon.CLOSE, text("GameMenuClose"), resume);
+        closeButton.getStyleClass().add("gp-game-menu-close");
+        final HBox header = new HBox(14, title, gap, note, closeButton);
         header.setAlignment(Pos.CENTER_LEFT);
 
         resumeButton = actionButton(text("GameMenuResume"), MenuIcon.PLAY, "gp-button-primary", resume);
@@ -334,33 +343,14 @@ final class GameMenuView {
     }
 
     /**
-     * @return the card of the ring of the fixations: its thickness and its color
+     * @return the card of the ring of the fixations: its thickness (its color is always orange since 7/12/2026,
+     *   client's request: the instructions name it)
      */
     private VBox ringCard(final Configuration config) {
-        final ProgressBarControl progress = ProgressBarControl.getInstance();
-        final Slider thicknessSlider = progress.createRingThicknessSlider(config, new Label());
-        final Label colorName = new Label(text("GameMenuRingColor"));
-        colorName.getStyleClass().add("gp-game-menu-label");
-        colorName.setPrefWidth(170);
-        colorName.setMinWidth(Region.USE_PREF_SIZE);
-        final HBox colors = new HBox(8, colorName);
-        colors.setAlignment(Pos.CENTER_LEFT);
-        final Label[] swatches = progress.createColorLabel(config);
-        // The first color, the main color of the menus, is the one by default
-        resetOnClick(colorName, () -> {
-            config.getProgressBarColorProperty().set(Configuration.RING_COLOR_ACCENT);
-            progress.setTextOnLabel(swatches, 0);
-        });
-        for (final Label swatch : swatches) {
-            swatch.getStyleClass().add("gp-game-menu-swatch");
-            swatch.setStyle(swatch.getStyle() + " -fx-background-radius: 999; -fx-min-width: 32; -fx-min-height: 32;"
-                + " -fx-pref-width: 32; -fx-pref-height: 32; -fx-text-fill: #2B2118;");
-            colors.getChildren().add(swatch);
-        }
+        final Slider thicknessSlider = ProgressBarControl.getInstance().createRingThicknessSlider(config, new Label());
         return settingsCard(text("GameMenuRing"),
             greyedUnless(MenuSetting.RING_THICKNESS,
                 sliderRow(text("GameMenuRingThickness"), thicknessSlider, value -> Math.round(value) + " %",
-                    Configuration.DEFAULT_VALUE_RING_THICKNESS)),
-            greyedUnless(MenuSetting.RING_COLOR, colors));
+                    Configuration.DEFAULT_VALUE_RING_THICKNESS)));
     }
 }

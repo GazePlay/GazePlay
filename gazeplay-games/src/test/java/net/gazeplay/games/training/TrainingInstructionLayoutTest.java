@@ -32,7 +32,7 @@ import static org.mockito.Mockito.withSettings;
 
 /**
  * The instructions of Entraînement with the texts of the maintainer (4/12/2026, several lines) and the font of the game
- * (Andika): nothing goes below the top of "Appuyez sur Espace pour continuer", nothing out of the screen.
+ * (Andika): nothing goes below the top of the touch buttons (7/12/2026), nothing out of the screen.
  */
 @ExtendWith(ApplicationExtension.class)
 class TrainingInstructionLayoutTest {
@@ -64,7 +64,7 @@ class TrainingInstructionLayoutTest {
                 final Training game = new Training(gameContext, mock(Stats.class));
                 game.launch();
                 for (int step = 1; step <= 3; step++) {
-                    final Node hint = gameArea.lookup("#spaceHint");
+                    final Node hint = gameArea.lookup("#touchNext");
                     final double hintTop = hint.localToScene(hint.getBoundsInLocal()).getMinY();
                     for (final Node node : gameArea.lookupAll("Text")) {
                         if (hint.lookupAll("Text").contains(node)) {

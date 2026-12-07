@@ -1,5 +1,7 @@
 package net.gazeplay.games.follow;
 
+import net.gazeplay.games.session.TouchButtons;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -38,9 +40,12 @@ class FollowMazeTest {
             for (long seed = 0; seed < 40; seed++) {
                 final FollowMaze maze = FollowMaze.generate(level, version, seed);
                 final String name = version + " " + level + " seed " + seed;
-                // On the screen of 1280 x 720, under the label of the level
+                // On the screen of 1280 x 720, under the label of the level, above the band of the touch buttons
+                // (7/12/2026)
                 assertTrue(maze.getLeft() >= 0 && maze.getLeft() + maze.getColumns() * maze.getBox() <= 1280, name);
-                assertTrue(maze.getTop() >= 84 && maze.getTop() + maze.getLines() * maze.getBox() <= 700, name);
+                assertTrue(maze.getTop() >= 68
+                    && maze.getTop() + maze.getLines() * maze.getBox() <= TouchButtons.BAND_TOP, name);
+                assertTrue(TouchButtons.CENTER_Y - TouchButtons.RADIUS > TouchButtons.BAND_TOP, name);
                 assertEquals(new FollowMaze.Cell(level.getColumns() / 2, level.getLines() / 2), maze.getStart());
                 for (final FollowMaze.Cell cell : maze.allCells()) {
                     assertFalse(maze.path(maze.getStart(), cell).isEmpty(), name + " " + cell);

@@ -3,8 +3,9 @@ drawn for the project on 2/12/2026 from the mockups of the game: a small maze, t
 start, an orange key, the orange door and the ruby behind it. It replaces the thumbnail of the former game (with Biboule).
 Same license as GazePlay Learning (GPL-3.0-or-later).
 
-Also the thumbnail of "Suivre le chemin 2" (Follow2, follow2.png, 2/12/2026): the same, in the open maze, most of its
-walls taken away.
+Also the thumbnail of the open maze (2/12/2026): the same, most of its walls taken away.
+7/12/2026 (client's request): the open maze is now "Suivre le chemin" (follow.png), and the maze "Suivre le chemin 2"
+(follow2.png).
 
 python make_follow_thumbnail.py <data/common/Thumbnails folder>
 960 x 540, RGB, like the other thumbnails.
@@ -174,5 +175,5 @@ def main(folder, walls=WALLS, name="follow.png"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
-    main(sys.argv[1], OPEN_WALLS, "follow2.png")
+    main(sys.argv[1], WALLS, "follow2.png")
+    main(sys.argv[1], OPEN_WALLS, "follow.png")

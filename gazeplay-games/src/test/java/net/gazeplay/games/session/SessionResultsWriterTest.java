@@ -106,6 +106,63 @@ class SessionResultsWriterTest {
         }
     }
 
+    /**
+     * A folder per level (7/12/2026, "Suivre le chemin"): the times from the start of the level, the screens numbered
+     * from 1, a summary with a row per level at the top.
+     */
+    @Test
+    void shouldWriteAFolderPerLevel() throws IOException {
+        final SessionRecorder recorder = new SessionRecorder("Suivre le chemin", clock::get);
+        clock.addAndGet(100);
+        recorder.beginScreen("consigne", 1);
+        clock.addAndGet(1000);
+        recorder.endScreen("espace");
+        final SessionRecorder.ScreenRecord first = recorder.beginScreen("niveau", 1);
+        first.measure("Erreurs", 2);
+        clock.addAndGet(5000);
+        recorder.endScreen("réussi");
+        recorder.beginScreen("niveau_suivant", 2);
+        clock.addAndGet(400);
+        recorder.event("bouton", SessionRecorder.BUTTON, "fleche", null, null, "écran suivant");
+        recorder.endScreen("bouton");
+        recorder.beginScreen("niveau", 2);
+        clock.addAndGet(300);
+        recorder.sample(recorder.elapsed(), SessionRecorder.GAZE, 10, 20, "-", null, null);
+        clock.addAndGet(700);
+        recorder.finish(false);
+
+        SessionResultsWriter.writeByStep(recorder, List.of("Erreurs"), folder, "Niveau", "niveau");
+
+        final List<String> summary = Files.readAllLines(folder.resolve(SessionResultsWriter.RESULTS_CSV),
+            StandardCharsets.UTF_8);
+        assertEquals("﻿Niveau;Dossier;Début (ms depuis le début de la partie);Fin (ms depuis le début de la partie);"
+            + "Durée (ms);Fin du niveau;Erreurs", summary.get(0));
+        assertEquals("1;Niveau1;100;6100;6000;réussi;2", summary.get(1));
+        assertEquals("2;Niveau2;6100;7500;1400;interrompu;", summary.get(2));
+
+        final List<String> level2 = Files.readAllLines(folder.resolve("Niveau2").resolve(SessionResultsWriter.RESULTS_CSV),
+            StandardCharsets.UTF_8);
+        assertEquals("1;niveau_suivant;2;0;400;400;bouton;", level2.get(1));
+        assertEquals("2;niveau;2;400;1400;1000;interrompu;", level2.get(2));
+        final List<String> samples = Files.readAllLines(folder.resolve("Niveau2").resolve(SessionResultsWriter.SAMPLES_CSV),
+            StandardCharsets.UTF_8);
+        assertEquals(List.of("700;2;2;regard;10;20;-;;"), samples.subList(1, samples.size()));
+        final String events = Files.readString(folder.resolve("Niveau2").resolve(SessionResultsWriter.EVENTS_CSV),
+            StandardCharsets.UTF_8);
+        assertTrue(events.contains("400;1;niveau_suivant;2;bouton;bouton;fleche;;;écran suivant"), events);
+        assertTrue(events.contains(";fin_session;"), events);
+        assertFalse(Files.readString(folder.resolve("Niveau1").resolve(SessionResultsWriter.EVENTS_CSV),
+            StandardCharsets.UTF_8).contains("debut_session"));
+        assertTrue(Files.isRegularFile(folder.resolve("Niveau1").resolve(SessionResultsWriter.RESULTS_XLSX)));
+        assertFalse(Files.exists(folder.resolve(SessionResultsWriter.EVENTS_CSV)));
+
+        final JsonObject json = JsonParser.parseString(Files.readString(folder.resolve(SessionResultsWriter.SESSION_FILE),
+            StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(2, json.getAsJsonArray("niveaux").size());
+        assertEquals("Niveau2", json.getAsJsonArray("niveaux").get(1).getAsJsonObject().get("dossier").getAsString());
+        assertEquals(6100, json.getAsJsonArray("niveaux").get(1).getAsJsonObject().get("debutMs").getAsLong());
+    }
+
     @Test
     void shouldQuoteACellWithASemicolon() {
         assertEquals("\"a;b\"", SessionResultsWriter.csvCell("a;b"));

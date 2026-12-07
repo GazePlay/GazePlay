@@ -232,7 +232,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
             .group("GameMenuRing")
             .add("GameMenuRingThickness", GameMenuControls.sliderWithValue(net.gazeplay.ui.ProgressBarControl
                 .getInstance().createRingThicknessSlider(config, new Label()), value -> Math.round(value) + " %"))
-            .add("GameMenuRingColor", ringColors(config))
+            // No color: the rings are always orange (7/12/2026, client's request: the instructions name it)
             .build();
     }
 
@@ -265,23 +265,6 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPrefWidth(300);
         return row;
-    }
-
-    /**
-     * @return the colors of the rings of the fixations (the main color of the menus first, by default), the chosen one
-     * marked, saved when clicked
-     */
-    private static HBox ringColors(final Configuration config) {
-        final HBox colors = new HBox(8);
-        colors.setAlignment(Pos.CENTER_LEFT);
-        for (final Label swatch : net.gazeplay.ui.ProgressBarControl.getInstance().createColorLabel(config)) {
-            // As in the menu Esc
-            swatch.getStyleClass().add("gp-game-menu-swatch");
-            swatch.setStyle(swatch.getStyle() + " -fx-background-radius: 999; -fx-min-width: 32; -fx-min-height: 32;"
-                + " -fx-pref-width: 32; -fx-pref-height: 32; -fx-text-fill: #2B2118; -fx-cursor: hand;");
-            colors.getChildren().add(swatch);
-        }
-        return colors;
     }
 
     /**

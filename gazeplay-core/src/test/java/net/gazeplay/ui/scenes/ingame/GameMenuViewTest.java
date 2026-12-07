@@ -73,11 +73,18 @@ class GameMenuViewTest {
         final List<String> texts = texts(view.getCard());
         assertTrue(texts.containsAll(List.of("GameMenuTitle", "GameMenuTimeNote", "GameMenuResume", "GameMenuRestart",
             "GameMenuQuit", "GameMenuSound", "GameMenuMusicVolume", "GameMenuEffectsVolume", "GameMenuFixation",
-            "GameMenuSpeed", "GameMenuSize", "GameMenuRing", "GameMenuRingColor", "GameMenuEscHint")), texts.toString());
+            "GameMenuSpeed", "GameMenuSize", "GameMenuRing", "GameMenuEscHint")), texts.toString());
         assertFalse(texts.contains("BackgroundColor"));
+        // The rings are always orange (7/12/2026, client's request)
+        assertFalse(texts.contains("GameMenuRingColor"));
         assertNotNull(view.getFixationRow());
 
         view.getResumeButton().fire();
+        assertTrue(resumed.get());
+
+        // The cross at the top right closes the menu too (7/12/2026, a tablet may have no keyboard)
+        resumed.set(false);
+        view.getCloseButton().fire();
         assertTrue(resumed.get());
     }
 

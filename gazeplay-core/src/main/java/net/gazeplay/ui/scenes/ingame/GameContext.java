@@ -109,6 +109,17 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
     private Runnable menuCloser = () -> { };
 
     /**
+     * Opens the menu of this game screen, as Esc does (set by {@link GameContextFactory}; 7/12/2026).
+     */
+    @lombok.Setter
+    private Runnable menuOpener = () -> { };
+
+    @Override
+    public void openGameMenu() {
+        menuOpener.run();
+    }
+
+    /**
      * Use {@link GameContextFactory} to create a game screen.
      */
     protected GameContext(
@@ -171,10 +182,11 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
         homeButton = menuView.getQuitButton();
         replayButton = menuView.getRestartButton();
         if (!inReplayMode) {
+            // Quit goes back to the menu, without the statistics screen (GazePlayEmmanuel, client's request of
+            // 7/12/2026: no results shown after playing)
             homeButton.setOnAction(e -> {
                 root.setCursor(Cursor.WAIT);
-                exitGame(stats, gazePlay, currentGame);
-                root.setCursor(Cursor.DEFAULT);
+                backToMenu(stats, currentGame);
             });
             replayButton.setOnAction(e -> {
                 exitReplayGame(stats, gazePlay, currentGame);
@@ -273,6 +285,29 @@ public class GameContext extends GraphicalContext<Pane> implements IGameContext 
         this.clear();
 
         gazePlay.onDisplayStats(statsContext);
+    }
+
+    /**
+     * Ends the game and goes back to the menu, without the statistics screen (GazePlayEmmanuel, client's request of
+     * 7/12/2026): as {@link #exitGame}, the statistics saved (replayData.json, for the replay of the menu), then the JVM
+     * of the game ends, as with the home button of the statistics screen.
+     */
+    @Override
+    public void backToMenu(@NonNull Stats stats, @NonNull GameLifeCycle currentGame) {
+        if (videoRecordingContext != null) {
+            videoRecordingContext.pointersClear();
+        }
+        currentGame.dispose();
+        ForegroundSoundsUtils.stopSound();
+        stats.stop();
+        gazeDeviceManager.clear();
+        gazeDeviceManager.destroy();
+        soundManager.clear();
+        soundManager.destroy();
+        if (!stats.isSavingDisabled()) {
+            saveStats(stats);
+        }
+        StatDisplayUtils.closeStatsWindow();
     }
 
     /**

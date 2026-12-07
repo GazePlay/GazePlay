@@ -17,11 +17,12 @@ import java.util.Random;
  * perfect maze dug from the box in the middle, where the boy starts; the ruby in a corner reached by one passage only,
  * closed by the door; the keys far enough from the start, at the end of blind alleys when there are enough of them; their
  * colors and the right key (the color of the door). Level 1 and 2 have a few loops more, never around the ruby; in
- * "Suivre le chemin 2" ({@link FollowVersion#OPEN}), more than half of the walls are taken away. The same
+ * the open maze ({@link FollowVersion#OPEN}, "Suivre le chemin" since 7/12/2026), more than half of the walls are taken
+ * away. The same
  * seed always gives the same maze, written in session.json with everything it holds ({@link #plan()}).
  * <p>
  * Everything is in pixels of the screen of 1280 × 720 the game is drawn in: the maze is centered under the label of the
- * level (from 84 to 700 pixels high).
+ * level, above the band of the touch buttons (from 68 to 632 pixels high since 7/12/2026).
  */
 public final class FollowMaze {
 
@@ -37,8 +38,11 @@ public final class FollowMaze {
     public record Key(Cell cell, FollowKeyColor color) {
     }
 
-    static final double TOP = 84;
-    static final double HEIGHT_AVAILABLE = 616;
+    static final double TOP = 68;
+    /**
+     * Down to the band kept at the bottom for the gear of the touch buttons (7/12/2026; before, from 84 to 700).
+     */
+    static final double HEIGHT_AVAILABLE = net.gazeplay.games.session.TouchButtons.BAND_TOP - TOP;
     static final double SCREEN_WIDTH = 1280;
 
     @Getter

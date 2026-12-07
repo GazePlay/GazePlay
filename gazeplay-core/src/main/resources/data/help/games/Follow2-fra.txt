@@ -1,27 +1,33 @@
 # Le principe
-Le même jeu que Suivre le chemin, dans un labyrinthe ouvert : la plupart des murs sont retirés, et la personne peut se promener plus librement.
+Le même jeu que Suivre le chemin, dans un vrai labyrinthe, plus difficile : guider Victor du regard, ramasser la bonne clé, ouvrir la porte, et atteindre la pierre précieuse.
 
 # Comment jouer
-- Victor part du centre. On le sélectionne en le regardant jusqu'à ce que son anneau soit plein ; il suit ensuite le regard, et les murs l'arrêtent.
+- Victor part du centre. On le sélectionne en le regardant jusqu'à ce que son anneau orange soit plein ; il suit ensuite le regard, et les murs l'arrêtent.
 - Il ramasse une clé en passant dessus. Il ne porte qu'une clé à la fois : en passant sur une autre, il l'échange.
-- La porte a la couleur de la bonne clé. Avec elle, la porte s'ouvre, et la pierre précieuse termine le niveau. La pierre précieuse est toujours dans un coin fermé, derrière la seule porte.
-
-Chaque niveau commence par sa consigne, à l'écrit, et finit par « Bravo ! Vous avez terminé le niveau x. ». Espace ouvre ensuite l'écran des statistiques.
+- La porte a la couleur de la bonne clé. Avec elle, la porte s'ouvre, et la pierre précieuse termine le niveau.
 
 # Les erreurs
 - Ramasser une mauvaise clé compte une erreur.
 - Aller à la porte avec cette clé compte une erreur de plus : un rond rouge avec une croix s'affiche, Victor retourne au départ, et cette clé est retirée du jeu. Il faut alors le sélectionner de nouveau.
 
 # Les 3 niveaux
-- Niveau 1 : un petit labyrinthe, une seule clé.
-- Niveau 2 : un labyrinthe plus grand, 3 clés.
-- Niveau 3 : le plus grand, 5 clés.
+- Niveau 1 : un petit labyrinthe avec plusieurs chemins, et une seule clé.
+- Niveau 2 : un labyrinthe plus grand, et 3 clés.
+- Niveau 3 : le plus grand, un seul chemin, et 5 clés.
 
 Le labyrinthe, la place des clés et la bonne clé sont tirés au hasard à chaque partie.
 
+# Un niveau ou les niveaux à la suite
+Après « Jouer », on choisit en haut « Niveau uniquement » ou « Enchaîner les niveaux », puis le niveau.
+- Niveau uniquement : le niveau choisi seul. Il commence par sa consigne, à l'écrit, et finit par « Bravo ! Vous avez terminé le niveau x. ». La flèche ou Espace ramène ensuite au menu.
+- Enchaîner les niveaux (à partir du niveau 1 ou 2) : après « Bravo ! », une page annonce le niveau suivant (« Pour passer au niveau supérieur, appuyez sur la flèche. »), puis vient sa consigne. Sur l'écran « Bravo ! », le bouton maison, à côté de la flèche, ou la touche Entrée, arrête la partie à ce niveau et ramène au menu. Après le niveau 3, la flèche ramène au menu.
+
+Il n'y a plus d'écran des statistiques à la fin.
+
 # Pour l'examinateur
-- La touche Espace passe à l'écran suivant. Elle permet aussi de passer un niveau. Tous les écrans en dehors du jeu le rappellent en bas à droite : « Appuyez sur Espace pour continuer ».
-- Si le regard quitte Victor pendant sa fixation, l'anneau repart de zéro ou garde son avancée, selon le réglage « Si le regard quitte la cible ».
+- La touche Espace, ou la flèche ronde en bas à droite des écrans en dehors du jeu, passe à l'écran suivant. La touche Espace permet aussi de passer un niveau.
+- L'engrenage bleu en bas à gauche, présent sur tous les écrans, ouvre le menu de la partie, comme la touche Échap : régler la fixation et la vitesse de Victor, reprendre (ou la croix en haut à droite), ou quitter et revenir au menu.
+- Ces boutons s'utilisent au doigt (tablette) ou à la souris. Le regard ne les déclenche jamais.
+- Si le regard quitte Victor pendant sa fixation, l'anneau orange repart de zéro ou garde son avancée, selon le réglage « Si le regard quitte la cible ».
 - Il n'y a pas de vie, pas de limite de temps et pas de voix.
-- La touche Échap ouvre le menu de la partie, pour régler la fixation et la vitesse de Victor, ou quitter.
-- Les résultats sont ceux de Suivre le chemin, dans un dossier à part (SuivreLeChemin2), dans Documents\GazePlay_Emmanuel\resultats.
+- Les résultats sont ceux de Suivre le chemin, dans un dossier à part (SuivreLeChemin2_Niveau2, ou SuivreLeChemin2_Enchainement_Niveau1), avec un dossier par niveau joué, dans Documents\GazePlay_Emmanuel\resultats.

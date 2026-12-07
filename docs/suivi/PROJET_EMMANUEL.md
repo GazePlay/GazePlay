@@ -3,7 +3,7 @@
 Suivi du projet annexe GazePlayEmmanuel, sur la branche **`projetEmmanuel`**, créée le 1/12/2026 depuis `addClaudeCode`
 (commit `284bd0982`).
 
-## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du vendredi 4/12/2026)
+## REPRISE DE LA PROCHAINE SÉANCE (fin de la séance du lundi 7/12/2026)
 
 **Fait le 1/12/2026** (poussé, CI verte, run 46675242586) :
 - branche créée depuis `addClaudeCode`, et grand ménage (section 1) ;
@@ -50,6 +50,13 @@ run 47363759614), installeur Windows construit après la CI :
 - **Guides** : Entraînement (enchaînement des écrans après l'étape 3) ; Suivre le chemin et Suivre le chemin 2 (Victor,
   la pierre précieuse, enchaînement des écrans, réglage « Si le regard quitte la cible », menu Échap). L'aide des
   fichiers de résultats dit encore « le garçon » : c'est la valeur écrite dans `echantillons.csv`, gardée (format).
+
+**Fait le lundi 7/12/2026, NON commité et PAS ENCORE ESSAYÉ** (le mainteneur fait d'abord un essai de l'ensemble,
+puis commit sur demande) : les retours du client,
+section 4 quinquies : nouvelles consignes d'Entraînement et anneau toujours orange, Suivre le chemin et Suivre le
+chemin 2 échangés, plus d'écran des statistiques, variantes « Niveau uniquement » et « Enchaîner les niveaux », boutons
+ronds pour une tablette (engrenage, flèche, maison, croix du menu Échap), rappel « Espace » retiré ; résultats de Suivre
+le chemin rangés dans un dossier par niveau. Tests ciblés verts.
 
 **Ordre du jour : en attente du client**
 1. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
@@ -471,6 +478,56 @@ le rejeu des moments du menu (`5b0988a1c`), le README.
 Vérifié : tests ciblés verts (`Stats`, `StatsRecordingCharacterization`, `StatsContext`, `MenuMemory`,
 `SliderStepButtons`, `ConfigurationContext`, `GameMenuView`, traducteur, musique, variantes, Entraînement, Suivre le
 chemin, dossiers de session).
+
+## 4 quinquies. Retours du client (lundi 7/12/2026)
+
+Retours du client transmis par le mainteneur, décisions prises avec lui point par point.
+- **Consignes d'Entraînement** : les 3 consignes du client, fautes corrigées (« Vous devez attraper la clé avec votre
+  regard. », « Fixez-la et elle s'entourera progressivement d'un disque orange. »…), en français et en anglais.
+- **Anneau toujours orange** : le choix de sa couleur est retiré partout (réglage `RING_COLOR`, ligne du menu Échap et
+  des réglages, `ProgressBarControl`, `GameStyle.ringOfTheMainColor`). Couleur `-gp-ring` des feuilles de style :
+  `#F2643A` en thème clair, `#FF7E57` en sombre. L'épaisseur reste réglable.
+- **Suivre le chemin et Suivre le chemin 2 échangés**, sans reprise de données (bêta) : Suivre le chemin (`Follow`) est
+  désormais le labyrinthe ouvert, le plus simple, et Suivre le chemin 2 (`Follow2`) le vrai labyrinthe
+  (`FollowVersion`, vignettes échangées par `git mv`, `make_follow_thumbnail.py`, descriptions, guides). Dossiers :
+  `SuivreLeChemin` et `SuivreLeChemin2`.
+- **Plus d'écran des statistiques** : la fin de la partie, et « Quitter » du menu Échap, enregistrent les résultats et
+  ramènent directement au menu (`IGameContext.backToMenu`).
+- **Deux variantes** (`GroupedGameVariant`) : « Niveau uniquement » (niveau 1, 2 ou 3) et « Enchaîner les niveaux »
+  (depuis le niveau 1 ou 2). En enchaîné : « Bravo ! Vous avez terminé le niveau x. », puis une page « Niveau x+1 /
+  Pour passer au niveau supérieur, appuyez sur la flèche. », puis la consigne du niveau suivant et son labyrinthe. Sur
+  « Bravo », la touche Entrée ou le bouton maison arrête la partie à ce niveau (fin d'écran « arrêt demandé ») ; après
+  le niveau 3, la flèche ramène au menu.
+- **Boutons ronds pour une tablette sans clavier** (`net.gazeplay.games.session.TouchButtons`), au doigt ou à la souris,
+  jamais au regard (non donnés au regard, `MOUSE_ALLOWED_PROPERTY` pour passer le blocage de la souris du mode
+  oculomètre) :
+  - engrenage bleu en bas à gauche, sur tous les écrans, jeu compris : ouvre le menu Échap (`IGameContext.openGameMenu`) ;
+  - croix en haut à droite du menu Échap pour le fermer ;
+  - flèche en bas à droite des écrans hors jeu : écran suivant, comme Espace ;
+  - maison à côté de la flèche, sur « Bravo » en mode enchaîné.
+  Le rappel « Appuyez sur Espace » (`SpaceHint`) est retiré. Le labyrinthe laisse une bande libre en bas pour
+  l'engrenage (`FollowMaze.HEIGHT_AVAILABLE`, `TouchButtons.BAND_TOP`) : les cases passent à 112, 80 et 62 px (118, 88
+  et 68 avant). Dans Entraînement, l'engrenage est posé sur le mur du bas des couloirs.
+- **Format des fichiers de session : `formatVersion` 2** (`SessionRecorder`) : écran `niveau_suivant`, fins d'écran
+  `bouton` et `arrêt demandé`, événements des boutons (source « bouton ») ; pour Suivre le chemin, `modeNiveaux`,
+  `niveauDepart`, `niveauxJoues` et `labyrinthes` (un plan par niveau, avec son niveau) à la place de `niveau` et
+  `labyrinthe` ; dossier `<jeu>_Enchainement_Niveau<x>` en enchaîné. Aucun fichier de la v1 n'est gardé (bêta).
+- **Un dossier par niveau** (demande du mainteneur, même jour) pour Suivre le chemin et Suivre le chemin 2, dans les
+  deux modes : en haut, `session.json` (avec `niveaux` : dossier, début et fin de chaque niveau depuis le début de la
+  partie) et un `resultats.csv` récapitulatif, une ligne par niveau (dossier, début, fin, durée, fin de l'écran du
+  niveau, mesures du niveau) ; puis `Niveau1`, `Niveau2`… avec `resultats.csv` et `.xlsx`, `evenements.csv`,
+  `echantillons.csv`, `labyrinthe.json` (le plan, qui n'est plus dans `session.json`) et `heatmaps`. Dans un dossier de
+  niveau, les temps partent du début du niveau (décision du mainteneur) et les écrans sont numérotés à partir de 1 ; la
+  page « Pour passer au niveau supérieur » va dans le dossier du niveau qu'elle annonce ; l'événement `debut_session`
+  n'est que dans `session.json`. Pas de dossier par étape pour Entraînement (décision du mainteneur).
+  `SessionResultsWriter.writeByStep`, `SessionFolder.saveHeatmaps` avec sous-dossier ; reste dans le format 2.
+- Guides des 3 jeux et aide des fichiers de résultats mis à jour (français et anglais).
+
+Vérifié : tests ciblés verts (`FollowThePathTest` dont les variantes, l'enchaînement et l'arrêt, `TrainingTest`,
+`FollowMazeTest` avec la bande du bas, les deux tests de mise en page au-dessus des boutons, `GameMenuViewTest` avec
+la croix, `GameMenuPanelTest` avec l'engrenage, `ConfigurationContextTest`, `GameContextFactory*`, variantes) ;
+captures des écrans regardées (consigne, labyrinthe du niveau 3, « Bravo » enchaîné, page du niveau suivant).
+À essayer par le mainteneur, puis par le client sur une tablette : le toucher de Windows arrive comme la souris.
 
 ## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 

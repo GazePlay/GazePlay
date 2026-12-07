@@ -1,27 +1,33 @@
 # Where the files are
-Each session has its own folder: Documents\GazePlay_Emmanuel\resultats\date\date_time_game (for example 2026-12-02_10-38-02_Entrainement or 2026-12-02_11-05-40_SuivreLeChemin_Niveau2). A session left before its end is also saved.
+Each session has its own folder: Documents\GazePlay_Emmanuel\resultats\date\date_time_game (for example 2026-12-02_10-38-02_Entrainement, 2026-12-02_11-05-40_SuivreLeChemin_Niveau2, or 2026-12-02_11-20-12_SuivreLeChemin_Enchainement_Niveau1 when the levels are chained). A session left before its end is also saved.
+
+For Follow the path and Follow the path 2, the folder of the session holds session.json and a summary resultats.csv, with a row per level (its folder, its start, its length, how it ended and its measures). Then each level played has its own folder (Niveau1, Niveau2, Niveau3), even when one level only is played: resultats.csv and resultats.xlsx, evenements.csv, echantillons.csv, labyrinthe.json (the plan of the maze) and heatmaps. In the folder of a level, the times start at the start of the level and the screens are numbered from 1. The page "To go on to the next level" is in the folder of the level it announces.
 
 ## What to know for every file
-| Times | In milliseconds (1,000 ms = 1 second), counted from the start of the session, unless stated otherwise.
+| Times | In milliseconds (1,000 ms = 1 second), counted from the start of the session (from the start of the level in the folder of a level of Follow the path), unless stated otherwise.
 | Positions X and Y | In pixels of a reference screen of 1280 × 720: X from left to right, Y from top to bottom, whatever the size of the screen.
 | .csv files | Columns separated by a semicolon: they open directly in a French spreadsheet.
 | Source | The gaze with the eye tracker, the mouse with the mouse (for a quick trial).
 
 # session.json: the card of the session
 The game, the date and time, the duration, whether the session went to its end (terminee), the input mode and the settings (fixation length, delay before selection, speed…), the size of the game area. It is a text file, which opens with Notepad.
-For Follow the path, it also holds the plan of the maze played (labyrinthe): the seed of the draw, the boxes, the start, the ruby, the door, the keys and the right one, and every passage between two boxes.
+For Follow the path, it also says whether one level was played or the levels were chained (modeNiveaux), the level of the start (niveauDepart), the levels played (niveauxJoues) and, for each (niveaux), its folder, its start and its end since the start of the session.
+
+# labyrinthe.json: the plan of the maze (Follow the path)
+In the folder of each level: the level, the version (open or maze), the seed of the draw, the boxes, the start, the ruby, the door, the keys and the right one, and every passage between two boxes.
+The version of the format (formatVersion) is 2 since 7/12/2026.
 
 # resultats.csv and resultats.xlsx: a row per screen
-| Écran, Type, Étape | The number of the screen, its type (instruction, step or level, end) and its step or level.
+| Écran, Type, Étape | The number of the screen, its type (instruction, step or level, end, next level) and its step or level.
 | Début, Fin, Durée | The times of the screen.
-| Fin de l'écran | réussi (succeeded), passé par l'examinateur (skipped by the examiner, Space key) or interrompu (interrupted).
+| Fin de l'écran | réussi (succeeded), passé par l'examinateur (skipped by the examiner, Space key), espace or bouton (next screen), arrêt demandé (levels chained, stopped by the Enter key or the house button) or interrompu (interrupted).
 Then come the measures of the game: for example, for Training, the first look at the key, the fixation time, the selection, the key at the lock, the distance covered and the contacts with the walls; for Follow the path, the mistakes, the keys picked up in their order, the door opened, the ruby reached, the returns to the start and the contacts with the walls. The Excel file also holds the card of the session and the events.
 
 # evenements.csv: everything that happened, in order
-A row per event: the start and end of each screen, the gaze entering and leaving the target, the selections, the keys picked up, the door, the mistakes, the contacts with the walls, the Space key, the Esc menu. Each row gives the time, the screen, the source, the target and the position.
+A row per event: the start and end of each screen, the gaze entering and leaving the target, the selections, the keys picked up, the door, the mistakes, the contacts with the walls, the Space and Enter keys, the buttons of the screen (arrow, house, gear; source "bouton"), the Esc menu. Each row gives the time, the screen, the source, the target and the position.
 
 # echantillons.csv: each position of the gaze
 A row per position recorded: the time, the screen, the source, X and Y, what was looked at (the key, the boy, a corridor, a wall…) and the position of the object moved.
 
 # heatmaps: the heatmaps
-For each screen, a heatmap of the gaze: one on the image of the game (for example ecran-02-niveau-2-regard.png), the other on a white background (ecran-02-niveau-2-regard-fond-blanc.png). The colors and the opacity are those of the settings.
+For each screen, a heatmap of the gaze: one on the image of the game (for example ecran-02-etape-1-regard.png), the other on a white background (ecran-02-etape-1-regard-fond-blanc.png). For Follow the path, they are in the folder of each level (for example Niveau2\heatmaps\ecran-02-niveau-regard.png). The colors and the opacity are those of the settings.

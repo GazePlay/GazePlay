@@ -67,6 +67,13 @@ final class GameMenuPanel {
         setOpen(!open);
     }
 
+    /**
+     * Opens the menu, as Esc does (7/12/2026: the gear of the games of GazePlayEmmanuel, for a tablet without keyboard).
+     */
+    void open() {
+        setOpen(true);
+    }
+
     void close() {
         keyHeld = false;
         setOpen(false);

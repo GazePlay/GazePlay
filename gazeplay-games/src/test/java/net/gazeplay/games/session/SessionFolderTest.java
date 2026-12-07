@@ -72,4 +72,23 @@ class SessionFolderTest {
         assertEquals(0xFFFFFF, white.getRGB(100, 400) & 0xFFFFFF);
         assertNotEquals(0xFFFFFF, white.getRGB(625, 125) & 0xFFFFFF);
     }
+
+    /**
+     * The heatmaps of a level of "Suivre le chemin" go to the folder of the level (7/12/2026).
+     */
+    @Test
+    void shouldWriteTheHeatmapsInTheFolderOfALevel() throws Exception {
+        final Configuration config = mock(Configuration.class);
+        when(config.getHeatMapOpacity()).thenReturn(0.7);
+        when(config.getHeatMapColors()).thenReturn(List.of(Color.BLUE, Color.RED));
+        final SessionFolder folder = new SessionFolder(results, LocalDateTime.of(2026, 12, 7, 9, 0), "SuivreLeChemin");
+        final WritableImage screen = WaitForAsyncUtils.asyncFx(() -> new WritableImage(64, 36)).get();
+        WaitForAsyncUtils.asyncFx(() -> folder.saveHeatmaps("Niveau2", screen, List.of(), "ecran-01-consigne", config,
+            0.05, 0, 0)).get();
+        folder.close();
+
+        assertTrue(Files.isRegularFile(folder.getFolder().resolve("Niveau2").resolve(SessionFolder.HEATMAPS_FOLDER)
+            .resolve("ecran-01-consigne.png")));
+        assertFalse(Files.exists(folder.getFolder().resolve(SessionFolder.HEATMAPS_FOLDER)));
+    }
 }

@@ -41,7 +41,7 @@ import net.gazeplay.commons.utils.games.MenuUtils;
 import net.gazeplay.games.session.SessionFolder;
 import net.gazeplay.games.session.SessionRecorder;
 import net.gazeplay.games.session.SessionResultsWriter;
-import net.gazeplay.games.session.SpaceHint;
+import net.gazeplay.games.session.TouchButtons;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -60,12 +60,14 @@ import java.util.Set;
  * <li>The same, in a corridor cut by a wall: the key goes round it by a passage below.</li>
  * </ol>
  * Each step comes after its instruction and ends with "Bravo, vous avez terminé l'étape x"; after step 3, "Bravo, vous
- * avez terminé tout l'entraînement", then the statistics screen. Only the examiner goes from a screen to the next, with
- * Space, also to pass a step; every screen but the steps shows "Appuyez sur [Espace] pour continuer" at the bottom
- * right (removed on 1/12/2026, asked again by the client on 4/12/2026).
+ * avez terminé tout l'entraînement", then back to the menu (no statistics screen since 7/12/2026, client's request).
+ * Only the examiner goes from a screen to the next, with Space or the arrow at the bottom right of every screen but the
+ * steps, also to pass a step (Space only); the gear at the bottom left of every screen opens the menu of the game, as
+ * Esc ({@link TouchButtons}, 7/12/2026, for a tablet without keyboard; they replace "Appuyez sur [Espace] pour
+ * continuer" of 4/12/2026).
  * When the gaze leaves the key during its fixation, the ring starts again from zero or keeps its progress, as chosen in
  * the settings ("Si le regard quitte la cible", MOVING_FIXATION_KEPT). No mistake, no time limit, no voice. Everything is drawn on a screen of 1280 × 720 pixels,
- * scaled to the game area; the instructions are placeholders until the texts of the maintainer.
+ * scaled to the game area; the instructions are those of the client (7/12/2026).
  * <p>
  * Each session writes its results as GazePlay Eval did (decision of the maintainer of 1/12/2026, see
  * {@link SessionResultsWriter}), in Documents\GazePlay_Emmanuel\resultats\&lt;day&gt;\&lt;day&gt;_&lt;time&gt;_Entrainement\: one
@@ -86,7 +88,7 @@ public class Training implements GameLifeCycle {
     static final double HEIGHT = 720;
 
     /**
-     * The room of an instruction: from its top to above "Appuyez sur Espace pour continuer" (at 654), and its width.
+     * The room of an instruction: from its top to above the touch buttons (at 644), and its width.
      */
     static final double INSTRUCTION_TOP = 40;
     static final double INSTRUCTION_BOTTOM = 630;
@@ -131,6 +133,7 @@ public class Training implements GameLifeCycle {
     static final String END_SUCCEEDED = "réussie";
     static final String END_SPACE = "espace";
     static final String END_PASSED = "passée par l'examinateur";
+    static final String END_BUTTON = "bouton";
 
     /**
      * The measures of the screens, columns of resultats.csv after the common ones; the times in milliseconds from the
@@ -214,6 +217,10 @@ public class Training implements GameLifeCycle {
     private Group keyNode;
     private FixationRing ring;
     private Rectangle area;
+    /**
+     * The touch buttons, above the area of the gaze so that they get the finger and the mouse.
+     */
+    private Group buttons;
 
     // The results of the session
     @Getter
@@ -283,7 +290,8 @@ public class Training implements GameLifeCycle {
         // The whole screen receives the gaze and the mouse, in the coordinates of the screen of 1280 × 720
         area = new Rectangle(0, 0, WIDTH, HEIGHT);
         area.setFill(Color.TRANSPARENT);
-        stage = new Group(content, ring, area);
+        buttons = new Group();
+        stage = new Group(content, ring, area, buttons);
         // Scaled from its top left corner (setScaleX scales around the middle of what the group holds)
         stage.getTransforms().add(new Scale(scale, scale, 0, 0));
         stage.setLayoutX((dimension.getWidth() - WIDTH * scale) / 2);
@@ -464,7 +472,7 @@ public class Training implements GameLifeCycle {
     // --- The screens ---
 
     /**
-     * The instruction of the current step (a placeholder until the texts of the maintainer).
+     * The instruction of the current step (the texts of the client of 7/12/2026).
      */
     void showInstruction() {
         screen = Screen.INSTRUCTION;
@@ -473,9 +481,9 @@ public class Training implements GameLifeCycle {
         background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
         final Group progress = progress(step, true);
         final Group picture = instructionPicture();
-        // The texts of the maintainer (4/12/2026), all in one style, the first sentence as the others (maintainer's
+        // The texts of the client (7/12/2026), all in one style, the first sentence as the others (maintainer's
         // request, as in Suivre le chemin): made smaller only when the screen would go below the top of
-        // "Appuyez sur Espace pour continuer"
+        // the touch buttons
         final String instruction = translator.translate("TrainingInstructionTitle" + step)
             + '\n' + translator.translate("TrainingInstructionText" + step);
         double size = INSTRUCTION_TEXT_SIZE;
@@ -493,7 +501,8 @@ public class Training implements GameLifeCycle {
             gap = Math.max(20, gap - 4);
         }
         stack(INSTRUCTION_TOP, INSTRUCTION_BOTTOM, gap, progress, picture, text);
-        content.getChildren().setAll(progress, picture, text, spaceHint());
+        content.getChildren().setAll(progress, picture, text);
+        showButtons(true);
     }
 
     /**
@@ -523,6 +532,7 @@ public class Training implements GameLifeCycle {
         }
         placeKey();
         content.getChildren().add(stepLabel());
+        showButtons(false);
         // Nothing can be selected for the delay of the settings (the game area is disabled meanwhile)
         gameContext.onGameStarted();
         stats.notifyNewRoundReady();
@@ -542,7 +552,8 @@ public class Training implements GameLifeCycle {
             false, softInk);
         final Group progress = progress(step, false);
         stack(150, 40, check, bravo, done, progress);
-        content.getChildren().setAll(check, bravo, done, progress, spaceHint());
+        content.getChildren().setAll(check, bravo, done, progress);
+        showButtons(true);
     }
 
     /**
@@ -562,7 +573,8 @@ public class Training implements GameLifeCycle {
         final Text bravo = text(translator.translate("TrainingBravo"), 80, true, ink);
         final Text done = text(translator.translate("TrainingAllDone"), 46, false, softInk);
         stack(170, 40, checks, bravo, done);
-        content.getChildren().setAll(checks, bravo, done, spaceHint());
+        content.getChildren().setAll(checks, bravo, done);
+        showButtons(true);
     }
 
     /**
@@ -579,6 +591,40 @@ public class Training implements GameLifeCycle {
                 screen == Screen.STEP ? "étape passée" : "écran suivant");
         }
         next();
+    }
+
+    /**
+     * The arrow at the bottom right (finger or mouse): the next screen, as Space out of the steps.
+     */
+    void nextByButton() {
+        if (Stats.isConfigMenuOpen() || screen == Screen.STEP || screen == Screen.OVER) {
+            return;
+        }
+        if (recorder != null && !recorder.isFinished()) {
+            recorder.event("bouton", SessionRecorder.BUTTON, "fleche", null, null, "écran suivant");
+        }
+        closeScreen(END_BUTTON);
+        next();
+    }
+
+    /**
+     * The gear at the bottom left (finger or mouse): opens the menu of the game, as Esc.
+     */
+    void openMenuByButton() {
+        if (recorder != null && !recorder.isFinished()) {
+            recorder.event("bouton", SessionRecorder.BUTTON, "engrenage", null, null, "menu de la partie");
+        }
+        gameContext.openGameMenu();
+    }
+
+    /**
+     * Shows the gear, and the arrow on the screens out of the steps.
+     */
+    private void showButtons(final boolean withNext) {
+        buttons.getChildren().setAll(TouchButtons.gear(accent, this::openMenuByButton));
+        if (withNext) {
+            buttons.getChildren().add(TouchButtons.next(accent, this::nextByButton));
+        }
     }
 
     /**
@@ -603,7 +649,8 @@ public class Training implements GameLifeCycle {
                 screen = Screen.OVER;
                 clearStep();
                 finishSession(true);
-                gameContext.showRoundStats(stats, this);
+                // Back to the menu, without the statistics screen (client's request of 7/12/2026)
+                gameContext.backToMenu(stats, this);
             }
             default -> {
             }
@@ -900,6 +947,7 @@ public class Training implements GameLifeCycle {
             gameContext.getChildren().removeAll(background, stage);
             stage = null;
             background = null;
+            buttons = null;
         }
     }
 
@@ -1009,14 +1057,6 @@ public class Training implements GameLifeCycle {
     }
 
     /**
-     * @return "Appuyez sur [Espace] pour continuer" at the bottom right, on every screen but the steps (asked by the
-     *   client on 4/12/2026)
-     */
-    private Group spaceHint() {
-        return SpaceHint.toContinue(translator, WIDTH, HEIGHT, softInk, dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
-    }
-
-    /**
      * @return "Étape x sur 3" at the top left of a step
      */
     private Text stepLabel() {
@@ -1077,7 +1117,7 @@ public class Training implements GameLifeCycle {
 
     /**
      * Lays nodes out one under the other, centered on the screen of 1280 × 720 if they can, else between the top and
-     * the bottom given (above "Appuyez sur Espace pour continuer").
+     * the bottom given (above the touch buttons).
      */
     private static void stack(final double top, final double bottom, final double gap, final Node... nodes) {
         double totalHeight = -gap;

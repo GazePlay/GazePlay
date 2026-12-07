@@ -25,9 +25,6 @@ public enum MenuSetting {
      */
     RING_THICKNESS,
 
-    /** The color of the ring of a fixation (every ring of the games, the main color of the menus by default). */
-    RING_COLOR,
-
     /**
      * When the gaze leaves a target during its fixation: the fixation starts again from zero, or keeps its progress
      * (20/11/2026, first for the moving targets of the former games; since 1/12/2026 also the keys of "Entraînement",
@@ -51,12 +48,12 @@ public enum MenuSetting {
     }
 
     /**
-     * @return a fixation with the shared ring: its length, the thickness and the color of the ring, and the settings
-     * given
+     * @return a fixation with the shared ring: its length, the thickness of the ring (always orange since 7/12/2026), and
+     * the settings given
      */
     public static Set<MenuSetting> fixationWithSharedRing(final MenuSetting... others) {
         final Set<MenuSetting> set = of(others);
-        set.addAll(java.util.List.of(FIXATION_LENGTH, RING_THICKNESS, RING_COLOR));
+        set.addAll(java.util.List.of(FIXATION_LENGTH, RING_THICKNESS));
         return set;
     }
 

@@ -52,6 +52,24 @@ class GameMenuPanelTest {
         assertTrue(panel.isDisabled());
     }
 
+    /**
+     * The gear of the games of GazePlayEmmanuel opens the menu as Esc does, once: a second press leaves it open
+     * (7/12/2026).
+     */
+    @Test
+    void shouldOpenWithTheGear() {
+        GameMenuPanel menu = menu();
+
+        onFxThread(() -> {
+            menu.open();
+            menu.open();
+        });
+
+        assertTrue(menu.isOpen());
+        assertTrue(holder.getChildren().contains(panel));
+        assertEquals(List.of(true), changes);
+    }
+
     @Test
     void shouldOpenThenCloseWithEsc() {
         GameMenuPanel menu = menu();

@@ -129,9 +129,10 @@ class ConfigurationContextTest {
                 "SettingsAppearance", "SettingsFolders", "SettingsStatistics"),
                 sections.stream().map(SettingsPage.Section::titleKey).toList());
             // Every setting of the menu Esc of a game is also here, to set it once for all (maintainer's request of
-            // 17/11/2026): the volumes, the speed and the size of the elements, the thickness and the color of the ring
+            // 17/11/2026): the volumes, the speed and the size of the elements, the thickness of the ring
+            // (no color since 7/12/2026: the rings are always orange)
             for (String fromTheMenu : List.of("GameMenuMusic", "GameMenuMusicVolume", "GameMenuEffectsVolume",
-                "GameMenuSpeed", "GameMenuSize", "GameMenuRingThickness", "GameMenuRingColor")) {
+                "GameMenuSpeed", "GameMenuSize", "GameMenuRingThickness")) {
                 assertInstanceOf(HBox.class, control(sections, fromTheMenu), fromTheMenu);
             }
             // The volumes as in the menu Esc (maintainer's request of 18/11/2026): its slider between its buttons - and +
@@ -148,8 +149,7 @@ class ConfigurationContextTest {
             // The music with its buttons previous, play or pause, next
             assertEquals(3, ((HBox) control(sections, "GameMenuMusic")).getChildren().stream()
                 .filter(Button.class::isInstance).count());
-            assertEquals(8, ((HBox) control(sections, "GameMenuRingColor")).getChildren().size(),
-                "the main color of the menus, then 7 colors");
+            assertFalse(has(sections, "GameMenuRingColor"));
             assertInstanceOf(MenuButton.class, control(sections, "Lang"));
             // The voice of the games, under the language (18/11/2026): a woman or a man
             @SuppressWarnings("unchecked")

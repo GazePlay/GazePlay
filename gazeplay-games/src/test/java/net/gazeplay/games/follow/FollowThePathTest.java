@@ -220,13 +220,15 @@ class FollowThePathTest {
             return null;
         });
         assertEquals(FollowThePath.Screen.LEVEL_END, game.getScreen());
-        verify(gameContext, never()).showRoundStats(stats, game);
+        verify(gameContext, never()).backToMenu(stats, game);
         fx(() -> {
             game.next();
             return null;
         });
         assertEquals(FollowThePath.Screen.OVER, game.getScreen());
-        verify(gameContext).showRoundStats(stats, game);
+        // Back to the menu, without the statistics screen (client's request of 7/12/2026)
+        verify(gameContext).backToMenu(stats, game);
+        verify(gameContext, never()).showRoundStats(stats, game);
     }
 
     @Test
@@ -347,25 +349,214 @@ class FollowThePathTest {
     }
 
     /**
-     * "Appuyez sur [Espace] pour continuer" at the bottom right of every screen but the level (asked by the client on
-     * 4/12/2026).
+     * The touch buttons (7/12/2026, client's request): the gear on every screen, the arrow on every screen but the
+     * level, the house nowhere when one level only is played; they answer the finger or the mouse, not the gaze.
      */
     @Test
-    void shouldShowTheKeyToGoOnOnEveryScreenButTheLevel() throws Exception {
+    void shouldShowTheTouchButtons() throws Exception {
         final FollowThePath game = launched(FollowLevel.LEVEL_3, 2);
         for (int i = 0; i < 3; i++) {
             final String seen = fx(() -> {
-                final String screen = game.getScreen() + (gameArea.lookup("#spaceHint") == null ? "" : " hint");
+                final String screen = game.getScreen() + (gameArea.lookup("#touchGear") == null ? "" : " gear")
+                    + (gameArea.lookup("#touchNext") == null ? "" : " next")
+                    + (gameArea.lookup("#touchHome") == null ? "" : " home");
                 game.next();
                 return screen;
             });
-            assertEquals(!seen.split(" ")[0].equals("LEVEL"), seen.endsWith(" hint"), seen);
+            assertEquals(seen.startsWith("LEVEL ") ? "LEVEL gear" : seen.split(" ")[0] + " gear next", seen);
         }
+        assertEquals(Boolean.TRUE, fx(() -> {
+            game.launch();
+            return gameArea.lookup("#touchNext").getProperties().get(IGameContext.MOUSE_ALLOWED_PROPERTY);
+        }));
+        fx(() -> {
+            game.nextByButton();
+            return null;
+        });
+        assertEquals(FollowThePath.Screen.LEVEL, game.getScreen());
+        fx(() -> {
+            game.nextByButton();
+            game.openMenuByButton();
+            return null;
+        });
+        assertEquals(FollowThePath.Screen.LEVEL, game.getScreen(), "no arrow during the level");
+        verify(gameContext).openGameMenu();
     }
 
     /**
-     * The results of a whole level: a row per screen, the measures of the level, the plan of the maze in session.json,
-     * the events of the keys and of the door.
+     * The levels chained from level 1 (7/12/2026, client's request): "Bravo", the page of the next level, its
+     * instruction, the level; on "Bravo", the house before level 3 only; after level 3, back to the menu. One session,
+     * a maze per level, from the seed of the session and the next numbers.
+     */
+    @Test
+    void shouldChainTheLevels() throws Exception {
+        final FollowThePath game = fx(() -> {
+            gameArea.getChildren().clear();
+            final FollowThePath created = new FollowThePath(gameContext, stats, FollowVersion.OPEN,
+                FollowLevel.LEVEL_1, true, 40);
+            launchedGames.add(created).launch();
+            return created;
+        });
+        final List<String> seen = new ArrayList<>();
+        for (int i = 0; i < 11; i++) {
+            seen.add(fx(() -> {
+                final String screen = game.getScreen() + " " + game.getLevel().getNumber()
+                    + (gameArea.lookup("#touchHome") == null ? "" : " home");
+                if (game.getScreen() == FollowThePath.Screen.INSTRUCTION) {
+                    assertEquals(FollowMaze.generate(game.getLevel(), FollowVersion.OPEN,
+                        40 + game.getLevel().getNumber() - 1).plan(), game.getMaze().plan());
+                }
+                game.next();
+                return screen;
+            }));
+        }
+        assertEquals(List.of("INSTRUCTION 1", "LEVEL 1", "LEVEL_END 1 home", "NEXT_LEVEL 1", "INSTRUCTION 2", "LEVEL 2",
+            "LEVEL_END 2 home", "NEXT_LEVEL 2", "INSTRUCTION 3", "LEVEL 3", "LEVEL_END 3"), seen);
+        assertEquals(FollowThePath.Screen.OVER, game.getScreen());
+        verify(gameContext).backToMenu(stats, game);
+        verify(stats, times(3)).incrementNumberOfGoalsToReach();
+        final Path folder = game.getSessionFolder().getFolder();
+        assertTrue(folder.getFileName().toString().contains("_SuivreLeChemin_Enchainement_Niveau1"),
+            folder.toString());
+        // A folder per level (7/12/2026), and a summary with a row per level at the top
+        final List<String> summary = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
+        assertEquals(4, summary.size(), String.join("\n", summary));
+        assertTrue(summary.get(0).startsWith("\uFEFFNiveau;Dossier;") && summary.get(0).contains("Erreurs"),
+            summary.get(0));
+        for (int number = 1; number <= 3; number++) {
+            assertTrue(summary.get(number).startsWith(number + ";Niveau" + number + ";")
+                && summary.get(number).contains(";passé par l'examinateur;"), summary.get(number));
+            final Path levelFolder = folder.resolve("Niveau" + number);
+            final List<String> results = Files.readAllLines(levelFolder.resolve("resultats.csv"),
+                StandardCharsets.UTF_8);
+            // The page announcing a level is in its folder; times from the start of the level, screens from 1
+            final List<String> types = number == 1 ? List.of("consigne", "niveau", "fin_niveau")
+                : List.of("niveau_suivant", "consigne", "niveau", "fin_niveau");
+            assertEquals(types.size() + 1, results.size(), String.join("\n", results));
+            assertTrue(results.get(1).startsWith("1;" + types.get(0) + ";" + number + ";0;"), results.get(1));
+            for (int row = 1; row <= types.size(); row++) {
+                assertTrue(results.get(row).startsWith(row + ";" + types.get(row - 1) + ";" + number + ";"),
+                    results.get(row));
+            }
+            final String plan = Files.readString(levelFolder.resolve("labyrinthe.json"), StandardCharsets.UTF_8);
+            assertTrue(plan.contains("\"niveau\": " + number) && plan.contains("\"graine\": " + (40 + number - 1)),
+                plan);
+            assertTrue(Files.isRegularFile(levelFolder.resolve("evenements.csv")));
+            assertTrue(Files.isRegularFile(levelFolder.resolve("echantillons.csv")));
+            assertTrue(Files.isRegularFile(levelFolder.resolve("resultats.xlsx")));
+        }
+        final String session = Files.readString(folder.resolve("session.json"), StandardCharsets.UTF_8);
+        assertTrue(session.contains("\"modeNiveaux\": \"enchaîner les niveaux\""), session);
+        assertTrue(session.contains("\"niveauDepart\": 1"), session);
+        assertTrue(session.replaceAll("\\s", "").contains("\"niveauxJoues\":[1,2,3]"), session);
+        assertEquals(3, session.split("\"dossier\"").length - 1, session);
+        assertFalse(session.contains("\"graine\""), session);
+        assertTrue(session.contains("\"formatVersion\": 2"), session);
+        assertTrue(session.contains("\"terminee\": true"), session);
+        assertFalse(Files.exists(folder.resolve("evenements.csv")));
+    }
+
+    /**
+     * The levels chained: on "Bravo" of level 1, the house (or Enter) stops there and goes back to the menu; the session
+     * is complete.
+     */
+    @Test
+    void shouldStopTheChainedLevelsAfterALevel() throws Exception {
+        final FollowThePath game = fx(() -> {
+            gameArea.getChildren().clear();
+            final FollowThePath created = new FollowThePath(gameContext, stats, FollowVersion.MAZE,
+                FollowLevel.LEVEL_2, true, 7);
+            launchedGames.add(created).launch();
+            game2Next(created);
+            return created;
+        });
+        assertEquals(FollowThePath.Screen.LEVEL_END, game.getScreen());
+        assertTrue(game.hasNextLevel());
+        fx(() -> {
+            game.stopByButton();
+            return null;
+        });
+        assertEquals(FollowThePath.Screen.OVER, game.getScreen());
+        verify(gameContext).backToMenu(stats, game);
+        final Path folder = game.getSessionFolder().getFolder();
+        assertTrue(folder.getFileName().toString().contains("_SuivreLeChemin2_Enchainement_Niveau2"),
+            folder.toString());
+        final List<String> results = Files.readAllLines(folder.resolve("Niveau2").resolve("resultats.csv"),
+            StandardCharsets.UTF_8);
+        assertTrue(results.get(3).startsWith("3;fin_niveau;2;") && results.get(3).contains(";arrêt demandé;"),
+            results.get(3));
+        assertEquals(2, Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8).size());
+        assertFalse(Files.exists(folder.resolve("Niveau3")));
+        assertTrue(Files.readString(folder.resolve("session.json"), StandardCharsets.UTF_8)
+            .contains("\"terminee\": true"));
+        assertTrue(Files.readString(folder.resolve("Niveau2").resolve("evenements.csv"), StandardCharsets.UTF_8)
+            .contains(";maison;"));
+
+        // Enter does the same
+        final FollowThePath other = fx(() -> {
+            gameArea.getChildren().clear();
+            final FollowThePath created = new FollowThePath(gameContext, stats, FollowVersion.MAZE,
+                FollowLevel.LEVEL_1, true, 8);
+            launchedGames.add(created).launch();
+            game2Next(created);
+            created.onKey(new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "",
+                javafx.scene.input.KeyCode.ENTER, false, false, false, false));
+            return created;
+        });
+        assertEquals(FollowThePath.Screen.OVER, other.getScreen());
+        verify(gameContext).backToMenu(stats, other);
+    }
+
+    /**
+     * Enter does nothing when one level only is played, and the house is not there.
+     */
+    @Test
+    void shouldNotStopWithEnterWithOneLevel() throws Exception {
+        final FollowThePath game = fx(() -> {
+            final FollowThePath created = launchedGames.add(new FollowThePath(gameContext, stats, FollowLevel.LEVEL_1, 3));
+            gameArea.getChildren().clear();
+            created.launch();
+            game2Next(created);
+            created.onKey(new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "",
+                javafx.scene.input.KeyCode.ENTER, false, false, false, false));
+            created.stopByButton();
+            return created;
+        });
+        assertEquals(FollowThePath.Screen.LEVEL_END, game.getScreen());
+        assertFalse(game.hasNextLevel());
+    }
+
+    /**
+     * The variants (7/12/2026, client's request): "Niveau uniquement" for each level, "Enchaîner les niveaux" from level
+     * 1 or 2; the variant chained launches the levels chained.
+     */
+    @Test
+    void shouldOfferOneLevelOrTheLevelsChained() {
+        final List<String> variants = FollowGameLauncher.variants(FollowVersion.OPEN).getVariants().stream()
+            .map(Object::toString).toList();
+        assertEquals(List.of("GroupedGameVariant:FollowOneLevel:Follow:FollowLevel1:-",
+            "GroupedGameVariant:FollowOneLevel:Follow:FollowLevel2:-",
+            "GroupedGameVariant:FollowOneLevel:Follow:FollowLevel3:-",
+            "GroupedGameVariant:FollowChainedLevels:Follow:FollowLevel1:-",
+            "GroupedGameVariant:FollowChainedLevels:Follow:FollowLevel2:-"), variants);
+        final FollowThePath game = (FollowThePath) new FollowGameLauncher(FollowVersion.MAZE).createNewGame(gameContext,
+            FollowGameLauncher.variant(FollowVersion.MAZE, FollowLevel.LEVEL_2, true), stats);
+        assertTrue(game.isChained());
+        assertEquals(FollowLevel.LEVEL_2, game.getLevel());
+        assertEquals(FollowVersion.MAZE, game.getVersion());
+    }
+
+    /**
+     * From the instruction to "Bravo".
+     */
+    private static void game2Next(final FollowThePath game) {
+        game.next();
+        game.next();
+    }
+
+    /**
+     * The results of a whole level, in its folder (7/12/2026): a row per screen, the measures of the level, the plan of
+     * the maze in labyrinthe.json, the events of the keys and of the door; the summary at the top.
      */
     @Test
     void shouldWriteTheResultsOfTheSession() throws Exception {
@@ -385,32 +576,42 @@ class FollowThePathTest {
         });
         assertEquals(FollowThePath.Screen.OVER, game.getScreen());
         final Path folder = game.getSessionFolder().getFolder();
-        assertTrue(folder.getFileName().toString().contains("_SuivreLeChemin_Niveau2"), folder.toString());
-        final List<String> results = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
+        // The maze: "Suivre le chemin 2" since 7/12/2026
+        assertTrue(folder.getFileName().toString().contains("_SuivreLeChemin2_Niveau2"), folder.toString());
+        final Path levelFolder = folder.resolve("Niveau2");
+        final List<String> results = Files.readAllLines(levelFolder.resolve("resultats.csv"), StandardCharsets.UTF_8);
         assertEquals(4, results.size(), String.join("\n", results));
         assertTrue(results.get(0).contains("Mauvaise clé à la porte") && results.get(0).contains("Retours au départ"));
         assertTrue(results.get(1).startsWith("1;consigne;2;"));
         assertTrue(results.get(2).startsWith("2;niveau;2;") && results.get(2).contains(";passé par l'examinateur;"),
             results.get(2));
         assertTrue(results.get(3).startsWith("3;fin_niveau;2;"));
-        final String events = Files.readString(folder.resolve("evenements.csv"), StandardCharsets.UTF_8);
+        final String events = Files.readString(levelFolder.resolve("evenements.csv"), StandardCharsets.UTF_8);
         for (final String event : List.of("garcon_selectionne", "cle_ramassee", "erreur", "porte_mauvaise_cle",
             "cle_retiree", "retour_depart", "fin_session")) {
             assertTrue(events.contains(";" + event + ";"), event);
         }
+        final String plan = Files.readString(levelFolder.resolve("labyrinthe.json"), StandardCharsets.UTF_8);
+        assertTrue(plan.contains("\"graine\": " + seed), plan);
+        assertTrue(plan.contains("\"bonneCle\"") && plan.contains("\"passages\""));
         final String session = Files.readString(folder.resolve("session.json"), StandardCharsets.UTF_8);
-        assertTrue(session.contains("\"graine\": " + seed), session);
-        assertTrue(session.contains("\"bonneCle\"") && session.contains("\"passages\""));
         assertTrue(session.contains("\"terminee\": true"));
-        assertTrue(Files.isRegularFile(folder.resolve("echantillons.csv")));
-        assertTrue(Files.isRegularFile(folder.resolve("resultats.xlsx")));
+        assertTrue(session.contains("\"modeNiveaux\": \"un seul niveau\""), session);
+        assertFalse(session.contains("\"labyrinthe"), session);
+        assertTrue(Files.isRegularFile(levelFolder.resolve("echantillons.csv")));
+        assertTrue(Files.isRegularFile(levelFolder.resolve("resultats.xlsx")));
+        // The summary: the row of level 2 with its measures (one wrong key at the door)
+        final List<String> summary = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
+        assertEquals(2, summary.size(), String.join("\n", summary));
+        assertTrue(summary.get(1).startsWith("2;Niveau2;"), summary.get(1));
     }
 
     /**
-     * "Suivre le chemin 2" (2/12/2026): the open maze, its own name in the results and its own folder.
+     * The open maze (2/12/2026), "Suivre le chemin" since 7/12/2026 (client's request: the easier): its name in the
+     * results and its folder.
      */
     @Test
-    void shouldPlaySuivreLeChemin2InTheOpenMaze() throws Exception {
+    void shouldPlaySuivreLeCheminInTheOpenMaze() throws Exception {
         final FollowThePath game = fx(() -> {
             gameArea.getChildren().clear();
             final FollowThePath created = new FollowThePath(gameContext, stats, FollowVersion.OPEN,
@@ -427,11 +628,13 @@ class FollowThePathTest {
         });
         assertEquals(FollowThePath.Screen.OVER, game.getScreen());
         final Path folder = game.getSessionFolder().getFolder();
-        assertTrue(folder.getFileName().toString().contains("_SuivreLeChemin2_Niveau1"), folder.toString());
+        assertTrue(folder.getFileName().toString().contains("_SuivreLeChemin_Niveau1"), folder.toString());
         final String session = Files.readString(folder.resolve("session.json"), StandardCharsets.UTF_8);
-        assertTrue(session.contains("\"nomCode\": \"Follow2\""), session);
-        assertTrue(session.contains("\"version\": \"ouvert\""), session);
-        assertTrue(session.contains("Suivre le chemin 2"), session);
+        assertTrue(session.contains("\"nomCode\": \"Follow\""), session);
+        assertTrue(Files.readString(folder.resolve("Niveau1").resolve("labyrinthe.json"), StandardCharsets.UTF_8)
+            .contains("\"version\": \"ouvert\""));
+        assertTrue(session.contains("\"Suivre le chemin\""), session);
+        assertFalse(session.contains("Suivre le chemin 2"), session);
     }
 
     @Test
@@ -443,7 +646,8 @@ class FollowThePathTest {
             return null;
         });
         final Path folder = game.getSessionFolder().getFolder();
-        final List<String> results = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
+        final List<String> results = Files.readAllLines(folder.resolve("Niveau1").resolve("resultats.csv"),
+            StandardCharsets.UTF_8);
         assertTrue(results.get(2).contains(";interrompu;"), results.get(2));
         assertTrue(Files.readString(folder.resolve("session.json"), StandardCharsets.UTF_8)
             .contains("\"terminee\": false"));
@@ -471,7 +675,8 @@ class FollowThePathTest {
         final List<String> keys = List.of("Follow", "Follow2", "FollowChooseLevel", "FollowLevel1", "FollowLevel2",
             "FollowLevel3", "FollowLevelLabel", "FollowInstructionTitle1", "FollowInstructionText1",
             "FollowInstructionTitle2", "FollowInstructionText2", "FollowInstructionTitle3", "FollowInstructionText3",
-            "FollowBravo", "FollowLevelDone");
+            "FollowBravo", "FollowLevelDone", "FollowNextLevel", "FollowOneLevel", "FollowChainedLevels",
+            "FollowDescription", "Follow2Description");
         for (final String key : keys) {
             final String line = lines.stream().filter(l -> l.startsWith(key + ",")).findFirst()
                 .orElseThrow(() -> new AssertionError("No translation of " + key));

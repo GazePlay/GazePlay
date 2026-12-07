@@ -34,14 +34,17 @@ import net.gazeplay.components.FixationRing;
 import net.gazeplay.games.session.SessionFolder;
 import net.gazeplay.games.session.SessionRecorder;
 import net.gazeplay.games.session.SessionResultsWriter;
-import net.gazeplay.games.session.SpaceHint;
+import net.gazeplay.games.session.TouchButtons;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -49,7 +52,9 @@ import java.util.stream.Collectors;
 
 /**
  * "Suivre le chemin" (name code Follow), the second game of GazePlayEmmanuel (decisions of the maintainer of 1/12/2026,
- * mockups validated on 2/12/2026). One level per variant, from 1 (the easiest) to 3: a maze drawn at random
+ * mockups validated on 2/12/2026), and "Suivre le chemin 2" ({@link FollowVersion}). One level per variant, or, since
+ * 7/12/2026 (client's request), the levels one after the other from the one chosen. A level, from 1 (the easiest) to 3:
+ * a maze drawn at random
  * ({@link FollowMaze}), the boy in the square in the middle, the ruby in a corner behind one door, and 1, 3 or 5 keys of
  * colors; the door has the color of the right key.
  * <ul>
@@ -60,30 +65,38 @@ import java.util.stream.Collectors;
  * <li>At the door with the right key, the door opens; with a wrong key, a mistake more: a red disc with a cross on the
  * door for a second, then the boy goes back to the start, the key is taken out of the game, and the boy must be selected
  * again.</li>
- * <li>The ruby reached, the level is done: "Bravo, vous avez terminé le niveau x", then the statistics.</li>
+ * <li>The ruby reached, the level is done: "Bravo, vous avez terminé le niveau x", then back to the menu (no
+ * statistics screen since 7/12/2026, client's request). When the levels are chained: "Bravo", then "Pour passer au
+ * niveau supérieur...", then the instruction of the next level; on "Bravo", Enter or the house stops there and goes
+ * back to the menu.</li>
  * </ul>
- * Only the examiner goes from a screen to the next, with Space (also to pass the level); every screen but
- * the level shows "Appuyez sur [Espace] pour continuer" at the bottom right (asked by the client on 4/12/2026).
- * No life, no time limit, no voice. Everything is drawn on a screen of 1280 × 720 pixels, scaled to the game area; the
- * instructions are placeholders until the texts of the maintainer.
+ * Only the examiner goes from a screen to the next, with Space (also to pass the level) or the arrow at the bottom
+ * right of every screen but the level; the gear at the bottom left of every screen opens the menu of the game, as Esc
+ * ({@link TouchButtons}, 7/12/2026, for a tablet without keyboard; the maze leaves a band at the bottom for it).
+ * No life, no time limit, no voice. Everything is drawn on a screen of 1280 × 720 pixels, scaled to the game area.
  * <p>
  * Each session writes its results as "Entraînement" does ({@link SessionResultsWriter}), in
- * Documents\GazePlay_Emmanuel\resultats\&lt;day&gt;\&lt;day&gt;_&lt;time&gt;_SuivreLeChemin_Niveau&lt;n&gt;\, with the plan of
- * the maze played in session.json ({@link FollowMaze#plan()}) and the measures of the level ({@link #MEASURES}).
+ * Documents\GazePlay_Emmanuel\resultats\&lt;day&gt;\&lt;day&gt;_&lt;time&gt;_SuivreLeChemin_Niveau&lt;n&gt;\ (one level) or
+ * ..._SuivreLeChemin_Enchainement_Niveau&lt;n&gt;\ (the levels chained from level n): session.json and a summary
+ * resultats.csv (a row per level, the measures of each level, {@link #MEASURES}) at the top, then a folder per level
+ * (Niveau1, Niveau2...; client's request of 7/12/2026) with its files, its heatmaps and the plan of its maze
+ * (labyrinthe.json, {@link FollowMaze#plan()}), times counted from the start of the level
+ * ({@link SessionResultsWriter#writeByStep}).
  */
 @Slf4j
 public class FollowThePath implements GameLifeCycle {
 
     /**
-     * The screens of the game, in their order: the instruction, the level, its end.
+     * The screens of the game, in their order: the instruction, the level, its end; when the levels are chained, then
+     * the page announcing the next level, and its instruction.
      */
-    enum Screen { INSTRUCTION, LEVEL, LEVEL_END, OVER }
+    enum Screen { INSTRUCTION, LEVEL, LEVEL_END, NEXT_LEVEL, OVER }
 
     static final double WIDTH = 1280;
     static final double HEIGHT = 720;
 
     /**
-     * The room of an instruction: from its top to above "Appuyez sur Espace pour continuer" (at 654), and its width.
+     * The room of an instruction: from its top to above the touch buttons (at 644), and its width.
      */
     static final double INSTRUCTION_TOP = 40;
     static final double INSTRUCTION_BOTTOM = 630;
@@ -109,10 +122,22 @@ public class FollowThePath implements GameLifeCycle {
     static final String INSTRUCTION_TYPE = "consigne";
     static final String LEVEL_TYPE = "niveau";
     static final String LEVEL_END_TYPE = "fin_niveau";
+    static final String NEXT_LEVEL_TYPE = "niveau_suivant";
+    /** The folder of a level in the folder of the session (Niveau1...), and the plan of its maze in it. */
+    static final String LEVEL_FOLDER = "Niveau";
+    static final String MAZE_FILE = "labyrinthe.json";
 
     static final String END_SUCCEEDED = "réussi";
     static final String END_SPACE = "espace";
     static final String END_PASSED = "passé par l'examinateur";
+    static final String END_BUTTON = "bouton";
+    static final String END_STOPPED = "arrêt demandé";
+
+    /**
+     * The modes of the levels in session.json ("modeNiveaux").
+     */
+    static final String ONE_LEVEL_MODE = "un seul niveau";
+    static final String CHAINED_MODE = "enchaîner les niveaux";
 
     /**
      * The measures of the level, columns of resultats.csv after the common ones; the times in milliseconds from the start
@@ -162,12 +187,28 @@ public class FollowThePath implements GameLifeCycle {
     private final Configuration configuration;
     private final Translator translator;
     private final Stats stats;
-    @Getter
     /**
-     * Which of the two games: the maze, or the open one ("Suivre le chemin 2").
+     * Which of the two games: the open maze ("Suivre le chemin" since 7/12/2026), or the maze ("Suivre le chemin 2").
      */
+    @Getter
     private final FollowVersion version;
-    private final FollowLevel level;
+    /**
+     * The level chosen, the first one played.
+     */
+    private final FollowLevel startLevel;
+    /**
+     * Whether the levels follow each other from the one chosen (7/12/2026, client's request).
+     */
+    @Getter
+    private final boolean chained;
+    /**
+     * The level played now.
+     */
+    @Getter
+    private FollowLevel level;
+    /**
+     * The seed of the session; the maze of a level is drawn from it ({@link #levelSeed()}).
+     */
     @Getter
     private final long seed;
     @Getter
@@ -225,6 +266,10 @@ public class FollowThePath implements GameLifeCycle {
     private Group wrongKeyMark;
     private FixationRing ring;
     private Rectangle area;
+    /**
+     * The touch buttons, above the area of the gaze so that they get the finger and the mouse.
+     */
+    private Group buttons;
 
     // The results of the session
     @Getter
@@ -234,6 +279,11 @@ public class FollowThePath implements GameLifeCycle {
     private String inputSource;
     private double scale;
     private boolean menuOpen;
+    /**
+     * In session.json: the levels played, and the plan of each maze played (filled as the levels start).
+     */
+    private final List<Integer> levelsPlayed = new ArrayList<>();
+    private final List<Map<String, Object>> mazesPlayed = new ArrayList<>();
     // The measures of the level
     private long firstLook;
     private int boyEntries;
@@ -280,19 +330,44 @@ public class FollowThePath implements GameLifeCycle {
     };
     private boolean loopRunning;
 
+    /**
+     * One level in the maze ({@link FollowVersion#MAZE}, "Suivre le chemin 2" since 7/12/2026).
+     */
     FollowThePath(final IGameContext gameContext, final Stats stats, final FollowLevel level, final long seed) {
-        this(gameContext, stats, FollowVersion.MAZE, level, seed);
+        this(gameContext, stats, FollowVersion.MAZE, level, false, seed);
     }
 
+    /**
+     * One level of a version of the game.
+     */
     FollowThePath(final IGameContext gameContext, final Stats stats, final FollowVersion version,
                   final FollowLevel level, final long seed) {
+        this(gameContext, stats, version, level, false, seed);
+    }
+
+    /**
+     * @param level   the level chosen
+     * @param chained whether the levels follow each other from it
+     */
+    FollowThePath(final IGameContext gameContext, final Stats stats, final FollowVersion version,
+                  final FollowLevel level, final boolean chained, final long seed) {
         this.version = version;
         this.gameContext = gameContext;
         this.configuration = gameContext.getConfiguration();
         this.translator = gameContext.getTranslator();
         this.stats = stats;
+        this.startLevel = level;
         this.level = level;
+        this.chained = chained;
         this.seed = seed;
+    }
+
+    /**
+     * @return the seed of the maze of the level played: the seed of the session for the first one, then the next numbers
+     *   (the same mazes again from the same seed, for the replay)
+     */
+    long levelSeed() {
+        return seed + level.getNumber() - startLevel.getNumber();
     }
 
     @Override
@@ -303,7 +378,10 @@ public class FollowThePath implements GameLifeCycle {
         softInk = dark ? DARK_SOFT_INK : LIGHT_SOFT_INK;
         accent = dark ? DARK_ACCENT : LIGHT_ACCENT;
         floorColor = dark ? DARK_FLOOR : LIGHT_BACKGROUND;
-        maze = FollowMaze.generate(level, version, seed);
+        level = startLevel;
+        levelsPlayed.clear();
+        mazesPlayed.clear();
+        maze = FollowMaze.generate(level, version, levelSeed());
         stats.setGameSeed(seed);
         stats.countMistakes();
 
@@ -319,7 +397,8 @@ public class FollowThePath implements GameLifeCycle {
         // The whole screen receives the gaze and the mouse, in the coordinates of the screen of 1280 × 720
         area = new Rectangle(0, 0, WIDTH, HEIGHT);
         area.setFill(Color.TRANSPARENT);
-        stage = new Group(content, ring, area);
+        buttons = new Group();
+        stage = new Group(content, ring, area, buttons);
         stage.getTransforms().add(new Scale(scale, scale, 0, 0));
         stage.setLayoutX((dimension.getWidth() - WIDTH * scale) / 2);
         stage.setLayoutY((dimension.getHeight() - HEIGHT * scale) / 2);
@@ -347,7 +426,9 @@ public class FollowThePath implements GameLifeCycle {
         recorder = new SessionRecorder(version.getResultsName(), System::currentTimeMillis);
         final var context = recorder.getContext();
         context.put("nomCode", version.getNameCode());
-        context.put("niveau", level.getNumber());
+        context.put("modeNiveaux", chained ? CHAINED_MODE : ONE_LEVEL_MODE);
+        context.put("niveauDepart", startLevel.getNumber());
+        context.put("niveauxJoues", levelsPlayed);
         context.put("application", MenuUtils.versionText());
         context.put("modeEntree", input.name());
         context.put("sourceEnregistree", inputSource);
@@ -361,15 +442,14 @@ public class FollowThePath implements GameLifeCycle {
         context.put("hauteurZoneJeu", Math.round(dimension.getHeight()));
         context.put("echelle", scale);
         context.put("theme", dark ? "sombre" : "clair");
-        context.put("labyrinthe", maze.plan());
         final LocalDateTime start = LocalDateTime.ofInstant(Instant.ofEpochMilli(recorder.getStartTime()),
             ZoneId.systemDefault());
         try {
             sessionFolder = new SessionFolder(GazePlayDirectories.getResultsFolder().toPath(), start,
-                version.getFolderName() + level.getNumber());
+                version.getFolderName() + (chained ? "_Enchainement" : "") + "_Niveau" + startLevel.getNumber());
             context.put("dossierResultats", sessionFolder.getFolder().toAbsolutePath().toString());
-            log.info("Session of {} (level {}) started, results in {}", version.getResultsName(), level.getNumber(),
-                sessionFolder.getFolder());
+            log.info("Session of {} (level {}{}) started, results in {}", version.getResultsName(),
+                startLevel.getNumber(), chained ? ", chained" : "", sessionFolder.getFolder());
         } catch (IOException e) {
             log.error("Cannot create the folder of the results of Suivre le chemin", e);
             sessionFolder = null;
@@ -384,10 +464,18 @@ public class FollowThePath implements GameLifeCycle {
      * Starts the record of a screen.
      */
     private void beginScreen(final String type) {
+        beginScreen(type, level.getNumber());
+    }
+
+    /**
+     * Starts the record of a screen of a given level (the page announcing the next level belongs to that level, and
+     * goes to its folder).
+     */
+    private void beginScreen(final String type, final int levelNumber) {
         if (!recording()) {
             return;
         }
-        recorder.beginScreen(type, level.getNumber());
+        recorder.beginScreen(type, levelNumber);
         firstLook = -1;
         boyEntries = 0;
         fixationTotal = 0;
@@ -446,9 +534,12 @@ public class FollowThePath implements GameLifeCycle {
             record.measure(WALL_TIME, Math.round(wallTime));
         }
         if (sessionFolder != null && stage != null) {
-            sessionFolder.saveHeatmaps(gameContext.getRoot().snapshot(null, null), samples,
-                String.format("ecran-%02d-%s-%d", record.getScreen(), record.getType(), level.getNumber()),
-                configuration, scale, stage.getLayoutX(), stage.getLayoutY());
+            // In the folder of the level, numbered as in its files
+            final long number = recorder.getScreens().stream()
+                .filter(screen -> screen.getStep() == record.getStep()).count();
+            sessionFolder.saveHeatmaps(LEVEL_FOLDER + record.getStep(), gameContext.getRoot().snapshot(null, null),
+                samples, String.format("ecran-%02d-%s", number, record.getType()), configuration, scale,
+                stage.getLayoutX(), stage.getLayoutY());
         }
         recorder.endScreen(reason);
     }
@@ -456,7 +547,8 @@ public class FollowThePath implements GameLifeCycle {
     /**
      * Ends the session and writes its results, once.
      *
-     * @param completed false when the game is left before the end of the level
+     * @param completed false when the game is left before the end of the level (or of the levels chained, unless the
+     *   examiner stops after a level)
      */
     private void finishSession(final boolean completed) {
         if (!recording()) {
@@ -468,7 +560,12 @@ public class FollowThePath implements GameLifeCycle {
         }
         sessionFolder.close();
         try {
-            SessionResultsWriter.write(recorder, MEASURES, sessionFolder.getFolder());
+            SessionResultsWriter.writeByStep(recorder, MEASURES, sessionFolder.getFolder(), LEVEL_FOLDER, LEVEL_TYPE);
+            for (final Map<String, Object> plan : mazesPlayed) {
+                final Path levelFolder = sessionFolder.getFolder().resolve(LEVEL_FOLDER + plan.get("niveau"));
+                Files.createDirectories(levelFolder);
+                SessionResultsWriter.writeJson(plan, levelFolder.resolve(MAZE_FILE));
+            }
             log.info("Results of Suivre le chemin written in {}", sessionFolder.getFolder());
         } catch (IOException e) {
             log.error("Cannot write the results of Suivre le chemin in {}", sessionFolder.getFolder(), e);
@@ -533,12 +630,18 @@ public class FollowThePath implements GameLifeCycle {
     // --- The screens ---
 
     /**
-     * The instruction of the level (a placeholder until the texts of the maintainer), with the boy, the right key, the
-     * door and the ruby.
+     * The instruction of the level, with the boy, the right key, the door and the ruby.
      */
     void showInstruction() {
         screen = Screen.INSTRUCTION;
         clearLevel();
+        if (levelsPlayed.isEmpty() || levelsPlayed.getLast() != level.getNumber()) {
+            levelsPlayed.add(level.getNumber());
+            final Map<String, Object> plan = new LinkedHashMap<>();
+            plan.put("niveau", level.getNumber());
+            plan.putAll(maze.plan());
+            mazesPlayed.add(plan);
+        }
         beginScreen(INSTRUCTION_TYPE);
         background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
         final Text label = FollowDrawings.text(levelText(), 28, true, softInk);
@@ -553,7 +656,7 @@ public class FollowThePath implements GameLifeCycle {
             FollowDrawings.ruby(84, ink));
         // The texts of the maintainer (4/12/2026, the same for every level and both versions for now), all in one
         // style, its first sentence as the others (maintainer's request): made smaller only when the screen would go
-        // below the top of "Appuyez sur Espace pour continuer"
+        // below the top of the touch buttons
         final String instruction = translator.translate("FollowInstructionTitle" + level.getNumber())
             + '\n'
             + translator.translate("FollowInstructionText" + level.getNumber());
@@ -572,7 +675,8 @@ public class FollowThePath implements GameLifeCycle {
             gap = Math.max(20, gap - 4);
         }
         FollowDrawings.stack(WIDTH, HEIGHT, INSTRUCTION_TOP, INSTRUCTION_BOTTOM, gap, label, picture, text);
-        content.getChildren().setAll(label, picture, text, spaceHint());
+        content.getChildren().setAll(label, picture, text);
+        showButtons(true, false);
     }
 
     /**
@@ -615,6 +719,7 @@ public class FollowThePath implements GameLifeCycle {
         label.setLayoutY(26);
         nodes.add(label);
         content.getChildren().setAll(nodes);
+        showButtons(false, false);
         ring.setSize(box * 0.6);
         backToStart();
         // Nothing can be selected for the delay of the settings (the game area is disabled meanwhile)
@@ -635,23 +740,67 @@ public class FollowThePath implements GameLifeCycle {
         final Text done = FollowDrawings.text(translator.translate("FollowLevelDone")
             .replace("{0}", String.valueOf(level.getNumber())), 46, false, softInk);
         FollowDrawings.stack(WIDTH, HEIGHT, 150, 40, check, bravo, done);
-        content.getChildren().setAll(check, bravo, done, spaceHint());
+        content.getChildren().setAll(check, bravo, done);
+        showButtons(true, hasNextLevel());
     }
 
     /**
-     * @return "Appuyez sur [Espace] pour continuer" at the bottom right, on every screen but the level (asked by the
-     *   client on 4/12/2026)
+     * When the levels are chained, between two levels: "Niveau x", "Pour passer au niveau supérieur, appuyez sur la
+     * flèche." (client's request of 7/12/2026), then the instruction of that level.
      */
-    private Group spaceHint() {
-        return SpaceHint.toContinue(translator, WIDTH, HEIGHT, softInk, dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
+    void showNextLevelPage() {
+        screen = Screen.NEXT_LEVEL;
+        clearLevel();
+        beginScreen(NEXT_LEVEL_TYPE, level.next().getNumber());
+        background.setFill(dark ? DARK_BACKGROUND : LIGHT_BACKGROUND);
+        final Text label = FollowDrawings.text(translator.translate("FollowLevelLabel")
+            .replace("{0}", String.valueOf(level.next().getNumber())), 80, true, ink);
+        final Text text = FollowDrawings.text(translator.translate("FollowNextLevel"), 46, false, softInk);
+        text.setWrappingWidth(INSTRUCTION_WIDTH);
+        FollowDrawings.stack(WIDTH, HEIGHT, 150, 40, label, text);
+        content.getChildren().setAll(label, text);
+        showButtons(true, false);
     }
 
     /**
-     * Space, for the examiner only: the next screen, also during the level (it is then passed). Ignored while the menu
-     * of the game is open (the keyboard then goes to the menu).
+     * @return whether another level comes after this one (the levels chained, before level 3)
      */
-    private void onKey(final KeyEvent event) {
-        if (event.getCode() != KeyCode.SPACE || Stats.isConfigMenuOpen()) {
+    boolean hasNextLevel() {
+        return chained && level.next() != null;
+    }
+
+    /**
+     * Shows the gear, the arrow on the screens out of the level, and the house on "Bravo" when another level comes.
+     */
+    private void showButtons(final boolean withNext, final boolean withHome) {
+        buttons.getChildren().setAll(TouchButtons.gear(accent, this::openMenuByButton));
+        if (withHome) {
+            buttons.getChildren().add(TouchButtons.home(accent, this::stopByButton));
+        }
+        if (withNext) {
+            buttons.getChildren().add(TouchButtons.next(accent, this::nextByButton));
+        }
+    }
+
+    /**
+     * For the examiner only, ignored while the menu of the game is open (the keyboard then goes to the menu): Space, the
+     * next screen, also during the level (it is then passed); Enter, on "Bravo" when another level comes, stops there
+     * and goes back to the menu.
+     */
+    void onKey(final KeyEvent event) {
+        if (Stats.isConfigMenuOpen()) {
+            return;
+        }
+        if (event.getCode() == KeyCode.ENTER && screen == Screen.LEVEL_END && hasNextLevel()) {
+            event.consume();
+            if (recording()) {
+                recorder.event("touche", SessionRecorder.KEYBOARD, "entree", null, null,
+                    "arrêt après le niveau " + level.getNumber());
+            }
+            stopAfterLevel();
+            return;
+        }
+        if (event.getCode() != KeyCode.SPACE) {
             return;
         }
         event.consume();
@@ -660,6 +809,63 @@ public class FollowThePath implements GameLifeCycle {
                 screen == Screen.LEVEL ? "niveau passé" : "écran suivant");
         }
         next();
+    }
+
+    /**
+     * The arrow at the bottom right (finger or mouse): the next screen, as Space out of the level.
+     */
+    void nextByButton() {
+        if (Stats.isConfigMenuOpen() || screen == Screen.LEVEL || screen == Screen.OVER) {
+            return;
+        }
+        if (recording()) {
+            recorder.event("bouton", SessionRecorder.BUTTON, "fleche", null, null, "écran suivant");
+        }
+        closeScreen(END_BUTTON);
+        next();
+    }
+
+    /**
+     * The house next to the arrow on "Bravo" (finger or mouse): stops after this level, as Enter.
+     */
+    void stopByButton() {
+        if (Stats.isConfigMenuOpen() || screen != Screen.LEVEL_END || !hasNextLevel()) {
+            return;
+        }
+        if (recording()) {
+            recorder.event("bouton", SessionRecorder.BUTTON, "maison", null, null,
+                "arrêt après le niveau " + level.getNumber());
+        }
+        stopAfterLevel();
+    }
+
+    /**
+     * The gear at the bottom left (finger or mouse): opens the menu of the game, as Esc.
+     */
+    void openMenuByButton() {
+        if (recording()) {
+            recorder.event("bouton", SessionRecorder.BUTTON, "engrenage", null, null, "menu de la partie");
+        }
+        gameContext.openGameMenu();
+    }
+
+    /**
+     * Stops after the level done, the levels chained: the session is complete, then back to the menu.
+     */
+    private void stopAfterLevel() {
+        closeScreen(END_STOPPED);
+        endSession();
+    }
+
+    /**
+     * The end: the session written, then back to the menu, without the statistics screen (client's request of
+     * 7/12/2026).
+     */
+    private void endSession() {
+        screen = Screen.OVER;
+        clearLevel();
+        finishSession(true);
+        gameContext.backToMenu(stats, this);
     }
 
     /**
@@ -673,10 +879,16 @@ public class FollowThePath implements GameLifeCycle {
             case INSTRUCTION -> showLevel();
             case LEVEL -> showLevelEnd();
             case LEVEL_END -> {
-                screen = Screen.OVER;
-                clearLevel();
-                finishSession(true);
-                gameContext.showRoundStats(stats, this);
+                if (hasNextLevel()) {
+                    showNextLevelPage();
+                } else {
+                    endSession();
+                }
+            }
+            case NEXT_LEVEL -> {
+                level = level.next();
+                maze = FollowMaze.generate(level, version, levelSeed());
+                showInstruction();
             }
             default -> {
             }
@@ -1115,6 +1327,7 @@ public class FollowThePath implements GameLifeCycle {
             gameContext.getChildren().removeAll(background, stage);
             stage = null;
             background = null;
+            buttons = null;
         }
     }
 

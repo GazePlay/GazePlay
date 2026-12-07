@@ -116,6 +116,19 @@ public interface IGameContext {
     void showRoundStats(Stats stats, GameLifeCycle currentGame);
 
     /**
+     * Ends the game and goes back to the menu, without the statistics screen (GazePlayEmmanuel, client's request of
+     * 7/12/2026): stops the game, its sounds and the gaze, saves the statistics (for the replay), then ends the JVM of
+     * the game; the menu, in its own JVM, is shown again.
+     */
+    void backToMenu(Stats stats, GameLifeCycle currentGame);
+
+    /**
+     * Opens the menu of the game, as Esc does (GazePlayEmmanuel, 7/12/2026: the gear at the bottom left of the games, for
+     * a tablet without keyboard).
+     */
+    void openGameMenu();
+
+    /**
      * Disables the game area while the round or new choices appear, so that nothing is selected by accident, for the
      * time chosen in the settings (GAME_START_DELAY, 1 s by default, none at 0; maintainer's request of 4/11/2026: the
      * games used to choose 2 or 3 s themselves). Since 23/11/2026 (tester's feedback, point 22), the games of choices

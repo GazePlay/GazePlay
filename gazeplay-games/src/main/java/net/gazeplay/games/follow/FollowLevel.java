@@ -4,23 +4,27 @@ import lombok.Getter;
 import net.gazeplay.commons.gamevariants.LabelledEnum;
 
 /**
- * The three levels of "Suivre le chemin" (decisions of the maintainer of 1/12/2026, mockups validated on 2/12/2026), one
- * variant each, from the easiest to the hardest: a larger maze with smaller boxes, and more keys.
+ * The three levels of "Suivre le chemin" (decisions of the maintainer of 1/12/2026, mockups validated on 2/12/2026), from
+ * the easiest to the hardest: a larger maze with smaller boxes, and more keys. Since 7/12/2026 (client's request), a
+ * variant plays one level, or the levels one after the other from the one chosen ({@link FollowGameLauncher#variants}).
+ * <p>
+ * The boxes are a little smaller since 7/12/2026 (118, 88 and 68 pixels before): the maze leaves a band at the bottom
+ * of the screen for the gear of the touch buttons.
  */
 @Getter
 public enum FollowLevel implements LabelledEnum {
     /**
-     * 9 × 5 boxes of 118 pixels, a few loops (several ways), one key.
+     * 9 × 5 boxes of 112 pixels, a few loops (several ways), one key.
      */
-    LEVEL_1(1, 9, 5, 118, 6, 1, 0.65),
+    LEVEL_1(1, 9, 5, 112, 6, 1, 0.65),
     /**
-     * 13 × 7 boxes of 88 pixels, fewer loops, three keys.
+     * 13 × 7 boxes of 80 pixels, fewer loops, three keys.
      */
-    LEVEL_2(2, 13, 7, 88, 3, 3, 0.55),
+    LEVEL_2(2, 13, 7, 80, 3, 3, 0.55),
     /**
-     * 17 × 9 boxes of 68 pixels, no loop (one way only), five keys.
+     * 17 × 9 boxes of 62 pixels, no loop (one way only), five keys.
      */
-    LEVEL_3(3, 17, 9, 68, 0, 5, 0.45);
+    LEVEL_3(3, 17, 9, 62, 0, 5, 0.45);
 
     private final int number;
     private final int columns;
@@ -58,5 +62,25 @@ public enum FollowLevel implements LabelledEnum {
     @Override
     public String getLabelCode() {
         return "FollowLevel" + number;
+    }
+
+    /**
+     * @return the level after this one, null after the last one
+     */
+    public FollowLevel next() {
+        final FollowLevel[] levels = values();
+        return ordinal() + 1 < levels.length ? levels[ordinal() + 1] : null;
+    }
+
+    /**
+     * @return the level of a label code ("FollowLevel2"), the first one when unknown
+     */
+    public static FollowLevel ofLabelCode(final String code) {
+        for (final FollowLevel level : values()) {
+            if (level.getLabelCode().equals(code)) {
+                return level;
+            }
+        }
+        return LEVEL_1;
     }
 }

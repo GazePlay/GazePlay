@@ -107,12 +107,22 @@ public final class SessionFolder {
     public void saveHeatmaps(final Image screenshot, final List<SessionRecorder.Sample> samples, final String prefix,
                              final Configuration config, final double scale, final double offsetX,
                              final double offsetY) {
+        saveHeatmaps(null, screenshot, samples, prefix, config, scale, offsetX, offsetY);
+    }
+
+    /**
+     * Same as {@link #saveHeatmaps(Image, List, String, Configuration, double, double, double)}, in the heatmaps folder
+     * of a sub-folder of the session (e.g. Niveau2, 7/12/2026), or of the session itself when it is null.
+     */
+    public void saveHeatmaps(final String subFolder, final Image screenshot, final List<SessionRecorder.Sample> samples,
+                             final String prefix, final Configuration config, final double scale,
+                             final double offsetX, final double offsetY) {
         if (screenshot == null || writer.isShutdown()) {
             return;
         }
         try {
             final BufferedImage image = SwingFXUtils.fromFXImage(screenshot, null);
-            final Path heatmaps = folder.resolve(HEATMAPS_FOLDER);
+            final Path heatmaps = (subFolder == null ? folder : folder.resolve(subFolder)).resolve(HEATMAPS_FOLDER);
             boolean written = false;
             for (final String source : List.of(SessionRecorder.GAZE, SessionRecorder.MOUSE)) {
                 final List<SessionRecorder.Sample> ofSource = samples.stream()

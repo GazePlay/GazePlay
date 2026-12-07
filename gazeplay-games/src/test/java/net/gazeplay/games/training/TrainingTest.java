@@ -125,13 +125,15 @@ class TrainingTest {
         });
         assertEquals(List.of("INSTRUCTION 1", "STEP 1", "STEP_END 1", "INSTRUCTION 2", "STEP 2", "STEP_END 2",
             "INSTRUCTION 3", "STEP 3", "STEP_END 3", "FINAL 3"), seen);
-        verify(gameContext, never()).showRoundStats(stats, game);
+        verify(gameContext, never()).backToMenu(stats, game);
         fx(() -> {
             game.next();
             return null;
         });
         assertEquals(Training.Screen.OVER, game.getScreen());
-        verify(gameContext).showRoundStats(stats, game);
+        // Back to the menu, without the statistics screen (client's request of 7/12/2026)
+        verify(gameContext).backToMenu(stats, game);
+        verify(gameContext, never()).showRoundStats(stats, game);
     }
 
     /**
@@ -205,26 +207,38 @@ class TrainingTest {
     }
 
     /**
-     * "Appuyez sur [Espace] pour continuer" at the bottom right of every screen but the steps (removed on 1/12/2026,
-     * asked again by the client on 4/12/2026).
+     * The touch buttons (7/12/2026, client's request, they replace "Appuyez sur [Espace] pour continuer"): the gear at
+     * the bottom left of every screen, the arrow at the bottom right of every screen but the steps; the arrow goes on,
+     * the gear opens the menu of the game.
      */
     @Test
-    void shouldShowTheKeyToGoOnOnEveryScreenButTheSteps() throws Exception {
+    void shouldShowTheTouchButtons() throws Exception {
         final Training game = launched();
         for (int i = 0; i < 10; i++) {
             final String seen = fx(() -> {
-                final javafx.scene.Node hint = gameArea.lookup("#spaceHint");
-                final String screen = game.getScreen() + (hint == null ? "" : " hint");
-                if (hint != null) {
-                    final javafx.geometry.Bounds bounds = hint.getBoundsInParent();
+                final javafx.scene.Node gear = gameArea.lookup("#touchGear");
+                final javafx.scene.Node next = gameArea.lookup("#touchNext");
+                final String screen = game.getScreen() + (gear == null ? "" : " gear") + (next == null ? "" : " next");
+                if (next != null) {
+                    final javafx.geometry.Bounds bounds = next.getBoundsInParent();
                     assertTrue(bounds.getMaxX() <= Training.WIDTH && bounds.getMaxY() <= Training.HEIGHT);
                     assertTrue(bounds.getMinX() > Training.WIDTH / 2 && bounds.getMinY() > Training.HEIGHT * 0.8);
+                    assertEquals(Boolean.TRUE, next.getProperties().get(IGameContext.MOUSE_ALLOWED_PROPERTY));
                 }
                 game.next();
                 return screen;
             });
-            assertEquals(!seen.split(" ")[0].equals("STEP"), seen.endsWith(" hint"), seen);
+            assertEquals(seen.split(" ")[0] + (seen.startsWith("STEP ") ? " gear" : " gear next"), seen);
         }
+        final Training other = launched();
+        fx(() -> {
+            other.nextByButton();
+            other.nextByButton();
+            other.openMenuByButton();
+            return null;
+        });
+        assertEquals(Training.Screen.STEP, other.getScreen(), "the arrow goes on, but not during a step");
+        verify(gameContext).openGameMenu();
     }
 
     /**
@@ -388,7 +402,7 @@ class TrainingTest {
         final List<String> keys = List.of("Training", "TrainingStepOf", "TrainingInstructionTitle1",
             "TrainingInstructionText1", "TrainingInstructionTitle2", "TrainingInstructionText2",
             "TrainingInstructionTitle3", "TrainingInstructionText3", "TrainingBravo", "TrainingStepDone",
-            "TrainingAllDone", "SpacePress", "SpaceKey", "SpaceToContinue");
+            "TrainingAllDone");
         for (final String key : keys) {
             final String line = lines.stream().filter(l -> l.startsWith(key + ",")).findFirst()
                 .orElseThrow(() -> new AssertionError("No translation of " + key));
@@ -397,5 +411,8 @@ class TrainingTest {
             assertFalse(columns[9].isBlank(), key + " in French");
         }
         assertTrue(lines.stream().anyMatch(l -> l.startsWith("TrainingStepDone,") && l.contains("Vous avez")));
+        // The instructions of the client (7/12/2026): the orange disc, then blue
+        assertTrue(lines.stream().anyMatch(l -> l.startsWith("TrainingInstructionText2,") && l.contains("disque orange")
+            && l.contains("devienne bleu")));
     }
 }

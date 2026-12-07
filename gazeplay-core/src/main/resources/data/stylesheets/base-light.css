@@ -13,8 +13,9 @@
     -gp-text: #2B2118;
     -gp-text-muted: #76665A;
     -gp-accent: #F2643A;
-    /* Ring of a fixation in the games: the main color, unless the settings give another one (GameContextFactory) */
-    -gp-ring: -gp-accent;
+    /* Ring of a fixation in the games: always this orange, whatever the main color (GazePlayEmmanuel, 7/12/2026: the
+       instructions of the games name it, and the setting of its color is removed) */
+    -gp-ring: #F2643A;
     -gp-on-accent: #FFFFFF;
     -gp-yellow: #FFC23C;
     -gp-teal: #15978B;

@@ -26,15 +26,24 @@ public final class SessionRecorder {
      * increased at each change of their columns or of their meaning, with what changed.
      * <ul>
      *     <li>1 (1/12/2026): the first format, "Entraînement".</li>
+     *     <li>2 (7/12/2026, client's requests): the touch buttons, events "bouton" of the source "bouton"; "Suivre le
+     *     chemin" (both games) may chain the levels in one session: session.json gives "modeNiveaux", "niveauDepart",
+     *     "niveauxJoues" and "niveaux" instead of "niveau" and "labyrinthe"; a screen "niveau_suivant" between two
+     *     levels (in the folder of the next level); the key Enter ("touche", "entree") stops after a level. Its files
+     *     are in a folder per level (Niveau1...), times from the start of the level, screens numbered from 1, with the
+     *     plan of the maze (labyrinthe.json) and the heatmaps; at the top, session.json and a resultats.csv with a row
+     *     per level. "Entraînement" writes the same files as in 1.</li>
      * </ul>
      */
-    public static final int FORMAT_VERSION = 1;
+    public static final int FORMAT_VERSION = 2;
 
     /** Sources of the events and of the positions. */
     public static final String GAZE = "regard";
     public static final String MOUSE = "souris";
     public static final String KEYBOARD = "clavier";
     public static final String SYSTEM = "systeme";
+    /** The touch buttons of the screen (finger or mouse; 7/12/2026, {@code TouchButtons}). */
+    public static final String BUTTON = "bouton";
 
     /**
      * An event. {@code x} and {@code y} are null when the event has no position.

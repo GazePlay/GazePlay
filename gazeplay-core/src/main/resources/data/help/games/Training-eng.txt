@@ -2,17 +2,18 @@
 Learn to use the eye tracker: look at a key until it is selected, then move it with the gaze.
 
 # The 3 steps
-- Step 1: look at the key in the middle of the screen until its ring is full.
-- Step 2: select the key the same way, then bring it with the gaze to the lock, at the end of a straight corridor.
+- Step 1: look at the key in the middle of the screen until a full orange disc surrounds it.
+- Step 2: select the key the same way (the disc then turns blue), then bring it with the gaze to the lock, at the end of a straight corridor.
 - Step 3: the same, in a corridor cut by a wall: the key goes underneath.
 
-Each step starts with its written instruction and ends with "Well done! You have finished step x.". After step 3, the screen "You have finished the whole training" is shown, then Space opens the statistics screen.
+Each step starts with its written instruction and ends with "Well done! You have finished step x.". After step 3, the screen "You have finished the whole training" is shown, then the arrow or Space goes back to the menu (there is no statistics screen any more).
 
 # For the examiner
-- The Space key goes to the next screen. It also skips a step. Every screen out of the game reminds it at the bottom right: "Press Space to continue".
-- If the gaze leaves the key during its fixation, the ring starts again from zero or keeps its progress, as chosen in the setting "If the gaze leaves the target".
+- The Space key, or the round arrow at the bottom right of the screens out of the game, goes to the next screen. The Space key also skips a step.
+- The blue gear at the bottom left, on every screen, opens the menu of the game, as the Esc key: set the fixation, resume (or the cross at the top right), or quit and go back to the menu.
+- These buttons work with a finger (tablet) or the mouse. The gaze never presses them.
+- If the gaze leaves the key during its fixation, the disc starts again from zero or keeps its progress, as chosen in the setting "If the gaze leaves the target".
 - There is no mistake, no time limit and no voice.
-- The Esc key opens the menu of the game, to set the fixation or to quit.
 
 # The results
 Each session has its folder in Documents\GazePlay_Emmanuel\resultats, with a row per screen: first look at the key, fixation, selection, time to the lock, distance covered and contacts with the walls. A session left before its end is also saved, marked "interrupted".
