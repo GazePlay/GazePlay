@@ -68,6 +68,19 @@ l'image (demande du mainteneur, à la place du « disque »).
 **Fait le lundi 7/12/2026 soir**, essayé et validé par le mainteneur, commité et poussé : le jeu **Chercher le
 drapeau** (section 4 octies) et l'ordre du menu.
 
+**Bilan de la journée du lundi 7/12/2026** (tout poussé sur `projetEmmanuel`, CI verte, run 47862362200) :
+- `1501b1383`, `df1f78e0f` : retours du client (section 4 quinquies), le client garde les deux Suivre le chemin ;
+- `1fa99d231` : retours, suite (section 4 sexies) ;
+- `03c832491` : Trouvez l'intrus (section 4 septies) ;
+- `4b2ed0b67` : Chercher le drapeau et l'ordre fixe du menu (section 4 octies) ;
+- `60fb198de` : la première CI était rouge (job `build`, SpotBugs ICAST : division entière `place / columns` dans un
+  calcul à virgule, dans les deux jeux) ; ligne et colonne passées par des `int`, CI verte ensuite. **À retenir** :
+  lancer `spotbugsMain` du module en local avant de pousser un nouveau jeu ;
+- installeur Windows construit le soir depuis `60fb198de`
+  (`build\distributions\gazeplay-emmanuel-windows-x64-1.11.10-installer.exe`, 143 Mo, les deux nouveaux jeux
+  vérifiés dans `gazeplay-games-1.11.10.jar`), pas encore installé ni envoyé au client ;
+- ce bilan a été commité et poussé le 9/12/2026, sans CI (documentation seule, `[skip ci]`).
+
 **Ordre du jour : en attente du client**
 1. **Les colonnes de résultats** que le client veut garder (`resultats`, `evenements`, `echantillons`).
 2. ~~Le choix du client entre Suivre le chemin et Suivre le chemin 2~~ : **le client garde les deux** (confirmé par le
@@ -76,7 +89,8 @@ drapeau** (section 4 octies) et l'ordre du menu.
 3. **Essai avec l'oculomètre**, en particulier la taille des cases du niveau 3 de Suivre le chemin.
 4. Relecture par le mainteneur des textes des guides (`data/help/games/`) et de l'aide des fichiers
    (`data/help/results-files-*.txt`).
-5. Les prochains jeux : reprendre alors la pause commune du menu Échap (`GamePause`) s'ils ont des sons ou des
+5. Retours du client sur Trouvez l'intrus et Chercher le drapeau (installeur du 7/12 au soir).
+6. Les prochains jeux (à ajouter dans `GameSummaryComparator.MENU_ORDER`, et `spotbugsMain` avant le push) : reprendre alors la pause commune du menu Échap (`GamePause`) s'ils ont des sons ou des
    animations.
 
 **Suivre le chemin : décisions du mainteneur (1/12/2026)**
@@ -639,7 +653,8 @@ alphabétique (avant : tout le menu par ordre alphabétique).
 
 Vérifié : `SearchFlagTest` (9 tests : tirage, drapeaux présents, nom au milieu puis en bas avant les drapeaux, grilles,
 croix puis bon drapeau et pays suivant, réglage d'avancement, variantes, résultats, enchaînement), captures des 3
-niveaux.
+niveaux, `allGamesTest -PallGamesOnly=SearchFlag`, CI verte (run 47862362200) après la correction SpotBugs
+(`60fb198de`).
 
 ## 5. Suite prévue (voir aussi la reprise en tête de ce document)
 
