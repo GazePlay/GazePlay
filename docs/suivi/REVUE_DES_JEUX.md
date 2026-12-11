@@ -5,6 +5,14 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 (licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `outils/ressources/inventaire-images.csv`). Les colonnes
 « Graphisme » et « Gameplay » se remplissent pendant la revue.
 
+## AVANCEMENT DU VENDREDI 11/12/2026
+
+- **`GazeplayEvalTest.shouldEraseALetterOfTheForm` rendu stable** (test seul, rien dans l'application). Cause probable,
+  lue dans le code, non reproduite : le test attendait seulement que le champ soit dans la scène. Or les touches d'un champ
+  sont traitées par sa *skin*, créée à l'image suivante (*pulse*) : une touche envoyée avant est perdue. Le test attend
+  maintenant la *skin* du champ, puis la fin de la demande de focus du formulaire (`Platform.runLater`). Les 43 tests
+  de la classe passent en local (JDK 25) ; à confirmer sous JDK 26 par la CI.
+
 ## AVANCEMENT DU LUNDI 7/12/2026
 
 - **Installeur du 4/12 essayé par le mainteneur : tout est bon** (D21, cases de même taille, seule la source du mode,

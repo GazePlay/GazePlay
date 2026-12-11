@@ -541,7 +541,12 @@ class GazeplayEvalTest {
         GazeplayEval eval = new GazeplayEval(gameContext, new GazeplayEvalGameVariant(evaluationName), stats);
 
         Platform.runLater(eval::launch);
-        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> !find(TextField.class).isEmpty());
+        // The keys of a field are handled by its skin, created at the first pulse after the form is shown: a key sent
+        // before it was lost, and the letter not erased (intermittent failure under JDK 26 in the CI, 4/12/2026).
+        // The form also asks the focus for its first field in a Platform.runLater: let it run first
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS,
+            () -> find(TextField.class).stream().findFirst().map(f -> f.getSkin() != null).orElse(false));
+        WaitForAsyncUtils.waitForFxEvents();
         TextField field = WaitForAsyncUtils.asyncFx(() -> {
             TextField first = find(TextField.class).get(0);
             first.setText("Léaa");
