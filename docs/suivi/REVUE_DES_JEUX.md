@@ -11,7 +11,9 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
   lue dans le code, non reproduite : le test attendait seulement que le champ soit dans la scène. Or les touches d'un champ
   sont traitées par sa *skin*, créée à l'image suivante (*pulse*) : une touche envoyée avant est perdue. Le test attend
   maintenant la *skin* du champ, puis la fin de la demande de focus du formulaire (`Platform.runLater`). Les 43 tests
-  de la classe passent en local (JDK 25) ; à confirmer sous JDK 26 par la CI.
+  de la classe passent en local (JDK 25). Poussé (`2bbd52dea`), **CI verte** (run 48791918943) : le test passe sous
+  JDK 25 et sous JDK 26 (43 tests de la classe, 0 échec). Échec intermittent : un passage ne prouve pas la correction,
+  regarder encore le job JDK 26 des prochains runs.
 
 ## AVANCEMENT DU LUNDI 7/12/2026
 
