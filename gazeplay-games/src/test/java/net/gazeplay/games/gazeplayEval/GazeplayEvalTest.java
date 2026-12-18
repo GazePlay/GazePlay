@@ -118,6 +118,7 @@ class GazeplayEvalTest {
         when(config.getDelayBeforeSelectionTime()).thenReturn(0);
         when(config.getEvalOptions()).thenReturn(EvalOptions.Classique);
         when(config.isEvalSoundBlocksSelection()).thenReturn(true);
+        when(config.isEvalFullResultsEnabled()).thenReturn(true);
         when(config.getProgressBarSize()).thenReturn(50);
         when(config.getProgressBarColor()).thenReturn("#00FF00");
         when(config.getEyeTracker()).thenReturn("mouse_control");

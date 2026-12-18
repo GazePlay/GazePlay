@@ -39,6 +39,9 @@ import java.util.stream.Collectors;
  *     <li>echantillons.csv: every position of the gaze and of the mouse, with the target under it (always CSV:
  *     there can be many).</li>
  * </ul>
+ * With the essential results only (EVAL_FULL_RESULTS_ENABLED setting off, maintainer's decision of 17/12/2026),
+ * resultats.xlsx is the only one of these files, whatever the format chosen on the website.
+ * <p>
  * The CSV files are in UTF-8 with a byte order mark and use ";" (opened directly by a French spreadsheet). Times in
  * milliseconds since the start of the session, positions in pixels of the game area.
  */
@@ -66,13 +69,21 @@ public final class EvalResultsWriter {
     }
 
     /**
-     * Writes all the files of a session.
+     * Writes the files of a session.
+     *
+     * @param format      the format of the results chosen on the website, for the full results
+     * @param fullResults whether all the files are written, or resultats.xlsx only
      */
-    public static void write(EvalSessionRecorder recorder, ResultFormat format, Path folder) throws IOException {
+    public static void write(EvalSessionRecorder recorder, ResultFormat format, boolean fullResults, Path folder)
+        throws IOException {
         Files.createDirectories(folder);
-        writeSession(recorder, folder.resolve(SESSION_FILE));
         List<List<String>> results = resultRows(recorder);
         List<List<String>> events = eventRows(recorder);
+        if (!fullResults) {
+            writeXlsx(folder.resolve(RESULTS_XLSX), recorder, results, events);
+            return;
+        }
+        writeSession(recorder, folder.resolve(SESSION_FILE));
         if (format.writesCsv()) {
             writeCsv(folder.resolve(RESULTS_CSV), RESULTS_HEADER, results);
             writeCsv(folder.resolve(EVENTS_CSV), EVENTS_HEADER, events);

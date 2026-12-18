@@ -56,7 +56,7 @@ The way is chosen before the session and applies to the whole evaluation. The in
 - The fixation length (Eye tracker section) is how long the "Restart" or "Continue" button must be looked at to be chosen. That of the pictures, of the crosses and of the "Start" buttons is set on the website, screen by screen.
 
 # What is recorded
-Each session has its folder, sorted by day: Documents\GazePlayLearning_Eval\date\date_time_evaluation. The "Results of the evaluations" button opens the general folder, and the folder button of the statistics screen opens that of the session. Playing again creates a new folder. Nothing is recorded when leaving on the form.
+Each session has its folder, sorted by day: Documents\GazePlayLearning_Eval\date\date_time_evaluation. The "Results of the evaluations" button opens the general folder, and the folder button of the statistics screen opens that of the session. Playing again creates a new folder. Nothing is recorded when leaving on the form. With the setting "Files of results" (Statistics section) on Essential, only resultats.xlsx and the heat maps are written; on Complete (by default), all of the following:
 - session.json: the participant, the evaluation and the settings of the session;
 - resultats.csv or .xlsx: the answers, screen by screen;
 - evenements.csv: each entry and exit of the gaze or the mouse on a picture, each selection, each key;

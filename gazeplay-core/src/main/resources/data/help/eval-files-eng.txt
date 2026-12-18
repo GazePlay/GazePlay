@@ -1,6 +1,8 @@
 # Before you start
 ## Where the files are
 Each session has its own folder: Documents\GazePlayLearning_Eval\date\date_time_evaluation. Playing an evaluation again creates a new folder. Nothing is recorded when leaving on the form.
+## Which files are written
+The setting "Files of results" (Settings, Statistics) decides it. Complete (research), by default: all the files of this help. Essential: only resultats.xlsx, whatever the format chosen on the website, and the heatmaps folder. The positions of echantillons.csv are then lost: keep Complete for a study. The video has its own setting.
 ## What applies to all the files
 | Times | In milliseconds (1,000 ms = 1 second), counted from the start of the session unless stated otherwise.
 | X and Y positions | In pixels of the game screen. X goes from left to right, Y from top to bottom.
@@ -47,7 +49,7 @@ Knowing who took which evaluation, when, for how long, and with which settings. 
 
 # resultats.csv or resultats.xlsx: the answers, screen by screen
 ## What it is for
-It is the main file to analyse the answers. There is one row per screen shown. Depending on the choice made on the website, it is in .csv, in .xlsx, or in both formats. The .xlsx file also holds the sheets Session and Événements (events).
+It is the main file to analyse the answers. There is one row per screen shown. With the complete files, depending on the choice made on the website, it is in .csv, in .xlsx, or in both formats. The .xlsx file also holds the sheets Session and Événements (events).
 ## The columns of every screen
 | Écran, Essai | The number of the screen, and the number of the attempt if the grid was done again.
 | Type | instruction, transition (cross) or stimuli (grid of pictures).
@@ -88,7 +90,7 @@ Unreadable media: the video, the sound or the picture of an instruction could no
 
 # evenements.csv: everything that happened, in order
 ## What it is for
-For a fine analysis, for example the time spent on each picture or the order of the looks. There is one row per event. With the .xlsx format alone, this content is in the sheet Événements.
+For a fine analysis, for example the time spent on each picture or the order of the looks. There is one row per event. With the .xlsx format alone or the essential files, this content is in the sheet Événements.
 ## The columns
 | Temps (ms) | When the event happened.
 | Écran, Essai, Type d'écran | On which screen.

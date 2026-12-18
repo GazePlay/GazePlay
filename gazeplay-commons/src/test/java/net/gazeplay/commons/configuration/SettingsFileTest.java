@@ -80,6 +80,8 @@ class SettingsFileTest {
         marie.getAnimationSpeedRatioProperty().set(0.5);
         marie.getFavoriteGamesProperty().get().addAll(List.of("Memory", "Ninja"));
         marie.getEvalWaitForSoundEndProperty().set(true);
+        marie.getGameFullResultsEnabledProperty().set(true);
+        marie.getEvalFullResultsEnabledProperty().set(false);
         paul.setUserName("Paul");
         paul.setUserPicture("paul.png");
         paul.setMusicDir("C:\\Paul");
@@ -107,6 +109,8 @@ class SettingsFileTest {
             assertEquals("C:\\Paul", config.getMusicDir());
             assertEquals("C:\\Paul", config.getShortcutDir());
             assertFalse(config.isEvalWaitForSoundEnd());
+            assertTrue(config.isEvalFullResultsEnabled());
+            assertTrue(config.isGameFullResultsEnabled());
         }
         final Properties file = load(saved);
         for (final String key : List.of("USER_NAME", "USER_PICTURE", "MUSIC_DIR", "SHORTCUT_DIR",

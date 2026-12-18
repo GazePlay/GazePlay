@@ -1,6 +1,8 @@
 # Avant de commencer
 ## Où sont les fichiers
 Chaque passation a son propre dossier : Documents\GazePlayLearning_Eval\date\date_heure_évaluation. Rejouer une évaluation crée un nouveau dossier. Si on quitte sur le formulaire, rien n'est enregistré.
+## Quels fichiers sont écrits
+Le réglage « Fichiers de résultats » (Réglages, Statistiques) le décide. Complets (recherche), par défaut : tous les fichiers de cette aide. Essentiels : seulement resultats.xlsx, quel que soit le format choisi sur le site, et le dossier heatmaps. Les positions d'echantillons.csv sont alors perdues : gardez Complets pour une étude. La vidéo a son propre réglage.
 ## Ce qu'il faut savoir pour tous les fichiers
 | Temps | En millisecondes (1 000 ms = 1 seconde), comptés depuis le début de la passation, sauf indication contraire.
 | Positions X et Y | En pixels de l'écran de jeu. X va de gauche à droite, Y de haut en bas.
@@ -47,7 +49,7 @@ Savoir qui a passé quelle évaluation, quand, combien de temps, et avec quels r
 
 # resultats.csv ou resultats.xlsx : les réponses, écran par écran
 ## À quoi il sert
-C'est le fichier principal pour analyser les réponses. Il y a une ligne par écran affiché. Selon le choix fait sur le site, il est en .csv, en .xlsx, ou dans les deux formats. Le fichier .xlsx contient aussi les feuilles Session et Événements.
+C'est le fichier principal pour analyser les réponses. Il y a une ligne par écran affiché. Avec les fichiers complets, selon le choix fait sur le site, il est en .csv, en .xlsx, ou dans les deux formats. Le fichier .xlsx contient aussi les feuilles Session et Événements.
 ## Les colonnes de tous les écrans
 | Écran, Essai | Le numéro de l'écran, et le numéro de l'essai si la grille a été recommencée.
 | Type | instruction (consigne), transition (croix) ou stimuli (grille d'images).
@@ -88,7 +90,7 @@ Média illisible : la vidéo, le son ou l'image d'une consigne n'a pas pu être 
 
 # evenements.csv : tout ce qui s'est passé, dans l'ordre
 ## À quoi il sert
-Pour une analyse fine, par exemple le temps passé sur chaque image ou l'ordre des regards. Il y a une ligne par événement. Avec le format .xlsx seul, ce contenu est dans la feuille Événements.
+Pour une analyse fine, par exemple le temps passé sur chaque image ou l'ordre des regards. Il y a une ligne par événement. Avec le format .xlsx seul ou les fichiers essentiels, ce contenu est dans la feuille Événements.
 ## Les colonnes
 | Temps (ms) | Quand l'événement a eu lieu.
 | Écran, Essai, Type d'écran | Sur quel écran.

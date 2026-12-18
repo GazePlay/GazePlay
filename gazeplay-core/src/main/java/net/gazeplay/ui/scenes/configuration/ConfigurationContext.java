@@ -337,9 +337,9 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         if (evaluations) {
             // The theme and the buttons of the evaluations, apart from those of the games (24/11/2026): changed here
             // only, never during an evaluation (its menu Esc offers nothing more, so as not to disturb the results)
-            section.add("EvalTheme", lightOrDarkChooser(config.getEvalDarkThemeEnabledProperty(), translator,
+            section.add("EvalTheme", twoValuesChooser(config.getEvalDarkThemeEnabledProperty(), translator,
                     "GameThemeLight", "GameThemeDark"))
-                .add("EvalButtons", lightOrDarkChooser(config.getEvalDarkButtonsEnabledProperty(), translator,
+                .add("EvalButtons", twoValuesChooser(config.getEvalDarkButtonsEnabledProperty(), translator,
                     "GameButtonsLight", "GameButtonsDark"));
         } else {
             // The theme and the buttons of the games, light or dark, apart from the theme of the menus (24/11/2026);
@@ -432,6 +432,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         if (!evaluations) {
             section.add("ResultDir", buildResultFolder(config, this, translator));
         }
+        section.add("ResultFiles", buildResultFilesChooser(config, translator, evaluations));
         section.group("HeatMapSettings")
             .add("DisableHeatMap", buildCheckBox(config.getHeatMapDisabledProperty()))
             .add("HeatMapOpacity", GameMenuControls.sliderWithValue(buildHeatMapOpacitySlider(config),
@@ -868,7 +869,7 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
      * 24/11/2026), bound to the DARK_BUTTONS_ENABLED setting; the next game uses it
      */
     static ChoiceBox<Boolean> buildButtonsChooser(final Configuration configuration, final Translator translator) {
-        return lightOrDarkChooser(configuration.getDarkButtonsEnabledProperty(), translator, "GameButtonsLight",
+        return twoValuesChooser(configuration.getDarkButtonsEnabledProperty(), translator, "GameButtonsLight",
             "GameButtonsDark");
     }
 
@@ -877,16 +878,32 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
      * decision of 24/11/2026), bound to the GAME_DARK_THEME_ENABLED setting; the next game uses it
      */
     static ChoiceBox<Boolean> buildGameThemeChooser(final Configuration configuration, final Translator translator) {
-        return lightOrDarkChooser(configuration.getGameDarkThemeEnabledProperty(), translator, "GameThemeLight",
+        return twoValuesChooser(configuration.getGameDarkThemeEnabledProperty(), translator, "GameThemeLight",
             "GameThemeDark");
     }
 
     /**
-     * @return a choice "light" or "dark" bound to a setting (true for dark)
+     * @return the choice of the files of results written, the essential ones or all of them (users' feedback, maintainer's
+     * decision of 17/12/2026), one setting for the games and one for the evaluations; its tooltip names the files
      */
-    private static ChoiceBox<Boolean> lightOrDarkChooser(final javafx.beans.property.BooleanProperty dark,
-                                                         final Translator translator, final String lightKey,
-                                                         final String darkKey) {
+    static ChoiceBox<Boolean> buildResultFilesChooser(final Configuration configuration, final Translator translator,
+                                                      final boolean evaluations) {
+        final ChoiceBox<Boolean> choiceBox = twoValuesChooser(evaluations
+                ? configuration.getEvalFullResultsEnabledProperty() : configuration.getGameFullResultsEnabledProperty(),
+            translator, "ResultFilesEssential", "ResultFilesFull");
+        // Wider than the other choices: "Complets (recherche)" was cut
+        choiceBox.setPrefWidth(PREF_WIDTH * 1.5);
+        choiceBox.setTooltip(MenuStyle.tooltip(translator.translate(
+            evaluations ? "ResultFilesEvalHint" : "ResultFilesGamesHint")));
+        return choiceBox;
+    }
+
+    /**
+     * @return a choice between two values (light or dark...) bound to a setting, the second one for true
+     */
+    private static ChoiceBox<Boolean> twoValuesChooser(final javafx.beans.property.BooleanProperty setting,
+                                                       final Translator translator, final String falseKey,
+                                                       final String trueKey) {
         final ChoiceBox<Boolean> choiceBox = new ChoiceBox<>();
         choiceBox.getItems().addAll(false, true);
         choiceBox.setConverter(new StringConverter<>() {
@@ -895,21 +912,21 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
                 if (value == null) {
                     return "";
                 }
-                return translator.translate(value ? darkKey : lightKey);
+                return translator.translate(value ? trueKey : falseKey);
             }
 
             @Override
             public Boolean fromString(final String text) {
-                // Not used by a choice box; the text of "dark" gives dark (a Boolean, never null: SpotBugs)
-                return text != null && text.equals(translator.translate(darkKey));
+                // Not used by a choice box; the second text gives true (a Boolean, never null: SpotBugs)
+                return text != null && text.equals(translator.translate(trueKey));
             }
         });
-        choiceBox.setValue(dark != null && dark.get());
+        choiceBox.setValue(setting != null && setting.get());
         choiceBox.setPrefWidth(PREF_WIDTH);
         choiceBox.setPrefHeight(PREF_HEIGHT);
         choiceBox.valueProperty().addListener((observable, before, now) -> {
-            if (dark != null) {
-                dark.set(Boolean.TRUE.equals(now));
+            if (setting != null) {
+                setting.set(Boolean.TRUE.equals(now));
             }
         });
         return choiceBox;

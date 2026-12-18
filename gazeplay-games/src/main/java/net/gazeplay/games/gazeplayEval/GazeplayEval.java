@@ -627,7 +627,8 @@ public class GazeplayEval implements GameLifeCycle {
             }
         }
         try {
-            EvalResultsWriter.write(recorder, definition.resultFormat(), sessionFolder);
+            EvalResultsWriter.write(recorder, definition.resultFormat(),
+                gameContext.getConfiguration().isEvalFullResultsEnabled(), sessionFolder);
             log.info("Results of the evaluation {} written in {}", definition.name(), sessionFolder);
         } catch (IOException e) {
             log.error("Cannot write the results of the evaluation in {}", sessionFolder, e);

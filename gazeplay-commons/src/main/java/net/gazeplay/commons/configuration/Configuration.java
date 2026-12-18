@@ -81,6 +81,8 @@ public class Configuration {
     private static final String PROPERTY_NAME_TILE_COLORS = "TILE_COLORS";
     private static final String PROPERTY_NAME_AREA_OF_INTEREST_DISABLED = "AREA_OF_INTEREST_DISABLED";
     private static final String PROPERTY_NAME_VIDEO_RECORDING_ENABLED = "VIDEO_RECORDING_ENABLED";
+    private static final String PROPERTY_NAME_GAME_FULL_RESULTS_ENABLED = "GAME_FULL_RESULTS_ENABLED";
+    private static final String PROPERTY_NAME_EVAL_FULL_RESULTS_ENABLED = "EVAL_FULL_RESULTS_ENABLED";
     private static final String PROPERTY_NAME_FIXATION_SEQUENCE_DISABLED = "FIXATION_SEQUENCE_DISABLED";
     /* In game settings */
     private static final String PROPERTY_NAME_MUSIC_VOLUME = "MUSIC_VOLUME";
@@ -148,6 +150,9 @@ public class Configuration {
     public static final String DEFAULT_VALUE_TILE_COLORS = "FFA500";
     private static final boolean DEFAULT_VALUE_AREA_OF_INTEREST_DISABLED = false;
     private static final boolean DEFAULT_VALUE_VIDEO_RECORDING_ENABLED = false;
+    // Maintainer's decision of 17/12/2026: the essential files for the games, all of them for the evaluations
+    private static final boolean DEFAULT_VALUE_GAME_FULL_RESULTS_ENABLED = false;
+    private static final boolean DEFAULT_VALUE_EVAL_FULL_RESULTS_ENABLED = true;
     private static final boolean DEFAULT_VALUE_FIXATION_SEQUENCE_DISABLED = false;
     /* In game settings */
     public static final String DEFAULT_VALUE_BACKGROUND_MUSIC = "songidea(copycat)_0.mp3";
@@ -265,6 +270,10 @@ public class Configuration {
     private final BooleanProperty fixationSequenceDisabledProperty;
     @Getter
     private final BooleanProperty videoRecordingEnabledProperty;
+    @Getter
+    private final BooleanProperty gameFullResultsEnabledProperty;
+    @Getter
+    private final BooleanProperty evalFullResultsEnabledProperty;
     /* In game settings */
     @Getter
     private final DoubleProperty musicVolumeProperty;
@@ -354,6 +363,8 @@ public class Configuration {
         areaOfInterestDisabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_AREA_OF_INTEREST_DISABLED, DEFAULT_VALUE_AREA_OF_INTEREST_DISABLED, propertyChangeListener);
         fixationSequenceDisabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_FIXATION_SEQUENCE_DISABLED, DEFAULT_VALUE_FIXATION_SEQUENCE_DISABLED, propertyChangeListener);
         videoRecordingEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_VIDEO_RECORDING_ENABLED, DEFAULT_VALUE_VIDEO_RECORDING_ENABLED, propertyChangeListener);
+        gameFullResultsEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_GAME_FULL_RESULTS_ENABLED, DEFAULT_VALUE_GAME_FULL_RESULTS_ENABLED, propertyChangeListener);
+        evalFullResultsEnabledProperty = new ApplicationConfigBackedBooleanProperty(applicationConfig, PROPERTY_NAME_EVAL_FULL_RESULTS_ENABLED, DEFAULT_VALUE_EVAL_FULL_RESULTS_ENABLED, propertyChangeListener);
 
         /* In game settings */
         musicVolumeProperty = new ApplicationConfigBackedDoubleProperty(applicationConfig, PROPERTY_NAME_MUSIC_VOLUME, DEFAULT_VALUE_MUSIC_VOLUME, propertyChangeListener);
@@ -719,6 +730,22 @@ public class Configuration {
      */
     public Boolean isVideoRecordingEnabled() {
         return videoRecordingEnabledProperty.getValue();
+    }
+
+    /**
+     * @return whether all the files of results of a game are written (for research), or only the essential ones:
+     * without the heatmaps in CSV nor the screenshot
+     */
+    public boolean isGameFullResultsEnabled() {
+        return gameFullResultsEnabledProperty.getValue();
+    }
+
+    /**
+     * @return whether all the files of results of an evaluation are written (for research), or only the essential
+     * ones: resultats.xlsx and the images of the heatmaps
+     */
+    public boolean isEvalFullResultsEnabled() {
+        return evalFullResultsEnabledProperty.getValue();
     }
 
     /* In game settings */

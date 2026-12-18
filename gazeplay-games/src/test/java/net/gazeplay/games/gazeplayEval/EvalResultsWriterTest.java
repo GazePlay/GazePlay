@@ -60,7 +60,7 @@ class EvalResultsWriterTest {
 
     @Test
     void shouldWriteTheResultsInCsvAndXlsx() throws IOException {
-        EvalResultsWriter.write(session(), ResultFormat.CSV_AND_XLSX, folder);
+        EvalResultsWriter.write(session(), ResultFormat.CSV_AND_XLSX, true, folder);
 
         List<String> results = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
         assertTrue(results.get(0).startsWith("﻿Écran;Essai;Type;Début (ms);Fin (ms);Durée (ms);Fin de l'écran"),
@@ -104,7 +104,7 @@ class EvalResultsWriterTest {
 
     @Test
     void shouldWriteOnlyTheChosenFormat() throws IOException {
-        EvalResultsWriter.write(session(), ResultFormat.XLSX, folder);
+        EvalResultsWriter.write(session(), ResultFormat.XLSX, true, folder);
 
         assertTrue(Files.exists(folder.resolve("resultats.xlsx")));
         assertFalse(Files.exists(folder.resolve("resultats.csv")));
@@ -114,13 +114,26 @@ class EvalResultsWriterTest {
         assertTrue(Files.exists(folder.resolve("session.json")));
     }
 
+    /**
+     * Decision of the maintainer of 17/12/2026: the essential results are the spreadsheet only, whatever the format
+     * chosen on the website.
+     */
+    @Test
+    void shouldWriteOnlyTheSpreadsheetWithTheEssentialResults() throws IOException {
+        EvalResultsWriter.write(session(), ResultFormat.CSV, false, folder);
+
+        try (var files = Files.list(folder)) {
+            assertEquals(List.of("resultats.xlsx"), files.map(file -> file.getFileName().toString()).toList());
+        }
+    }
+
     @Test
     void shouldMarkAnInterruptedSession() throws IOException {
         EvalSessionRecorder recorder = new EvalSessionRecorder("Couleurs", clock::get);
         recorder.beginScreen(1, 1, "instruction");
         clock.addAndGet(500);
         recorder.finish(false);
-        EvalResultsWriter.write(recorder, ResultFormat.CSV, folder);
+        EvalResultsWriter.write(recorder, ResultFormat.CSV, true, folder);
 
         List<String> results = Files.readAllLines(folder.resolve("resultats.csv"), StandardCharsets.UTF_8);
         assertEquals("1;1;instruction;0;500;500;interrompu;;;;;;;;;;;;;;", results.get(1));
@@ -143,7 +156,7 @@ class EvalResultsWriterTest {
         recorder.sample(6, EvalSessionRecorder.GAZE, 20, 20, "croix");
         recorder.endScreen(EndReason.EXAMINER);
         recorder.finish(true);
-        EvalResultsWriter.write(recorder, ResultFormat.CSV, folder);
+        EvalResultsWriter.write(recorder, ResultFormat.CSV, true, folder);
 
         String events = Files.readString(folder.resolve("evenements.csv"), StandardCharsets.UTF_8);
         assertFalse(events.contains(";souris;"), events);

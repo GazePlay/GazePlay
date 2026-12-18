@@ -249,6 +249,7 @@ class StatsTest {
     void shouldSaveStatsWithTheFixationSequenceDisabled() throws InterruptedException {
         Configuration config = mock(Configuration.class);
         when(config.getUserName()).thenReturn("");
+        when(config.isGameFullResultsEnabled()).thenReturn(true);
         when(config.isHeatMapDisabled()).thenReturn(false);
         when(config.isFixationSequenceDisabled()).thenReturn(true);
         when(config.isVideoRecordingEnabled()).thenReturn(false);
@@ -289,6 +290,7 @@ class StatsTest {
         when(config.getUserName()).thenReturn("");
         when(config.getHeatMapOpacity()).thenReturn(0.7);
         when(config.getHeatMapColors()).thenReturn(List.of(javafx.scene.paint.Color.BLUE, javafx.scene.paint.Color.RED));
+        when(config.isGameFullResultsEnabled()).thenReturn(true);
         when(config.getEyeTracker()).thenReturn("tobii");
         // The areas of interest recorded (true: enabled), to see that the mouse is not
         when(config.isAreaOfInterestDisabled()).thenReturn(true);
@@ -327,9 +329,50 @@ class StatsTest {
         assertEquals(0, stats.getMouseAreasOfInterest().getMovementHistory().size());
     }
 
+    /**
+     * Decision of the maintainer of 17/12/2026: without the full results (the default), neither the heatmaps in CSV nor
+     * the screenshot.
+     */
+    @Test
+    void shouldWriteOnlyTheEssentialFiles() throws InterruptedException {
+        Configuration config = mock(Configuration.class);
+        when(config.getUserName()).thenReturn("");
+        when(config.getHeatMapOpacity()).thenReturn(0.7);
+        when(config.getHeatMapColors()).thenReturn(List.of(javafx.scene.paint.Color.BLUE, javafx.scene.paint.Color.RED));
+        when(config.getEyeTracker()).thenReturn("tobii_and_mouse");
+        ActiveConfigurationContext.setInstance(config);
+        when(stats.gameContextScene.getRoot()).thenReturn(new Pane());
+        when(mockScene.snapshot(null)).thenReturn(new WritableImage(40, 30));
+
+        stats.start();
+        stats.gazeMoved(new Point2D(30, 20));
+        stats.takeScreenShot();
+        CompletableFuture<SavedStatsInfo> saved = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            try {
+                saved.complete(stats.saveStats());
+            } catch (Throwable e) {
+                saved.completeExceptionally(e);
+            }
+        });
+        TestingUtils.waitForRunLater();
+
+        SavedStatsInfo info = saved.join();
+        File folder = info.getReplayDataFile().getParentFile();
+        assertTrue(info.getReplayDataFile().isFile());
+        for (String image : List.of("metricsMouse.png", "metricsGaze.png", "metricsMouseAndGaze.png")) {
+            assertTrue(new File(folder, image).isFile(), image);
+        }
+        for (String research : List.of("heatmap.csv", "heatmapGaze.csv", "heatmapMouse.csv", "screenshot.png")) {
+            assertFalse(new File(folder, research).exists(), research);
+        }
+    }
+
     @Test
     void shouldSaveStats() throws InterruptedException {
         // Default configuration of the temporary user.home: heatmap and fixation sequence enabled
+        // and, for this test, the full results
+        ActiveConfigurationContext.getInstance().getGameFullResultsEnabledProperty().set(true);
         when(stats.gameContextScene.getRoot()).thenReturn(new Pane());
         when(mockScene.snapshot(null)).thenReturn(new WritableImage(40, 30));
 
@@ -347,6 +390,7 @@ class StatsTest {
             }
         });
         TestingUtils.waitForRunLater();
+        ActiveConfigurationContext.getInstance().getGameFullResultsEnabledProperty().set(false);
 
         SavedStatsInfo info = saved.join();
         assertTrue(info.getHeatMapCsvFile().isFile());

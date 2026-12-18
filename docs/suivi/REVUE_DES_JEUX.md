@@ -23,7 +23,7 @@ Deux retours d'utilisateurs, décisions du mainteneur du 17/12/2026.
 - « Valeurs par défaut » conseille de sauvegarder d'abord, avec un bouton (toujours le fichier des jeux, qui contient tout
   ce que cette remise change). `GazePlay.properties` garde son nom dans les profils.
 
-**2. Quantité de fichiers de résultats : décidé, à coder.** Deux réglages séparés (jeux, évaluations), « Essentiels » ou
+**2. Quantité de fichiers de résultats : codé, essayé et validé par le mainteneur le 18/12.** Deux réglages séparés (jeux, évaluations), « Essentiels » ou
 « Complets (recherche) » ; par défaut Essentiels pour les jeux, Complets pour les évaluations ; la vidéo garde son réglage.
 - Jeux, Essentiels : `info-game.csv`, `metrics*.png`, `replayData.json` ; Complets, en plus : `heatmap*.csv`, `screenshot.png`.
 - Évaluations, Essentiels : `resultats.xlsx`, images des cartes de chaleur ; Complets, en plus : `resultats.csv`,
@@ -33,21 +33,22 @@ Deux retours d'utilisateurs, décisions du mainteneur du 17/12/2026.
 captures du mode Jeux (avant la dernière reformulation des textes). **Pas encore vérifié** : la vraie application, dont les
 fenêtres Windows de choix de fichier, l'aspect du mode Évaluations, le build complet et la CI.
 
+  Codé : réglage « Fichiers de résultats » en haut des Statistiques de chaque mode (`GAME_FULL_RESULTS_ENABLED`,
+  `EVAL_FULL_RESULTS_ENABLED`), dans les réglages sauvegardés et importés.
+  En évaluation, Essentiels écrit `resultats.xlsx` quel que soit le format choisi sur le site ; Complets suit ce format,
+  comme avant. Les versions de format ne changent pas (v6, Eval 4) : moins de fichiers, même contenu. En Essentiels, les
+  cartes de chaleur d'un jeu se recalculent depuis `replayData.json` ; les positions d'une évaluation (`echantillons.csv`)
+  sont perdues. `opinions.csv` (Opinions) et les images gardées par les jeux ne changent pas.
+
 ### DÉCISIONS DU VENDREDI 18/12/2026
 
 - **Point 20** : laissé tel quel (décision du mainteneur), rien à changer.
 - **D15** (jeu sur la quantité) : en attente ; priorité à la sortie de la 2.0, prévue pour 2027.
 
-### REPRISE DU VENDREDI 18/12/2026
+### REPRISE APRÈS LE VENDREDI 18/12/2026
 
-1. **Essais du point 1 par le mainteneur** :
-   - changer des réglages (durée de fixation, couleur, langue), puis « Sauvegarder » ;
-   - importer le fichier dans un autre profil : réglages changés tout de suite, nom et photo inchangés ;
-   - en mode Évaluations, importer ce même fichier : refusé ; puis sauvegarder et importer un fichier `GazePlayEval` ;
-   - « Valeurs par défaut », puis « Sauvegarder les réglages actuels » : la question reste ouverte après la sauvegarde.
-2. Corrections éventuelles, puis commit du point 1 sur accord du mainteneur (7 fichiers modifiés, 5 nouveaux).
-3. **Coder le point 2** (décisions ci-dessus), essai du mainteneur, puis commit.
-4. Push sur accord du mainteneur, puis vérifier la CI.
+1. Points 1 et 2 validés et commités, push demandé par le mainteneur le 18/12 : vérifier que la CI est verte.
+2. Sortie de la 2.0 (2027) : notes de version, numéro et publication au feu vert du mainteneur seulement.
 
 ## AVANCEMENT DU VENDREDI 11/12/2026
 

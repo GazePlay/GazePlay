@@ -165,7 +165,9 @@ class ConfigurationContextTest {
             assertInstanceOf(CheckBox.class, control(sections, "DisableHeatMap"));
             assertInstanceOf(HBox.class, control(sections, "HeatMapOpacity"));
             assertInstanceOf(FlowPane.class, control(sections, "HeatMapColors"));
-            assertEquals(List.of("HeatMapSettings"),
+            // The files of results written, first (18/12/2026)
+            assertInstanceOf(ChoiceBox.class, control(sections, "ResultFiles"));
+            assertEquals(java.util.Arrays.asList(null, "HeatMapSettings"),
                 sections.getLast().groups().stream().map(SettingsPage.Group::titleKey).toList());
             for (String gamesOnly : List.of("CreateShortcut", "QuestionLength", "MenuOrientation", "GameTheme", "GameButtons",
                 ConfigurationContext.USER_IMAGES_KEY, ConfigurationContext.USER_COLORING_KEY,
@@ -259,6 +261,7 @@ class ConfigurationContextTest {
             // Statistics: results folder, then heatmap (disabled, opacity, colors), AOI (enabled), sequence and
             // video, each group in its own card
             assertInstanceOf(Button.class, control(sections, "ResultDir"));
+            assertInstanceOf(ChoiceBox.class, control(sections, "ResultFiles"));
             assertInstanceOf(CheckBox.class, control(sections, "DisableHeatMap"));
             assertInstanceOf(HBox.class, control(sections, "HeatMapOpacity"));
             assertInstanceOf(FlowPane.class, control(sections, "HeatMapColors"));

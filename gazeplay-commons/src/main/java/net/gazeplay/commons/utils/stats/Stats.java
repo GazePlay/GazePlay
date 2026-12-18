@@ -736,6 +736,9 @@ public class Stats {
      * heatmaps as CSV (heatmap, heatmapGaze, heatmapMouse) and the metrics images (metricsMouse, metricsGaze,
      * metricsMouseAndGaze). Until 20/11/2026 they were all in the folder of the day, their names starting with the time
      * (yyyy-MM-dd-HH-mm-ss-replayData.json...): the folder now carries the time.
+     * <p>
+     * The screenshot and the heatmaps as CSV are only written with the full results (GAME_FULL_RESULTS_ENABLED setting,
+     * maintainer's decision of 17/12/2026); their paths are given in any case.
      *
      * @return the files written; null when the saving is disabled ({@link #disableSaving()}): nothing is written
      */
@@ -755,7 +758,10 @@ public class Stats {
         final File replayDataFile = new File(folder, REPLAY_DATA_FILE);
 
         final BufferedImage screenshotImage = SwingFXUtils.fromFXImage(gameScreenShot, null);
-        saveImageAsPng(screenshotImage, screenShotFile);
+        final boolean fullResults = ActiveConfigurationContext.getInstance().isGameFullResultsEnabled();
+        if (fullResults) {
+            saveImageAsPng(screenshotImage, screenShotFile);
+        }
 
         try (BufferedWriter bf = Files.newBufferedWriter(replayDataFile.toPath(), Charset.defaultCharset())) {
             bf.write(buildSavedDataJSON(coordinateData).toString());
@@ -764,9 +770,9 @@ public class Stats {
 
         // Only the files of the inputs of the game (maintainer's decision of 4/12/2026): heatmapMouse.csv and
         // metricsMouse.png with the mouse, heatmapGaze.csv and metricsGaze.png with the gaze, metricsMouseAndGaze.png
-        // with both; heatmap.csv always, of the sources recorded
+        // with both; heatmap.csv for the sources recorded
         final EyeTracker inputs = inputs();
-        if (this.heatMapGrid != null) {
+        if (fullResults && this.heatMapGrid != null) {
             saveHeatMapAsCsv(heatMapGrid, heatMapCsvFile);
             if (inputs.usesGaze()) {
                 saveHeatMapAsCsv(gazeHeatMapGrid, gazeHeatMapCsvFile);

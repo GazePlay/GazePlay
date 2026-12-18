@@ -121,6 +121,7 @@ public final class SettingsFile {
         new Setting("BACKGROUND_ENABLED", Scope.LEARNING, Configuration::isBackgroundEnabled, bool()),
         new Setting("AREA_OF_INTEREST_DISABLED", Scope.LEARNING, Configuration::isAreaOfInterestDisabled, bool()),
         new Setting("FIXATION_SEQUENCE_DISABLED", Scope.LEARNING, Configuration::isFixationSequenceDisabled, bool()),
+        new Setting("GAME_FULL_RESULTS_ENABLED", Scope.LEARNING, Configuration::isGameFullResultsEnabled, bool()),
         new Setting("FAVORITE_GAMES", Scope.LEARNING,
             config -> String.join(",", config.getFavoriteGamesProperty().get()), value -> true),
         new Setting("HIDDEN_CATEGORIES", Scope.LEARNING,
@@ -133,6 +134,7 @@ public final class SettingsFile {
         new Setting("EVAL_SOUND_BLOCKS_SELECTION", Scope.EVAL, Configuration::isEvalSoundBlocksSelection, bool()),
         new Setting("EVAL_WAIT_FOR_SOUND_END", Scope.EVAL, Configuration::isEvalWaitForSoundEnd, bool()),
         new Setting("EVAL_WAIT_FOR_VIDEO_END", Scope.EVAL, Configuration::isEvalWaitForVideoEnd, bool()),
+        new Setting("EVAL_FULL_RESULTS_ENABLED", Scope.EVAL, Configuration::isEvalFullResultsEnabled, bool()),
         new Setting("EVAL_DARK_THEME_ENABLED", Scope.EVAL, Configuration::isEvalDarkThemeEnabled, bool()),
         new Setting("EVAL_DARK_BUTTONS_ENABLED", Scope.EVAL, Configuration::isEvalDarkButtonsEnabled, bool())
     );

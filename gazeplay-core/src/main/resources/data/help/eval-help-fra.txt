@@ -56,7 +56,7 @@ Le mode se choisit avant la passation et vaut pour toute l'évaluation. Les cons
 - La durée de fixation (section Oculomètre) est le temps qu'il faut fixer le bouton « Recommencer » ou « Continuer » pour le choisir. Celle des images, des croix et des boutons « Commencer » est fixée sur le site, écran par écran.
 
 # Ce qui est enregistré
-Chaque passation a son dossier, rangé par jour : Documents\GazePlayLearning_Eval\date\date_heure_évaluation. Le bouton « Résultats des évaluations » ouvre le dossier général, et le bouton dossier de l'écran des statistiques celui de la passation. Rejouer crée un nouveau dossier. Si on quitte sur le formulaire, rien n'est enregistré.
+Chaque passation a son dossier, rangé par jour : Documents\GazePlayLearning_Eval\date\date_heure_évaluation. Le bouton « Résultats des évaluations » ouvre le dossier général, et le bouton dossier de l'écran des statistiques celui de la passation. Rejouer crée un nouveau dossier. Si on quitte sur le formulaire, rien n'est enregistré. Avec le réglage « Fichiers de résultats » (section Statistiques) sur Essentiels, seuls resultats.xlsx et les cartes de chaleur sont écrits ; sur Complets (par défaut), tout ce qui suit :
 - session.json : le participant, l'évaluation et les réglages de la passation ;
 - resultats.csv ou .xlsx : les réponses, écran par écran ;
 - evenements.csv : chaque entrée et sortie du regard ou de la souris sur une image, chaque sélection, chaque touche ;

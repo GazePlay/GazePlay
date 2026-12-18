@@ -60,6 +60,9 @@ import java.util.List;
  * heatmap.csv is always written, with the sources recorded. Before, both sources were recorded in every mode, and the
  * three images and the heatmaps of both sources always written, those of a source not used empty (an empty heatmap has
  * no legend any more). Version 1 recorded both sources in every mode.</li>
+ * <li>(18/12/2026, maintainer's decision, before the publication of version 6) heatmap*.csv and screenshot.png are only
+ * written with the setting "full results" of the games, off by default: this file does not change, and the heatmaps can
+ * be computed again from its samples. Version 1 always wrote them.</li>
  * </ul>
  * <p>
  * In memory, {@link FixationPoint} keeps the convention of version 1 (Y in "x", X in "y"), which the drawing code
