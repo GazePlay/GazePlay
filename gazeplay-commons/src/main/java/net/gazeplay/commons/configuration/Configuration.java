@@ -19,8 +19,10 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.PosixFileAttributeView;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static net.gazeplay.commons.themes.BuiltInUiTheme.DEFAULT_THEME;
 
@@ -433,6 +435,26 @@ public class Configuration {
         final java.util.Properties properties = ConfigurationSource.readProperties(configFile);
         if (properties != null) {
             applicationConfig.replaceAll(properties);
+        }
+    }
+
+    /**
+     * Replaces several settings at once (an imported file, see {@link SettingsFile}), and writes the file once. The
+     * other settings are kept. The properties do not notify their listeners: the pages are to be built again.
+     *
+     * @throws IOException when the file cannot be written: the former settings are then put back
+     */
+    void replaceSettings(final Map<String, String> values) throws IOException {
+        final Map<String, String> before = new HashMap<>();
+        values.forEach((key, value) -> {
+            before.put(key, applicationConfig.getProperty(key));
+            applicationConfig.setProperty(key, value);
+        });
+        try {
+            saveConfig();
+        } catch (final IOException e) {
+            before.forEach(applicationConfig::setProperty);
+            throw e;
         }
     }
 

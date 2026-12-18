@@ -111,8 +111,10 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         // The theme is switched by its button, as on the other pages (no longer a setting of this page)
         final Button themeButton = MenuButtons.themeButton(gazePlay, translator);
-        final HBox topBar = new HBox(16, createBackButton(gazePlay), title, spacer, createResetButton(translator),
-            themeButton);
+        final HBox topBar = new HBox(16, createBackButton(gazePlay), title, spacer);
+        final SettingsTransfer transfer = new SettingsTransfer(gazePlay, translator);
+        topBar.getChildren().addAll(transfer.createSaveButton(), transfer.createImportButton(),
+            createResetButton(translator), themeButton);
         topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.getStyleClass().add("gp-top-bar");
 
@@ -136,16 +138,23 @@ public class ConfigurationContext extends GraphicalContext<BorderPane> {
 
     /**
      * @return the button putting back the default values of the settings of the games (those of the menu Esc of a
-     * game; maintainer's request of 18/11/2026), after a confirmation; the page is built again with them
+     * game; maintainer's request of 18/11/2026), after a confirmation, which offers to save the settings first (users'
+     * feedback of 17/12/2026); the page is built again with them
      */
     Button createResetButton(final Translator translator) {
         final Button button = new Button(translator.translate("ResetGameSettings"), MenuIcon.REPLAY.create(20));
         button.getStyleClass().addAll("gp-button", "gp-button-secondary");
         button.setTooltip(MenuStyle.tooltip(translator.translate("ResetGameSettingsHint")));
         button.setOnAction(event -> {
-            if (MenuMessageDialog.confirm(getGazePlay().getPrimaryStage(), translator.translate("ResetGameSettings"),
-                translator.translate("ResetGameSettingsMessage"), translator.translate("ResetGameSettingsOk"),
-                translator.translate("Cancel"), translator.translate("Close"))) {
+            final MenuMessageDialog dialog = new MenuMessageDialog(getGazePlay().getPrimaryStage(),
+                translator.translate("ResetGameSettings"), translator.translate("ResetGameSettingsMessage") + "\n\n"
+                + translator.translate("ResetGameSettingsSaveFirst"), false,
+                translator.translate("ResetGameSettingsOk"), translator.translate("Cancel"),
+                translator.translate("Close"));
+            // Always the file of the games, even in the mode of the evaluations: it has all the settings put back here
+            new SettingsTransfer(getGazePlay(), translator).addSaveAction(dialog, SettingsFile.Kind.LEARNING);
+            dialog.showAndWait();
+            if (dialog.isAccepted()) {
                 resetGameSettings(translator);
             }
         });

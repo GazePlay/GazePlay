@@ -5,6 +5,50 @@ par un, pour l'améliorer **graphiquement** et en **gameplay**. Pour chaque jeu 
 (licences, voir [INVENTAIRE_IMAGES.md](INVENTAIRE_IMAGES.md) et `outils/ressources/inventaire-images.csv`). Les colonnes
 « Graphisme » et « Gameplay » se remplissent pendant la revue.
 
+## AVANCEMENT DU JEUDI 17/12/2026
+
+Deux retours d'utilisateurs, décisions du mainteneur du 17/12/2026.
+
+**1. Sauvegarder et importer ses réglages : codé, essayé et validé par le mainteneur le 18/12.**
+- Page des réglages : boutons « Sauvegarder » et « Importer », pour le profil ouvert et le mode en cours. Deux fichiers :
+  `GazePlayLearning-<profil>.properties` (jeux) et `GazePlayEval-<profil>.properties` (évaluations), à importer sur un
+  autre profil ou un autre PC. Les réglages communs (langue, entrée, durée de fixation, volume des sons, couleur et thème
+  des menus, cartes de chaleur, vidéo) sont dans les deux.
+- Jamais sauvegardés ni importés : nom, photo et dossiers du profil. Images, jeux « Où est-ce ? » et évaluations non plus.
+- Format (`SettingsFile`) : clés de `GazePlay.properties`, plus `SETTINGS_FILE_KIND` (`LEARNING` ou `EVAL`) et
+  `SETTINGS_FILE_VERSION` (1). Les valeurs par défaut sont écrites aussi. Un réglage ajouté plus tard à `Configuration` est à
+  ajouter à sa liste, avec ses valeurs permises.
+- Import : type et version vérifiés, confirmation, une seule écriture atomique du `GazePlay.properties` du profil, valeurs
+  illisibles ignorées et nommées, page et menu reconstruits sans redémarrer (`GazePlay.onSettingsImported`).
+- « Valeurs par défaut » conseille de sauvegarder d'abord, avec un bouton (toujours le fichier des jeux, qui contient tout
+  ce que cette remise change). `GazePlay.properties` garde son nom dans les profils.
+
+**2. Quantité de fichiers de résultats : décidé, à coder.** Deux réglages séparés (jeux, évaluations), « Essentiels » ou
+« Complets (recherche) » ; par défaut Essentiels pour les jeux, Complets pour les évaluations ; la vidéo garde son réglage.
+- Jeux, Essentiels : `info-game.csv`, `metrics*.png`, `replayData.json` ; Complets, en plus : `heatmap*.csv`, `screenshot.png`.
+- Évaluations, Essentiels : `resultats.xlsx`, images des cartes de chaleur ; Complets, en plus : `resultats.csv`,
+  `session.json`, `evenements.csv`, `echantillons.csv`.
+
+**Vérifié pour le point 1** : tests ciblés des réglages, des menus et des traductions, et SpotBugs de commons et core, verts ;
+captures du mode Jeux (avant la dernière reformulation des textes). **Pas encore vérifié** : la vraie application, dont les
+fenêtres Windows de choix de fichier, l'aspect du mode Évaluations, le build complet et la CI.
+
+### DÉCISIONS DU VENDREDI 18/12/2026
+
+- **Point 20** : laissé tel quel (décision du mainteneur), rien à changer.
+- **D15** (jeu sur la quantité) : en attente ; priorité à la sortie de la 2.0, prévue pour 2027.
+
+### REPRISE DU VENDREDI 18/12/2026
+
+1. **Essais du point 1 par le mainteneur** :
+   - changer des réglages (durée de fixation, couleur, langue), puis « Sauvegarder » ;
+   - importer le fichier dans un autre profil : réglages changés tout de suite, nom et photo inchangés ;
+   - en mode Évaluations, importer ce même fichier : refusé ; puis sauvegarder et importer un fichier `GazePlayEval` ;
+   - « Valeurs par défaut », puis « Sauvegarder les réglages actuels » : la question reste ouverte après la sauvegarde.
+2. Corrections éventuelles, puis commit du point 1 sur accord du mainteneur (7 fichiers modifiés, 5 nouveaux).
+3. **Coder le point 2** (décisions ci-dessus), essai du mainteneur, puis commit.
+4. Push sur accord du mainteneur, puis vérifier la CI.
+
 ## AVANCEMENT DU VENDREDI 11/12/2026
 
 - **`GazeplayEvalTest.shouldEraseALetterOfTheForm` rendu stable** (test seul, rien dans l'application). Cause probable,

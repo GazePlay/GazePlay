@@ -70,6 +70,7 @@ public enum MenuIcon {
      */
     SOUND("volume_up_fill1"),
     UPLOAD_FILE("upload_file"),
+    SAVE("save"),
     FOLDER("folder_open"),
     /**
      * A globe: the GazePlay Eval website, where the evaluations are created.

@@ -13,6 +13,8 @@ import lombok.Getter;
 import net.gazeplay.commons.configuration.ActiveConfigurationContext;
 import net.gazeplay.components.CssUtil;
 
+import java.util.function.Consumer;
+
 /**
  * A message or a question of the menus in their look ({@link MenuDialog}), instead of the alerts of the system: the
  * title, the message (scrolled when long, e.g. a list of problems), and one or two buttons. Shown and waited for.
@@ -30,6 +32,11 @@ public final class MenuMessageDialog extends Stage {
      */
     @Getter
     private final Button cancelButton;
+
+    /**
+     * The buttons at the bottom, the main one last.
+     */
+    private final HBox buttons;
 
     @Getter
     private boolean accepted;
@@ -65,7 +72,7 @@ public final class MenuMessageDialog extends Stage {
             accepted = true;
             close();
         });
-        final HBox buttons = new HBox(12);
+        buttons = new HBox(12);
         buttons.setAlignment(Pos.CENTER_RIGHT);
         if (cancelText != null) {
             cancelButton = new Button(cancelText);
@@ -121,6 +128,20 @@ public final class MenuMessageDialog extends Stage {
             closeText);
         dialog.showAndWait();
         return dialog.isAccepted();
+    }
+
+    /**
+     * Adds a button on the left of the others, which does something without closing the question (e.g. saving the
+     * settings before they are replaced).
+     *
+     * @param action what it does, given this window (the owner of the windows it opens)
+     */
+    public Button addAction(final String text, final MenuIcon icon, final Consumer<Stage> action) {
+        final Button button = new Button(text, icon.create(20));
+        button.getStyleClass().addAll("gp-button", "gp-button-secondary");
+        button.setOnAction(event -> action.accept(this));
+        buttons.getChildren().add(0, button);
+        return button;
     }
 
     /**

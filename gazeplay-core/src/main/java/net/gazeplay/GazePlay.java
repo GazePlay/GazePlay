@@ -304,6 +304,21 @@ public class GazePlay {
     }
 
     /**
+     * After the import of a file of settings in the active profile (17/12/2026): its language, theme and music volume
+     * are applied, and the settings page is built and shown again; the menu is built again when it is shown next.
+     */
+    public void onSettingsImported() {
+        final Configuration config = ActiveConfigurationContext.getInstance();
+        translator.notifyLanguageChanged();
+        CssUtil.setPreferredStylesheets(config, primaryScene);
+        // Set to its own value, the volume notifies the players bound to it (see onGameProcessEnded)
+        config.getMusicVolumeProperty().set(config.getMusicVolume());
+        refreshMenu();
+        refreshSettingsPage();
+        onDisplayConfigurationManagement();
+    }
+
+    /**
      * Builds the menu again when it is shown next, e.g. after a change of the orientation of its cards in the settings.
      */
     public void refreshMenu() {
