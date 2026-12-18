@@ -29,26 +29,34 @@ Deux retours d'utilisateurs, décisions du mainteneur du 17/12/2026.
 - Évaluations, Essentiels : `resultats.xlsx`, images des cartes de chaleur ; Complets, en plus : `resultats.csv`,
   `session.json`, `evenements.csv`, `echantillons.csv`.
 
-**Vérifié pour le point 1** : tests ciblés des réglages, des menus et des traductions, et SpotBugs de commons et core, verts ;
-captures du mode Jeux (avant la dernière reformulation des textes). **Pas encore vérifié** : la vraie application, dont les
-fenêtres Windows de choix de fichier, l'aspect du mode Évaluations, le build complet et la CI.
+Codé : réglage « Fichiers de résultats » en haut des Statistiques de chaque mode (`GAME_FULL_RESULTS_ENABLED`,
+`EVAL_FULL_RESULTS_ENABLED`), dans les réglages sauvegardés et importés.
+En évaluation, Essentiels écrit `resultats.xlsx` quel que soit le format choisi sur le site ; Complets suit ce format,
+comme avant. Les versions de format ne changent pas (v6, Eval 4) : moins de fichiers, même contenu. En Essentiels, les
+cartes de chaleur d'un jeu se recalculent depuis `replayData.json` ; les positions d'une évaluation (`echantillons.csv`)
+sont perdues. `opinions.csv` (Opinions) et les images gardées par les jeux ne changent pas.
 
-  Codé : réglage « Fichiers de résultats » en haut des Statistiques de chaque mode (`GAME_FULL_RESULTS_ENABLED`,
-  `EVAL_FULL_RESULTS_ENABLED`), dans les réglages sauvegardés et importés.
-  En évaluation, Essentiels écrit `resultats.xlsx` quel que soit le format choisi sur le site ; Complets suit ce format,
-  comme avant. Les versions de format ne changent pas (v6, Eval 4) : moins de fichiers, même contenu. En Essentiels, les
-  cartes de chaleur d'un jeu se recalculent depuis `replayData.json` ; les positions d'une évaluation (`echantillons.csv`)
-  sont perdues. `opinions.csv` (Opinions) et les images gardées par les jeux ne changent pas.
+**Vérifié pour le point 1** : tests ciblés des réglages, des menus et des traductions, et SpotBugs de commons et core, verts ;
+essayé par le mainteneur dans l'application ; CI verte le 18/12.
 
 ### DÉCISIONS DU VENDREDI 18/12/2026
 
 - **Point 20** : laissé tel quel (décision du mainteneur), rien à changer.
 - **D15** (jeu sur la quantité) : en attente ; priorité à la sortie de la 2.0, prévue pour 2027.
 
-### REPRISE APRÈS LE VENDREDI 18/12/2026
+### BILAN DU VENDREDI 18/12/2026
 
-1. Points 1 et 2 validés et commités, push demandé par le mainteneur le 18/12 : vérifier que la CI est verte.
-2. Sortie de la 2.0 (2027) : notes de version, numéro et publication au feu vert du mainteneur seulement.
+- **Point 1** (sauvegarder et importer les réglages) : validé par le mainteneur, commité (`339103c9b`).
+- **Point 2** (fichiers de résultats Essentiels ou Complets) : codé, validé par le mainteneur, commité (`80d2ed256`).
+- **Tout poussé jusqu'à `80d2ed256`, CI verte après relance** (run 50332246122) : au premier passage, `package-macos` annulé
+  sans avoir démarré (aucune machine macOS libre chez GitHub) ; relancé seul, il passe.
+- `shouldEraseALetterOfTheForm` passe sous JDK 26 (43 tests de la classe, 0 échec) : deuxième run vert depuis sa correction.
+
+### REPRISE À LA RENTRÉE 2027
+
+1. **Tour complet du projet avant le lancement de la 2.0** (décision du mainteneur du 18/12/2026).
+2. Sortie de la 2.0 : notes de version, numéro et publication au feu vert du mainteneur seulement.
+3. Après la 2.0 : D15 (jeu sur la quantité) et jeux exclus du rejeu.
 
 ## AVANCEMENT DU VENDREDI 11/12/2026
 
